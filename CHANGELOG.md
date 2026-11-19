@@ -10,6 +10,9 @@ semantic versioning.
 
 - CI on macOS: the `macos-14` image was retired by GitHub on 2 November 2026;
   both jobs now run on `macos-15` (Apple Silicon).
+- CI annotations: `actions/checkout` moved to v5 and `actions/setup-python` to
+  v6, which run on Node.js 24; the previous majors ran on the deprecated
+  Node.js 20.
 
 ### Added — stage 0, foundations
 

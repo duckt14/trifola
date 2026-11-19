@@ -8,6 +8,10 @@
 # from then on failed with "The configuration ... is not supported". When
 # macos-15 is announced for retirement, move to the next arm64 label
 # (macos-26 at the time of writing) in both jobs below.
+#
+# The same holds for the actions themselves: checkout@v5 and setup-python@v6
+# run on Node.js 24. Their previous majors ran on Node.js 20, which GitHub
+# deprecated, and every job carried a warning annotation.
 name: CI
 
 on:
@@ -29,9 +33,9 @@ jobs:
     env:
       QT_QPA_PLATFORM: offscreen
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
 
@@ -76,9 +80,9 @@ jobs:
       matrix:
         os: [macos-15, ubuntu-24.04]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
