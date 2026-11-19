@@ -6,6 +6,11 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- CI on macOS: the `macos-14` image was retired by GitHub on 2 November 2026;
+  both jobs now run on `macos-15` (Apple Silicon).
+
 ### Added — stage 0, foundations
 
 - Repository with two distributions: the application (`mycelia`) and the node
@@ -23,7 +28,7 @@ semantic versioning.
   both platforms.
 - Checks: ruff (lint and formatting), mypy in strict mode, pytest with
   Hypothesis and coverage; `scripts/check.sh` runs them all.
-- Continuous integration on GitHub Actions: macOS 14 (Apple Silicon) and
+- Continuous integration on GitHub Actions: macOS 15 (Apple Silicon) and
   Ubuntu 24.04, Python 3.12 and 3.13, with every extra; plus a headless job on
   both platforms that installs no interface and checks that tests and the
   command line still run.

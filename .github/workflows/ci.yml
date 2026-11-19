@@ -1,6 +1,13 @@
 # Every change runs the same checks as scripts/check.sh, on the two platforms
-# MYCELIA supports: macOS on Apple Silicon (macos-14 runners are arm64) and
-# Linux. Stage 0 is complete when this workflow is green on both.
+# MYCELIA supports: macOS on Apple Silicon and Linux. Stage 0 is complete when
+# this workflow is green on both.
+#
+# The macOS label is pinned to a version, not to macos-latest, so that the
+# image never changes underneath us without a commit that says so. GitHub
+# retires macOS images on a schedule: macos-14 went on 2 November 2026 and
+# from then on failed with "The configuration ... is not supported". When
+# macos-15 is announced for retirement, move to the next arm64 label
+# (macos-26 at the time of writing) in both jobs below.
 name: CI
 
 on:
@@ -17,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, ubuntu-24.04]
+        os: [macos-15, ubuntu-24.04]
         python: ["3.12", "3.13"]
     env:
       QT_QPA_PLATFORM: offscreen
@@ -67,7 +74,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-14, ubuntu-24.04]
+        os: [macos-15, ubuntu-24.04]
     steps:
       - uses: actions/checkout@v4
 
