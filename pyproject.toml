@@ -1,0 +1,134 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mycelia"
+dynamic = ["version"]
+description = "Post-hoc analysis of plant and fungal electrophysiology, with typed node patches."
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Enrico Turletti" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+# Lower bounds only. The exact versions every check runs on are pinned in
+# uv.lock, which covers macOS on Apple Silicon and Linux in one file.
+dependencies = [
+    "mycelia-sdk",
+    "numpy>=2.1",
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pydantic>=2.8",
+    "scipy>=1.14",
+    "matplotlib>=3.9",
+]
+
+[project.optional-dependencies]
+# The graphical interface is an extra so that the engine and the command
+# line run on machines without a display (servers, continuous integration).
+gui = [
+    "PySide6>=6.8",
+    "pyqtgraph>=0.13.7",
+]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=5.0",
+    "hypothesis>=6.100",
+    "ruff>=0.8",
+    "mypy>=1.13",
+]
+# pytest-qt refuses to start without a Qt binding, and takes the whole test
+# session down with it. It therefore travels with PySide6, never alone, so
+# that a headless install (extra "dev" only) can still run its tests.
+gui-test = [
+    "PySide6>=6.8",
+    "pytest-qt>=4.4",
+]
+
+[project.scripts]
+mycelia = "mycelia.cli.main:main"
+
+[project.gui-scripts]
+mycelia-gui = "mycelia.gui.app:main"
+
+[tool.hatch.version]
+path = "src/mycelia/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mycelia"]
+
+# --------------------------------------------------------------- workspace --
+# Two distributions live in this repository: the application (here) and the
+# node kit (sdk/). uv installs both, editable, from one lock file.
+[tool.uv.workspace]
+members = ["sdk"]
+
+[tool.uv.sources]
+mycelia-sdk = { workspace = true }
+
+# -------------------------------------------------------------------- ruff --
+[tool.ruff]
+target-version = "py312"
+line-length = 88
+src = ["src", "sdk/src", "tests", "sdk/tests"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "UP",       # modern syntax for the target version
+    "B",        # likely bugs
+    "SIM",      # simplifications
+    "RUF",      # ruff's own rules
+    "D",        # docstrings
+    "N",        # naming
+    "PTH",      # pathlib instead of os.path
+]
+ignore = [
+    "D105",     # magic methods document themselves
+    "D107",     # __init__ is documented on the class
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]
+"sdk/tests/**" = ["D"]
+
+# -------------------------------------------------------------------- mypy --
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src", "sdk/src", "tests", "sdk/tests"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["pyqtgraph.*"]
+ignore_missing_imports = true
+
+# ------------------------------------------------------------------ pytest --
+[tool.pytest.ini_options]
+testpaths = ["tests", "sdk/tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+# No "qt_api" key: with --strict-config it would be an unknown key, and an
+# error, wherever pytest-qt is not installed. PySide6 is the only binding
+# MYCELIA uses, so pytest-qt finds it on its own.
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["mycelia", "mycelia_sdk"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true

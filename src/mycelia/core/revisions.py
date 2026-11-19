@@ -1,0 +1,144 @@
+"""Revision numbers of the file formats MYCELIA reads and writes.
+
+Every format MYCELIA touches carries a revision of the form ``major.minor``
+and follows the rule of the USNEA session format (FORMATO_DATI.md, section 2):
+
+* a **minor** increase only adds things -- new columns, keys, files or flag
+  bits -- so a reader must ignore what it does not know and keep working;
+* a **major** increase changes a meaning or removes something, so a reader
+  must refuse a major it does not know rather than misread it.
+
+This module is the single place where those rules are written down. A file
+from the future is never guessed at: it is either readable by the rule above
+or refused with a message that says why.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import StrEnum
+
+_PATTERN = re.compile(r"^(0|[1-9]\d*)\.(0|[1-9]\d*)$")
+
+
+class RevisionError(ValueError):
+    """A revision string that does not have the form ``major.minor``."""
+
+
+@dataclass(frozen=True, order=True, slots=True)
+class Revision:
+    """A format revision, ``major.minor``.
+
+    Revisions compare numerically, so ``1.10`` is newer than ``1.9``.
+
+    Attributes:
+        major: Changes when a meaning changes or something is removed.
+        minor: Changes when something is only added.
+    """
+
+    major: int
+    minor: int
+
+    def __post_init__(self) -> None:
+        if self.major < 0 or self.minor < 0:
+            raise RevisionError(
+                f"revision numbers cannot be negative: {self.major}.{self.minor}"
+            )
+
+    @classmethod
+    def parse(cls, text: str) -> Revision:
+        """Read a revision written as ``"major.minor"``.
+
+        Args:
+            text: The revision as it appears in a file, for example ``"1.0"``.
+
+        Returns:
+            The parsed revision.
+
+        Raises:
+            RevisionError: If the text is not two non-negative integers
+                separated by a dot, without leading zeros or spaces.
+        """
+        match = _PATTERN.match(text)
+        if match is None:
+            raise RevisionError(f"not a revision of the form 'major.minor': {text!r}")
+        return cls(int(match.group(1)), int(match.group(2)))
+
+    def __str__(self) -> str:
+        return f"{self.major}.{self.minor}"
+
+
+class Readability(StrEnum):
+    """How a reader that knows one revision stands towards a file's revision."""
+
+    SAME = "same"
+    """Exactly the revision the reader was written for."""
+
+    OLDER_MINOR = "older minor"
+    """An earlier minor revision: everything in it is known."""
+
+    NEWER_MINOR = "newer minor"
+    """A later minor revision: readable, unknown additions are ignored."""
+
+    UNKNOWN_MAJOR = "unknown major"
+    """A different major revision: must be refused."""
+
+
+def readability(found: Revision, known: Revision) -> Readability:
+    """Decide whether a file can be read, by the rule of the formats.
+
+    Args:
+        found: The revision written in the file.
+        known: The newest revision this reader was written for.
+
+    Returns:
+        Where the file stands. Only :attr:`Readability.UNKNOWN_MAJOR` means
+        the file must not be read.
+    """
+    if found.major != known.major:
+        return Readability.UNKNOWN_MAJOR
+    if found.minor == known.minor:
+        return Readability.SAME
+    if found.minor < known.minor:
+        return Readability.OLDER_MINOR
+    return Readability.NEWER_MINOR
+
+
+def is_readable(found: Revision, known: Revision) -> bool:
+    """Return whether a file of revision ``found`` may be read at all."""
+    return readability(found, known) is not Readability.UNKNOWN_MAJOR
+
+
+# ---------------------------------------------------------------- formats --
+# The newest revision of each format this build of MYCELIA was written for.
+# Raising a minor here is a change to MYCELIA; raising a major needs a new
+# reader and, for MYCELIA's own files, a migration with its test.
+
+USNEA_SESSION = Revision(1, 0)
+"""The USNEA session format (``"formato": "usnea-sessione"``), read only."""
+
+PROJECT = Revision(1, 0)
+"""MYCELIA's ``project.json``."""
+
+PATCH = Revision(1, 0)
+"""A MYCELIA patch file."""
+
+PRESET = Revision(1, 0)
+"""A MYCELIA preset file."""
+
+REVIEW = Revision(1, 0)
+"""A MYCELIA review sheet (*scheda di verifica*)."""
+
+CAMPAIGN = Revision(1, 0)
+"""MYCELIA's ``campaigns.json``."""
+
+KNOWN: dict[str, Revision] = {
+    "usnea-sessione": USNEA_SESSION,
+    "mycelia-project": PROJECT,
+    "mycelia-patch": PATCH,
+    "mycelia-preset": PRESET,
+    "mycelia-review": REVIEW,
+    "mycelia-campaigns": CAMPAIGN,
+}
+"""Every format by the name written in its ``format`` (or ``formato``) key."""

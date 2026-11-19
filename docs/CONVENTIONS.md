@@ -1,0 +1,74 @@
+# Conventions
+
+These rules apply to every file in the repository. Where a tool can enforce a
+rule, it does: see the last section.
+
+## Language
+
+- **British English everywhere in the repository**: identifiers, comments,
+  docstrings, interface text, log messages, documentation, commit messages.
+  *colour*, *behaviour*, *analyse*, *organisation*, *licence* (noun).
+- The data formats written by USNEA keep their Italian names (`sessione.json`,
+  `valore_uV`, `qualita`, …). They are USNEA's contract; MYCELIA reads them as
+  they are and does not rename them in the reader. Names on MYCELIA's side of
+  the boundary are English.
+
+## Python
+
+- **Python 3.12 or later.** Use what 3.12 offers: `type` statements where they
+  help, `StrEnum`, `X | Y` unions, `Self`, generics without `TypeVar` boilerplate.
+- **Type annotations on every function**, checked by mypy in strict mode.
+- `from __future__ import annotations` at the top of every module.
+- Prefer `pathlib.Path` to `os.path`; prefer frozen dataclasses for values.
+- No global mutable state. The only process-wide object is the Qt application.
+
+## Docstrings and comments
+
+- Docstrings in **Google style**: a one-line summary, a blank line, then
+  `Args:`, `Returns:`, `Raises:` where they apply.
+- Every module starts with a docstring that says what it is for and, for a
+  package, what it may and may not import.
+- Comments explain **why**, not what. A non-obvious choice — a correction, a
+  guardrail, a rejected alternative — gets a comment that names the problem it
+  solves, as the October 2026 scripts did. Those comments are how the method
+  survives the people who wrote it.
+
+## Layers
+
+| Package | May import | Must never import |
+| --- | --- | --- |
+| `mycelia.core` | standard library, NumPy, pandas, PyArrow, pydantic | anything else in MYCELIA, Qt |
+| `mycelia.engine` | `mycelia.core` | `library`, `cli`, `gui`, Qt |
+| `mycelia.library` | `mycelia_sdk`, SciPy, matplotlib | `core`, `engine`, `cli`, `gui`, Qt |
+| `mycelia.cli` | `core`, `engine` | `gui`, Qt |
+| `mycelia.gui` | everything above, PySide6, pyqtgraph | — |
+| `mycelia_sdk` | standard library, NumPy, PyArrow | anything in `mycelia`, Qt |
+
+`tests/test_architecture.py` enforces the table. A new subpackage must be
+added to it, or the test fails.
+
+## Versions and revisions
+
+- **Application and SDK**: `major.minor.patch`, with `.devN` suffixes before a
+  release. The version lives in one place per distribution, `_version.py`.
+- **File formats**: `major.minor`, defined in `mycelia.core.revisions`. A minor
+  increase only adds; a major increase changes a meaning or removes something
+  and needs a new reader or, for MYCELIA's own files, a migration with its test.
+- **Nodes**: `major.minor.patch`, declared in each node's `NODE` dictionary.
+
+## Commits
+
+- One change per commit, with a summary line of at most 72 characters in the
+  imperative mood (*Add the revision rule*, not *Added*), a blank line, then
+  the why.
+- The checks pass before every commit: `scripts/check.sh`.
+
+## What the tools enforce
+
+| Rule | Tool |
+| --- | --- |
+| Formatting, import order, naming, docstring presence and style, modern syntax | ruff |
+| Type annotations and their consistency | mypy, strict |
+| Layer boundaries | `tests/test_architecture.py` |
+| Behaviour | pytest, Hypothesis |
+| Both platforms | GitHub Actions on macOS Apple Silicon and Linux |
