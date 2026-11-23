@@ -6,6 +6,13 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-23 | Stage 1 tests use only the session written by USNEA 1.5 (format 1.2) as a real fixture; every other case of the format is a synthetic session built by `tests/support/usnea.py`. | `tests/test_format_coverage.py` lists the cases of the format and fails if one has no test. |
+| 2026-11-23 | For revisions 1.0 and 1.1, counts, boots, configurations and gaps may include the monitoring before the recording (format, section 2); the allowance is applied to both, because USNEA fixed it only in 1.5. A tolerated departure is still a notice, at information level. | `mycelia.core.usnea.policy.Policy`. `righe` is never tolerated: the files decide it. |
+| 2026-11-23 | The reader never stops at a finding it can report: only another format, an unknown major revision or an unparseable manifest refuse a session. | `SessionReadError` for those three; everything else is a notice. |
+| 2026-11-23 | The initial transient is proposed only for recordings of at least 6 hours, by a robust-slope heuristic; it is always for a person to confirm. | `checks.estimate_transient`; shorter recordings propose 0 h with no confidence. |
+| 2026-11-23 | Resumption artefacts are found as abrupt steps within segments near gaps and reboots, tested against a uniform spread (binomial, p < 0.01). | `checks.check_gap_edges`; later event nodes may replace the detector. |
+| 2026-11-23 | `sessions.json` gets its own format name, `mycelia-sessions` 1.0. | Added to `revisions.KNOWN`. |
+| 2026-11-23 | A session whose files changed after review gets a new proposed sheet; the old sheet is set aside next to it, never deleted. | `Project.import_session`, `SheetState.REPROPOSED`. |
 | 2026-11-19 | The interface is an optional extra (`mycelia[gui]`). | The engine and the command line install and run without Qt, on servers and in CI; a dedicated CI job proves it. `mycelia-gui` needs the extra. |
 | 2026-11-19 | One repository, two distributions: `mycelia` and `mycelia-sdk`, managed as a uv workspace with one lock file. | `uv.lock` pins both platforms; the SDK can be installed alone into a user's environment. |
 | 2026-11-19 | British English for identifiers, comments and documentation. | `docs/CONVENTIONS.md`; USNEA's Italian format names are read as they are. |
@@ -13,5 +20,5 @@ keeps the outcome next to the code it governs.
 | 2026-11-19 | Single sessions and long campaigns are both first-class. | A campaign type in the data model (stage 1). |
 | 2026-11-19 | Spectral sensors (AS7265, AS7343) are set aside; environment data is limited to `ambiente.csv`. | No spectral importer in the first library. |
 | 2026-11-19 | Motif research resumes; the Motifs category is part of the standard library. | Motif nodes in stage 6. |
-| 2026-11-18 | USNEA acquires; MYCELIA analyses. The USNEA session format, revision 1.0, is the contract between them. | MYCELIA never writes into a session. |
+| 2026-11-18 | USNEA acquires; MYCELIA analyses. The USNEA session format (revision 1.0 then, 1.2 now) is the contract between them. | MYCELIA never writes into a session. |
 | 2026-11-02 | Python only, with PySide6; Rust only for a specific slow node, if ever. | One toolchain. |

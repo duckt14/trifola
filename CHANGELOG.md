@@ -6,6 +6,43 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 1, reading and checking USNEA sessions
+
+- `mycelia.core.usnea`: reader of the USNEA session format, revision 1.2,
+  which also reads revisions 1.0 and 1.1 with the allowances the format lists
+  for them, and refuses an unknown major revision. It reads the manifest,
+  the daily samples files, `buchi.csv`, `ambiente.csv` and `diario.jsonl`;
+  sorts and deduplicates unconsolidated sessions; recomputes µV from the raw
+  code; cuts each recording into continuous segments; and compares every
+  statement of the manifest and of `buchi.csv` with the files. Each departure
+  is a notice with a stable code, a severity and the paragraph of the format.
+- `mycelia.core.checks`: the eleven automatic checks of the design document,
+  with the proposals they lead to (role, initial transient, windows to
+  exclude) and the evidence behind each.
+- `mycelia.core.review`: the review sheet, format `mycelia-review` 1.0, with
+  per-field origin (auto with evidence, manual with date and reason),
+  uncertain fields to look at before confirming, versions and revert.
+- `mycelia.core.campaign`: `campaigns.json`, links proposed from organism name
+  and MAC address, always to be confirmed; a declared gap between sessions.
+- `mycelia.core.project`: the project folder, `sessions.json` (format
+  `mycelia-sessions` 1.0, sessions linked by relative path and fingerprints),
+  and the import of a session into a project.
+- `mycelia.core.cache` and `mycelia.core.fingerprint`: Parquet copies of the
+  samples, named by a BLAKE2b fingerprint of reader version and files.
+- `mycelia import SESSION [--project DIR]`: reads and checks a session and
+  prints a report; with `--project` it links the session, caches the samples
+  and proposes review sheets and campaigns. Exit status 0, 1 (a check
+  failed), 3 (refused).
+- Tests: a builder of synthetic sessions and a coverage matrix that fails if
+  any case of the format document has no test; the session written by
+  USNEA 1.5 is the real fixture.
+
+### Changed
+
+- The USNEA format this build is written for is revision 1.2 (was 1.0).
+- A wrong count in the manifest is a finding, not a reason to refuse the
+  session: counts have no bounds in the manifest model.
+
 ### Fixed
 
 - CI on macOS: the `macos-14` image was retired by GitHub on 2 November 2026;

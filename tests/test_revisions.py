@@ -74,6 +74,7 @@ def test_readable_exactly_when_majors_match(a: int, b: int, c: int, d: int) -> N
     assert is_readable(Revision(a, b), Revision(c, d)) is (a == c)
 
 
-def test_usnea_format_is_revision_1_0() -> None:
-    # The reader is written against FORMATO_DATI.md, revision 1.0.
-    assert KNOWN["usnea-sessione"] == USNEA_SESSION == Revision(1, 0)
+def test_usnea_format_is_revision_1_2() -> None:
+    # The reader is written against FORMATO_DATI.md, revision 1.2, and reads
+    # 1.0 and 1.1 with the allowances that document lists.
+    assert KNOWN["usnea-sessione"] == USNEA_SESSION == Revision(1, 2)

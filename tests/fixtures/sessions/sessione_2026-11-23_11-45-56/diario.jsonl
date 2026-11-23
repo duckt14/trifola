@@ -1,0 +1,6 @@
+{"t_unix": 1795430756.808, "ora": "11:45:56", "categoria": "registrazione", "livello": 0, "testo": "registrazione avviata in /Users/user/Documents/USNEA/sessione_2026-11-23_11-45-56"}
+{"t_unix": 1795430756.809, "ora": "11:45:56", "categoria": "nodo", "livello": 0, "testo": "presente: Monstera (pianta, nodo 1), 5A:11:A7:00:00:01"}
+{"t_unix": 1795430756.809, "ora": "11:45:56", "categoria": "nodo", "livello": 0, "testo": "presente: ambiente 100, 5A:11:A7:00:00:64"}
+{"t_unix": 1795430756.972, "ora": "11:45:56", "categoria": "nodo", "livello": 0, "testo": "Monstera (pianta, nodo 1): firmware nodo simulato, avvio numero 6 (accensione, 22 s fa)", "nodo": 1}
+{"t_unix": 1795430757.82, "ora": "11:45:57", "categoria": "ricevente", "livello": 0, "testo": "ricevente: firmware ricevente sim, canale 1, avvio numero 12 (accensione)"}
+{"t_unix": 1795431402.656, "ora": "11:56:42", "categoria": "registrazione", "livello": 0, "testo": "registrazione fermata (/Users/user/Documents/USNEA/sessione_2026-11-23_11-45-56)"}

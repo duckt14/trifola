@@ -75,6 +75,25 @@ stops the whole test session.
 uv run pytest tests/test_revisions.py -k parse
 ```
 
+## Checking a USNEA session
+
+```
+uv run mycelia import path/to/sessione_2026-11-23_11-45-56
+uv run mycelia import path/to/sessione_2026-11-23_11-45-56 --project ~/MYCELIA/Monstera
+```
+
+The first command only reads and checks: it writes nothing. The second links
+the session to a project (created if the folder is empty or absent), caches
+its samples and proposes a review sheet and a campaign for each recording.
+`--all-notices` also lists the informational notices.
+
+## Testing a case of the USNEA format
+
+Each case of the format document is listed in `tests/test_format_coverage.py`.
+A new case needs an entry there and a test marked `@covers("<case>")`, usually
+built with `tests/support/usnea.py`: a session consistent by default, broken
+on purpose in one place.
+
 ## The interface on Linux without a display
 
 The tests use Qt's offscreen platform automatically. To open the window on a

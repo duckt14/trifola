@@ -44,6 +44,7 @@ dev = [
     "hypothesis>=6.100",
     "ruff>=0.8",
     "mypy>=1.13",
+    "pandas-stubs>=2.2",
 ]
 # pytest-qt refuses to start without a Qt binding, and takes the whole test
 # session down with it. It therefore travels with PySide6, never alone, so
@@ -113,12 +114,15 @@ files = ["src", "sdk/src", "tests", "sdk/tests"]
 warn_unreachable = true
 
 [[tool.mypy.overrides]]
-module = ["pyqtgraph.*"]
+# Libraries that ship without type information.
+module = ["pyqtgraph.*", "pyarrow.*", "scipy.*"]
 ignore_missing_imports = true
 
 # ------------------------------------------------------------------ pytest --
 [tool.pytest.ini_options]
 testpaths = ["tests", "sdk/tests"]
+# Lets tests import their helpers as "support.*" (tests/support/).
+pythonpath = ["tests"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 # No "qt_api" key: with --strict-config it would be an unknown key, and an
 # error, wherever pytest-qt is not installed. PySide6 is the only binding

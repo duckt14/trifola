@@ -115,7 +115,7 @@ def is_readable(found: Revision, known: Revision) -> bool:
 # Raising a minor here is a change to MYCELIA; raising a major needs a new
 # reader and, for MYCELIA's own files, a migration with its test.
 
-USNEA_SESSION = Revision(1, 0)
+USNEA_SESSION = Revision(1, 2)
 """The USNEA session format (``"formato": "usnea-sessione"``), read only."""
 
 PROJECT = Revision(1, 0)
@@ -133,6 +133,9 @@ REVIEW = Revision(1, 0)
 CAMPAIGN = Revision(1, 0)
 """MYCELIA's ``campaigns.json``."""
 
+SESSIONS = Revision(1, 0)
+"""MYCELIA's ``sessions.json``: the sessions a project links to."""
+
 KNOWN: dict[str, Revision] = {
     "usnea-sessione": USNEA_SESSION,
     "mycelia-project": PROJECT,
@@ -140,5 +143,6 @@ KNOWN: dict[str, Revision] = {
     "mycelia-preset": PRESET,
     "mycelia-review": REVIEW,
     "mycelia-campaigns": CAMPAIGN,
+    "mycelia-sessions": SESSIONS,
 }
 """Every format by the name written in its ``format`` (or ``formato``) key."""

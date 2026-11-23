@@ -1,0 +1,150 @@
+{
+  "formato": "usnea-sessione",
+  "revisione": "1.2",
+  "sessione": {
+    "nome": "sessione_2026-11-23_11-45-56",
+    "inizio": "2026-11-23 11:45:56",
+    "fine": "2026-11-23 11:56:42",
+    "durata_s": 645.8529131412506,
+    "sorgente": "simulazione",
+    "versione": "1.5"
+  },
+  "nodi": [
+    {
+      "numero": 1,
+      "nome": "Monstera",
+      "tipo": "pianta",
+      "riferimento": 1,
+      "punto": "",
+      "percorso_cm": null,
+      "piu_punti": false,
+      "punti_organismo": [
+        1
+      ],
+      "mac": "5A:11:A7:00:00:01",
+      "firmware": "nodo simulato",
+      "diagnosi": {
+        "rssi_medio_dBm": -52.0,
+        "rssi_minimo_dBm": -52,
+        "pacchetti": 868,
+        "pacchetti_persi": 4,
+        "pacchetti_persi_pct": 0.46,
+        "salti": 0,
+        "riavvii": 0,
+        "ore_riavvii": [],
+        "riavvii_con_motivo": [],
+        "peggior_livello": "bene",
+        "minuti_per_livello": {
+          "bene": 10.8,
+          "attenzione": 0.0,
+          "problema": 0.0
+        },
+        "campioni_ricevuti": 12912,
+        "campioni_ridondanza": 64,
+        "campioni_recuperati_su_richiesta": 0,
+        "campioni_persi": 0,
+        "campioni_persi_dal_vivo": 0,
+        "campioni_corrotti": 0,
+        "campioni_fuori_portata": 0,
+        "persi_pct": 0.0,
+        "persi_dal_vivo_pct": 0.0,
+        "ridondanza_pct": 0.496,
+        "recuperati_su_richiesta_pct": 0.0,
+        "fuori_portata_pct": 0.0,
+        "buchi": [],
+        "buchi_recuperati": [],
+        "buco_piu_lungo_s": 0.0,
+        "campioni_in_pausa": 0,
+        "pause": [],
+        "configurazione": "20 SPS, guadagno 16, SINC4, chopper spento"
+      },
+      "scheda": {
+        "firmware_1_1": true,
+        "accensioni": 6,
+        "invii_confermati": 874,
+        "invii_falliti": 4,
+        "non_confermati_pct": 0.46,
+        "rssi_faro": -54,
+        "controlli": []
+      },
+      "eventi": {
+        "impulsi": 0,
+        "lenti": 0,
+        "comuni": 0,
+        "in_saturazione": 0
+      },
+      "transizioni": []
+    }
+  ],
+  "ambiente": [
+    {
+      "numero": 100,
+      "sensori": "BME280, BH1750",
+      "errori_lettura": 0,
+      "righe": 127,
+      "pacchetti_persi_pct": 1.55,
+      "firmware": "simulato",
+      "riavvii_con_motivo": []
+    }
+  ],
+  "propagazione": [],
+  "ricevente": {
+    "righe": 1060,
+    "illeggibili": 0,
+    "pacchetti": 995,
+    "firmware": "ricevente sim",
+    "canale": 1,
+    "accensioni": 12,
+    "persi_in_coda": 0,
+    "scartati": 0,
+    "coda_massima": 3,
+    "comandi": 0,
+    "comandi_non_confermati": 0,
+    "avvenimenti": []
+  },
+  "comandi": [],
+  "note": [],
+  "prima_della_registrazione": {
+    "dopo_una_registrazione": false,
+    "da": "11:45:48",
+    "a": "11:45:56",
+    "minuti": 0.1,
+    "nodi": [
+      {
+        "numero": 1,
+        "ruolo": "organismo",
+        "nome": "Monstera",
+        "minuti": 0.1,
+        "pacchetti": 12,
+        "pacchetti_persi": 0,
+        "riavvii_con_motivo": [],
+        "ore_riavvii": [],
+        "peggior_livello": "bene",
+        "campioni_ricevuti": 176,
+        "campioni_persi": 0,
+        "campioni_in_pausa": 0,
+        "buco_piu_lungo_s": 0.0,
+        "buchi": 0,
+        "controlli": [
+          {
+            "ora": "11:45:49",
+            "autotest": "riuscito",
+            "avvisi": []
+          }
+        ]
+      },
+      {
+        "numero": 100,
+        "ruolo": "ambiente",
+        "nome": "",
+        "minuti": 0.1,
+        "pacchetti": 2,
+        "pacchetti_persi": 0,
+        "riavvii_con_motivo": [],
+        "ore_riavvii": [],
+        "peggior_livello": "bene",
+        "controlli": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,119 @@
+{
+  "formato": "usnea-sessione",
+  "revisione": "1.2",
+  "programma": {
+    "nome": "USNEA",
+    "versione": "1.5"
+  },
+  "inizio": {
+    "t_unix": 1795430756.803,
+    "locale": "2026-11-23T11:45:56+01:00",
+    "fuso": "CET"
+  },
+  "fine": {
+    "t_unix": 1795431402.656,
+    "locale": "2026-11-23T11:56:42+01:00",
+    "fuso": "CET"
+  },
+  "sorgente": "simulazione: 1 organismi, ambiente, perdita 1%, x1",
+  "ricevente": {
+    "firmware": "ricevente sim",
+    "canale": 1
+  },
+  "organismi": [
+    {
+      "riferimento": 1,
+      "nome": "Monstera",
+      "tipo": "pianta",
+      "unita": "mV",
+      "nodi": [
+        1
+      ]
+    }
+  ],
+  "nodi": [
+    {
+      "numero": 1,
+      "ruolo": "organismo",
+      "mac": "5A:11:A7:00:00:01",
+      "firmware": "nodo simulato",
+      "organismo": 1,
+      "punto": "",
+      "percorso_cm": null,
+      "unita": "mV",
+      "file": [
+        "nodo_01/campioni_2026-11-23.csv"
+      ],
+      "avvii": [
+        {
+          "avvio": 0,
+          "t_unix": 1795430756.597228,
+          "accensioni": 6,
+          "motivo": "accensione"
+        }
+      ],
+      "configurazioni": [
+        {
+          "avvio": 0,
+          "numero": 177,
+          "t_unix": 1795430756.597228,
+          "parola": 804,
+          "guadagno": 16,
+          "frequenza_sps": 20.0,
+          "chopper": false,
+          "filtro": "SINC4",
+          "prova_rumore": false
+        }
+      ],
+      "campioni": {
+        "righe": 12912,
+        "dal_vivo": 12912,
+        "ridondanza": 64,
+        "recuperati": 0,
+        "persi": 0,
+        "in_pausa": 0,
+        "corrotti": 0
+      },
+      "orologio": {
+        "deriva_ppm": 10.57
+      },
+      "memoria_reinvio_blocchi": 1024
+    },
+    {
+      "numero": 100,
+      "ruolo": "ambiente",
+      "mac": "5A:11:A7:00:00:64",
+      "firmware": "simulato",
+      "sensori": [
+        "BME280",
+        "BH1750"
+      ],
+      "avvii": [
+        {
+          "avvio": 0,
+          "t_unix": 1795430758.841012,
+          "accensioni": 5,
+          "motivo": "accensione"
+        }
+      ],
+      "pacchetti": {
+        "ricevuti": 127,
+        "persi": 2
+      }
+    }
+  ],
+  "conversione": null,
+  "consolidata": true,
+  "file": [
+    "ambiente.csv",
+    "buchi.csv",
+    "diario.jsonl",
+    "ensemble.csv",
+    "grandezze.csv",
+    "nodo_01/campioni_2026-11-23.csv",
+    "pacchetti.log",
+    "rapporto.json",
+    "rapporto.md",
+    "sessione.json"
+  ]
+}
