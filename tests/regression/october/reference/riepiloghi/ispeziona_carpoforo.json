@@ -1,0 +1,13 @@
+{
+  "script": "ispeziona",
+  "radice": "raw_data",
+  "file": 12,
+  "file_leggibili": 12,
+  "righe": 201737,
+  "unita_riconosciuta": "volt",
+  "valore_tipico": 0.0001683,
+  "canali": [
+    "channel_0"
+  ],
+  "generato": "2026-10-29T12:33:46.849143"
+}

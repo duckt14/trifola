@@ -1,0 +1,30 @@
+{
+  "script": "figura_spettrogramma",
+  "finestra_s": 600.0,
+  "confronti": {
+    "Shorted input": {
+      "mediana": 0.62,
+      "massimo": 1.27,
+      "frequenza_Hz": 0.01915,
+      "lettura": "NIENTE CHE IL RUMORE NON SPIEGHI"
+    }
+  },
+  "bande": {
+    "slow (below 18 mHz)": {
+      "minimo_uV": 0.17,
+      "massimo_uV": 4.202,
+      "rapporto": 24.8
+    },
+    "middle (18 mHz to 205 mHz)": {
+      "minimo_uV": 0.42,
+      "massimo_uV": 6.644,
+      "rapporto": 15.8
+    },
+    "fast (above 205 mHz)": {
+      "minimo_uV": 0.322,
+      "massimo_uV": 3.488,
+      "rapporto": 10.8
+    }
+  },
+  "generato": "2026-10-29T12:36:05.362531"
+}

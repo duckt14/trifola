@@ -87,6 +87,29 @@ the session to a project (created if the folder is empty or absent), caches
 its samples and proposes a review sheet and a campaign for each recording.
 `--all-notices` also lists the informational notices.
 
+## Running a patch
+
+```
+uv run mycelia run analisi_completa --project ~/MYCELIA/ottobre
+uv run mycelia run analisi_completa --project ~/MYCELIA/ottobre \
+    --set carpoforo.path=/path/to/raw_data --set scan.skip_hours=1.5
+```
+
+`analisi_completa` is the bundled October patch; a patch file can be given
+instead. Paths in parameters are relative to the project. Results already
+computed are reused from `cache/`; reports are copied into `results/`, and a
+record of the run goes into `logs/`. Ctrl-C stops the running nodes cleanly.
+
+```
+uv run mycelia node check path/to/node.py
+uv run mycelia env list
+uv run mycelia env check /path/to/python
+```
+
+The October regression test (`tests/test_october.py`) takes about two
+minutes. It needs `tests/regression/october/recordings.tar.xz`; without it,
+it is skipped.
+
 ## Testing a case of the USNEA format
 
 Each case of the format document is listed in `tests/test_format_coverage.py`.

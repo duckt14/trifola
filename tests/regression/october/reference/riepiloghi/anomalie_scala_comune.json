@@ -1,0 +1,40 @@
+{
+  "script": "anomalie",
+  "soglia_locale": true,
+  "soglia_sigma": 8.0,
+  "soglia_uv_imposta": 4.75,
+  "registrazioni": {
+    "Carpoforo": {
+      "ore": 10.23,
+      "impulsi_brevi": 18,
+      "eventi_lenti": 0,
+      "soglia_brevi_uV": 4.746,
+      "soglia_lenti_uV": 4.276,
+      "ampiezza_min_uV": 4.96,
+      "ampiezza_mediana_uV": 11.08,
+      "ampiezza_max_uV": 100.36
+    },
+    "Cortocircuito": {
+      "ore": 10.13,
+      "impulsi_brevi": 143,
+      "eventi_lenti": 0,
+      "soglia_brevi_uV": 0.193,
+      "soglia_lenti_uV": 0.025,
+      "ampiezza_min_uV": 0.16,
+      "ampiezza_mediana_uV": 0.46,
+      "ampiezza_max_uV": 0.64
+    },
+    "Elettrodi": {
+      "ore": 9.68,
+      "impulsi_brevi": 182,
+      "eventi_lenti": 16,
+      "soglia_brevi_uV": 5.134,
+      "soglia_lenti_uV": 298.769,
+      "ampiezza_min_uV": 4.18,
+      "ampiezza_mediana_uV": 20.2,
+      "ampiezza_max_uV": 569.03
+    }
+  },
+  "soglia_comune_suggerita_uV": 4.75,
+  "generato": "2026-10-29T12:34:23.966841"
+}

@@ -6,6 +6,35 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 2, the engine without the interface
+
+- Node kit (`mycelia-sdk`): `NODE` declarations read from source without
+  importing and checked in full; pin types (the design's, plus namespaced
+  ones); values `Scalar`, `Verdict`, `Table`, `Figure`, `ReportSection`,
+  `Report` and `Data`, stored as files with JSON descriptors; the run context
+  `ctx` (progress, log, warnings, cancellation, work folder, seed, power
+  result); the worker process; `python -m mycelia_sdk.check` for a node's
+  declaration, documentation, example and power check.
+- Engine (`mycelia.engine`): patch files (`mycelia-patch` 1.0); a registry of
+  nodes by identifier and version (same major only); plans with every link
+  checked and every fingerprint computed before running (node code or whole
+  node package, normalised parameters, content of source files, upstream
+  fingerprints, review versions, reader and kit versions, seed); a result
+  cache committed atomically; worker processes on a loopback socket with JSON
+  lines, data passed through files; parallel execution, failures that block
+  only what depends on them, crashed workers detected, cancellation; a record
+  of every run in `logs/`.
+- Python environments: conda, micromamba, pyenv, project virtual
+  environments and the system Python are found and probed; node, project and
+  general default levels; the command that installs the kit is shown, never
+  run on the user's behalf.
+- `mycelia run PATCH --project DIR [--set NODE.PARAM=VALUE]`, `mycelia node
+  check FILE [--python PATH]`, `mycelia env list|check|default`.
+- Provisional October nodes (`mycelia.library.october`) and the bundled
+  patch `analisi_completa`: the October 2026 analysis re-run as a patch, with
+  its scripts kept verbatim. The regression test finds the reference numbers
+  of 29 October 2026 identical.
+
 ### Added — stage 1, reading and checking USNEA sessions
 
 - `mycelia.core.usnea`: reader of the USNEA session format, revision 1.2,
@@ -33,6 +62,9 @@ semantic versioning.
   prints a report; with `--project` it links the session, caches the samples
   and proposes review sheets and campaigns. Exit status 0, 1 (a check
   failed), 3 (refused).
+- A project may be created in a folder that already holds other files
+  (`mycelia run` does so); those files and an existing `.gitignore` are left
+  untouched.
 - Tests: a builder of synthetic sessions and a coverage matrix that fails if
   any case of the format document has no test; the session written by
   USNEA 1.5 is the real fixture.

@@ -1,0 +1,13 @@
+{
+  "script": "eventi_rapidi",
+  "modo": "ricerca",
+  "radice": "raw_data",
+  "finestra_s": 5.0,
+  "soglia_uV": 3.41,
+  "eventi": 6,
+  "misurabili": 6,
+  "classificabili": 2,
+  "concluso": false,
+  "motivo": "nessuna linea di base stabile contro cui misurare",
+  "generato": "2026-10-29T12:34:18.223002"
+}

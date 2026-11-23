@@ -80,6 +80,8 @@ mycelia-sdk = { workspace = true }
 target-version = "py312"
 line-length = 88
 src = ["src", "sdk/src", "tests", "sdk/tests"]
+# The October scripts are kept byte for byte (see their README).
+extend-exclude = ["src/mycelia/library/october/_scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -112,6 +114,8 @@ python_version = "3.12"
 strict = true
 files = ["src", "sdk/src", "tests", "sdk/tests"]
 warn_unreachable = true
+# The verbatim October scripts, and node files used as test fixtures.
+exclude = ["src/mycelia/library/october/_scripts/", "tests/support/nodes/"]
 
 [[tool.mypy.overrides]]
 # Libraries that ship without type information.
@@ -123,6 +127,7 @@ ignore_missing_imports = true
 testpaths = ["tests", "sdk/tests"]
 # Lets tests import their helpers as "support.*" (tests/support/).
 pythonpath = ["tests"]
+markers = ["slow: takes minutes (the October regression)"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 # No "qt_api" key: with --strict-config it would be an unknown key, and an
 # error, wherever pytest-qt is not installed. PySide6 is the only binding
@@ -132,6 +137,7 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source = ["mycelia", "mycelia_sdk"]
 branch = true
+omit = ["*/library/october/_scripts/*"]
 
 [tool.coverage.report]
 show_missing = true

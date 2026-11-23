@@ -1,0 +1,50 @@
+{
+  "script": "impulsi_origine",
+  "ore": {
+    "Carpoforo": 10.23,
+    "Elettrodi": 9.68,
+    "Cortocircuito": 10.13
+  },
+  "impulsi": {
+    "Carpoforo": 18,
+    "Elettrodi": 182,
+    "Cortocircuito": 143
+  },
+  "durata_mediana_s": {
+    "Carpoforo": 0.8,
+    "Elettrodi": 0.4,
+    "Cortocircuito": 0.4
+  },
+  "controlli_accoppiati": {
+    "Elettrodi": false,
+    "Cortocircuito": false
+  },
+  "polarita": {
+    "Carpoforo": {
+      "quota_positivi": 0.722,
+      "p": 0.09625244140625
+    },
+    "Elettrodi": {
+      "quota_positivi": 0.126,
+      "p": 3.3057411767799156e-26
+    },
+    "Cortocircuito": {
+      "quota_positivi": 0.49,
+      "p": 0.8672499070976049
+    }
+  },
+  "carpoforo_contro_elettrodi": {
+    "p_polarita_tutti": 1.2155680072734213e-07,
+    "p_polarita_in_banda": 0.0002578817413391545
+  },
+  "deriva": {
+    "Carpoforo": {
+      "p": 0.22019495126218444
+    },
+    "Elettrodi": {
+      "p": 0.02274431392151962
+    },
+    "Cortocircuito": null
+  },
+  "generato": "2026-10-29T12:35:41.272003"
+}

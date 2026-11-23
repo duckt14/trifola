@@ -1,0 +1,67 @@
+{
+  "script": "eventi_rapidi",
+  "modo": "scansione",
+  "radice": "raw_data",
+  "ore": 10.23,
+  "scansione": [
+    {
+      "finestra_s": 5.0,
+      "sigma_uV": 0.568,
+      "soglia_uV": 3.41,
+      "eventi": 6,
+      "eventi_ora": 0.6
+    },
+    {
+      "finestra_s": 10.0,
+      "sigma_uV": 0.513,
+      "soglia_uV": 3.08,
+      "eventi": 3,
+      "eventi_ora": 0.3
+    },
+    {
+      "finestra_s": 20.0,
+      "sigma_uV": 0.494,
+      "soglia_uV": 2.96,
+      "eventi": 4,
+      "eventi_ora": 0.4
+    },
+    {
+      "finestra_s": 30.0,
+      "sigma_uV": 0.484,
+      "soglia_uV": 2.91,
+      "eventi": 2,
+      "eventi_ora": 0.2
+    },
+    {
+      "finestra_s": 60.0,
+      "sigma_uV": 0.534,
+      "soglia_uV": 3.21,
+      "eventi": 1,
+      "eventi_ora": 0.1
+    },
+    {
+      "finestra_s": 120.0,
+      "sigma_uV": 0.634,
+      "soglia_uV": 3.8,
+      "eventi": 0,
+      "eventi_ora": 0.0
+    },
+    {
+      "finestra_s": 300.0,
+      "sigma_uV": 0.836,
+      "soglia_uV": 5.02,
+      "eventi": 1,
+      "eventi_ora": 0.1
+    },
+    {
+      "finestra_s": 600.0,
+      "sigma_uV": 0.858,
+      "soglia_uV": 5.15,
+      "eventi": 1,
+      "eventi_ora": 0.1
+    }
+  ],
+  "finestra_consigliata_s": 5.0,
+  "suggerimento_debole": true,
+  "generato": "2026-10-29T12:34:17.262327"
+}

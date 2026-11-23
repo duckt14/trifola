@@ -20,6 +20,7 @@ classifiers = [
 # environment the user chooses for running nodes.
 dependencies = [
     "numpy>=2.1",
+    "packaging>=24",
     "pyarrow>=17",
 ]
 

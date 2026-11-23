@@ -784,12 +784,14 @@ name = "mycelia-sdk"
 source = { editable = "sdk" }
 dependencies = [
     { name = "numpy" },
+    { name = "packaging" },
     { name = "pyarrow" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "numpy", specifier = ">=2.1" },
+    { name = "packaging", specifier = ">=24" },
     { name = "pyarrow", specifier = ">=17" },
 ]
 

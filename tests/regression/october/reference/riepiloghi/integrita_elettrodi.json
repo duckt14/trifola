@@ -1,0 +1,13 @@
+{
+  "script": "integrita_registrazione",
+  "radice": "raw_data_elettrodi",
+  "file": 11,
+  "campioni": 173827,
+  "ore": 9.68,
+  "buchi": 0,
+  "eventi": 492,
+  "soglia_uV": 3.19,
+  "durata_mediana_s": 3.407275999939884,
+  "p_vicinanza_ai_buchi": null,
+  "generato": "2026-10-29T12:33:50.287347"
+}

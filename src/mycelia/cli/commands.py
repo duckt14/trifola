@@ -1,0 +1,304 @@
+"""``mycelia run``, ``mycelia node check`` and ``mycelia env``.
+
+The engine without the interface (design, section 7): the same patches, the
+same cache, the same results as the interface will produce, from a terminal.
+Useful for long analyses, for automation and to prove the engine on its own.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import subprocess
+import sys
+import threading
+from pathlib import Path
+from typing import Any
+
+import mycelia.library
+from mycelia.core.project import Project, ProjectError
+from mycelia.engine import environments
+from mycelia.engine.patch import Patch, PatchError
+from mycelia.engine.plan import PlanError
+from mycelia.engine.registry import Registry
+from mycelia.engine.runner import Engine, NodeEvent, RunResult, State
+
+EXIT_OK = 0
+EXIT_FAILED = 1
+EXIT_REFUSED = 3
+EXIT_CANCELLED = 130
+
+LIBRARY = Path(mycelia.library.__file__).resolve().parent
+"""The standard library of nodes and its bundled patches."""
+
+
+def registry_for(project: Path) -> Registry:
+    """The standard library plus the project's own ``nodes/``."""
+    return Registry([LIBRARY, project / "nodes"])
+
+
+def bundled_patches() -> dict[str, Path]:
+    """Patches shipped with the library, by name."""
+    found: dict[str, Path] = {}
+    for path in sorted(LIBRARY.rglob("*.json")):
+        if any(part.startswith("_") for part in path.relative_to(LIBRARY).parts):
+            continue
+        try:
+            document = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(document, dict) and document.get("format") == "mycelia-patch":
+            found[path.stem] = path
+    return found
+
+
+def find_patch(text: str) -> Path:
+    """A patch file, or the name of a bundled patch."""
+    path = Path(text)
+    if path.is_file():
+        return path
+    bundled = bundled_patches()
+    if text in bundled:
+        return bundled[text]
+    known = ", ".join(sorted(bundled)) or "none"
+    raise PatchError(
+        f"no patch file '{text}', and no bundled patch of that name (bundled: {known})"
+    )
+
+
+def parse_setting(text: str) -> tuple[str, str, Any]:
+    """``key.param=value``: the value is read as JSON when it can be."""
+    target, sep, raw = text.partition("=")
+    key, dot, param = target.partition(".")
+    if not sep or not dot or not key or not param:
+        raise PatchError(f"--set needs node.param=value, got '{text}'")
+    try:
+        value: Any = json.loads(raw)
+    except json.JSONDecodeError:
+        value = raw
+    return key, param, value
+
+
+def _printer(quiet: bool) -> Any:
+    shown = {
+        State.RUNNING,
+        State.DONE,
+        State.WARNING,
+        State.FAILED,
+        State.BLOCKED,
+        State.CANCELLED,
+        State.CACHED,
+    }
+
+    def show(event: NodeEvent) -> None:
+        if quiet or event.fraction is not None or event.state not in shown:
+            return
+        if event.state is State.RUNNING and event.text:
+            return
+        extra = f"  {event.text.splitlines()[0][:100]}" if event.text else ""
+        print(f"  {event.state.value:<9} {event.key}{extra}", flush=True)
+
+    return show
+
+
+def run_patch(
+    patch_text: str,
+    project_folder: Path,
+    settings: list[str],
+    workers: int | None,
+    force: bool,
+    quiet: bool,
+) -> int:
+    """``mycelia run``."""
+    try:
+        created = not (project_folder / "project.json").is_file()
+        project = Project.open_or_create(project_folder, adopt=True)
+        if created:
+            print(f"Created a MYCELIA project in {project.folder}")
+        patch = Patch.load(find_patch(patch_text))
+        for setting in settings:
+            key, param, value = parse_setting(setting)
+            patch = patch.with_params(key, **{param: value})
+        engine = Engine(
+            project.folder,
+            registry_for(project.folder),
+            workers,
+            project.manifest.get("environment"),
+            environments.default_environment(),
+        )
+        plan = engine.plan(patch)
+    except (ProjectError, PatchError, PlanError) as problem:
+        print(f"mycelia run: {problem}", file=sys.stderr)
+        return EXIT_REFUSED
+    for note in plan.notes:
+        print(f"  note      {note}")
+    print(
+        f"Running '{patch.name}': {len(plan.order)} nodes, "
+        f"{engine.workers} at a time, in {project.folder}"
+    )
+    cancel = threading.Event()
+    outcome: list[RunResult] = []
+    thread = threading.Thread(
+        target=lambda: outcome.append(engine.run(plan, _printer(quiet), force, cancel)),
+        daemon=True,
+    )
+    thread.start()
+    try:
+        while thread.is_alive():
+            thread.join(0.2)
+    except KeyboardInterrupt:
+        print("\nStopping: the running nodes are asked to end…", flush=True)
+        cancel.set()
+        thread.join()
+    if not outcome:
+        print("mycelia run: the engine stopped without a result", file=sys.stderr)
+        return EXIT_FAILED
+    result = outcome[0]
+    print(summary(result))
+    exported = export_reports(result, project.folder)
+    for path in exported:
+        print(f"Report: {path}")
+    if result.cancelled:
+        return EXIT_CANCELLED
+    return EXIT_OK if result.ok else EXIT_FAILED
+
+
+def summary(result: RunResult) -> str:
+    """One line per node, then the problems in full."""
+    lines = ["", f"{'node':<24} {'state':<9} {'time':>8}"]
+    for o in result.outcomes.values():
+        lines.append(f"{o.key:<24} {o.state.value:<9} {o.seconds:7.1f}s")
+    for o in result.outcomes.values():
+        for code, text in o.warnings:
+            lines.append(f"warning   {o.key}: {code}: {text}")
+        if o.error:
+            lines.append(f"{o.state.value.lower():<9} {o.key}: {o.error}")
+        if o.traceback:
+            lines.append(o.traceback.rstrip())
+    total = (result.finished - result.started).total_seconds()
+    lines.append(
+        f"\n{'ok' if result.ok else 'not complete'} in {total:.1f} s; "
+        f"record in {result.log_path}"
+    )
+    return "\n".join(lines)
+
+
+def export_reports(result: RunResult, project: Path) -> list[Path]:
+    """Copy every report the run produced into the project's ``results/``."""
+    stamp = result.started.astimezone().strftime("%Y-%m-%d_%H%M%S")
+    exported: list[Path] = []
+    for key, planned in result.plan.nodes.items():
+        outcome = result.outcomes[key]
+        if outcome.state not in (State.DONE, State.WARNING, State.CACHED):
+            continue
+        for pin, spec in planned.declaration.outputs.items():
+            if spec.type != "Report":
+                continue
+            try:
+                report = result.output(key, pin)
+            except LookupError:
+                continue
+            target = project / "results" / f"{result.plan.patch.name}_{stamp}" / key
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(report.folder, target, dirs_exist_ok=True)
+            exported.append(target / report.main)
+    return exported
+
+
+# ------------------------------------------------------------------ nodes --
+
+
+def check_node_file(path: Path, python: str | None) -> int:
+    """``mycelia node check``."""
+    if python and Path(python).resolve() != Path(sys.executable).resolve():
+        done = subprocess.run(
+            [python, "-m", "mycelia_sdk.check", str(path), "--json"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        try:
+            report = json.loads(done.stdout.strip().splitlines()[-1])
+        except (json.JSONDecodeError, IndexError):
+            print(
+                f"mycelia node check: {python} could not check the node "
+                f"(is mycelia-sdk installed there?)\n{done.stderr[-2000:]}",
+                file=sys.stderr,
+            )
+            return EXIT_REFUSED
+    else:
+        from mycelia_sdk.check import check_node
+
+        report = check_node(path).to_json()
+    print(f"Node      {report['node_id'] or '(unreadable)'}  [{report['path']}]")
+    print(f"Example   {report['example']}")
+    print(f"Power     {report['power']}")
+    for warning in report["warnings"]:
+        print(f"warning   {warning}")
+    for error in report["errors"]:
+        print(f"error     {error}")
+    print("passed" if report["passed"] else "not passed")
+    return EXIT_OK if report["passed"] else EXIT_FAILED
+
+
+# ----------------------------------------------------------- environments --
+
+
+def list_environments(project: Path | None) -> int:
+    """``mycelia env list``."""
+    default = environments.default_environment()
+    project_env = None
+    if project is not None and (project / "project.json").is_file():
+        project_env = Project.open(project).manifest.get("environment")
+    for env in environments.discover(project):
+        marks = []
+        if default and Path(env.python) == Path(default):
+            marks.append("default")
+        if project_env and Path(env.python) == Path(project_env):
+            marks.append("project")
+        if env.usable:
+            state = f"kit {env.sdk}"
+        elif env.sdk:
+            state = f"kit {env.sdk}, not compatible"
+        elif env.problem:
+            state = f"cannot be used: {env.problem}"
+        else:
+            state = "no kit"
+        mark = f" ({', '.join(marks)})" if marks else ""
+        version = env.version or "?"
+        print(f"{env.kind:<10} {env.name:<24} Python {version:<8} {state}{mark}")
+        print(f"{'':<10} {env.python}")
+    return EXIT_OK
+
+
+def check_environment(python: str) -> int:
+    """``mycelia env check``: can this interpreter run nodes?"""
+    env = environments.probe(python)
+    if env.problem:
+        print(f"{python}: cannot be used: {env.problem}")
+        return EXIT_FAILED
+    print(f"{python}: Python {env.version}, kit {env.sdk or 'not installed'}")
+    if env.usable:
+        print("It can run nodes.")
+        return EXIT_OK
+    command = " ".join(
+        f'"{c}"' if " " in c else c for c in environments.sdk_install_command(python)
+    )
+    print("It cannot run nodes yet. To install the kit in it, run:")
+    print(f"  {command}")
+    return EXIT_FAILED
+
+
+def set_default(python: str | None) -> int:
+    """``mycelia env default``."""
+    if python is not None:
+        env = environments.probe(python)
+        if not env.usable:
+            print(
+                f"{python} has no compatible kit; see 'mycelia env check {python}'.",
+                file=sys.stderr,
+            )
+            return EXIT_FAILED
+    path = environments.set_default_environment(python)
+    print(f"Default environment {'set to ' + python if python else 'cleared'} ({path})")
+    return EXIT_OK

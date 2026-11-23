@@ -119,14 +119,25 @@ class Project:
 
     @classmethod
     def create(
-        cls, folder: Path, name: str | None = None, when: datetime | None = None
+        cls,
+        folder: Path,
+        name: str | None = None,
+        when: datetime | None = None,
+        adopt: bool = False,
     ) -> Project:
-        """Create a new project in an empty (or absent) folder."""
-        if folder.exists() and any(folder.iterdir()):
+        """Create a new project in an empty (or absent) folder.
+
+        With ``adopt``, a folder that already holds other files (data, for
+        example) may become a project: its files are left untouched, and the
+        project's own files and folders are added next to them.
+        """
+        if folder.exists() and any(folder.iterdir()) and not adopt:
             raise ProjectError(f"{folder} is not empty")
+        if (folder / "project.json").exists():
+            raise ProjectError(f"{folder} is already a project")
         folder.mkdir(parents=True, exist_ok=True)
         for sub in FOLDERS:
-            (folder / sub).mkdir()
+            (folder / sub).mkdir(exist_ok=True)
         manifest: dict[str, Any] = {
             "format": PROJECT_FORMAT,
             "revision": str(revisions.PROJECT),
@@ -147,7 +158,8 @@ class Project:
             },
         )
         Campaigns().save(folder / "campaigns.json")
-        (folder / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
+        if not (folder / ".gitignore").exists():  # an adopted folder may have one
+            (folder / ".gitignore").write_text(GITIGNORE, encoding="utf-8")
         return cls(folder, manifest)
 
     @classmethod
@@ -164,11 +176,14 @@ class Project:
         return cls(folder, manifest)
 
     @classmethod
-    def open_or_create(cls, folder: Path) -> Project:
-        """Open the project, creating it if the folder is absent or empty."""
+    def open_or_create(cls, folder: Path, adopt: bool = False) -> Project:
+        """Open the project, creating it if the folder is absent or empty.
+
+        With ``adopt``, a non-empty folder without a project becomes one.
+        """
         if (folder / "project.json").is_file():
             return cls.open(folder)
-        return cls.create(folder)
+        return cls.create(folder, adopt=adopt)
 
     # ----------------------------------------------------------- places --
 

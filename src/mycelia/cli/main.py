@@ -1,9 +1,8 @@
 """The ``mycelia`` command.
 
-``--version``, ``info`` and ``import`` do real work. The other commands
-exist so that the shape of the command line is fixed from the start; each
-says plainly in which stage of the development plan it arrives, instead of
-failing in an obscure way.
+``info`` shows versions and formats; ``import`` reads and checks a USNEA
+session; ``run`` runs a patch with the engine; ``node check`` checks a node;
+``env`` lists and checks the Python environments that can run nodes.
 """
 
 from __future__ import annotations
@@ -17,6 +16,7 @@ from pathlib import Path
 
 import mycelia_sdk
 from mycelia import __version__
+from mycelia.cli import commands
 from mycelia.cli.report import import_report, session_report
 from mycelia.core import revisions
 from mycelia.core.checks import Status, run_checks
@@ -26,16 +26,10 @@ from mycelia.core.usnea import SessionReadError, read_session
 EXIT_OK = 0
 EXIT_CHECKS_FAILED = 1
 """The session was read, but at least one check failed."""
-EXIT_NOT_YET = 2
-"""Exit status of a command that is planned but not yet implemented."""
 EXIT_REFUSED = 3
-"""The session or the project could not be read at all."""
-
-_PLANNED: dict[str, tuple[int, str]] = {
-    "run": (2, "Run a patch without the interface."),
-    "node": (2, "Check a node: declaration, example and power test."),
-}
-"""Planned commands: name -> (development stage, one-line description)."""
+"""The session, the project or the patch could not be read at all."""
+EXIT_CANCELLED = 130
+"""The run was stopped with Ctrl-C."""
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -66,9 +60,57 @@ def _build_parser() -> argparse.ArgumentParser:
     importer.add_argument(
         "--all-notices", action="store_true", help="also list informational notices"
     )
-    for name, (stage, text) in _PLANNED.items():
-        planned = commands.add_parser(name, help=f"{text} (stage {stage})")
-        planned.add_argument("arguments", nargs=argparse.REMAINDER)
+    runner = commands.add_parser(
+        "run",
+        help="Run a patch with the engine, without the interface.",
+        description=(
+            "Run a patch in a project. Results already computed with the same "
+            "inputs are taken from the project's cache; reports are copied into "
+            "results/. PATCH is a patch file or the name of a bundled patch "
+            "(for example analisi_completa)."
+        ),
+    )
+    runner.add_argument("patch", help="patch file, or name of a bundled patch")
+    runner.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
+    runner.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="NODE.PARAM=VALUE",
+        help="change a parameter for this run (repeatable)",
+    )
+    runner.add_argument(
+        "--workers",
+        type=int,
+        default=None,
+        help="nodes at the same time (default: fast cores minus one)",
+    )
+    runner.add_argument(
+        "--force", action="store_true", help="recompute everything, ignoring the cache"
+    )
+    runner.add_argument("--quiet", action="store_true", help="only the final summary")
+    node = commands.add_parser("node", help="Work with node files.")
+    node_commands = node.add_subparsers(
+        dest="node_command", metavar="action", required=True
+    )
+    check = node_commands.add_parser(
+        "check", help="Check a node: declaration, documentation, example, power test."
+    )
+    check.add_argument("file", type=Path)
+    check.add_argument("--python", help="check in this environment's interpreter")
+    env = commands.add_parser("env", help="Python environments that can run nodes.")
+    env_commands = env.add_subparsers(
+        dest="env_command", metavar="action", required=True
+    )
+    listing = env_commands.add_parser("list", help="List the environments found.")
+    listing.add_argument("--project", type=Path, default=None)
+    probe = env_commands.add_parser("check", help="Can this interpreter run nodes?")
+    probe.add_argument("python")
+    default = env_commands.add_parser("default", help="Set the general default.")
+    default.add_argument("python", nargs="?", default=None)
+    default.add_argument("--clear", action="store_true")
     return parser
 
 
@@ -98,8 +140,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             the command line.
 
     Returns:
-        The exit status: 0 on success, 1 if a check failed, 2 for a command
-        not yet available, 3 if the session or project cannot be read.
+        The exit status: 0 on success; 1 if a check failed, a node failed or
+        an environment cannot be used; 3 if the session, project or patch
+        cannot be read; 130 if a run was stopped.
     """
     parser = _build_parser()
     arguments = parser.parse_args(argv)
@@ -112,14 +155,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_OK
     if arguments.command == "import":
         return _import(arguments.session, arguments.project, arguments.all_notices)
+    if arguments.command == "run":
+        return commands.run_patch(
+            arguments.patch,
+            arguments.project,
+            arguments.set,
+            arguments.workers,
+            arguments.force,
+            arguments.quiet,
+        )
+    if arguments.command == "node":
+        return commands.check_node_file(arguments.file, arguments.python)
+    if arguments.env_command == "list":
+        return commands.list_environments(arguments.project)
+    if arguments.env_command == "check":
+        return commands.check_environment(arguments.python)
+    if arguments.clear or arguments.python is None:
+        return commands.set_default(None) if arguments.clear else _need_python()
+    return commands.set_default(arguments.python)
 
-    stage, _ = _PLANNED[arguments.command]
-    print(
-        f"'mycelia {arguments.command}' arrives in stage {stage} of the "
-        "development plan; it is not available in this build.",
-        file=sys.stderr,
-    )
-    return EXIT_NOT_YET
+
+def _need_python() -> int:
+    print("mycelia env default: give an interpreter, or --clear", file=sys.stderr)
+    return EXIT_REFUSED
 
 
 def _import(session: Path, project: Path | None, all_notices: bool) -> int:

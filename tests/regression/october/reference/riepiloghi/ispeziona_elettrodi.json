@@ -1,0 +1,13 @@
+{
+  "script": "ispeziona",
+  "radice": "raw_data_elettrodi",
+  "file": 11,
+  "file_leggibili": 11,
+  "righe": 191764,
+  "unita_riconosciuta": "volt",
+  "valore_tipico": 0.003189866,
+  "canali": [
+    "channel_0"
+  ],
+  "generato": "2026-10-29T12:33:47.969306"
+}

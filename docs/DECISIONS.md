@@ -6,6 +6,16 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-23 | Stage 2 proves the engine with provisional nodes that run the October scripts unchanged (path A); stage 4 replaces them with library nodes held to the same numbers. | `mycelia.library.october`, scripts verbatim in `_scripts/`; `tests/test_october.py`. |
+| 2026-11-23 | "Identical numbers" means the key-number table equal character by character and every JSON value equal except its time stamp, floats to a relative 1e-12. | The same script under another SciPy release changed one p-value in its sixteenth digit. |
+| 2026-11-23 | The October recordings travel as a 4 MB archive in a separate commit; without it the regression test is skipped. | `tests/regression/october/recordings.tar.xz`. |
+| 2026-11-23 | The old-format folder is only *named* by a provisional node (`recording_folder`); the October scripts read it themselves. No reader of the old format enters the program. | Consistent with decision 5 of the design document. |
+| 2026-11-23 | Declarations are read with `ast`, never by importing; `NODE` must be a literal. | The engine lists and fingerprints nodes whose packages it does not have. |
+| 2026-11-23 | A node in a folder with `__init__.py` is fingerprinted with its whole package, and may import its helpers relatively. | `plan.code_fingerprint`, `mycelia_sdk.loader`. |
+| 2026-11-23 | `source` parameters: the content of the file or folder enters the fingerprint. | Changed data make every result downstream stale. |
+| 2026-11-23 | Optional NODE key `example`: a function returning inputs and parameters, run by `mycelia node check`. | Added to the kit; the design document's table of keys gains it. |
+| 2026-11-23 | Workers talk to the engine over TCP on the loopback interface with a per-run token, not a Unix socket. | Works on macOS, Linux (and Windows later) with no path-length limits. |
+| 2026-11-23 | A patch node saved with one version runs with the newest available of the same major, and the run says so. | `Registry.resolve`. |
 | 2026-11-23 | Stage 1 tests use only the session written by USNEA 1.5 (format 1.2) as a real fixture; every other case of the format is a synthetic session built by `tests/support/usnea.py`. | `tests/test_format_coverage.py` lists the cases of the format and fails if one has no test. |
 | 2026-11-23 | For revisions 1.0 and 1.1, counts, boots, configurations and gaps may include the monitoring before the recording (format, section 2); the allowance is applied to both, because USNEA fixed it only in 1.5. A tolerated departure is still a notice, at information level. | `mycelia.core.usnea.policy.Policy`. `righe` is never tolerated: the files decide it. |
 | 2026-11-23 | The reader never stops at a finding it can report: only another format, an unknown major revision or an unparseable manifest refuse a session. | `SessionReadError` for those three; everything else is a notice. |

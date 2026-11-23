@@ -1,0 +1,13 @@
+{
+  "script": "integrita_registrazione",
+  "radice": "raw_data",
+  "file": 12,
+  "campioni": 183799,
+  "ore": 10.23,
+  "buchi": 0,
+  "eventi": 40,
+  "soglia_uV": 1.84,
+  "durata_mediana_s": 1.0021199999755481,
+  "p_vicinanza_ai_buchi": null,
+  "generato": "2026-10-29T12:33:48.506666"
+}

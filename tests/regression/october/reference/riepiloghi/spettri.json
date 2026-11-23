@@ -1,0 +1,12 @@
+{
+  "script": "figura_spettri",
+  "pendenza_spettrale_carpoforo": -0.514,
+  "pendenza_allan_carpoforo": 0.211,
+  "pendenza_spettrale_attesa": -0.711,
+  "ore_analizzate": 10,
+  "pendenza_media_fra_ore": 0.202,
+  "dispersione_fra_ore": 0.291,
+  "dispersione_attesa_dalla_stima": 0.246,
+  "stazionaria": true,
+  "generato": "2026-10-29T12:34:12.271469"
+}
