@@ -229,5 +229,6 @@ def test_a_changed_session_gets_a_new_proposal_and_keeps_the_old_sheet(
     assert report.changed_files == ("buchi.csv",)
     assert report.recordings[0].sheet_state is SheetState.REPROPOSED
     assert report.recordings[0].fingerprint != first.fingerprint
-    kept = [p.name for p in project.review_path(copy.name, 1).parent.iterdir()]
+    folder = project.review_path(copy.name, 1).parent
+    kept = [p.name for p in folder.iterdir() if p.name.startswith("node_")]
     assert len(kept) == 2  # the confirmed sheet is set aside, never lost

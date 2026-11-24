@@ -6,6 +6,13 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-24 | MYCELIA's own palette: warm paper and ink in light, humus in dark, the violet of *Laccaria amethystina* as the only accent; status colours always come with a shape and a word. | `gui/theme.py`, `gui/icons.py`; the October chart colours stay for data series. |
+| 2026-11-24 | Inter is bundled with the program: four static weights, 1.7 MB (not the 300 kB first estimated). | `gui/resources/fonts/`, licence alongside. |
+| 2026-11-24 | The interface runs no analysis until the Patch section (stage 4); until then `mycelia run` does. | Results only reads `results/`. |
+| 2026-11-24 | The outcome of an import is kept as `reviews/<session>/import.json` (`mycelia-import` 1.0). | Checks and notices show without re-reading the session; added to `revisions.KNOWN`. |
+| 2026-11-24 | A linked session is reopened from the Parquet cache plus its small files; a session whose files changed is not shown until it is imported again. | `reopen_session`, `Project.open_session`, `Project.verify_session`. |
+| 2026-11-24 | General settings live in one JSON file outside projects, shared by the interface and the command line; `MYCELIA_SETTINGS` overrides its place. | `mycelia.core.settings`; tests never touch the user's file. |
+| 2026-11-24 | The interface is written in British English, with every text translatable. | `QCoreApplication.translate` throughout; `gui/translations/`. |
 | 2026-11-23 | Stage 2 proves the engine with provisional nodes that run the October scripts unchanged (path A); stage 4 replaces them with library nodes held to the same numbers. | `mycelia.library.october`, scripts verbatim in `_scripts/`; `tests/test_october.py`. |
 | 2026-11-23 | "Identical numbers" means the key-number table equal character by character and every JSON value equal except its time stamp, floats to a relative 1e-12. | The same script under another SciPy release changed one p-value in its sixteenth digit. |
 | 2026-11-23 | The October recordings travel as a 4 MB archive in a separate commit; without it the regression test is skipped. | `tests/regression/october/recordings.tar.xz`. |

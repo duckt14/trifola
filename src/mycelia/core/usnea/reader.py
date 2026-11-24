@@ -413,13 +413,17 @@ def _read_recording(
     contract.check_counts(table, kept, node, policy, notices)
     contract.check_boots(table, node, policy, notices)
     contract.check_configurations(table, node, policy, notices)
-    samples = contract.finish(table)
+    return _recording(manifest, node, contract.finish(table), kept)
 
+
+def _recording(
+    manifest: Manifest, node: Node, samples: pd.DataFrame, kept: list[Gap]
+) -> Recording:
     organism = next(
         (o for o in manifest.organisms if o.reference == node.organism), None
     )
     return Recording(
-        node=number,
+        node=node.number,
         organism=organism.name if organism else None,
         organism_reference=node.organism,
         mac=node.mac,
@@ -429,6 +433,54 @@ def _read_recording(
         segments=build_segments(samples, kept),
         gaps=tuple(kept),
         files=tuple(node.files),
+    )
+
+
+def reopen_session(path: str | Path, samples: dict[int, pd.DataFrame]) -> Session:
+    """A session already read once, with its samples from the project's cache.
+
+    Reading the samples files is by far the longest part of reading a session;
+    once a recording's table is in the cache it need not be parsed again. The
+    small files (manifest, ``buchi.csv``, ``ambiente.csv``, ``diario.jsonl``)
+    are read as usual, and segments and gaps are rebuilt exactly as
+    :func:`read_session` builds them.
+
+    The caller is responsible for knowing that the cached tables still match
+    the files (the project compares fingerprints). The notices of this second
+    reading are not the import's: they cover only the small files.
+
+    Args:
+        path: The session folder.
+        samples: Each organism node's sample table, as the cache returned it.
+
+    Raises:
+        SessionReadError: As :func:`read_session`.
+    """
+    folder = Path(path)
+    notices = Notices()
+    manifest, revision = _load_manifest(folder, notices)
+    policy = Policy.for_revision(revision)
+    gaps = _read_gaps(folder, manifest, policy, notices)
+    recordings: dict[int, Recording] = {}
+    for node in manifest.organism_nodes:
+        table = samples.get(node.number)
+        if table is None:
+            continue
+        kept = contract.check_gaps(
+            table, gaps.get(node.number, []), policy, node.number, Notices()
+        )
+        recordings[node.number] = _recording(manifest, node, table, kept)
+    environment = _read_environment(folder, manifest, policy, notices)
+    diary_path = folder / DIARY
+    diary = tuple(read_diary(diary_path, notices)) if diary_path.is_file() else ()
+    return Session(
+        path=folder,
+        manifest=manifest,
+        revision=revision,
+        recordings=recordings,
+        environment=environment,
+        diary=diary,
+        notices=notices,
     )
 
 

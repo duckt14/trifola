@@ -6,6 +6,40 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 3, the first interface
+
+- Main window with six sections in a sidebar: Project, Data and Results work;
+  Patch and Library say they arrive in stage 4; Settings holds the theme and
+  the default Python environment, nothing else. Every action has a keyboard
+  shortcut, listed with F1.
+- MYCELIA's own palette, light (“paper and ink”) and dark (“humus”), one
+  violet accent, three data colours; colour never carries a meaning alone:
+  every state has a shape and a word. Inter 4.1 is bundled (four static
+  weights, 1.7 MB, SIL Open Font Licence) so the window looks the same on
+  macOS and Linux.
+- Project: create or open, recent projects, editable description; linked
+  sessions with the state of their sheets and of their files, checked in the
+  background; a moved session is located again by its fingerprints, a
+  changed one is offered for import again; campaigns; the latest runs.
+- Data: import in the background; the whole recording drawn with pyqtgraph
+  (peak decimation, gaps, undeclared gaps, reboots, saturation) with the
+  environment and the diary on the same time axis; initial hours and
+  excluded windows dragged on the plot; the eleven checks with their
+  evidence, the notices, the diary and the segments; the review sheet with
+  origin per field, uncertain fields marked, Accept, correction with reason,
+  Confirm, Revert and history; campaign links confirmed one by one.
+- Results: the Markdown reports in `results/` with their figures, a filter,
+  and two reports side by side.
+- Import record (`mycelia-import` 1.0, `reviews/<session>/import.json`): the
+  notices, check results and recording labels of the last import, so the
+  interface shows them without reading the session again.
+- `reopen_session`: a linked session rebuilt from its cached sample tables
+  and its small files. `mycelia.core.settings`: the user's settings file,
+  shared by the interface and `mycelia env default`.
+- Every text goes through Qt's translation system; a `.qm` file for the
+  system's language is loaded at start when present.
+
+
 ### Added — stage 2, the engine without the interface
 
 - Node kit (`mycelia-sdk`): `NODE` declarations read from source without

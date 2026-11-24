@@ -26,6 +26,7 @@ import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+from mycelia.core import settings
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
 
 PROBE = (
@@ -182,43 +183,15 @@ def discover(project: Path | None = None) -> list[Environment]:
     ]
 
 
-def settings_path() -> Path:
-    """Where the user's general settings live."""
-    if platform.system() == "Darwin":
-        return (
-            Path.home()
-            / "Library"
-            / "Application Support"
-            / "MYCELIA"
-            / "settings.json"
-        )
-    base = os.environ.get("XDG_CONFIG_HOME") or str(Path.home() / ".config")
-    return Path(base) / "mycelia" / "settings.json"
-
-
 def default_environment() -> str | None:
     """The general default interpreter from the user's settings, if any."""
-    try:
-        settings = json.loads(settings_path().read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return None
-    value = settings.get("environment") if isinstance(settings, dict) else None
+    value = settings.get("environment")
     return str(value) if value else None
 
 
 def set_default_environment(python: str | None) -> Path:
     """Store (or clear, with ``None``) the general default interpreter."""
-    path = settings_path()
-    try:
-        settings = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(settings, dict):
-            settings = {}
-    except (OSError, json.JSONDecodeError):
-        settings = {}
-    settings["environment"] = python
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(settings, indent=2) + "\n", encoding="utf-8")
-    return path
+    return settings.put("environment", python)
 
 
 def choose(node: str | None, project: str | None, default: str | None) -> str:

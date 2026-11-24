@@ -136,6 +136,9 @@ CAMPAIGN = Revision(1, 0)
 SESSIONS = Revision(1, 0)
 """MYCELIA's ``sessions.json``: the sessions a project links to."""
 
+IMPORT = Revision(1, 0)
+"""MYCELIA's import record: notices and checks of one session's import."""
+
 KNOWN: dict[str, Revision] = {
     "usnea-sessione": USNEA_SESSION,
     "mycelia-project": PROJECT,
@@ -144,5 +147,6 @@ KNOWN: dict[str, Revision] = {
     "mycelia-review": REVIEW,
     "mycelia-campaigns": CAMPAIGN,
     "mycelia-sessions": SESSIONS,
+    "mycelia-import": IMPORT,
 }
 """Every format by the name written in its ``format`` (or ``formato``) key."""

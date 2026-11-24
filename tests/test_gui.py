@@ -1,0 +1,365 @@
+# State changes behind mypy's back (clicks change the sheet, the project):
+# its narrowing would call the later assertions unreachable.
+# mypy: disable-error-code="unreachable"
+"""The interface of stage 3: import, check and look at a session without a terminal.
+
+Runs headless (Qt's offscreen platform). Every test drives the real window;
+file dialogs are bypassed by calling the methods they would call.
+"""
+
+from __future__ import annotations
+
+import shutil
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("PySide6")
+pytest.importorskip("pytestqt")
+pytest.importorskip("pyqtgraph")
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem
+from pytestqt.qtbot import QtBot
+
+from mycelia.core import settings
+from mycelia.core.project import Project
+from mycelia.gui import icons
+from mycelia.gui.app import create_application, install_translation
+from mycelia.gui.plots import saturation_zones, signal_arrays
+from mycelia.gui.sections.data import RECORDING, ROLE, RecordingView
+from mycelia.gui.theme import DARK, LIGHT, Mode, ThemeManager, resolve, stylesheet
+from mycelia.gui.widgets import duration, number
+from mycelia.gui.window import SECTIONS, MainWindow
+
+FIXTURE = (
+    Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
+)
+NAME = FIXTURE.name
+WAIT_MS = 60000
+
+
+@pytest.fixture
+def window(qtbot: QtBot) -> Iterator[MainWindow]:
+    application = create_application()
+    themes = ThemeManager(application, Mode.LIGHT)
+    themes.apply()
+    main = MainWindow(themes)
+    qtbot.addWidget(main)
+    main.show()
+    yield main
+    main.tasks.wait()
+
+
+@pytest.fixture
+def session(tmp_path: Path) -> Path:
+    copy = tmp_path / "sessions" / NAME
+    shutil.copytree(FIXTURE, copy)
+    return copy
+
+
+def first(tree: QTreeWidget) -> QTreeWidgetItem:
+    item = tree.topLevelItem(0)
+    assert item is not None
+    return item
+
+
+def idle(qtbot: QtBot, main: MainWindow) -> None:
+    qtbot.waitUntil(
+        lambda: main.tasks.busy == 0 and not main.data.importing, timeout=WAIT_MS
+    )
+    qtbot.wait(20)
+
+
+def import_fixture(
+    qtbot: QtBot, main: MainWindow, tmp_path: Path, session: Path
+) -> None:
+    main.project.create_folder(tmp_path / "project")
+    assert main.state.project is not None
+    main.show_section("data")
+    main.data.import_folder(session)
+    idle(qtbot, main)
+
+
+# ------------------------------------------------------------------ window --
+
+
+def test_the_window_has_six_sections_and_shortcuts(
+    window: MainWindow, qtbot: QtBot
+) -> None:
+    assert window.navigation.count() == len(SECTIONS) == 6
+    for key in SECTIONS:
+        window.show_section(key)
+        assert window.current_section() == key
+    keys = {k for k, _ in window.shortcuts}
+    assert len(keys) == len(window.shortcuts)  # no shortcut used twice
+    actions = {a for _, a in window.shortcuts}
+    assert {"Import session", "Confirm sheet", "Keyboard shortcuts"} <= actions
+    qtbot.keyClick(window, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier)  # type: ignore[no-untyped-call]
+    assert window.current_section() == "data"
+    assert window.project.pages.currentWidget() is window.project.welcome
+
+
+def test_creating_and_reopening_a_project(window: MainWindow, tmp_path: Path) -> None:
+    folder = tmp_path / "project"
+    window.project.create_folder(folder)
+    assert window.state.project is not None
+    assert window.windowTitle() == "project — MYCELIA"
+    assert window.project.pages.currentWidget() is window.project.overview
+    window.state.close_project()
+    assert window.project.pages.currentWidget() is window.project.welcome
+    recent = window.project.welcome.recent
+    assert recent.count() == 1 and Path(recent.item(0).data(ROLE)) == folder.resolve()
+    window.project.open_folder(folder)
+    assert window.state.project is not None
+    window.state.close_project()
+    window.project.open_folder(tmp_path / "nothing")
+    assert window.state.project is None
+    assert window.project.problem.isVisible()
+    window.project.create_folder(folder)  # not empty: refused, said in words
+    assert window.state.project is None
+
+
+# ------------------------------------------------------------------- data --
+
+
+def test_importing_shows_the_recording_and_its_checks(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    data = window.data
+    assert data.current == (NAME, 1)
+    assert data.pages.currentWidget() is data.recording
+    assert "Imported" in data.banner.text.text()
+    view: RecordingView = data.recording
+    assert view.title.text() == "Node 1" and "Monstera" in view.subtitle.text()
+    assert view.checks.topLevelItemCount() == 11
+    assert view.segments.topLevelItemCount() >= 1
+    assert view.plots.signal_plot is not None
+    view.checks.setCurrentItem(first(view.checks))
+    assert view.evidence.toPlainText()
+    # the tree tells the sheet's state in words, not only by colour
+    items = [
+        it
+        for it in data.tree.findItems(
+            "", Qt.MatchFlag.MatchContains | Qt.MatchFlag.MatchRecursive
+        )
+        if it.data(0, ROLE) == (RECORDING, NAME, 1)
+    ]
+    assert items and items[0].text(1) == "To look at"
+    # the Project section sees the session, its files in place
+    window.show_section("project")
+    idle(qtbot, window)
+    sessions = window.project.overview.sessions
+    assert sessions.topLevelItemCount() == 1
+    assert first(sessions).text(1) == "in place"
+
+
+def test_reviewing_a_sheet_from_the_interface(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    review = window.data.review
+    assert review.isEnabled() and review.sheet is not None
+    assert review.sheet.pending
+    review.confirm.click()  # refused, inline: fields to look at first
+    assert review.banner.isVisible() and not review.sheet.reviewed
+    for card in (review.role_card, review.transient_card, review.windows_card):
+        if card.accept.isVisible():
+            card.accept.click()
+    assert review.sheet.pending == []
+    review.confirm.click()
+    assert review.sheet.reviewed
+    project = window.state.project
+    assert project is not None
+    saved = project.sheet(NAME, 1)
+    assert saved is not None and saved.reviewed and saved.version == 1
+    # a correction after confirmation opens version 2, with its reason
+    review.reason.setText("settling seen on the plot")
+    review.transient.setValue(0.05)
+    assert review.sheet.version == 2 and not review.sheet.reviewed
+    field = review.sheet.current.fields["transient_s"]
+    assert (
+        field.origin.value == "manual" and field.reason == "settling seen on the plot"
+    )
+    assert review.transient_card.origin.text() == "manual"
+    # Other needs a note before confirming
+    review.role.setCurrentIndex(review.role.findData("other"))
+    review._role_chosen(review.role.currentIndex())
+    review.confirm.click()
+    assert "note" in review.banner.text.text()
+    review.note.setPlainText("electrode in the pot, not the plant")
+    review._note_chosen()
+    window._confirm_sheet()  # the Ctrl+Return route
+    assert review.sheet.reviewed and review.sheet.version == 2
+    assert review.history.count() == 2
+    # revert to version 1: a new draft, history kept
+    assert review.revert.isEnabled()
+    review._revert(1)
+    assert review.sheet.version == 3 and review.sheet.current.reverted_from == 1
+    assert review.sheet.current.fields["role"].value == "living specimen"
+
+
+def test_editing_on_the_plot_corrects_the_sheet(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    plots = window.data.recording.plots
+    review = window.data.review
+    assert plots.transient_line is not None
+    plots.transient_line.setValue(plots.start_t + 120.0)
+    plots._transient_done()
+    assert review.sheet is not None
+    assert review.sheet.current.fields["transient_s"].value == pytest.approx(120.0)
+    assert review.transient.value() == pytest.approx(120.0 / 3600.0, abs=0.01)
+    review.add_window_requested.emit()
+    windows = review.sheet.current.fields["excluded"].value
+    assert len(windows) == 1 and windows[0][2] == "excluded by hand"
+    assert len(plots.windows) == 1 and review.windows.count() == 1
+    review.windows.setCurrentRow(0)
+    review._remove_window()
+    assert review.sheet.current.fields["excluded"].value == []
+    assert plots.windows == []
+
+
+def test_a_moved_session_can_be_located(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    moved = tmp_path / "moved" / NAME
+    moved.parent.mkdir()
+    session.rename(moved)
+    window.state.sessions.clear()
+    window.data.current = None
+    window.data.open_recording(NAME, 1)
+    idle(qtbot, window)
+    banner = window.data.banner
+    assert banner.isVisible() and "not where the project expects" in banner.text.text()
+    assert banner.action.isVisible()
+    project = window.state.project
+    assert project is not None
+    project.relink_session(NAME, moved)
+    window.data.open_recording(NAME, 1)
+    idle(qtbot, window)
+    assert window.data.pages.currentWidget() is window.data.recording
+
+
+def test_a_changed_session_offers_to_import_again(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    gaps = session / "buchi.csv"
+    gaps.write_text(gaps.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    window.state.sessions.clear()
+    window.data.open_recording(NAME, 1)
+    idle(qtbot, window)
+    assert "changed since it was imported" in window.data.banner.text.text()
+    window.data.banner.action.click()
+    idle(qtbot, window)
+    assert "Files changed since the last import" in window.data.banner.text.text()
+
+
+def test_confirming_a_campaign_link(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    view = window.data.campaign
+    window.data._show_campaign("Monstera")
+    assert window.data.pages.currentWidget() is view
+    view.members.setCurrentItem(first(view.members))
+    assert view.confirm.isEnabled()
+    view.confirm.click()
+    project = window.state.project
+    assert project is not None
+    campaign = project.campaigns().get("Monstera")
+    assert campaign is not None and campaign.confirmed
+    assert first(view.members).text(5) == "confirmed"
+
+
+# ---------------------------------------------------------------- results --
+
+
+def test_results_are_listed_rendered_and_compared(
+    window: MainWindow, tmp_path: Path
+) -> None:
+    project = Project.create(tmp_path / "project", "R")
+    for run, value in (("run_2026-11-20", "0.1"), ("run_2026-11-21", "0.2")):
+        report = project.folder / "results" / run / "summary" / "report.md"
+        report.parent.mkdir(parents=True)
+        report.write_text(
+            f"# Summary\n\nValue **{value}**\n\n![fig](figure.png)\n", encoding="utf-8"
+        )
+    window.project.open_folder(project.folder)
+    results = window.results
+    window.show_section("results")
+    assert results.pages.currentWidget() is results.views
+    assert results.list.count() == 2
+    assert "0.2" in results.left.toPlainText()  # newest first
+    results.compare.setChecked(True)
+    assert results.right.isVisible() and "0.1" in results.right.toPlainText()
+    results.filter.setText("11-20")
+    hidden = [results.list.item(i).isHidden() for i in range(2)]
+    assert hidden == [True, False]
+
+
+def test_no_results_invites_a_run(window: MainWindow, tmp_path: Path) -> None:
+    window.project.create_folder(tmp_path / "empty")
+    assert window.results.pages.currentWidget() is window.results.empty
+    assert "mycelia run" in window.results.empty.text.text()
+
+
+# --------------------------------------------------------- theme and kit --
+
+
+def test_the_theme_follows_the_choice_and_is_remembered(window: MainWindow) -> None:
+    window.show_section("settings")
+    buttons = {b.property("mode"): b for b in window.settings.modes.buttons()}
+    buttons["dark"].setChecked(True)
+    assert window.themes.theme is DARK
+    assert settings.get("theme") == "dark"
+    buttons["light"].setChecked(True)
+    assert window.themes.theme is LIGHT
+    window.tasks.wait()
+
+
+def test_both_themes_are_complete_and_distinct() -> None:
+    assert resolve(Mode.LIGHT) is LIGHT and resolve(Mode.DARK) is DARK
+    for theme in (LIGHT, DARK):
+        sheet = stylesheet(theme, "Inter")
+        assert theme.accent in sheet and theme.window in sheet
+        assert len(theme.series) >= 3
+    assert LIGHT.window != DARK.window and LIGHT.accent != DARK.accent
+
+
+def test_every_status_has_a_shape(qtbot: QtBot) -> None:
+    create_application()
+    for shape in set(icons.STATUS_SHAPE.values()) | {"dot"}:
+        image = icons.pixmap(shape, LIGHT).toImage()
+        assert not image.isNull() and image.width() > 0
+
+
+def test_translation_hook_finds_nothing_for_british_english(qtbot: QtBot) -> None:
+    from PySide6.QtCore import QLocale
+
+    application = create_application()
+    assert isinstance(application, QApplication)
+    assert install_translation(application, QLocale("en_GB")) is False
+
+
+def test_plot_helpers_break_the_line_at_interruptions() -> None:
+    from mycelia.core.usnea import read_session
+
+    session = read_session(FIXTURE)
+    x, y = signal_arrays(session, 1, 1000.0)
+    assert len(x) == len(y) >= len(session.recordings[1].samples)
+    assert saturation_zones(session, 1) == [] or all(
+        a <= b for a, b in saturation_zones(session, 1)
+    )
+
+
+def test_people_read_durations_and_numbers() -> None:
+    assert duration(45) == "45 s" and duration(723) == "12 min 03 s"
+    assert duration(12000) == "3 h 20 min" and duration(190000) == "2 d 4 h"
+    assert duration(None) == "—" and number(float("nan")) == "—"
+    assert number(123456.0) == "123\u2009456" and number(0.012345) == "0.0123"

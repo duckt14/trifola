@@ -107,6 +107,8 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]
 "sdk/tests/**" = ["D"]
+# The stylesheet is one long CSS-like string: its lines are not code.
+"src/mycelia/gui/theme.py" = ["E501"]
 
 # -------------------------------------------------------------------- mypy --
 [tool.mypy]

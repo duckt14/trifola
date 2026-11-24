@@ -23,13 +23,16 @@ from mycelia.core.cache import SampleCache
 from mycelia.core.campaign import Campaigns, Match
 from mycelia.core.checks import RecordingChecks, run_checks
 from mycelia.core.model import Session
-from mycelia.core.review import ReviewSheet
+from mycelia.core.review import ReviewError, ReviewSheet
 from mycelia.core.revisions import Revision
-from mycelia.core.usnea import READER_VERSION, read_session
+from mycelia.core.usnea import READER_VERSION, read_session, reopen_session
 from mycelia.core.usnea.reader import GAPS, MANIFEST
 
 PROJECT_FORMAT = "mycelia-project"
 SESSIONS_FORMAT = "mycelia-sessions"
+IMPORT_FORMAT = "mycelia-import"
+IMPORT_RECORD = "import.json"
+"""Name of the import record, next to the session's review sheets."""
 
 FOLDERS = (
     "reviews",
@@ -60,6 +63,24 @@ class SheetState(StrEnum):
     REPROPOSED = "reproposed"
     """The data changed since the sheet was made: the old sheet was kept
     aside and a new one proposed."""
+
+
+class SessionStatus(StrEnum):
+    """Whether a linked session is where the project expects it, unchanged."""
+
+    FOUND = "found"
+    MISSING = "missing"
+    CHANGED = "changed"
+
+
+@dataclass(frozen=True)
+class SessionCheck:
+    """The state of one linked session's files."""
+
+    name: str
+    status: SessionStatus
+    folder: Path
+    changed: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -253,6 +274,8 @@ class Project:
                 RecordingImport(number, stamp, all_checks[number], sheet, state, cached)
             )
 
+        self._write_import_record(session, all_checks, when)
+
         campaigns = self.campaigns()
         matches = tuple(campaigns.propose(session))
         for match in matches:
@@ -282,6 +305,58 @@ class Project:
             session, tuple(recordings), matches, changed, first_import=previous is None
         )
 
+    def _write_import_record(
+        self,
+        session: Session,
+        checks: dict[int, RecordingChecks],
+        when: datetime | None,
+    ) -> None:
+        folder = self.folder / "reviews" / session.name
+        folder.mkdir(parents=True, exist_ok=True)
+        _write_json(
+            folder / IMPORT_RECORD,
+            {
+                "format": IMPORT_FORMAT,
+                "revision": str(revisions.IMPORT),
+                "session": session.name,
+                "session_revision": str(session.revision),
+                "read_at": _stamp(when),
+                "notices": [
+                    {
+                        "code": n.code,
+                        "severity": n.severity.value,
+                        "message": n.message,
+                        "node": n.node,
+                        "file": n.file,
+                        "rule": n.rule,
+                    }
+                    for n in session.notices
+                ],
+                "labels": {
+                    str(node): {
+                        "organism": recording.organism,
+                        "point": recording.point,
+                        "mac": recording.mac,
+                    }
+                    for node, recording in sorted(session.recordings.items())
+                },
+                "recordings": {
+                    str(node): [
+                        {
+                            "check": r.check,
+                            "title": r.title,
+                            "status": r.status.value,
+                            "summary": r.summary,
+                            "evidence": _plain(r.evidence),
+                            "notices": list(r.notices),
+                        }
+                        for r in result.results
+                    ]
+                    for node, result in sorted(checks.items())
+                },
+            },
+        )
+
     def _sheet(
         self,
         session: str,
@@ -305,6 +380,161 @@ class Project:
         sheet = ReviewSheet.propose(session, stamp, checks, when)
         sheet.save(path)
         return sheet, SheetState.PROPOSED
+
+    # ------------------------------------------------- what the interface reads --
+
+    @property
+    def description(self) -> str:
+        """The project's description, free text."""
+        return str(self.manifest.get("description", ""))
+
+    def set_description(self, text: str) -> None:
+        """Change the description and save ``project.json``."""
+        self.manifest = {**self.manifest, "description": text}
+        _write_json(self.folder / "project.json", self.manifest)
+
+    def entry(self, name: str) -> dict[str, Any]:
+        """The ``sessions.json`` entry of a session.
+
+        Raises:
+            ProjectError: If the project has no such session.
+        """
+        found = next((e for e in self.sessions() if e["name"] == name), None)
+        if found is None:
+            raise ProjectError(f"the project has no session '{name}'")
+        return found
+
+    def import_record(self, session: str) -> dict[str, Any] | None:
+        """The notices and checks of a session's last import, if recorded."""
+        path = self.folder / "reviews" / session / IMPORT_RECORD
+        if not path.is_file():
+            return None
+        return _read_json(path, IMPORT_FORMAT, revisions.IMPORT)
+
+    def verify_session(self, name: str) -> SessionCheck:
+        """Whether a linked session is still where it was, with the same files."""
+        entry = self.entry(name)
+        folder = self.session_path(entry)
+        if not (folder / MANIFEST).is_file():
+            return SessionCheck(name, SessionStatus.MISSING, folder)
+        changed = _differing(folder, entry.get("files", {}))
+        status = SessionStatus.CHANGED if changed else SessionStatus.FOUND
+        return SessionCheck(name, status, folder, changed)
+
+    def relink_session(self, name: str, folder: Path) -> None:
+        """Point a session that was moved to its new folder.
+
+        The files are recognised by their fingerprints, not by their names:
+        the session is relinked only if every file is the same.
+
+        Raises:
+            ProjectError: If the folder does not hold the same files.
+        """
+        entry = self.entry(name)
+        if not (folder / MANIFEST).is_file():
+            raise ProjectError(f"{folder} is not a USNEA session")
+        changed = _differing(folder, entry.get("files", {}))
+        if changed:
+            raise ProjectError(
+                f"{folder} does not hold the same files: {', '.join(changed)} differ"
+            )
+        entries = self.sessions()
+        for item in entries:
+            if item["name"] == name:
+                item["path"] = _relative(folder.resolve(), self.folder.resolve())
+        _write_json(
+            self.folder / "sessions.json",
+            {
+                "format": SESSIONS_FORMAT,
+                "revision": str(revisions.SESSIONS),
+                "sessions": entries,
+            },
+        )
+
+    def open_session(self, name: str) -> Session:
+        """A linked session, with its samples from the cache when possible.
+
+        The caller should have checked :meth:`verify_session`: the cached
+        tables are those of the files as they were at import. If any table is
+        missing from the cache, the session is read in full again.
+        """
+        entry = self.entry(name)
+        folder = self.session_path(entry)
+        tables = {}
+        for node, stamp in entry.get("recordings", {}).items():
+            table = self.cache.load(stamp)
+            if table is None:
+                return read_session(folder)
+            tables[int(node)] = table
+        return reopen_session(folder, tables)
+
+    def sheet(self, session: str, node: int) -> ReviewSheet | None:
+        """The review sheet of a recording, if any."""
+        path = self.review_path(session, node)
+        if not path.is_file():
+            return None
+        try:
+            return ReviewSheet.load(path)
+        except ReviewError:
+            return None
+
+    def save_sheet(self, sheet: ReviewSheet) -> None:
+        """Write a review sheet where it belongs."""
+        sheet.save(self.review_path(sheet.session, sheet.node))
+
+    def save_campaigns(self, campaigns: Campaigns) -> None:
+        """Write ``campaigns.json``."""
+        campaigns.save(self.folder / "campaigns.json")
+
+    def runs(self, limit: int = 50) -> list[dict[str, Any]]:
+        """The records of the latest runs, newest first."""
+        records: list[dict[str, Any]] = []
+        for path in sorted((self.folder / "logs").glob("run_*.json"), reverse=True):
+            try:
+                record = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                continue
+            if isinstance(record, dict):
+                records.append({**record, "path": str(path)})
+            if len(records) >= limit:
+                break
+        return records
+
+    def results(self) -> list[Path]:
+        """Every document a run has fixed in ``results/``, newest run first."""
+        found = [
+            p
+            for p in (self.folder / "results").rglob("*.md")
+            if p.is_file() and not any(part.startswith(".") for part in p.parts)
+        ]
+        return sorted(found, key=lambda p: (p.parent.parent.name, str(p)), reverse=True)
+
+
+def _stamp(when: datetime | None) -> str:
+    return (when or datetime.now(UTC)).astimezone(UTC).isoformat(timespec="seconds")
+
+
+def _plain(value: Any) -> Any:
+    """Evidence as plain JSON: numpy numbers and tuples made ordinary."""
+    if isinstance(value, dict):
+        return {str(k): _plain(v) for k, v in value.items()}
+    if isinstance(value, list | tuple):
+        return [_plain(v) for v in value]
+    if hasattr(value, "item") and callable(value.item):
+        return value.item()
+    if isinstance(value, float) and value != value:
+        return None
+    return value
+
+
+def _differing(folder: Path, files: dict[str, str]) -> tuple[str, ...]:
+    """The files whose content is not what the fingerprints say."""
+    changed = []
+    for name, stamp in sorted(files.items()):
+        path = folder / name
+        if not path.is_file() or fingerprint.of_file(path) != stamp:
+            changed.append(name)
+    return tuple(changed)
 
 
 def _relative(target: Path, base: Path) -> str:

@@ -4,6 +4,11 @@ The format's Italian names are read here, at the boundary, and nowhere else:
 everything this package returns uses MYCELIA's English names.
 """
 
-from mycelia.core.usnea.reader import READER_VERSION, SessionReadError, read_session
+from mycelia.core.usnea.reader import (
+    READER_VERSION,
+    SessionReadError,
+    read_session,
+    reopen_session,
+)
 
-__all__ = ["READER_VERSION", "SessionReadError", "read_session"]
+__all__ = ["READER_VERSION", "SessionReadError", "read_session", "reopen_session"]

@@ -21,7 +21,7 @@ Then, from the repository root:
 uv sync --all-extras        # creates .venv with Python 3.12+, installs both packages
 scripts/check.sh            # every check the CI runs
 uv run mycelia info         # versions, formats, environment
-uv run mycelia-gui          # the (still empty) window
+uv run mycelia-gui          # the interface
 ```
 
 `uv sync` installs the application and `mycelia-sdk` in editable mode: a change
@@ -116,6 +116,34 @@ Each case of the format document is listed in `tests/test_format_coverage.py`.
 A new case needs an entry there and a test marked `@covers("<case>")`, usually
 built with `tests/support/usnea.py`: a session consistent by default, broken
 on purpose in one place.
+
+## Using the interface
+
+`uv run mycelia-gui` opens the window. A first look, with the session the
+tests use:
+
+1. *Project → New project…*, choose an empty folder.
+2. *Import session…* (Ctrl+I), choose a USNEA session folder, for example
+   `tests/fixtures/sessions/sessione_2026-11-23_11-45-56` (copy it elsewhere
+   first if you want to try moving it later).
+3. In *Data*, the recording opens by itself: the signal, the environment and
+   the diary on one time axis; the checks, notices, diary and segments under
+   it; the review sheet on the right.
+4. Look at each field marked *To look at* (or correct it), then *Confirm
+   sheet* (Ctrl+Return). Drag the orange line to change the initial hours;
+   *Add window* (Ctrl+E) adds an excluded window to drag.
+5. *Results* lists the reports of `mycelia run` (see above).
+
+F1 lists every shortcut. The theme and the default Python environment are in
+*Settings*; they are saved in `~/Library/Application Support/MYCELIA/settings.json`
+on macOS and `~/.config/mycelia/settings.json` on Linux (the variable
+`MYCELIA_SETTINGS` names another file; the tests use it to never touch yours).
+
+## Translating the interface
+
+The interface is written in British English and every text goes through Qt's
+translation system; `src/mycelia/gui/translations/README.md` says how to add a
+language.
 
 ## The interface on Linux without a display
 

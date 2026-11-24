@@ -1,0 +1,334 @@
+"""How MYCELIA looks: two themes, one accent, one typeface.
+
+The palette is MYCELIA's own. The light theme is paper and ink, the dark
+theme is humus with pale hyphae for text. A single accent, the violet of the
+amethyst deceiver (*Laccaria amethystina*, a fungus that lives in mycorrhiza
+with trees), marks what can be acted on and what is selected; nothing else
+in the chrome is coloured. Status colours (good, look at this, problem) are
+used only for status, and always next to an icon or a word, never alone.
+
+Data have their own colours, kept apart from the chrome: the three series
+colours validated for colour blindness in the October figures (blue, orange,
+aqua), and quiet tints for what lies over a recording (gaps, initial hours,
+excluded windows, saturation). The typeface is Inter, bundled, as in the
+figures: program, figures and reports read as one thing.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+
+from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
+from PySide6.QtWidgets import QApplication
+
+RESOURCES = Path(__file__).resolve().parent / "resources"
+LOGO = RESOURCES / "mycelia-logo.svg"
+FONT_FAMILY = "Inter"
+FONT_FILES = (
+    "Inter-Regular.ttf",
+    "Inter-Italic.ttf",
+    "Inter-Medium.ttf",
+    "Inter-SemiBold.ttf",
+)
+
+
+class Mode(StrEnum):
+    """Which theme to use."""
+
+    SYSTEM = "system"
+    LIGHT = "light"
+    DARK = "dark"
+
+
+@dataclass(frozen=True)
+class Theme:
+    """Every colour of one theme, by purpose."""
+
+    name: str
+    dark: bool
+    # chrome
+    window: str
+    sidebar: str
+    surface: str
+    raised: str
+    line: str
+    line_strong: str
+    text: str
+    text_muted: str
+    text_faint: str
+    accent: str
+    accent_hover: str
+    accent_tint: str
+    on_accent: str
+    # status
+    good: str
+    caution: str
+    problem: str
+    good_tint: str
+    caution_tint: str
+    problem_tint: str
+    # data
+    series: tuple[str, str, str]
+    plot_background: str
+    grid: str
+    gap_tint: str
+    transient_tint: str
+    excluded_tint: str
+    saturation_tint: str
+
+
+LIGHT = Theme(
+    name="light",
+    dark=False,
+    window="#F7F5F0",
+    sidebar="#EFECE5",
+    surface="#FFFFFF",
+    raised="#FBFAF7",
+    line="#E2DED5",
+    line_strong="#C9C3B7",
+    text="#1D1B18",
+    text_muted="#615C53",
+    text_faint="#938D82",
+    accent="#6B4FC2",
+    accent_hover="#5A40AD",
+    accent_tint="#ECE7F8",
+    on_accent="#FFFFFF",
+    good="#2F7A52",
+    caution="#9A6410",
+    problem="#B93A34",
+    good_tint="#E5F1EA",
+    caution_tint="#F7EDDC",
+    problem_tint="#F8E5E3",
+    series=("#2a78d6", "#eb6834", "#1baf7a"),
+    plot_background="#FFFFFF",
+    grid="#ECE9E2",
+    gap_tint="#E9E6DF",
+    transient_tint="#F5E6C8",
+    excluded_tint="#E4E1EC",
+    saturation_tint="#F6D9D6",
+)
+
+DARK = Theme(
+    name="dark",
+    dark=True,
+    window="#141311",
+    sidebar="#191815",
+    surface="#1F1D1A",
+    raised="#26241F",
+    line="#33302A",
+    line_strong="#4A463E",
+    text="#ECE8DF",
+    text_muted="#A8A296",
+    text_faint="#757064",
+    accent="#A996EE",
+    accent_hover="#BBABF3",
+    accent_tint="#2C2740",
+    on_accent="#141311",
+    good="#7FC59C",
+    caution="#E0B35E",
+    problem="#EC8A82",
+    good_tint="#1E2E25",
+    caution_tint="#332A19",
+    problem_tint="#3A2321",
+    series=("#5B9BEA", "#F08A5D", "#3CC895"),
+    plot_background="#1A1916",
+    grid="#2A2823",
+    gap_tint="#2B2924",
+    transient_tint="#3A3121",
+    excluded_tint="#2B2838",
+    saturation_tint="#41262A",
+)
+
+
+def load_fonts() -> str:
+    """Register the bundled Inter files; return the family to use."""
+    loaded = False
+    for name in FONT_FILES:
+        path = RESOURCES / "fonts" / name
+        if path.is_file() and QFontDatabase.addApplicationFont(str(path)) >= 0:
+            loaded = True
+    return FONT_FAMILY if loaded else QFont().defaultFamily()
+
+
+def system_prefers_dark() -> bool:
+    """Whether the operating system asks for a dark appearance."""
+    hints = QGuiApplication.styleHints()
+    return bool(hints.colorScheme() == Qt.ColorScheme.Dark)
+
+
+def resolve(mode: Mode) -> Theme:
+    """The theme for a mode, following the system when asked."""
+    if mode is Mode.SYSTEM:
+        return DARK if system_prefers_dark() else LIGHT
+    return DARK if mode is Mode.DARK else LIGHT
+
+
+def palette(theme: Theme) -> QPalette:
+    """A Qt palette, for the widgets the stylesheet does not reach."""
+    p = QPalette()
+    roles = {
+        QPalette.ColorRole.Window: theme.window,
+        QPalette.ColorRole.WindowText: theme.text,
+        QPalette.ColorRole.Base: theme.surface,
+        QPalette.ColorRole.AlternateBase: theme.raised,
+        QPalette.ColorRole.Text: theme.text,
+        QPalette.ColorRole.Button: theme.surface,
+        QPalette.ColorRole.ButtonText: theme.text,
+        QPalette.ColorRole.Highlight: theme.accent,
+        QPalette.ColorRole.HighlightedText: theme.on_accent,
+        QPalette.ColorRole.ToolTipBase: theme.raised,
+        QPalette.ColorRole.ToolTipText: theme.text,
+        QPalette.ColorRole.PlaceholderText: theme.text_faint,
+        QPalette.ColorRole.Link: theme.accent,
+        QPalette.ColorRole.Mid: theme.line,
+    }
+    for role, colour in roles.items():
+        p.setColor(role, QColor(colour))
+    for role in (
+        QPalette.ColorRole.Text,
+        QPalette.ColorRole.ButtonText,
+        QPalette.ColorRole.WindowText,
+    ):
+        p.setColor(QPalette.ColorGroup.Disabled, role, QColor(theme.text_faint))
+    return p
+
+
+def stylesheet(t: Theme, family: str) -> str:
+    """The stylesheet of the whole program for one theme.
+
+    Hierarchy comes from type (size and weight), not from borders and
+    shadows: panels are separated by one hairline, buttons are quiet, and the
+    one primary action of a view is the only filled control.
+    """
+    return f"""
+QWidget {{ font-family: "{family}"; font-size: 13px; color: {t.text}; }}
+QMainWindow, QWidget#content, QStackedWidget#sections {{ background: {t.window}; }}
+QWidget#sidebar {{ background: {t.sidebar}; border-right: 1px solid {t.line}; }}
+QLabel#wordmark {{ font-size: 17px; font-weight: 600; letter-spacing: 3px; }}
+QLabel#project_name {{ color: {t.text_muted}; font-size: 12px; }}
+QListWidget#navigation {{ background: transparent; border: none; outline: none; }}
+QListWidget#navigation::item {{ padding: 8px 14px; margin: 1px 8px; border-radius: 6px;
+    color: {t.text_muted}; }}
+QListWidget#navigation::item:hover {{ color: {t.text}; background: {t.raised}; }}
+QListWidget#navigation::item:selected {{ color: {t.accent}; background: {t.accent_tint};
+    font-weight: 600; }}
+
+QLabel#title {{ font-size: 22px; font-weight: 600; }}
+QLabel#heading {{ font-size: 15px; font-weight: 600; }}
+QLabel#subheading {{ font-size: 13px; font-weight: 600; }}
+QLabel#muted, QLabel#caption {{ color: {t.text_muted}; }}
+QLabel#caption {{ font-size: 12px; }}
+QLabel#faint {{ color: {t.text_faint}; font-size: 12px; }}
+QLabel#figure {{ font-size: 20px; font-weight: 600; }}
+
+QFrame#card {{ background: {t.surface}; border: 1px solid {t.line}; border-radius: 8px; }}
+QFrame#card[uncertain="true"] {{ border: 1px solid {t.caution}; }}
+QFrame#card[manual="true"] {{ border: 1px solid {t.line_strong}; }}
+QFrame#rule {{ background: {t.line}; max-height: 1px; min-height: 1px; border: none; }}
+QFrame#banner {{ background: {t.caution_tint}; border-radius: 6px; }}
+QFrame#banner[kind="problem"] {{ background: {t.problem_tint}; }}
+QFrame#banner[kind="good"] {{ background: {t.good_tint}; }}
+QFrame#banner[kind="info"] {{ background: {t.accent_tint}; }}
+
+QLabel#badge {{ border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600;
+    background: {t.raised}; color: {t.text_muted}; border: 1px solid {t.line}; }}
+QLabel#badge[kind="auto"] {{ color: {t.text_muted}; }}
+QLabel#badge[kind="manual"] {{ color: {t.accent}; background: {t.accent_tint};
+    border-color: {t.accent_tint}; }}
+QLabel#badge[kind="good"] {{ color: {t.good}; background: {t.good_tint}; border-color: {t.good_tint}; }}
+QLabel#badge[kind="caution"] {{ color: {t.caution}; background: {t.caution_tint};
+    border-color: {t.caution_tint}; }}
+QLabel#badge[kind="problem"] {{ color: {t.problem}; background: {t.problem_tint};
+    border-color: {t.problem_tint}; }}
+
+QPushButton {{ background: {t.surface}; border: 1px solid {t.line_strong}; border-radius: 6px;
+    padding: 5px 12px; }}
+QPushButton:hover {{ border-color: {t.text_faint}; background: {t.raised}; }}
+QPushButton:pressed {{ background: {t.line}; }}
+QPushButton:disabled {{ color: {t.text_faint}; border-color: {t.line}; }}
+QPushButton:focus {{ border: 1px solid {t.accent}; }}
+QPushButton#primary {{ background: {t.accent}; color: {t.on_accent}; border: 1px solid {t.accent};
+    font-weight: 600; }}
+QPushButton#primary:hover {{ background: {t.accent_hover}; border-color: {t.accent_hover}; }}
+QPushButton#link {{ border: none; background: transparent; color: {t.accent}; padding: 2px 0; }}
+QPushButton#link:hover {{ text-decoration: underline; }}
+
+QLineEdit, QComboBox, QSpinBox, QDoubleSpinBox, QPlainTextEdit, QTextEdit {{
+    background: {t.surface}; border: 1px solid {t.line_strong}; border-radius: 6px;
+    padding: 4px 6px; selection-background-color: {t.accent}; selection-color: {t.on_accent}; }}
+QLineEdit:focus, QComboBox:focus, QSpinBox:focus, QDoubleSpinBox:focus,
+QPlainTextEdit:focus, QTextEdit:focus {{ border: 1px solid {t.accent}; }}
+QComboBox QAbstractItemView {{ background: {t.surface}; border: 1px solid {t.line};
+    selection-background-color: {t.accent_tint}; selection-color: {t.text}; }}
+
+QTreeWidget, QTreeView, QListWidget, QTableWidget, QTableView, QTextBrowser {{
+    background: {t.surface}; border: 1px solid {t.line}; border-radius: 8px;
+    alternate-background-color: {t.raised}; outline: none; }}
+QTreeView::item, QListView::item, QTableView::item {{ padding: 4px 4px; }}
+QTreeView::item:selected, QListView::item:selected, QTableView::item:selected {{
+    background: {t.accent_tint}; color: {t.text}; }}
+QHeaderView::section {{ background: {t.surface}; color: {t.text_muted}; border: none;
+    border-bottom: 1px solid {t.line}; padding: 5px 6px; font-weight: 600; }}
+QTableView {{ gridline-color: {t.line}; }}
+
+QTabBar::tab {{ background: transparent; color: {t.text_muted}; padding: 6px 12px;
+    border-bottom: 2px solid transparent; }}
+QTabBar::tab:selected {{ color: {t.text}; border-bottom: 2px solid {t.accent}; }}
+QTabWidget::pane {{ border: none; }}
+
+QStatusBar {{ background: {t.sidebar}; border-top: 1px solid {t.line}; color: {t.text_muted}; }}
+QStatusBar QLabel {{ color: {t.text_muted}; padding: 0 8px; }}
+QProgressBar {{ border: none; border-radius: 3px; background: {t.line}; max-height: 6px;
+    text-align: center; color: transparent; }}
+QProgressBar::chunk {{ background: {t.accent}; border-radius: 3px; }}
+QScrollArea {{ border: none; background: transparent; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; }}
+QScrollBar::handle:vertical {{ background: {t.line_strong}; border-radius: 4px; min-height: 30px; }}
+QScrollBar:horizontal {{ background: transparent; height: 10px; }}
+QScrollBar::handle:horizontal {{ background: {t.line_strong}; border-radius: 4px; min-width: 30px; }}
+QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
+QSplitter::handle {{ background: {t.line}; }}
+QSplitter::handle:horizontal {{ width: 1px; }}
+QSplitter::handle:vertical {{ height: 1px; }}
+QToolTip {{ background: {t.raised}; color: {t.text}; border: 1px solid {t.line}; padding: 4px; }}
+QMenuBar {{ background: {t.window}; }}
+QMenu {{ background: {t.surface}; border: 1px solid {t.line}; padding: 4px; }}
+QMenu::item {{ padding: 5px 18px; border-radius: 4px; }}
+QMenu::item:selected {{ background: {t.accent_tint}; color: {t.text}; }}
+"""
+
+
+class ThemeManager(QObject):
+    """The current theme of the application, and its changes."""
+
+    changed = Signal(object)  # the new Theme
+
+    def __init__(self, application: QApplication, mode: Mode = Mode.SYSTEM) -> None:
+        super().__init__(application)
+        self.application = application
+        self.family = load_fonts()
+        self.mode = mode
+        self.theme = resolve(mode)
+        hints = QGuiApplication.styleHints()
+        hints.colorSchemeChanged.connect(self._system_changed)
+
+    def apply(self, mode: Mode | None = None) -> Theme:
+        """Apply a mode (or the current one again) to the whole application."""
+        if mode is not None:
+            self.mode = mode
+        self.theme = resolve(self.mode)
+        font = QFont(self.family)
+        font.setPointSizeF(10.0)
+        font.setPixelSize(13)
+        self.application.setFont(font)
+        self.application.setPalette(palette(self.theme))
+        self.application.setStyleSheet(stylesheet(self.theme, self.family))
+        self.changed.emit(self.theme)
+        return self.theme
+
+    def _system_changed(self, *_: object) -> None:
+        if self.mode is Mode.SYSTEM:
+            self.apply()
