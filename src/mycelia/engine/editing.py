@@ -18,7 +18,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import Any
 
-from mycelia.engine.patch import Link, Patch, PatchError, PatchNode
+from mycelia.engine.patch import Link, Override, Patch, PatchError, PatchNode
 from mycelia_sdk.declaration import Declaration
 from mycelia_sdk.types import compatible
 
@@ -106,6 +106,7 @@ def remove_nodes(patch: Patch, keys: Iterable[str]) -> Patch:
         links=tuple(
             k for k in patch.links if k.source not in gone and k.target not in gone
         ),
+        overrides=tuple(o for o in patch.overrides if o.node not in gone),
     )
 
 
@@ -145,6 +146,45 @@ def rename_node(patch: Patch, old: str, new: str) -> Patch:
                 target=new if k.target == old else k.target,
             )
             for k in patch.links
+        ),
+        overrides=tuple(
+            replace(o, node=new) if o.node == old else o for o in patch.overrides
+        ),
+    )
+
+
+def set_override(patch: Patch, key: str, rule_id: str, reason: str) -> Patch:
+    """A copy where a ``block`` guardrail is overridden on a node, with a reason.
+
+    Raises:
+        EditError: If the node or the rule is unknown, the rule is not a
+            block, or the reason is empty.
+    """
+    from mycelia_sdk.guardrails import RULES
+
+    if patch.node(key) is None:
+        raise EditError(f"the patch has no node '{key}'")
+    found = RULES.get(rule_id)
+    if found is None:
+        raise EditError(f"there is no guardrail '{rule_id}'")
+    if found.grade != "block":
+        raise EditError(
+            f"'{found.title}' is a {found.grade}: there is nothing to override"
+        )
+    if not reason.strip():
+        raise EditError("overriding a guardrail needs a reason in writing")
+    kept = tuple(
+        o for o in patch.overrides if not (o.node == key and o.rule == rule_id)
+    )
+    return replace(patch, overrides=(*kept, Override(key, rule_id, reason.strip())))
+
+
+def clear_override(patch: Patch, key: str, rule_id: str) -> Patch:
+    """A copy where a node respects a guardrail again."""
+    return replace(
+        patch,
+        overrides=tuple(
+            o for o in patch.overrides if not (o.node == key and o.rule == rule_id)
         ),
     )
 

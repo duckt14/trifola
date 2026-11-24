@@ -307,7 +307,7 @@ class _Run:
                 return
             try:
                 job = self._job(key)
-            except LookupError as problem:
+            except (LookupError, ValueError, OSError) as problem:
                 self.pending.remove(key)
                 self.outcomes[key].error = str(problem)
                 self.set_state(key, State.FAILED, str(problem))
@@ -320,6 +320,21 @@ class _Run:
             self.running[key] = (worker, staging, work, time.monotonic())
             self.outcomes[key].python = python
             self.set_state(key, State.RUNNING)
+
+    def _params(self, node: Any) -> dict[str, Any]:
+        """The node's parameters, with its sessions made ready to read."""
+        if not node.sessions:
+            return dict(node.params)
+        from mycelia.core.project import Project
+        from mycelia.engine.sessions import prepare
+
+        params = dict(node.params)
+        project = Project.open(self.engine.project)
+        for name, (session, token) in node.sessions.items():
+            folder = self.engine.project / "cache" / "sessions" / token
+            prepare(project, session, folder)
+            params[name] = {"name": session, "folder": str(folder)}
+        return params
 
     def _job(self, key: str) -> dict[str, Any]:
         node = self.plan.nodes[key]
@@ -349,7 +364,8 @@ class _Run:
             "job": key,
             "node": str(node.declaration.path),
             "inputs": inputs,
-            "params": node.params,
+            "params": self._params(node),
+            "overrides": node.overrides,
             "seed": node.seed,
             "requires": list(node.declaration.requires),
             "outputs": {

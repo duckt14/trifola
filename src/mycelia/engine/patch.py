@@ -56,6 +56,15 @@ class Link:
 
 
 @dataclass(frozen=True)
+class Override:
+    """A guardrail overridden on one node, with the reason in writing."""
+
+    node: str
+    rule: str
+    reason: str
+
+
+@dataclass(frozen=True)
 class Patch:
     """A whole patch."""
 
@@ -64,6 +73,11 @@ class Patch:
     links: tuple[Link, ...] = ()
     seed: int = 0
     view: dict[str, Any] = field(default_factory=dict)
+    overrides: tuple[Override, ...] = ()
+
+    def overrides_of(self, key: str) -> dict[str, str]:
+        """The guardrails overridden on a node, with their reasons."""
+        return {o.rule: o.reason for o in self.overrides if o.node == key}
 
     def node(self, key: str) -> PatchNode | None:
         """The node with this key, if any."""
@@ -103,7 +117,10 @@ class Patch:
                 {"from": [k.source, k.source_pin], "to": [k.target, k.target_pin]}
                 for k in self.links
             ],
-            "overrides": [],
+            "overrides": [
+                {"node": o.node, "rule": o.rule, "reason": o.reason}
+                for o in self.overrides
+            ],
             "view": self.view,
         }
 
@@ -148,6 +165,10 @@ class Patch:
                 links=links,
                 seed=int(document.get("seed", 0)),
                 view=dict(document.get("view", {})),
+                overrides=tuple(
+                    Override(str(o["node"]), str(o["rule"]), str(o["reason"]))
+                    for o in document.get("overrides", [])
+                ),
             )
         except (KeyError, TypeError, ValueError, IndexError) as problem:
             raise PatchError(f"malformed patch: {problem}") from None

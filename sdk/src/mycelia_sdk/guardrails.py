@@ -1,0 +1,134 @@
+"""Guardrails: rules of method that the program applies by itself.
+
+Each rule comes from a mistake already made in this research (design,
+section 5). It has a grade:
+
+- ``block``: the node refuses to go on, and says why;
+- ``warning``: the node goes on, marked, and the warning reaches the report;
+- ``note``: a line is added to the node's log and to the report.
+
+A ``block`` can be overridden by someone who knows what they are doing, node
+by node, with a reason in writing: the reason is kept in the patch, enters
+the result's fingerprint, and is printed in the receipt and the report. A
+guardrail is never silent, and never silently skipped.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+GRADES = ("block", "warning", "note")
+
+
+@dataclass(frozen=True)
+class Rule:
+    """One guardrail."""
+
+    id: str
+    grade: str
+    title: str
+    why: str
+
+
+RULES: dict[str, Rule] = {
+    rule.id: rule
+    for rule in (
+        Rule(
+            "units.microvolts",
+            "block",
+            "Values in microvolts",
+            "Volts and microvolts were once confused: a factor of a million. "
+            "Inside MYCELIA every voltage is in µV, converted once at import.",
+        ),
+        Rule(
+            "segments.declared",
+            "block",
+            "Gaps are never crossed in silence",
+            "Sorting by time once made the gaps of a recording invisible. A node "
+            "that works across a gap or a reboot must say so.",
+        ),
+        Rule(
+            "transient.same",
+            "warning",
+            "Same hours discarded on both sides",
+            "Hours were once discarded on the specimen but not on the control. "
+            "A comparison with different discarded hours says so and shows both.",
+        ),
+        Rule(
+            "threshold.common",
+            "block",
+            "Counts compared at the same threshold",
+            "Counts found at 4.75 µV were once compared with counts found at "
+            "0.19 µV. Compare counts only at a common amplitude band.",
+        ),
+        Rule(
+            "power.checked",
+            "warning",
+            "A test that finds nothing must show it could have",
+            "A negative result without a power check is inconclusive, not negative.",
+        ),
+        Rule(
+            "control.coupling",
+            "warning",
+            "The control must be comparable",
+            "A control was once used though it was not comparable. Comparisons "
+            "with a control measure the coupling (level within 5 times, Allan slope "
+            "within 0.3) and state it.",
+        ),
+        Rule(
+            "band.same",
+            "warning",
+            "Series compared in the same band",
+            "An 11 s moving median was once read as if it showed every scale. "
+            "Every filter declares its band; comparing different bands is said.",
+        ),
+        Rule(
+            "decimation.envelope",
+            "block",
+            "Figures reduce points by their envelope",
+            "Down-sampling once erased the short pulses. Figures reduce points "
+            "only by keeping each bin's minimum and maximum.",
+        ),
+        Rule(
+            "spectrogram.log_bands",
+            "note",
+            "Spectrograms in logarithmic bands, smoothed",
+            "Signal and control once looked alike because single bins follow a "
+            "χ² law with two degrees of freedom: bands are grouped and smoothed.",
+        ),
+        Rule(
+            "origin.exclusion",
+            "block",
+            "Excluding origins, never proving one",
+            "'A differs from B, so A is the fungus' was once written. Nodes on "
+            "the origin of pulses say which origins they exclude, never that a "
+            "signal is biological.",
+        ),
+    )
+}
+"""Every guardrail, by identifier."""
+
+
+class GuardrailBlocked(RuntimeError):  # noqa: N818 - it is a stop, not a fault
+    """A ``block`` guardrail stopped the node."""
+
+    def __init__(self, rule: Rule, detail: str) -> None:
+        self.rule = rule
+        self.detail = detail
+        super().__init__(
+            f"stopped by the guardrail '{rule.title}' ({rule.id}): {detail}. "
+            f"{rule.why} If you are sure, override it on this node with a reason."
+        )
+
+
+def rule(rule_id: str) -> Rule:
+    """A guardrail by identifier.
+
+    Raises:
+        KeyError: With the known identifiers, if there is no such rule.
+    """
+    try:
+        return RULES[rule_id]
+    except KeyError:
+        known = ", ".join(sorted(RULES))
+        raise KeyError(f"no guardrail '{rule_id}' (known: {known})") from None

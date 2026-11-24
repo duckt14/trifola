@@ -38,9 +38,11 @@ STANDARD_TYPES: frozenset[str] = frozenset(
 _CUSTOM = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*\.[A-Z][A-Za-z0-9]*$")
 
 PARAM_TYPES: frozenset[str] = frozenset(
-    {"float", "int", "bool", "str", "choice", "path"}
+    {"float", "int", "bool", "str", "choice", "path", "session"}
 )
-"""The types a parameter may have."""
+"""The types a parameter may have. A ``session`` is the name of a session
+linked to the project: the engine hands the node that session, ready to read
+with :func:`mycelia_sdk.series.load_session`."""
 
 
 def is_known_type(name: str) -> bool:

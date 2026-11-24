@@ -34,6 +34,7 @@ from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.registry import Registry, RegistryError
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
 from mycelia_sdk.declaration import Declaration
+from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.types import compatible
 
 ENGINE_VERSION = "1"
@@ -69,6 +70,9 @@ class PlannedNode:
     note: str = ""
     fingerprint: str = ""
     upstream: set[str] = field(default_factory=set)
+    overrides: dict[str, str] = field(default_factory=dict)
+    sessions: dict[str, tuple[str, str]] = field(default_factory=dict)
+    """``session`` parameters: name -> (session name, content token)."""
 
 
 @dataclass
@@ -184,11 +188,13 @@ def build_plan(
     problems: list[str] = []
     notes: list[str] = []
     nodes: dict[str, PlannedNode] = {}
+    tokens: dict[str, str] = {}
     for entry in patch.nodes:
         planned = _plan_node(entry, patch, registry, base, problems)
         if planned is not None:
             if planned.note:
                 notes.append(f"{entry.key}: {planned.note}")
+            _resolve_sessions(planned, base, tokens, problems)
             nodes[entry.key] = planned
 
     for link in patch.links:
@@ -236,6 +242,33 @@ def build_plan(
     return plan
 
 
+def _resolve_sessions(
+    node: PlannedNode, base: Path, tokens: dict[str, str], problems: list[str]
+) -> None:
+    """Give each ``session`` parameter the token of the session's content."""
+    wanted = {
+        name: str(node.params.get(name) or "")
+        for name, param in node.declaration.params.items()
+        if param.type == "session"
+    }
+    if not wanted:
+        return
+    from mycelia.core.project import Project, ProjectError
+    from mycelia.engine.sessions import SessionInputError, session_token
+
+    for name, session in wanted.items():
+        if not session:
+            problems.append(f"{node.key}: '{name}' names no session")
+            continue
+        if session not in tokens:
+            try:
+                tokens[session] = session_token(Project.open(base), session)
+            except (ProjectError, SessionInputError) as problem:
+                problems.append(f"{node.key}: '{name}': {problem}")
+                continue
+        node.sessions[name] = (session, tokens[session])
+
+
 def _plan_node(
     entry: PatchNode, patch: Patch, registry: Registry, base: Path, problems: list[str]
 ) -> PlannedNode | None:
@@ -258,6 +291,19 @@ def _plan_node(
                 problems.append(
                     f"{entry.key}: '{name}' points to {resolved}, which does not exist"
                 )
+    overrides = patch.overrides_of(entry.key)
+    for rule_id, reason in overrides.items():
+        if rule_id not in RULES:
+            problems.append(f"{entry.key}: overrides an unknown guardrail '{rule_id}'")
+        elif RULES[rule_id].grade != "block":
+            problems.append(
+                f"{entry.key}: '{rule_id}' is a {RULES[rule_id].grade}, not a block: "
+                "there is nothing to override"
+            )
+        elif not reason.strip():
+            problems.append(
+                f"{entry.key}: overriding '{rule_id}' needs a reason in writing"
+            )
     return PlannedNode(
         key=entry.key,
         declaration=declaration,
@@ -266,6 +312,7 @@ def _plan_node(
         seed=node_seed(patch.seed, entry.key),
         environment=entry.environment,
         note=resolution.note,
+        overrides=overrides,
     )
 
 
@@ -307,6 +354,10 @@ def _fingerprints(plan: Plan, base: Path, review_versions: dict[str, int]) -> No
             f"seed {node.seed}",
             f"reviews {reviews}",
         ]
+        for name, (session, token) in sorted(node.sessions.items()):
+            parts.append(f"session {name}={session}:{token}")
+        if node.overrides:  # absent when none, so older fingerprints stay valid
+            parts.append(f"overrides {canonical_params(node.overrides)}")
         for name, param in sorted(declaration.params.items()):
             if param.source and node.params.get(name):
                 parts.append(

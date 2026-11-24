@@ -9,10 +9,11 @@ Each stored value is described by a small JSON *descriptor*: its type, its
 kind of storage and the files that hold it, relative to the result folder,
 so a whole result folder can be moved or copied and still be read.
 
-Stage 2 defines the types the engine and the provisional October nodes need:
-``Scalar``, ``Verdict``, ``Table``, ``Figure``, ``ReportSection``, ``Report``
-and :class:`Data` for namespaced types. The data types of the analysis
-(``Recording``, ``Events``…) arrive with the library nodes that produce them.
+Besides ``Scalar``, ``Verdict``, ``Table``, ``Figure``, ``ReportSection``,
+``Report`` and :class:`Data` (namespaced types), the data types of the
+analysis live in :mod:`mycelia_sdk.series`: ``Recording``, ``RecordingSet``,
+``TimeSeries``, ``Events``, ``AllanCurve`` and ``Spectrum``, each a table with
+its meta.
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.feather as feather
 
+from mycelia_sdk.series import TABULAR_TYPES, RecordingSet, Tabular
 from mycelia_sdk.types import STANDARD_TYPES
 
 
@@ -122,7 +124,17 @@ class Data:
     content: dict[str, Any]
 
 
-Value = Scalar | Verdict | Table | Figure | ReportSection | Report | Data
+Value = (
+    Scalar
+    | Verdict
+    | Table
+    | Figure
+    | ReportSection
+    | Report
+    | Data
+    | Tabular
+    | RecordingSet
+)
 
 _CLASSES: dict[str, type] = {
     "Scalar": Scalar,
@@ -138,6 +150,8 @@ def type_of(value: Any) -> str | None:
     """The pin type a value belongs to, or ``None`` if it is not a value."""
     if isinstance(value, Data):
         return value.type
+    if isinstance(value, Tabular | RecordingSet):
+        return value.TYPE
     for name, cls in _CLASSES.items():
         if isinstance(value, cls):
             return name
@@ -253,7 +267,34 @@ def encode(declared: str, value: Any, folder: Path, stem: str) -> dict[str, Any]
         name = f"{stem}.json"
         _write_json(folder / name, value.content)
         return {"type": declared, "kind": "data", "file": name}
+    if isinstance(value, Tabular):
+        return {
+            "type": declared,
+            "kind": "tabular",
+            **_write_tabular(value, folder, stem),
+        }
+    if isinstance(value, RecordingSet):
+        parts = [
+            _write_tabular(r, folder, f"{stem}.{i}")
+            for i, r in enumerate(value.recordings)
+        ]
+        return {"type": declared, "kind": "set", "parts": parts}
     raise StorageError(f"no storage for type {declared}")  # pragma: no cover
+
+
+def _write_tabular(value: Tabular, folder: Path, stem: str) -> dict[str, Any]:
+    name = f"{stem}.arrow"
+    feather.write_feather(value.data, folder / name, compression="zstd")
+    meta = f"{stem}.meta.json"
+    _write_json(folder / meta, value.meta)
+    return {"file": name, "meta": meta}
+
+
+def _read_tabular(declared: str, part: dict[str, Any], folder: Path) -> Tabular:
+    cls = TABULAR_TYPES[declared]
+    data = feather.read_table(folder / part["file"], memory_map=True)
+    meta = json.loads((folder / part["meta"]).read_text(encoding="utf-8"))
+    return cls(data, meta)
 
 
 def decode(descriptor: dict[str, Any], folder: Path) -> Any:
@@ -276,6 +317,15 @@ def decode(descriptor: dict[str, Any], folder: Path) -> Any:
     if kind == "report":
         return Report(
             folder / descriptor["folder"], descriptor.get("main", "report.md")
+        )
+    if kind == "tabular":
+        return _read_tabular(declared, descriptor, folder)
+    if kind == "set":
+        return RecordingSet(
+            tuple(
+                _read_tabular("Recording", part, folder)  # type: ignore[misc]
+                for part in descriptor["parts"]
+            )
         )
     content = json.loads((folder / descriptor["file"]).read_text(encoding="utf-8"))
     if kind == "section":
@@ -300,6 +350,9 @@ def decode(descriptor: dict[str, Any], folder: Path) -> Any:
 
 def is_storable(type_name: str) -> bool:
     """Whether this build can store values of a pin type."""
-    return type_name in _CLASSES or (
-        "." in type_name and type_name not in STANDARD_TYPES
+    return (
+        type_name in _CLASSES
+        or type_name in TABULAR_TYPES
+        or type_name == "RecordingSet"
+        or ("." in type_name and type_name not in STANDARD_TYPES)
     )

@@ -6,6 +6,32 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4b.1, data types, guardrails, sessions as inputs
+
+- The kit's analysis types (`mycelia_sdk.series`): `Recording`,
+  `RecordingSet`, `TimeSeries`, `Events`, `AllanCurve`, `Spectrum`. Each is a
+  table plus a small meta (unit, clock, segments, review sheet, band,
+  threshold…), stored in the result folder as Arrow and JSON.
+- A recording's time column is `t`, in seconds on the clock named by
+  `meta["clock"]` (`unix` for USNEA, `node` for the October recorder), with
+  `t0_unix` as the wall-clock anchor.
+- Guardrails (`mycelia_sdk.guardrails`): ten rules from the design, graded
+  block, warning or note; `ctx.guard(rule, ok, detail)` applies one. A block
+  can be overridden on one node with a reason in writing, stored in the
+  patch's `overrides`, part of the fingerprint, printed in the receipt.
+  Nodes list the guardrails they apply (`NODE["guardrails"]`), and the
+  inspector shows them, with a field for the reason of an override.
+- Parameters of type `session`: the engine reads the session and its review
+  sheets once into `cache/sessions/<token>/`; the token (file fingerprints,
+  sheet versions and states) enters the fingerprint, so confirming or
+  correcting a sheet makes the results stale. The inspector offers the
+  project's sessions.
+- Input nodes: *Load session* (warns when sheets are unreviewed) and
+  *Select recordings* (by role, organism, node, confirmed sheets).
+- Tests only: a reader of the October 2026 recordings as `Recording`
+  values, checked against the sample counts of the reference.
+
+
 ### Added — stage 4a, the node editor and the Library
 
 - Patch section: the node editor.

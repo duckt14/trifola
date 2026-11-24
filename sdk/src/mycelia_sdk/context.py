@@ -64,12 +64,15 @@ class Context:
         seed: int,
         send: Sender | None = None,
         cancel: threading.Event | None = None,
+        overrides: dict[str, str] | None = None,
     ) -> None:
         self.workdir = workdir
         self.seed = seed
         self._send = send or (lambda message: None)
         self._cancel = cancel or threading.Event()
         self.warnings: list[tuple[str, str]] = []
+        self.overrides: dict[str, str] = dict(overrides or {})
+        """Guardrails overridden on this node, with the reason given."""
 
     def progress(self, fraction: float, phase: str = "") -> None:
         """Report progress, from 0 to 1, with a short phrase."""
@@ -86,6 +89,32 @@ class Context:
         """Raise a method warning: it marks the node and reaches the report."""
         self.warnings.append((code, text))
         self._send({"type": "warn", "code": code, "text": text})
+
+    def guard(self, rule_id: str, ok: bool, detail: str) -> bool:
+        """Apply a guardrail: ``ok`` says whether the rule is respected.
+
+        Returns ``True`` when it is. Otherwise, by the rule's grade: a
+        ``block`` raises :class:`~mycelia_sdk.guardrails.GuardrailBlocked`
+        unless overridden on this node (then it warns, with the reason); a
+        ``warning`` warns; a ``note`` writes to the log. In those cases it
+        returns ``False``, so the node can say more if it wants.
+        """
+        from mycelia_sdk.guardrails import GuardrailBlocked, rule
+
+        if ok:
+            return True
+        found = rule(rule_id)
+        code = f"guardrail.{found.id}"
+        if found.grade == "block":
+            reason = self.overrides.get(found.id)
+            if reason is None:
+                raise GuardrailBlocked(found, detail)
+            self.warn(code, f"{found.title}: overridden ({reason}). {detail}")
+        elif found.grade == "warning":
+            self.warn(code, f"{found.title}: {detail}")
+        else:
+            self.log(f"Note — {found.title}: {detail}")
+        return False
 
     def cancelled(self) -> bool:
         """Whether the user asked to stop: the node should return soon."""

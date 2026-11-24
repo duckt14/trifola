@@ -669,3 +669,42 @@ def test_a_check_after_the_run_keeps_the_run_outcome(
         lambda: section.scene.statuses["constant"].state is State.STALE, timeout=WAIT_MS
     )
     assert section.scene.statuses["add"].state is State.STALE
+
+
+# ------------------------------------------------- sessions, guardrails --
+
+
+def test_session_parameters_and_guardrail_overrides(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    fixture = (
+        Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
+    )
+    copy = project.parent / "sessions" / fixture.name
+    shutil.copytree(fixture, copy)
+    from mycelia.core.project import Project
+
+    Project.open(project).import_session(copy)
+    section = window.patch
+    section.add_node(node(window, "mycelia.input.load_session"), QPointF(0, 0))
+    section.scene.select_keys(["load_session"])
+    inspector = section.inspector
+    item = inspector.form.itemAt(0, inspector.form.ItemRole.FieldRole)
+    assert item is not None
+    combo = item.widget().control  # type: ignore[union-attr]
+    assert combo.findData(fixture.name) > 0
+    combo.setCurrentIndex(combo.findData(fixture.name))
+    combo.activated.emit(combo.currentIndex())
+    params = section.document.patch.node("load_session").params  # type: ignore[union-attr]
+    assert params == {"session": fixture.name}
+    assert section.run()
+    settle(qtbot, window)
+    assert section.scene.statuses["load_session"].state is State.WARNING
+    assert "Session      session = " in inspector.receipt.toPlainText()
+    # the node's block guardrail can be overridden only with a reason
+    inspector._set_override("units.microvolts", "values checked by hand")
+    assert section.document.patch.overrides_of("load_session") == {
+        "units.microvolts": "values checked by hand"
+    }
+    inspector._set_override("units.microvolts", "")
+    assert section.document.patch.overrides == ()

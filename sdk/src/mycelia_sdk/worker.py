@@ -90,7 +90,7 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
     outdir = Path(job["outdir"])
     workdir.mkdir(parents=True, exist_ok=True)
     outdir.mkdir(parents=True, exist_ok=True)
-    ctx = Context(workdir, int(job["seed"]), tell, cancel)
+    ctx = Context(workdir, int(job["seed"]), tell, cancel, job.get("overrides") or {})
     try:
         module = load_node(Path(job["node"]))
         inputs: dict[str, Any] = {}

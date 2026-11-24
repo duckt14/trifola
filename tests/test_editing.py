@@ -244,3 +244,24 @@ def test_node_reference_and_new_node_template(tmp_path: Path) -> None:
     report = check_node(path)
     assert report.errors == [] and report.example == "ran"
     assert report.node_id == "test_project.nodes.pulse_rate"
+
+
+def test_overrides_need_a_block_and_a_reason(registry: Registry) -> None:
+    patch = two_constants_and_add(registry)
+    patch = editing.set_override(patch, "add", "threshold.common", "  same band  ")
+    assert patch.overrides_of("add") == {"threshold.common": "same band"}
+    again = Patch.from_json(patch.to_json())
+    assert again.overrides == patch.overrides
+    for rule_id, reason, words in (
+        ("threshold.common", " ", "reason"),
+        ("band.same", "x", "warning"),
+        ("made.up", "x", "no guardrail"),
+    ):
+        with pytest.raises(EditError, match=words):
+            editing.set_override(patch, "add", rule_id, reason)
+    with pytest.raises(EditError):
+        editing.set_override(patch, "ghost", "threshold.common", "x")
+    renamed = editing.rename_node(patch, "add", "sum")
+    assert renamed.overrides_of("sum") == {"threshold.common": "same band"}
+    assert editing.remove_nodes(patch, ["add"]).overrides == ()
+    assert editing.clear_override(patch, "add", "threshold.common").overrides == ()

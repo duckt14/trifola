@@ -39,6 +39,7 @@ from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.widgets import Banner, label
 from mycelia_sdk.declaration import Declaration, Param, coerce
+from mycelia_sdk.guardrails import RULES
 
 
 def tr(text: str) -> str:
@@ -69,9 +70,16 @@ class ParamField(QWidget):
     edited = Signal(str, object)  # name, value
     reset = Signal(str)
 
-    def __init__(self, param: Param, value: Any, is_default: bool) -> None:
+    def __init__(
+        self,
+        param: Param,
+        value: Any,
+        is_default: bool,
+        sessions: list[str] | None = None,
+    ) -> None:
         super().__init__()
         self.param = param
+        self.sessions = sessions or []
         row = QHBoxLayout(self)
         row.setContentsMargins(0, 0, 0, 0)
         self.control = self._control(param, value)
@@ -95,6 +103,21 @@ class ParamField(QWidget):
             box.setChecked(bool(value))
             box.toggled.connect(lambda on: self.edited.emit(name, on))
             return box
+        if param.type == "session":
+            sessions = QComboBox()
+            sessions.setEditable(False)
+            sessions.addItem(tr("Choose a session…"), "")
+            for session in self.sessions:
+                sessions.addItem(session, session)
+            if value and sessions.findData(value) < 0:
+                sessions.addItem(
+                    tr("{name} (not in the project)").format(name=value), value
+                )
+            sessions.setCurrentIndex(max(0, sessions.findData(value or "")))
+            sessions.activated.connect(
+                lambda i: self.edited.emit(name, sessions.itemData(i))
+            )
+            return sessions
         if param.type == "choice":
             combo = QComboBox()
             for choice in param.choices:
@@ -358,13 +381,14 @@ class Inspector(QWidget):
             self.banner.show_message(note, "info")
         for name, param in declaration.params.items():
             value = entry.params.get(name, param.default)
-            field = ParamField(param, value, name not in entry.params)
+            field = ParamField(param, value, name not in entry.params, self._sessions())
             field.edited.connect(self._set_param)
             field.reset.connect(self._reset_param)
             text = param.label or name
             row_label = label(text)
             row_label.setToolTip(name)
             self.form.addRow(row_label, field)
+        self._guardrails(entry, declaration)
         unknown = sorted(set(entry.params) - set(declaration.params))
         if unknown:
             self.banner.show_message(
@@ -375,6 +399,63 @@ class Inspector(QWidget):
             )
         self.docs.setMarkdown(node_reference(declaration))
         self.show_receipt(self.receipt_source)
+
+    def _sessions(self) -> list[str]:
+        folder = self.catalogue.project
+        if folder is None:
+            return []
+        try:
+            from mycelia.core.project import Project
+
+            return [str(e["name"]) for e in Project.open(folder).sessions()]
+        except Exception:  # a damaged project must not break the inspector
+            return []
+
+    def _guardrails(self, entry: PatchNode, declaration: Declaration) -> None:
+        """The guardrails the node applies; a block can be overridden with a reason."""
+        if not declaration.guardrails:
+            return
+        heading = label(tr("Guardrails"), "subheading")
+        self.form.addRow(heading)
+        overridden = self.document.patch.overrides_of(entry.key)
+        for rule_id in declaration.guardrails:
+            found = RULES.get(rule_id)
+            if found is None:
+                continue
+            title = label(f"{found.title} · {tr(found.grade)}", "caption", wrap=True)
+            title.setToolTip(found.why)
+            if found.grade != "block":
+                self.form.addRow(title)
+                continue
+            reason = QLineEdit(overridden.get(rule_id, ""))
+            reason.setPlaceholderText(tr("Respected. To override, write why"))
+            reason.setToolTip(found.why)
+            reason.setAccessibleName(
+                tr("Reason to override {rule}").format(rule=found.title)
+            )
+            reason.editingFinished.connect(
+                lambda r=rule_id, field=reason: self._set_override(r, field.text())
+            )
+            self.form.addRow(title)
+            self.form.addRow(reason)
+
+    def _set_override(self, rule_id: str, reason: str) -> None:
+        entry = self.node()
+        if entry is None:
+            return
+        key = entry.key
+        if reason.strip() == entry_reason(self.document.patch, key, rule_id):
+            return
+        if reason.strip():
+            self._apply(
+                lambda p: editing.set_override(p, key, rule_id, reason),
+                tr("Override {rule} on {key}").format(rule=rule_id, key=key),
+            )
+        else:
+            self._apply(
+                lambda p: editing.clear_override(p, key, rule_id),
+                tr("Respect {rule} on {key}").format(rule=rule_id, key=key),
+            )
 
     def show_receipt(self, source: Any) -> None:
         """Show where the selected node's latest result comes from."""
@@ -478,6 +559,10 @@ def receipt_lines(outcome: Any, planned: Any, folder: Any) -> list[str]:
         lines.append(tr("Parameters   {p}").format(p=params))
         if planned.note:
             lines.append(tr("Note         {n}").format(n=planned.note))
+        for rule_id, reason in sorted(getattr(planned, "overrides", {}).items()):
+            lines.append(tr("Overridden   {r}: {why}").format(r=rule_id, why=reason))
+        for name, (session, _token) in sorted(getattr(planned, "sessions", {}).items()):
+            lines.append(tr("Session      {n} = {s}").format(n=name, s=session))
     if outcome is not None:
         lines.append(tr("State        {s}").format(s=outcome.state.value))
         lines.append(tr("Time         {t:.2f} s").format(t=outcome.seconds))
@@ -497,3 +582,8 @@ def receipt_lines(outcome: Any, planned: Any, folder: Any) -> list[str]:
     if folder is not None:
         lines.append(tr("Result in    {f}").format(f=folder))
     return lines
+
+
+def entry_reason(patch: Patch, key: str, rule_id: str) -> str:
+    """The reason a guardrail is overridden on a node ("" if respected)."""
+    return patch.overrides_of(key).get(rule_id, "")

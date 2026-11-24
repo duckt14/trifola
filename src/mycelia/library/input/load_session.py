@@ -1,0 +1,53 @@
+"""Load a session of the project, with the review sheet of every recording.
+
+The session is read by MYCELIA once, as imported and reviewed in the Data
+section, and handed on as a set of recordings: samples in microvolts, their
+continuous segments, and what each review sheet says (role, hours discarded
+at the start, excluded windows, whether the sheet is confirmed).
+
+Recordings whose sheet is not confirmed are loaded too, as the design
+allows, but the node says so: every result built on them is marked
+*unreviewed* until the sheets are confirmed.
+"""
+
+from typing import Any
+
+from mycelia_sdk import Context
+from mycelia_sdk.series import load_session
+
+NODE = {
+    "id": "mycelia.input.load_session",
+    "name": "Load session",
+    "category": "Input",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {},
+    "outputs": {"recordings": {"type": "RecordingSet", "label": "Recordings"}},
+    "params": {
+        "session": {"type": "session", "required": True, "label": "Session"},
+    },
+    "guardrails": ["units.microvolts"],
+}
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Hand on the session's recordings."""
+    recordings = load_session(params["session"])
+    for recording in recordings.recordings:
+        ctx.guard(
+            "units.microvolts",
+            recording.meta.get("unit") == "uV",
+            f"{recording.label} is in {recording.meta.get('unit')!r}",
+        )
+        ctx.log(
+            f"{recording.label}: {recording.data.num_rows} samples, "
+            f"{len(recording.segments)} segment(s), role {recording.role}"
+        )
+    unreviewed = [r.label for r in recordings.recordings if not r.reviewed]
+    if unreviewed:
+        ctx.warn(
+            "review.unreviewed",
+            "results built on these recordings are unreviewed until their sheets "
+            "are confirmed: " + ", ".join(unreviewed),
+        )
+    return {"recordings": recordings}

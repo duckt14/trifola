@@ -6,6 +6,12 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-24 | Stage 4b in four deliveries: 4b.1 types, guardrails, inputs; 4b.2 quality and noise; 4b.3 events, pulses, statistics; 4b.4 figures, report, October patch on library nodes. | One patch each, each tested. |
+| 2026-11-24 | Analysis nodes produce data (curves, spectra, events, tables); figures are separate nodes. | Results can draw them interactively; raster images stay files on disk (Enrico's request). |
+| 2026-11-24 | Importers (USNEA and a CSV described by a mapping, per project or default) come right after 4b, as stage 4c. | Until then the October recordings are read only in tests, and the provisional October nodes stay in the program. |
+| 2026-11-24 | A recording's time is `t` on a named clock (`unix` or `node`), never shifted onto another clock. | Shifting 1.79e9-second times rounds every difference; October numbers must stay identical. |
+| 2026-11-24 | Guardrail overrides live in the patch's existing `overrides` list (no format change) and enter the fingerprint only when present. | Existing fingerprints and caches stay valid. |
+| 2026-11-24 | Sessions reach nodes prepared by the engine in the kit's format, keyed by a token of file fingerprints and sheet versions. | Nodes run in environments without MYCELIA; a moved project keeps its cache. |
 | 2026-11-24 | Stage 4 is split: 4a the editor and the Library on the provisional nodes, 4b the library nodes and the guardrails. | Patches 0008 and 0009; each testable on its own. |
 | 2026-11-24 | The node editor is MYCELIA's own, on Qt's graphics view, with no third-party node library. | Our palette, accessibility and patch format; `gui/patch/`. |
 | 2026-11-24 | Every edit is a pure function on the immutable patch; the canvas only draws the patch and turns gestures into edits. | `engine/editing.py` is tested without a window; undo keeps whole patches. |

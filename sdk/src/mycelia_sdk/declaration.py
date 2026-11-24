@@ -29,7 +29,15 @@ _NAME = re.compile(r"^[a-z][a-z0-9_]*$")
 
 REQUIRED_KEYS = ("id", "name", "category", "version", "sdk", "inputs", "outputs")
 KNOWN_KEYS = frozenset(
-    {*REQUIRED_KEYS, "params", "requires", "power_check", "example", "band"}
+    {
+        *REQUIRED_KEYS,
+        "params",
+        "requires",
+        "power_check",
+        "example",
+        "band",
+        "guardrails",
+    }
 )
 
 
@@ -101,6 +109,7 @@ class Declaration:
     power_check: str | None = None
     example: str | None = None
     band: Any = None
+    guardrails: tuple[str, ...] = ()
     doc: str = ""
     path: Path | None = None
 
@@ -243,6 +252,17 @@ def parse_declaration(
     if not isinstance(requires, list) or not all(isinstance(r, str) for r in requires):
         problems.append("'requires' must be a list of package requirements")
         requires = []
+    guards = raw.get("guardrails", [])
+    if not isinstance(guards, list | tuple) or not all(
+        isinstance(g, str) for g in guards
+    ):
+        problems.append("'guardrails' must be a list of guardrail identifiers")
+    else:
+        from mycelia_sdk.guardrails import RULES
+
+        unknown_rules = sorted(set(guards) - set(RULES))
+        if unknown_rules:
+            problems.append(f"unknown guardrails {unknown_rules}")
     for key in ("power_check", "example"):
         value = raw.get(key)
         if value is not None and (not isinstance(value, str) or not _NAME.match(value)):
@@ -266,6 +286,7 @@ def parse_declaration(
         power_check=raw.get("power_check"),
         example=raw.get("example"),
         band=raw.get("band"),
+        guardrails=tuple(raw.get("guardrails", ())),
         doc=doc,
         path=path,
     )

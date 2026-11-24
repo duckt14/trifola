@@ -12,6 +12,15 @@ MYCELIA application itself.
 
 from mycelia_sdk._version import __version__
 from mycelia_sdk.context import Cancelled, Context, PowerResult
+from mycelia_sdk.series import (
+    AllanCurve,
+    Events,
+    Recording,
+    RecordingSet,
+    Segment,
+    Spectrum,
+    TimeSeries,
+)
 from mycelia_sdk.values import (
     Data,
     Figure,
@@ -23,15 +32,22 @@ from mycelia_sdk.values import (
 )
 
 __all__ = [
+    "AllanCurve",
     "Cancelled",
     "Context",
     "Data",
+    "Events",
     "Figure",
     "PowerResult",
+    "Recording",
+    "RecordingSet",
     "Report",
     "ReportSection",
     "Scalar",
+    "Segment",
+    "Spectrum",
     "Table",
+    "TimeSeries",
     "Verdict",
     "__version__",
 ]

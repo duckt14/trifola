@@ -114,7 +114,8 @@ def test_values_must_match_their_pin(tmp_path: Path) -> None:
     pandas = pytest.importorskip("pandas")
     assert isinstance(check("Table", pandas.DataFrame({"a": [1]})), Table)
     assert is_storable("Scalar") and is_storable("a.b.Thing")
-    assert not is_storable("Recording")
+    assert is_storable("Recording") and is_storable("RecordingSet")
+    assert not is_storable("Motifs")  # arrives with its nodes
 
 
 # ---------------------------------------------------------------- context --
