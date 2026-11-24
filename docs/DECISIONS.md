@@ -6,6 +6,13 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-24 | Stage 4 is split: 4a the editor and the Library on the provisional nodes, 4b the library nodes and the guardrails. | Patches 0008 and 0009; each testable on its own. |
+| 2026-11-24 | The node editor is MYCELIA's own, on Qt's graphics view, with no third-party node library. | Our palette, accessibility and patch format; `gui/patch/`. |
+| 2026-11-24 | Every edit is a pure function on the immutable patch; the canvas only draws the patch and turns gestures into edits. | `engine/editing.py` is tested without a window; undo keeps whole patches. |
+| 2026-11-24 | A link into an input that takes one link replaces the old one; picking up an input's link moves it. | As in other node editors; the plan still refuses two links. |
+| 2026-11-24 | Comment frames are stored in the patch's `view`, never in what it computes. | No change to `mycelia-patch` 1.0; fingerprints unaffected. |
+| 2026-11-24 | Exit criterion of 4a checked by building `analisi_completa` in the editor and comparing every fingerprint with the bundled patch's. | Same fingerprints mean the same computation; the bundled patch's numbers are already checked against October. |
+| 2026-11-24 | Autosave every 30 s and before each run, in `patches/.recovery/`, never over the patch's own file. | Recovery offered when the project opens. |
 | 2026-11-24 | MYCELIA's own palette: warm paper and ink in light, humus in dark, the violet of *Laccaria amethystina* as the only accent; status colours always come with a shape and a word. | `gui/theme.py`, `gui/icons.py`; the October chart colours stay for data series. |
 | 2026-11-24 | Inter is bundled with the program: four static weights, 1.7 MB (not the 300 kB first estimated). | `gui/resources/fonts/`, licence alongside. |
 | 2026-11-24 | The interface runs no analysis until the Patch section (stage 4); until then `mycelia run` does. | Results only reads `results/`. |

@@ -19,6 +19,8 @@ class AppState(QObject):
     sessions_changed = Signal()
     sheet_changed = Signal(str, int)
     campaigns_changed = Signal()
+    runs_changed = Signal()  # a run ended: its record is in logs/
+    results_changed = Signal()  # reports were added to results/
     navigate = Signal(str)  # name of a section to show
 
     def __init__(self, parent: QObject | None = None) -> None:

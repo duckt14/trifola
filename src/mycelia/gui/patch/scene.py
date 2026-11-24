@@ -1,0 +1,964 @@
+"""The canvas: nodes, pins, links and comment frames, drawn from the patch.
+
+The scene never changes the patch by itself. Every gesture (a move, a link
+drawn, a node dropped on a link) becomes an *edit request* turned into a new
+patch by :mod:`mycelia.engine.editing` and pushed on the document's history;
+the scene then redraws from the patch. What is on the screen is therefore
+always what will be saved and run.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Any
+
+from PySide6.QtCore import (
+    QCoreApplication,
+    QLineF,
+    QObject,
+    QPointF,
+    QRectF,
+    Qt,
+    Signal,
+)
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetricsF,
+    QPainter,
+    QPainterPath,
+    QPainterPathStroker,
+    QPen,
+)
+from PySide6.QtWidgets import (
+    QGraphicsItem,
+    QGraphicsObject,
+    QGraphicsPathItem,
+    QGraphicsScene,
+    QGraphicsSceneHoverEvent,
+    QGraphicsSceneMouseEvent,
+    QStyleOptionGraphicsItem,
+    QWidget,
+)
+
+from mycelia.engine import editing
+from mycelia.engine.editing import EditError, Frame
+from mycelia.engine.patch import Link, Patch, PatchNode
+from mycelia.engine.runner import State
+from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.patch.document import PatchDocument
+from mycelia.gui.patch.pins import SHAPE_WORDS, shape_path, style
+from mycelia.gui.theme import Theme
+from mycelia_sdk.declaration import Declaration, Pin
+from mycelia_sdk.types import compatible
+
+GRID = 8.0
+NODE_WIDTH = 216.0
+HEADER = 40.0
+ROW = 22.0
+FOOTER = 24.0
+PIN_RADIUS = 5.5
+
+
+def tr(text: str) -> str:
+    """Translate a text of this module."""
+    return QCoreApplication.translate("PatchScene", text)
+
+
+def snap(value: float) -> float:
+    """The nearest grid line."""
+    return round(value / GRID) * GRID
+
+
+@dataclass
+class NodeStatus:
+    """What a node shows in its footer."""
+
+    state: State = State.IDLE
+    fraction: float | None = None
+    phase: str = ""
+    warnings: int = 0
+
+
+STATE_SHAPES = {
+    State.DONE: "good",
+    State.CACHED: "good",
+    State.WARNING: "caution",
+    State.CANCELLED: "caution",
+    State.FAILED: "problem",
+    State.BLOCKED: "problem",
+    State.RUNNING: "info",
+}
+
+
+def state_colour(state: State, theme: Theme) -> str:
+    """The colour that goes with a state's word and shape."""
+    shape = STATE_SHAPES.get(state)
+    return {
+        "good": theme.good,
+        "caution": theme.caution,
+        "problem": theme.problem,
+        "info": theme.accent,
+    }.get(shape or "", theme.text_faint)
+
+
+# ------------------------------------------------------------------- pins --
+
+
+class PinItem(QGraphicsItem):
+    """An input or output of a node: a shape, a colour, a name."""
+
+    def __init__(
+        self, node: NodeItem, name: str, pin: Pin, output: bool, row: int
+    ) -> None:
+        super().__init__(node)
+        self.node = node
+        self.name = name
+        self.pin = pin
+        self.output = output
+        self.halo = False
+        x = NODE_WIDTH if output else 0.0
+        self.setPos(x, HEADER + ROW * row + ROW / 2)
+        self.setAcceptHoverEvents(True)
+        self.setCursor(Qt.CursorShape.CrossCursor)
+        kind = SHAPE_WORDS[style(pin.type, node.scene_theme()).shape]
+        direction = tr("output") if output else tr("input")
+        extra = []
+        if pin.optional:
+            extra.append(tr("optional"))
+        if pin.multiple:
+            extra.append(tr("takes several links"))
+        tail = f" ({', '.join(extra)})" if extra else ""
+        self.setToolTip(f"{pin.label or name}: {direction}, {pin.type} — {kind}{tail}")
+
+    @property
+    def key(self) -> str:
+        """The key of the node the pin belongs to."""
+        return self.node.key
+
+    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+        r = PIN_RADIUS + 5
+        return QRectF(-r, -r, 2 * r, 2 * r)
+
+    def shape(self) -> QPainterPath:
+        path = QPainterPath()
+        path.addEllipse(self.boundingRect())
+        return path
+
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionGraphicsItem,
+        widget: QWidget | None = None,
+    ) -> None:
+        theme = self.node.scene_theme()
+        look = style(self.pin.type, theme)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if self.halo:
+            painter.setPen(Qt.PenStyle.NoPen)
+            halo = QColor(theme.accent)
+            halo.setAlpha(70)
+            painter.setBrush(halo)
+            painter.drawEllipse(QPointF(0, 0), PIN_RADIUS + 4.5, PIN_RADIUS + 4.5)
+        path = shape_path(look.shape, QPointF(0, 0), PIN_RADIUS)
+        linked = self.node.scene_links_at(self)
+        painter.setPen(QPen(QColor(look.colour), 1.6))
+        filled = linked or look.shape != "ring"
+        painter.setBrush(QColor(look.colour) if filled else QColor(theme.surface))
+        if look.shape == "ring" and linked:
+            painter.setBrush(QColor(theme.surface))
+        painter.drawPath(path)
+        if look.shape == "ring" and linked:
+            painter.setBrush(QColor(look.colour))
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.drawEllipse(QPointF(0, 0), PIN_RADIUS * 0.45, PIN_RADIUS * 0.45)
+
+    def hoverEnterEvent(self, event: QGraphicsSceneHoverEvent) -> None:  # noqa: N802
+        self.halo = True
+        self.update()
+
+    def hoverLeaveEvent(self, event: QGraphicsSceneHoverEvent) -> None:  # noqa: N802
+        scene = self.scene()
+        self.halo = isinstance(scene, PatchScene) and scene.is_candidate(self)
+        self.update()
+
+    def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        scene = self.scene()
+        if event.button() == Qt.MouseButton.LeftButton and isinstance(
+            scene, PatchScene
+        ):
+            scene.start_link(self, event.scenePos())
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+
+# ------------------------------------------------------------------ nodes --
+
+
+class NodeItem(QGraphicsObject):
+    """A node: its name and key, its pins, its state."""
+
+    def __init__(
+        self, scene: PatchScene, entry: PatchNode, declaration: Declaration | None
+    ) -> None:
+        super().__init__()
+        self._scene = scene
+        self.key = entry.key
+        self.entry = entry
+        self.declaration = declaration
+        self.status = NodeStatus()
+        self.pins: dict[tuple[str, bool], PinItem] = {}
+        self.pressed_at: QPointF | None = None
+        self.setFlags(
+            QGraphicsItem.GraphicsItemFlag.ItemIsMovable
+            | QGraphicsItem.GraphicsItemFlag.ItemIsSelectable
+            | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
+        )
+        self.setAcceptHoverEvents(True)
+        self.setZValue(1)
+        self.rebuild(entry, declaration)
+
+    def scene_theme(self) -> Theme:
+        """The theme of the canvas."""
+        return self._scene.theme
+
+    def scene_links_at(self, pin: PinItem) -> bool:
+        """Whether a pin has a link."""
+        return self._scene.pin_linked(self.key, pin.name, pin.output)
+
+    def _pins(self) -> tuple[dict[str, Pin], dict[str, Pin]]:
+        if self.declaration is not None:
+            return self.declaration.inputs, self.declaration.outputs
+        # not installed: show the pins its links use, so nothing is lost
+        patch = self._scene.document.patch
+        ins = {
+            k.target_pin: Pin(k.target_pin, "?")
+            for k in patch.links
+            if k.target == self.key
+        }
+        outs = {
+            k.source_pin: Pin(k.source_pin, "?")
+            for k in patch.links
+            if k.source == self.key
+        }
+        return ins, outs
+
+    def rebuild(self, entry: PatchNode, declaration: Declaration | None) -> None:
+        """Take a changed entry (or declaration) and redraw."""
+        self.prepareGeometryChange()
+        self.entry = entry
+        self.key = entry.key
+        self.declaration = declaration
+        for old in self.pins.values():
+            old.setParentItem(None)  # type: ignore[arg-type]
+            if old.scene() is not None:
+                old.scene().removeItem(old)
+        self.pins.clear()
+        inputs, outputs = self._pins()
+        for row, (name, spec) in enumerate(inputs.items()):
+            self.pins[(name, False)] = PinItem(self, name, spec, False, row)
+        for row, (name, spec) in enumerate(outputs.items()):
+            self.pins[(name, True)] = PinItem(self, name, spec, True, row)
+        self.rows = max(len(inputs), len(outputs), 1)
+        self.setPos(QPointF(*entry.position))
+        name = declaration.name if declaration else entry.node
+        self.setToolTip(f"{name}\n{entry.node} {entry.version}")
+        self.update()
+
+    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+        return QRectF(-2, -2, NODE_WIDTH + 4, self.height + 4)
+
+    @property
+    def height(self) -> float:
+        """The node's height on the canvas."""
+        return HEADER + ROW * self.rows + FOOTER
+
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionGraphicsItem,
+        widget: QWidget | None = None,
+    ) -> None:
+        t = self.scene_theme()
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        body = QRectF(0, 0, NODE_WIDTH, self.height)
+        missing = self.declaration is None
+        outline = QColor(t.accent if self.isSelected() else t.line_strong)
+        if missing:
+            outline = QColor(t.problem)
+        painter.setPen(QPen(outline, 2.0 if self.isSelected() or missing else 1.0))
+        painter.setBrush(QColor(t.surface))
+        painter.drawRoundedRect(body, 8, 8)
+        painter.setPen(QPen(QColor(t.line), 1.0))
+        painter.drawLine(QLineF(1, HEADER, NODE_WIDTH - 1, HEADER))
+        painter.drawLine(
+            QLineF(1, self.height - FOOTER, NODE_WIDTH - 1, self.height - FOOTER)
+        )
+        family = self._scene.font_family
+        title = QFont(family)
+        title.setPixelSize(13)
+        title.setWeight(QFont.Weight.DemiBold)
+        small = QFont(family)
+        small.setPixelSize(11)
+        name = (
+            self.declaration.name
+            if self.declaration
+            else tr("Not installed: {id}").format(id=self.entry.node)
+        )
+        painter.setFont(title)
+        painter.setPen(QColor(t.problem if missing else t.text))
+        metrics = QFontMetricsF(title)
+        room = NODE_WIDTH - 24 - (16 if self.status.warnings else 0)
+        painter.drawText(
+            QPointF(12, 18), metrics.elidedText(name, Qt.TextElideMode.ElideRight, room)
+        )
+        painter.setFont(small)
+        painter.setPen(QColor(t.text_faint))
+        painter.drawText(QPointF(12, 33), self.key)
+        if self.status.warnings:
+            self._warning_mark(painter, QPointF(NODE_WIDTH - 18, 14), t)
+        inputs, outputs = self._pins()
+        painter.setPen(QColor(t.text_muted))
+        small_metrics = QFontMetricsF(small)
+        for row, (pin_name, pin) in enumerate(inputs.items()):
+            y = HEADER + ROW * row + ROW / 2 + 4
+            text = pin.label or pin_name
+            painter.drawText(
+                QPointF(12, y),
+                small_metrics.elidedText(
+                    text, Qt.TextElideMode.ElideRight, NODE_WIDTH / 2 - 16
+                ),
+            )
+        for row, (pin_name, pin) in enumerate(outputs.items()):
+            y = HEADER + ROW * row + ROW / 2 + 4
+            text = pin.label or pin_name
+            text = small_metrics.elidedText(
+                text, Qt.TextElideMode.ElideLeft, NODE_WIDTH / 2 - 16
+            )
+            width = small_metrics.horizontalAdvance(text)
+            painter.drawText(QPointF(NODE_WIDTH - 12 - width, y), text)
+        self._footer(painter, t, small)
+
+    def _warning_mark(self, painter: QPainter, centre: QPointF, t: Theme) -> None:
+        pen = QPen(QColor(t.caution), 1.5)
+        pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+        painter.setPen(pen)
+        painter.setBrush(QColor(t.caution_tint))
+        path = QPainterPath(QPointF(centre.x(), centre.y() - 6))
+        path.lineTo(centre.x() + 6.5, centre.y() + 5)
+        path.lineTo(centre.x() - 6.5, centre.y() + 5)
+        path.closeSubpath()
+        painter.drawPath(path)
+        painter.drawLine(
+            QPointF(centre.x(), centre.y() - 2), QPointF(centre.x(), centre.y() + 1)
+        )
+
+    def _footer(self, painter: QPainter, t: Theme, font: QFont) -> None:
+        status = self.status
+        colour = QColor(state_colour(status.state, t))
+        y = self.height - FOOTER / 2
+        centre = QPointF(18, y)
+        painter.setPen(QPen(QColor(t.line), 2.2))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(centre, 6, 6)
+        fraction = status.fraction
+        if status.state in (State.DONE, State.CACHED, State.WARNING):
+            fraction = 1.0
+        if fraction is None and status.state is State.RUNNING:
+            fraction = 0.08
+        if fraction:
+            painter.setPen(QPen(colour, 2.2))
+            painter.drawArc(
+                QRectF(centre.x() - 6, centre.y() - 6, 12, 12),
+                90 * 16,
+                -int(360 * 16 * max(0.0, min(1.0, fraction))),
+            )
+        words = tr(status.state.value)
+        if status.state is State.RUNNING and status.fraction is not None:
+            words += f" {status.fraction * 100:.0f}%"
+        if status.phase and status.state is State.RUNNING:
+            words += f" · {status.phase}"
+        if status.warnings:
+            words += " · " + tr("{n} warning(s)").format(n=status.warnings)
+        painter.setFont(font)
+        painter.setPen(colour if status.state in STATE_SHAPES else QColor(t.text_faint))
+        metrics = QFontMetricsF(font)
+        painter.drawText(
+            QPointF(32, y + 4),
+            metrics.elidedText(words, Qt.TextElideMode.ElideRight, NODE_WIDTH - 44),
+        )
+
+    def set_status(self, status: NodeStatus) -> None:
+        """Show another state."""
+        self.status = status
+        self.update()
+
+    def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
+        if change is QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
+            self._scene.node_moving(self)
+        if change is QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
+            self.update()
+        return super().itemChange(change, value)
+
+    def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        self.pressed_at = self.pos()
+        if self.status.warnings and QRectF(NODE_WIDTH - 28, 4, 24, 22).contains(
+            event.pos()
+        ):
+            self._scene.warnings_requested.emit(self.key)
+        super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        super().mouseReleaseEvent(event)
+        if self.pressed_at is not None and self.pos() != self.pressed_at:
+            self._scene.nodes_dropped(self)
+        self.pressed_at = None
+
+    def mouseDoubleClickEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        self._scene.node_opened.emit(self.key)
+        super().mouseDoubleClickEvent(event)
+
+
+# ------------------------------------------------------------------ links --
+
+
+def link_path(start: QPointF, end: QPointF) -> QPainterPath:
+    """A smooth curve from an output to an input."""
+    path = QPainterPath(start)
+    reach = max(40.0, abs(end.x() - start.x()) * 0.5)
+    path.cubicTo(
+        QPointF(start.x() + reach, start.y()), QPointF(end.x() - reach, end.y()), end
+    )
+    return path
+
+
+class LinkItem(QGraphicsPathItem):
+    """A link between two pins."""
+
+    def __init__(self, scene: PatchScene, link: Link, type_name: str) -> None:
+        super().__init__()
+        self._scene = scene
+        self.link = link
+        self.type_name = type_name
+        self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable)
+        self.setZValue(0)
+        self.setToolTip(
+            f"{link.source}.{link.source_pin} → {link.target}.{link.target_pin} "
+            f"({type_name})"
+        )
+        self.refresh()
+
+    def refresh(self) -> None:
+        """Follow the two pins."""
+        start = self._scene.pin_position(self.link.source, self.link.source_pin, True)
+        end = self._scene.pin_position(self.link.target, self.link.target_pin, False)
+        if start is None or end is None:
+            return
+        self.setPath(link_path(start, end))
+        self.restyle()
+
+    def restyle(self) -> None:
+        """Colour of the type; the accent and a thicker line when selected."""
+        theme = self._scene.theme
+        colour = (
+            style(self.type_name, theme).colour
+            if self.type_name != "?"
+            else theme.problem
+        )
+        if self.isSelected():
+            pen = QPen(QColor(theme.accent), 3.0)
+        else:
+            pen = QPen(QColor(colour), 1.8)
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        self.setPen(pen)
+
+    def shape(self) -> QPainterPath:
+        stroker = QPainterPathStroker()
+        stroker.setWidth(12)
+        return stroker.createStroke(self.path())
+
+    def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
+        if change is QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
+            self.restyle()
+        return super().itemChange(change, value)
+
+
+# ----------------------------------------------------------------- frames --
+
+
+class FrameItem(QGraphicsObject):
+    """A comment frame: a titled area that groups nodes visually."""
+
+    HANDLE = 12.0
+
+    def __init__(self, scene: PatchScene, frame: Frame) -> None:
+        super().__init__()
+        self._scene = scene
+        self.frame = frame
+        self.size = (frame.rect[2], frame.rect[3])
+        self.setPos(frame.rect[0], frame.rect[1])
+        self.setZValue(-10)
+        self.setFlags(
+            QGraphicsItem.GraphicsItemFlag.ItemIsMovable
+            | QGraphicsItem.GraphicsItemFlag.ItemIsSelectable
+            | QGraphicsItem.GraphicsItemFlag.ItemSendsGeometryChanges
+        )
+        self.carried: list[NodeItem] = []
+        self.last = self.pos()
+        self.resizing = False
+        self.pressed_at: QPointF | None = None
+        self.setToolTip(tr("Comment frame: double-click to rename"))
+
+    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+        return QRectF(-1, -1, self.size[0] + 2, self.size[1] + 2)
+
+    def rect(self) -> tuple[float, float, float, float]:
+        """Where the frame is, in scene units."""
+        return (self.pos().x(), self.pos().y(), self.size[0], self.size[1])
+
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionGraphicsItem,
+        widget: QWidget | None = None,
+    ) -> None:
+        t = self._scene.theme
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        fill = QColor(t.accent_tint)
+        fill.setAlpha(110 if not t.dark else 140)
+        painter.setBrush(fill)
+        painter.setPen(
+            QPen(
+                QColor(t.accent if self.isSelected() else t.line_strong),
+                1.2,
+                Qt.PenStyle.DashLine,
+            )
+        )
+        painter.drawRoundedRect(QRectF(0, 0, *self.size), 10, 10)
+        font = QFont(self._scene.font_family)
+        font.setPixelSize(13)
+        font.setWeight(QFont.Weight.DemiBold)
+        painter.setFont(font)
+        painter.setPen(QColor(t.text_muted))
+        painter.drawText(QPointF(12, 20), self.frame.title or tr("Untitled frame"))
+        painter.setPen(QPen(QColor(t.text_faint), 1.2))
+        w, h = self.size
+        for k in (4.0, 8.0):
+            painter.drawLine(QPointF(w - k, h - 2), QPointF(w - 2, h - k))
+
+    def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        w, h = self.size
+        self.resizing = QRectF(
+            w - self.HANDLE, h - self.HANDLE, self.HANDLE, self.HANDLE
+        ).contains(event.pos())
+        self.pressed_at = self.pos()
+        self.last = self.pos()
+        bounds = QRectF(self.pos(), QPointF(self.pos().x() + w, self.pos().y() + h))
+        self.carried = [
+            n
+            for n in self._scene.node_items.values()
+            if bounds.contains(n.sceneBoundingRect())
+        ]
+        if self.resizing:
+            event.accept()
+            return
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        if self.resizing:
+            self.prepareGeometryChange()
+            self.size = (
+                max(120.0, snap(event.pos().x())),
+                max(60.0, snap(event.pos().y())),
+            )
+            self.update()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        if self.resizing:
+            self.resizing = False
+            self._scene.frame_changed(self, [])
+            return
+        super().mouseReleaseEvent(event)
+        if self.pressed_at is not None and self.pos() != self.pressed_at:
+            self.setPos(snap(self.pos().x()), snap(self.pos().y()))
+            self._scene.frame_changed(self, self.carried)
+        self.pressed_at = None
+
+    def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
+        if change is QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
+            delta = self.pos() - self.last
+            self.last = self.pos()
+            for node in self.carried:
+                if not node.isSelected():
+                    node.moveBy(delta.x(), delta.y())
+        if change is QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
+            self.update()
+        return super().itemChange(change, value)
+
+    def mouseDoubleClickEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        self._scene.frame_rename_requested.emit(self.frame.id)
+
+
+# ------------------------------------------------------------------ scene --
+
+
+class PatchScene(QGraphicsScene):
+    """The canvas of one patch document."""
+
+    refused = Signal(str)  # why an edit could not be made
+    node_opened = Signal(str)
+    warnings_requested = Signal(str)
+    frame_rename_requested = Signal(str)
+    search_requested = Signal(QPointF, object)  # where, and the pin a link started from
+
+    def __init__(
+        self,
+        document: PatchDocument,
+        catalogue: NodeCatalogue,
+        theme: Theme,
+        font_family: str = "Inter",
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.document = document
+        self.catalogue = catalogue
+        self.theme = theme
+        self.font_family = font_family
+        self.node_items: dict[str, NodeItem] = {}
+        self.link_items: list[LinkItem] = []
+        self.frame_items: dict[str, FrameItem] = {}
+        self.statuses: dict[str, NodeStatus] = {}
+        self.dragging: QGraphicsPathItem | None = None
+        self.drag_from: PinItem | None = None
+        self.candidates: set[PinItem] = set()
+        self.setSceneRect(-4000, -3000, 8000, 6000)
+        document.changed.connect(self.sync)
+        self.sync(document.patch)
+
+    # --------------------------------------------------------- drawing --
+
+    def set_theme(self, theme: Theme) -> None:
+        """Redraw everything in another theme."""
+        self.theme = theme
+        for link in self.link_items:
+            link.restyle()
+        self.update()
+
+    def sync(self, patch: Patch) -> None:
+        """Make the canvas show ``patch``."""
+        selected = {item.key for item in self.node_items.values() if item.isSelected()}
+        selected_frames = {
+            fid for fid, item in self.frame_items.items() if item.isSelected()
+        }
+        for key in list(self.node_items):
+            if patch.node(key) is None:
+                self.removeItem(self.node_items.pop(key))
+        for entry in patch.nodes:
+            declaration = self.catalogue.lookup(entry)
+            item = self.node_items.get(entry.key)
+            if item is None:
+                item = NodeItem(self, entry, declaration)
+                self.addItem(item)
+                self.node_items[entry.key] = item
+            elif item.entry != entry or item.declaration is not declaration:
+                item.rebuild(entry, declaration)
+            item.set_status(self.statuses.get(entry.key, NodeStatus()))
+            item.setSelected(entry.key in selected)
+        for link_item in self.link_items:
+            self.removeItem(link_item)
+        self.link_items = []
+        for link in patch.links:
+            source = patch.node(link.source)
+            declaration = self.catalogue.lookup(source) if source else None
+            out = declaration.outputs.get(link.source_pin) if declaration else None
+            link_item = LinkItem(self, link, out.type if out else "?")
+            self.addItem(link_item)
+            self.link_items.append(link_item)
+        wanted = {f.id: f for f in editing.frames(patch)}
+        for fid in list(self.frame_items):
+            if fid not in wanted:
+                self.removeItem(self.frame_items.pop(fid))
+        for fid, frame in wanted.items():
+            existing = self.frame_items.get(fid)
+            if existing is not None:
+                self.removeItem(existing)
+            frame_item = FrameItem(self, frame)
+            self.addItem(frame_item)
+            frame_item.setSelected(fid in selected_frames)
+            self.frame_items[fid] = frame_item
+        for node_item in self.node_items.values():
+            for pin in node_item.pins.values():
+                pin.update()
+
+    def pin_item(self, key: str, pin: str, output: bool) -> PinItem | None:
+        """The item of a pin, if drawn."""
+        node = self.node_items.get(key)
+        return node.pins.get((pin, output)) if node else None
+
+    def pin_position(self, key: str, pin: str, output: bool) -> QPointF | None:
+        """Where a pin is on the canvas."""
+        item = self.pin_item(key, pin, output)
+        return item.scenePos() if item else None
+
+    def pin_linked(self, key: str, pin: str, output: bool) -> bool:
+        """Whether a pin has at least one link."""
+        for link in self.document.patch.links:
+            if output and (link.source, link.source_pin) == (key, pin):
+                return True
+            if not output and (link.target, link.target_pin) == (key, pin):
+                return True
+        return False
+
+    def set_statuses(self, statuses: dict[str, NodeStatus]) -> None:
+        """Show the state of each node."""
+        self.statuses = dict(statuses)
+        for key, item in self.node_items.items():
+            item.set_status(self.statuses.get(key, NodeStatus()))
+
+    def set_status(self, key: str, status: NodeStatus) -> None:
+        """Show the state of one node."""
+        self.statuses[key] = status
+        item = self.node_items.get(key)
+        if item is not None:
+            item.set_status(status)
+
+    # --------------------------------------------------------- queries --
+
+    def selected_keys(self) -> list[str]:
+        """The keys of the selected nodes, in patch order."""
+        chosen = {i.key for i in self.node_items.values() if i.isSelected()}
+        return [n.key for n in self.document.patch.nodes if n.key in chosen]
+
+    def selected_links(self) -> list[Link]:
+        """The selected links."""
+        return [i.link for i in self.link_items if i.isSelected()]
+
+    def selected_frames(self) -> list[str]:
+        """The ids of the selected frames."""
+        return [fid for fid, i in self.frame_items.items() if i.isSelected()]
+
+    def select_keys(self, keys: list[str]) -> None:
+        """Select exactly these nodes."""
+        self.clearSelection()
+        for key in keys:
+            item = self.node_items.get(key)
+            if item is not None:
+                item.setSelected(True)
+
+    # ----------------------------------------------------------- edits --
+
+    def edit(self, change: Any, text: str, merge: str = "") -> bool:
+        """Apply an edit to the document, or say why it cannot be made."""
+        try:
+            patch = change(self.document.patch)
+        except EditError as problem:
+            self.refused.emit(str(problem).capitalize() + ".")
+            return False
+        self.document.apply(patch, text, merge)
+        return True
+
+    def node_moving(self, item: NodeItem) -> None:
+        """Keep the links of a moving node attached."""
+        for link in self.link_items:
+            if item.key in (link.link.source, link.link.target):
+                link.refresh()
+
+    def nodes_dropped(self, item: NodeItem) -> None:
+        """A drag ended: snap, save the new places, maybe insert on a link."""
+        moved = {
+            i.key: (snap(i.pos().x()), snap(i.pos().y()))
+            for i in self.node_items.values()
+            if i.isSelected() or i is item
+        }
+        target = self._link_under(item) if len(moved) == 1 else None
+        lookup = self.catalogue.lookup
+
+        def change(patch: Patch) -> Patch:
+            changed = editing.move_nodes(patch, moved)
+            if target is not None:
+                changed = editing.insert_on_link(changed, target, item.key, lookup)
+            return changed
+
+        if target is not None and self.edit(
+            change, tr("Insert {key} on a link").format(key=item.key)
+        ):
+            return
+        self.edit(lambda p: editing.move_nodes(p, moved), tr("Move nodes"))
+
+    def _link_under(self, item: NodeItem) -> Link | None:
+        if editing.links_of(self.document.patch, item.key):
+            return None
+        centre = item.sceneBoundingRect().center()
+        for link in self.link_items:
+            if link.shape().contains(centre):
+                return link.link
+        return None
+
+    def frame_changed(self, frame: FrameItem, carried: list[NodeItem]) -> None:
+        """A frame moved or was resized: save it, and the nodes it carried."""
+        rect = frame.rect()
+        moved = {n.key: (snap(n.pos().x()), snap(n.pos().y())) for n in carried}
+
+        def change(patch: Patch) -> Patch:
+            return editing.move_nodes(
+                editing.change_frame(patch, frame.frame.id, rect=rect), moved
+            )
+
+        self.edit(change, tr("Move frame"))
+
+    def delete_selection(self) -> None:
+        """Remove the selected nodes, links and frames, as one step."""
+        keys = self.selected_keys()
+        links = self.selected_links()
+        frames = self.selected_frames()
+        if not (keys or links or frames):
+            return
+
+        def change(patch: Patch) -> Patch:
+            changed = editing.remove_links(patch, links)
+            changed = editing.remove_nodes(changed, keys)
+            return editing.remove_frames(changed, frames)
+
+        self.edit(change, tr("Delete"))
+
+    # ----------------------------------------------------- link drawing --
+
+    def is_candidate(self, pin: PinItem) -> bool:
+        """Whether a pin would accept the link being drawn."""
+        return pin in self.candidates
+
+    def start_link(self, pin: PinItem, at: QPointF) -> None:
+        """Begin drawing a link from a pin."""
+        origin = pin
+        if not pin.output and not pin.pin.multiple:
+            # picking up an input's link moves it, as in every node editor
+            existing = next(
+                (
+                    k
+                    for k in self.document.patch.links
+                    if (k.target, k.target_pin) == (pin.key, pin.name)
+                ),
+                None,
+            )
+            if existing is not None:
+                source = self.pin_item(existing.source, existing.source_pin, True)
+                if source is not None:
+                    self.edit(
+                        lambda p: editing.remove_links(p, [existing]), tr("Detach link")
+                    )
+                    origin = source
+        self.drag_from = origin
+        self.dragging = QGraphicsPathItem()
+        pen = QPen(QColor(self.theme.accent), 2.0, Qt.PenStyle.DashLine)
+        self.dragging.setPen(pen)
+        self.dragging.setZValue(5)
+        self.addItem(self.dragging)
+        self.candidates = {p for p in self._all_pins() if self._try(origin, p) is None}
+        for p in self.candidates:
+            p.halo = True
+            p.update()
+        self._draw_drag(at)
+
+    def _all_pins(self) -> list[PinItem]:
+        return [p for n in self.node_items.values() for p in n.pins.values()]
+
+    def _link_between(self, a: PinItem, b: PinItem) -> Link | None:
+        if a.output == b.output:
+            return None
+        out, into = (a, b) if a.output else (b, a)
+        return Link(out.key, out.name, into.key, into.name)
+
+    def _try(self, a: PinItem, b: PinItem) -> str | None:
+        link = self._link_between(a, b)
+        if link is None:
+            return tr("an output links to an input")
+        return editing.link_problem(self.document.patch, link, self.catalogue.lookup)
+
+    def _draw_drag(self, at: QPointF) -> None:
+        if self.dragging is None or self.drag_from is None:
+            return
+        start = self.drag_from.scenePos()
+        if self.drag_from.output:
+            self.dragging.setPath(link_path(start, at))
+        else:
+            self.dragging.setPath(link_path(at, start))
+
+    def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        if self.dragging is not None:
+            self._draw_drag(event.scenePos())
+            event.accept()
+            return
+        super().mouseMoveEvent(event)
+
+    def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        if self.dragging is None or self.drag_from is None:
+            super().mouseReleaseEvent(event)
+            return
+        origin = self.drag_from
+        self.removeItem(self.dragging)
+        self.dragging = None
+        self.drag_from = None
+        for p in self.candidates:
+            p.halo = False
+            p.update()
+        self.candidates = set()
+        target = next(
+            (
+                i
+                for i in self.items(event.scenePos())
+                if isinstance(i, PinItem) and i is not origin
+            ),
+            None,
+        )
+        if target is None:
+            under = self.items(event.scenePos())
+            if not any(isinstance(i, NodeItem) for i in under):
+                self.search_requested.emit(event.scenePos(), origin)
+            event.accept()
+            return
+        self.connect_pins(origin, target)
+        event.accept()
+
+    def connect_pins(self, a: PinItem, b: PinItem) -> bool:
+        """Link two pins, or say why not."""
+        problem = self._try(a, b)
+        link = self._link_between(a, b)
+        if problem or link is None:
+            self.refused.emit(tr("Not linked: {why}.").format(why=problem))
+            return False
+        return self.edit(
+            lambda p: editing.add_link(p, link, self.catalogue.lookup),
+            tr("Link {a} to {b}").format(a=link.source, b=link.target),
+        )
+
+
+def first_compatible(
+    declaration: Declaration, type_name: str, want_input: bool
+) -> str | None:
+    """The first pin of a node that a link of ``type_name`` could use."""
+    pins = declaration.inputs if want_input else declaration.outputs
+    for name, pin in pins.items():
+        ok = (
+            compatible(type_name, pin.type)
+            if want_input
+            else compatible(pin.type, type_name)
+        )
+        if ok:
+            return name
+    return None
+
+
+__all__ = [
+    "FrameItem",
+    "LinkItem",
+    "NodeItem",
+    "NodeStatus",
+    "PatchScene",
+    "PinItem",
+    "first_compatible",
+    "snap",
+    "state_colour",
+]

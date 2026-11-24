@@ -132,7 +132,19 @@ tests use:
 4. Look at each field marked *To look at* (or correct it), then *Confirm
    sheet* (Ctrl+Return). Drag the orange line to change the initial hours;
    *Add window* (Ctrl+E) adds an excluded window to drag.
-5. *Results* lists the reports of `mycelia run` (see above).
+5. *Results* lists the reports of `mycelia run` (see above), and of the
+   runs started in *Patch*.
+
+To try the editor on the October analysis:
+
+1. In a project, *Patch → From the library → analisi_completa*.
+2. Extract the October recordings into the project folder, so that
+   `raw_data`, `raw_data_corto` and `raw_data_elettrodi` sit next to
+   `project.json`:
+   `tar -xf tests/regression/october/recordings.tar.xz -C <project folder>`
+3. *Run* (Ctrl+R). About a minute and a half on an M1; the second run comes
+   from the cache in a second. Select a node to see its output under the
+   canvas and its receipt in the inspector.
 
 F1 lists every shortcut. The theme and the default Python environment are in
 *Settings*; they are saved in `~/Library/Application Support/MYCELIA/settings.json`

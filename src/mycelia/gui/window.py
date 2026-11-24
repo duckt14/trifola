@@ -23,14 +23,17 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia import __version__
+from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.sections.data import DataSection, table
+from mycelia.gui.sections.library import LibrarySection
+from mycelia.gui.sections.patch import PatchSection
 from mycelia.gui.sections.project import ProjectSection
 from mycelia.gui.sections.results import ResultsSection
 from mycelia.gui.sections.settings import SettingsSection
 from mycelia.gui.state import AppState
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import LOGO, ThemeManager
-from mycelia.gui.widgets import EmptyState, label
+from mycelia.gui.widgets import label
 
 SECTIONS = ("project", "data", "patch", "library", "results", "settings")
 
@@ -127,32 +130,29 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.setObjectName("sections")
         layout.addWidget(self.stack, 1)
+        self.catalogue = NodeCatalogue(self)
         self.data = DataSection(self.state, self.tasks, themes)
         self.project = ProjectSection(self.state, self.tasks, themes, self.data)
         self.results = ResultsSection(self.state)
         self.settings = SettingsSection(self.state, self.tasks, themes)
-        patch = EmptyState(
-            tr("Patch"),
-            tr(
-                "Building analyses from nodes arrives in "
-                "stage 4. Until then, run a patch from the "
-                "terminal with “mycelia run”."
-            ),
+        self.patch = PatchSection(self.state, self.catalogue, themes)
+        self.library = LibrarySection(self.state, self.catalogue, self.tasks, themes)
+        self.library.add_requested.connect(self._add_from_library)
+        self.patch.status_message.connect(
+            lambda text: self.statusBar().showMessage(text, 5000)
         )
-        library = EmptyState(
-            tr("Library"), tr("The catalogue of nodes arrives in stage 4.")
-        )
+        self.state.results_changed.connect(self.results.refresh)
         self.pages = {
             "project": self.project,
             "data": self.data,
-            "patch": patch,
-            "library": library,
+            "patch": self.patch,
+            "library": self.library,
             "results": self.results,
             "settings": self.settings,
         }
         for key in SECTIONS:
             self.stack.addWidget(self.pages[key])
-        self.navigation.currentRowChanged.connect(self.stack.setCurrentIndex)
+        self.navigation.currentRowChanged.connect(self._section_changed)
         self.state.navigate.connect(self.show_section)
         self.state.project_changed.connect(self._project_changed)
         self.tasks.started.connect(self._task_changed)
@@ -162,6 +162,7 @@ class MainWindow(QMainWindow):
         self._menus()
         self.statusBar().showMessage(tr("Ready"))
         self.navigation.setCurrentRow(0)
+        self._section_changed(0)
         self._project_changed()
 
     # -------------------------------------------------------------- menus --
@@ -204,6 +205,47 @@ class MainWindow(QMainWindow):
             self._action(
                 view, titles[key], f"Ctrl+{number}", lambda k=key: self.show_section(k)
             )
+        edit = bar.addMenu(tr("&Edit"))
+        p = self.patch
+        self.patch_actions = [
+            self._action(edit, tr("Undo"), QKeySequence.StandardKey.Undo, p.undo),
+            self._action(edit, tr("Redo"), QKeySequence.StandardKey.Redo, p.redo),
+        ]
+        edit.addSeparator()
+        self.patch_actions += [
+            self._action(edit, tr("Cut"), QKeySequence.StandardKey.Cut, p.cut),
+            self._action(edit, tr("Copy"), QKeySequence.StandardKey.Copy, p.copy),
+            self._action(edit, tr("Paste"), QKeySequence.StandardKey.Paste, p.paste),
+            self._action(edit, tr("Duplicate"), "Ctrl+D", p.duplicate),
+            self._action(
+                edit, tr("Select all"), QKeySequence.StandardKey.SelectAll, p.select_all
+            ),
+        ]
+        patch_menu = bar.addMenu(tr("&Patch"))
+        self.patch_actions += [
+            self._action(
+                patch_menu, tr("Add node…"), "Ctrl+K", lambda: p.open_search(None)
+            ),
+            self._action(patch_menu, tr("Add comment frame"), "Ctrl+G", p.add_frame),
+            self._action(patch_menu, tr("Arrange nodes"), "Ctrl+L", p.arrange),
+            self._action(
+                patch_menu, tr("Save patch"), QKeySequence.StandardKey.Save, p.save
+            ),
+            self._action(patch_menu, tr("Save patch as…"), "Ctrl+Shift+S", p.save_as),
+        ]
+        patch_menu.addSeparator()
+        self.patch_actions += [
+            self._action(patch_menu, tr("Run"), "Ctrl+R", p.run),
+            self._action(patch_menu, tr("Run to here"), "Ctrl+Shift+R", p.run_to_here),
+            self._action(patch_menu, tr("Stop"), "Ctrl+.", p.stop),
+        ]
+        self.shortcuts += [
+            (tr("Tab (on the canvas)"), tr("Search and add a node")),
+            (tr("Delete (on the canvas)"), tr("Delete the selection")),
+            (tr("F (on the canvas)"), tr("Fit the whole patch")),
+            (tr("Ctrl+wheel, pinch"), tr("Zoom")),
+            (tr("Space+drag, middle button"), tr("Move the canvas")),
+        ]
         review = bar.addMenu(tr("&Review"))
         self._action(review, tr("Confirm sheet"), "Ctrl+Return", self._confirm_sheet)
         self._action(
@@ -214,6 +256,16 @@ class MainWindow(QMainWindow):
         )
         help_menu = bar.addMenu(tr("&Help"))
         self._action(help_menu, tr("Keyboard shortcuts"), "F1", self.show_shortcuts)
+
+    def _section_changed(self, row: int) -> None:
+        self.stack.setCurrentIndex(row)
+        on_patch = 0 <= row < len(SECTIONS) and SECTIONS[row] == "patch"
+        for action in getattr(self, "patch_actions", []):
+            action.setEnabled(on_patch)
+
+    def _add_from_library(self, declaration: object) -> None:
+        self.show_section("patch")
+        self.patch.add_node(declaration)  # type: ignore[arg-type]
 
     def _import(self) -> None:
         self.show_section("data")
@@ -253,6 +305,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("Ready"), 4000)
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt's name
-        """Let background work finish before closing."""
+        """Save the patch aside, stop a run, let background work finish."""
+        self.patch.shutdown()
         self.tasks.wait(10000)
         super().closeEvent(event)

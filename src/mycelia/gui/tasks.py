@@ -8,11 +8,12 @@ the interface as signals. No click may block the window for more than
 
 from __future__ import annotations
 
+import contextlib
 import traceback
 from collections.abc import Callable
 from typing import Any
 
-from PySide6.QtCore import QObject, QRunnable, QThreadPool, Signal
+from PySide6.QtCore import QCoreApplication, QObject, QRunnable, QThreadPool, Signal
 
 
 class _Signals(QObject):
@@ -31,11 +32,16 @@ class _Job(QRunnable):
         try:
             result = self.function()
         except Exception as problem:
-            self.signals.failed.emit(
-                str(problem) or type(problem).__name__, traceback.format_exc()
+            outcome: tuple[Any, ...] = (
+                self.signals.failed,
+                str(problem) or type(problem).__name__,
+                traceback.format_exc(),
             )
         else:
-            self.signals.done.emit(result)
+            outcome = (self.signals.done, result)
+        # the window may have closed while the task ran: then nobody is waiting
+        with contextlib.suppress(RuntimeError):
+            outcome[0].emit(*outcome[1:])
 
 
 class Tasks(QObject):
@@ -70,11 +76,12 @@ class Tasks(QObject):
             failed: Called on the interface thread with a message and the
                 traceback, if ``function`` raised.
         """
-        signals = _Signals()
+        signals = _Signals(self)  # deleted with Tasks, and its pending deliveries too
         self._alive.add(signals)
 
         def finish() -> None:
             self._alive.discard(signals)
+            signals.deleteLater()
             self.finished.emit(label)
 
         if done is not None:
@@ -87,5 +94,10 @@ class Tasks(QObject):
         self.pool.start(_Job(function, signals))
 
     def wait(self, milliseconds: int = 30000) -> bool:
-        """Wait for every task (for tests and for closing the window)."""
-        return self.pool.waitForDone(milliseconds)
+        """Wait for every task (for tests and for closing the window).
+
+        The results still on their way to the interface are delivered too.
+        """
+        done = self.pool.waitForDone(milliseconds)
+        QCoreApplication.processEvents()
+        return done

@@ -6,6 +6,51 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4a, the node editor and the Library
+
+- Patch section: the node editor.
+  - Canvas with zoom (Ctrl/⌘ + wheel, pinch), panning (space or middle
+    button), an 8 px grid, a minimap, *Fit* and *Arrange* (columns along the
+    links).
+  - *Tab* searches the nodes by name, category or identifier; a link dragged
+    to empty space offers only the nodes that fit it and links the new one.
+  - Pins have a shape for their family and a colour for their type; a
+    refused link says why (wrong type, a loop, a node feeding itself).
+  - A node dropped on a link goes in the middle.
+  - Each node shows its state with a progress ring, in words, and a mark for
+    its warnings.
+  - Multiple selection, copy and paste between patches, duplicate, comment
+    frames that carry their nodes, unlimited undo and redo (parameter edits
+    merge into one step per field).
+  - Inspector with controls generated from the declaration, *↺* to restore a
+    default, the node's documentation and its receipt.
+  - Preview of the selected node's output: tables (with a plot of any
+    numeric column), figures, numbers, verdicts, report sections and
+    reports.
+  - *Run*, *Run to here*, *Stop*, *Auto-run*: in the background, with the
+    engine, cache and logs of `mycelia run`; reports go to `results/` and
+    appear in Results. Before running, the problems of the patch are listed.
+  - The open patch is saved by itself every 30 s and before each run in
+    `patches/.recovery/`; after a crash the section offers to bring the
+    changes back.
+  - Patches that come with the library can be copied into the project.
+- Library section: nodes by category with their generated page, the
+  project's own nodes first, unreadable node files listed with the reason,
+  *New node…* (a working example in the project's `nodes/`), *Check node*
+  (the checks of `mycelia node check`), *Add to patch*.
+- `mycelia.engine.editing`: every edit of a patch as a pure function, with
+  links checked as the plan checks them; `mycelia.engine.reference`: node
+  reference pages and the new-node template.
+- Edit and Patch menus; new shortcuts listed with F1.
+
+### Fixed
+
+- Wrapped texts placed in centred rows (under the logo on the welcome page,
+  in empty views) were cut above and below.
+- The bundled `analisi_completa` patch is laid out so its nodes no longer
+  overlap (positions only: the computation is unchanged).
+
+
 ### Added — stage 3, the first interface
 
 - Main window with six sections in a sidebar: Project, Data and Results work;

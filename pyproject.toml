@@ -109,6 +109,8 @@ convention = "google"
 "sdk/tests/**" = ["D"]
 # The stylesheet is one long CSS-like string: its lines are not code.
 "src/mycelia/gui/theme.py" = ["E501"]
+# Qt's own methods (paint, boundingRect, mousePressEvent…) are documented by Qt.
+"src/mycelia/gui/patch/{scene,view,preview}.py" = ["D102"]
 
 # -------------------------------------------------------------------- mypy --
 [tool.mypy]

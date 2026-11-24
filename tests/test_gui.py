@@ -363,3 +363,12 @@ def test_people_read_durations_and_numbers() -> None:
     assert duration(12000) == "3 h 20 min" and duration(190000) == "2 d 4 h"
     assert duration(None) == "—" and number(float("nan")) == "—"
     assert number(123456.0) == "123\u2009456" and number(0.012345) == "0.0123"
+
+
+def test_wrapped_texts_get_the_height_they_need(window: MainWindow) -> None:
+    words = window.project.welcome.words
+    assert words.wordWrap()
+    assert words.minimumHeight() >= words.heightForWidth(words.width()) > 0
+    assert words.minimumHeight() > words.fontMetrics().height()  # two lines at least
+    empty = window.results.no_project.text
+    assert empty.minimumHeight() >= empty.heightForWidth(empty.width())

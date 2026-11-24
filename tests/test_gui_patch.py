@@ -1,0 +1,627 @@
+# State changes behind mypy's back (clicks change the patch): its narrowing
+# would call later assertions unreachable.
+# mypy: disable-error-code="unreachable"
+"""Stage 4a: the node editor and the Library, driven in the real window.
+
+Runs headless. The test nodes of ``tests/support/nodes`` are copied into the
+project's own ``nodes/`` folder, so runs take a fraction of a second; the
+exit criterion (``analisi_completa`` built by hand in the editor) is checked
+against the bundled patch, and its fingerprints against the October run.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+import tarfile
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("PySide6")
+pytest.importorskip("pytestqt")
+pytest.importorskip("pyqtgraph")
+
+from PySide6.QtCore import QPointF, Qt
+from PySide6.QtWidgets import QApplication
+from pytestqt.qtbot import QtBot
+
+from mycelia.cli.commands import LIBRARY, registry_for
+from mycelia.engine import editing
+from mycelia.engine.patch import Link, Patch
+from mycelia.engine.runner import Engine, State
+from mycelia.gui.app import create_application
+from mycelia.gui.patch.scene import NodeItem, PatchScene
+from mycelia.gui.theme import Mode, ThemeManager
+from mycelia.gui.window import MainWindow
+from mycelia_sdk.declaration import Declaration
+
+NODES = Path(__file__).parent / "support" / "nodes"
+ARCHIVE = Path(__file__).parent / "regression" / "october" / "recordings.tar.xz"
+WAIT_MS = 60000
+
+
+@pytest.fixture
+def window(qtbot: QtBot) -> Iterator[MainWindow]:
+    application = create_application()
+    themes = ThemeManager(application, Mode.LIGHT)
+    themes.apply()
+    main = MainWindow(themes)
+    qtbot.addWidget(main)
+    main.show()
+    yield main
+    main.patch.shutdown()
+    main.tasks.wait()
+
+
+@pytest.fixture
+def project(window: MainWindow, tmp_path: Path) -> Path:
+    folder = tmp_path / "project"
+    window.project.create_folder(folder)
+    shutil.copytree(NODES, folder / "nodes", dirs_exist_ok=True)
+    window.catalogue.reload()
+    window.show_section("patch")
+    return folder
+
+
+def node(window: MainWindow, node_id: str) -> Declaration:
+    return next(d for d in window.catalogue.latest() if d.id == node_id)
+
+
+def settle(qtbot: QtBot, window: MainWindow) -> None:
+    qtbot.waitUntil(lambda: not window.patch.runs.busy, timeout=WAIT_MS)
+    qtbot.wait(60)
+
+
+def pin(scene: PatchScene, key: str, name: str, output: bool):  # type: ignore[no-untyped-def]
+    item = scene.pin_item(key, name, output)
+    assert item is not None, (key, name)
+    return item
+
+
+def build_sum(window: MainWindow) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 160))
+    section.add_node(node(window, "tests.basic.add"), QPointF(320, 80))
+    scene = section.scene
+    assert scene.connect_pins(
+        pin(scene, "constant", "value", True), pin(scene, "add", "a", False)
+    )
+    assert scene.connect_pins(
+        pin(scene, "add", "b", False), pin(scene, "constant_2", "value", True)
+    )
+
+
+# ------------------------------------------------------------- editing --
+
+
+def test_the_patch_section_replaces_the_placeholder(window: MainWindow) -> None:
+    assert window.pages["patch"] is window.patch
+    assert window.pages["library"] is window.library
+    window.show_section("data")
+    assert not any(a.isEnabled() for a in window.patch_actions)
+    window.show_section("patch")
+    assert all(a.isEnabled() for a in window.patch_actions)
+    actions = {a for _, a in window.shortcuts}
+    assert {"Run", "Run to here", "Stop", "Undo", "Paste", "Add node"} <= actions
+    keys = [k for k, _ in window.shortcuts]
+    assert len(keys) == len(set(keys))
+
+
+def test_building_linking_and_refusing(window: MainWindow, project: Path) -> None:
+    build_sum(window)
+    section = window.patch
+    patch = section.document.patch
+    assert {n.key for n in patch.nodes} == {"constant", "constant_2", "add"}
+    assert set(patch.links) == {
+        Link("constant", "value", "add", "a"),
+        Link("constant_2", "value", "add", "b"),
+    }
+    scene = section.scene
+    refused: list[str] = []
+    scene.refused.connect(refused.append)
+    assert not scene.connect_pins(
+        pin(scene, "add", "total", True), pin(scene, "add", "a", False)
+    )
+    assert refused and "itself" in refused[-1]
+    # every pin has a shape and a colour, and says its type in words
+    item = pin(scene, "add", "total", True)
+    assert "Scalar" in item.toolTip() and "number or verdict" in item.toolTip()
+    assert section.title.text().endswith("•")  # unsaved
+
+
+def test_undo_redo_and_merged_parameter_steps(
+    window: MainWindow, project: Path
+) -> None:
+    build_sum(window)
+    section = window.patch
+    steps = section.document.undo.count()
+    section.scene.select_keys(["constant"])
+    for value in (2.0, 3.0, 4.0):
+        section.inspector._set_param("value", value)
+    assert section.document.undo.count() == steps + 1  # one step for one field
+    assert section.document.patch.node("constant").params == {"value": 4.0}  # type: ignore[union-attr]
+    section.undo()
+    assert section.document.patch.node("constant").params == {}  # type: ignore[union-attr]
+    section.redo()
+    assert section.document.patch.node("constant").params == {"value": 4.0}  # type: ignore[union-attr]
+    section.inspector._set_param("value", "not a number")
+    assert section.inspector.banner.isVisible()
+    for _ in range(section.document.undo.count()):
+        section.undo()
+    assert section.document.patch.nodes == ()
+
+
+def test_inspector_controls_follow_the_declaration(
+    window: MainWindow, project: Path
+) -> None:
+    build_sum(window)
+    section = window.patch
+    section.scene.select_keys(["add"])
+    inspector = section.inspector
+    assert inspector.pages.currentWidget() is inspector.node_page
+    assert inspector.node_title.text() == "Add"
+    assert inspector.form.rowCount() == 1  # the "warn" switch
+    assert (
+        "## Inputs" in inspector.docs.toMarkdown()
+        or "Inputs" in inspector.docs.toPlainText()
+    )
+    inspector.key_field.setText("sum")
+    inspector._rename_node()
+    assert section.document.patch.node("sum") is not None
+    assert Link("constant", "value", "sum", "a") in section.document.patch.links
+    inspector.key_field.setText("constant")  # taken: refused, said
+    inspector._rename_node()
+    assert section.document.patch.node("sum") is not None
+    assert inspector.banner.isVisible()
+    section.scene.select_keys(["constant", "constant_2"])
+    assert inspector.pages.currentWidget() is inspector.many_page
+    section.scene.clearSelection()
+    assert inspector.pages.currentWidget() is inspector.patch_page
+
+
+def test_copy_paste_duplicate_delete(window: MainWindow, project: Path) -> None:
+    build_sum(window)
+    section = window.patch
+    section.scene.select_keys(["constant", "add"])
+    assert section.copy()
+    fragment = json.loads(QApplication.clipboard().text())
+    assert fragment["format"] == editing.FRAGMENT_FORMAT
+    pasted = section.paste()
+    assert pasted == ["constant_3", "add_2"]
+    assert Link("constant_3", "value", "add_2", "a") in section.document.patch.links
+    assert section.scene.selected_keys() == pasted
+    section.scene.delete_selection()
+    assert section.document.patch.node("add_2") is None
+    section.scene.select_keys(["constant_2"])
+    assert section.duplicate() == ["constant_3"]
+    section.select_all()
+    assert len(section.scene.selected_keys()) == 4
+    section.cut()
+    assert section.document.patch.nodes == ()
+    QApplication.clipboard().setText("hello")
+    assert section.paste() == []
+    assert section.banner.isVisible()
+
+
+def test_dropping_a_node_on_a_link_inserts_it(
+    window: MainWindow, project: Path
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.add"), QPointF(640, 0))
+    scene = section.scene
+    scene.connect_pins(
+        pin(scene, "constant", "value", True), pin(scene, "add", "a", False)
+    )
+    section.add_node(node(window, "tests.basic.triple"), QPointF(320, 400))
+    item: NodeItem = scene.node_items["triple"]
+    link_item = scene.link_items[0]
+    middle = link_item.path().pointAtPercent(0.5)
+    item.setPos(middle - item.boundingRect().center())
+    scene.nodes_dropped(item)
+    links = set(section.document.patch.links)
+    assert links == {
+        Link("constant", "value", "triple", "value"),
+        Link("triple", "value", "add", "a"),
+    }
+
+
+def test_link_from_a_pin_to_empty_space_offers_matching_nodes(
+    window: MainWindow, project: Path
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.collect"), QPointF(0, 0))
+    scene = section.scene
+    source = pin(scene, "collect", "table", True)
+    section._search_from_pin(QPointF(400, 0), source)
+    shown = [
+        section.search.list.item(i).data(0x0100).id
+        for i in range(section.search.list.count())
+    ]
+    assert shown == []  # no test node takes a Table
+    section.search.hide()
+    start = pin(scene, "collect", "values", False)
+    section._search_from_pin(QPointF(-400, 0), start)
+    shown = [
+        section.search.list.item(i).data(0x0100).id
+        for i in range(section.search.list.count())
+    ]
+    assert "tests.basic.constant" in shown and "tests.basic.collect" not in shown
+    section.search.hide()
+    key = section.add_node(
+        node(window, "tests.basic.constant"), QPointF(-400, 0), start
+    )
+    assert Link(key, "value", "collect", "values") in section.document.patch.links  # type: ignore[arg-type]
+
+
+def test_frames_and_arrange(window: MainWindow, project: Path) -> None:
+    build_sum(window)
+    section = window.patch
+    section.scene.select_keys(["constant", "constant_2"])
+    frame_id = section.add_frame()
+    frames = editing.frames(section.document.patch)
+    assert [f.id for f in frames] == [frame_id]
+    frame_item = section.scene.frame_items[frame_id]  # type: ignore[index]
+    frame_item.setSelected(True)
+    section.scene.clearSelection()
+    frame_item.setSelected(True)
+    assert section.inspector.pages.currentWidget() is section.inspector.frame_page
+    section.inspector.frame_title.setText("Sources")
+    section.inspector._retitle_frame()
+    assert editing.frames(section.document.patch)[0].title == "Sources"
+    section.document.apply(
+        editing.move_nodes(section.document.patch, {"add": (-900.0, 900.0)}), "scatter"
+    )
+    section.arrange()
+    positions = {n.key: n.position for n in section.document.patch.nodes}
+    assert positions["add"][0] > positions["constant"][0]
+
+
+# ---------------------------------------------------------------- runs --
+
+
+def test_run_shows_states_preview_and_receipt(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    build_sum(window)
+    section = window.patch
+    section.scene.select_keys(["constant"])
+    section.inspector._set_param("value", 2.5)
+    assert section.run()
+    settle(qtbot, window)
+    statuses = section.scene.statuses
+    assert {statuses[k].state for k in ("constant", "constant_2", "add")} == {
+        State.DONE
+    }
+    section.scene.select_keys(["add"])
+    preview = section.preview
+    assert preview.pages.currentWidget() is preview.text
+    assert "3.5" in preview.text.toPlainText()
+    receipt = section.inspector.receipt.toPlainText()
+    assert "Fingerprint" in receipt and "State        Done" in receipt
+    assert "Run complete" in section.banner.text.text()
+    # a second run takes everything from the cache
+    assert section.run()
+    settle(qtbot, window)
+    assert {s.state for s in section.scene.statuses.values()} == {State.CACHED}
+    # the record is in logs/, and the Project section lists it
+    assert list((project / "logs").glob("run_*.json"))
+    assert window.project.overview.runs.topLevelItemCount() >= 1
+
+
+def test_run_to_here_runs_only_what_is_needed(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    build_sum(window)
+    section = window.patch
+    section.add_node(node(window, "tests.basic.fail"), QPointF(0, 400))
+    section.scene.clearSelection()
+    assert not section.run_to_here()  # nothing selected: said in words
+    section.scene.select_keys(["constant"])
+    assert section.run_to_here()
+    settle(qtbot, window)
+    result = section.runs.last_result
+    assert result is not None and set(result.outcomes) == {"constant"}
+
+
+def test_problems_are_listed_before_running(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.add"), QPointF(0, 0))
+    section.probe()
+    qtbot.waitUntil(lambda: section.problems.isVisible(), timeout=WAIT_MS)
+    assert "required input 'a' is not linked" in section.problems.text.text()
+    assert section.run()  # the run refuses, with the reasons
+    settle(qtbot, window)
+    assert "could not start" in section.banner.text.text()
+
+
+def test_stop_cancels_a_running_node(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.slow"), QPointF(0, 0))
+    assert section.run()
+    qtbot.waitUntil(
+        lambda: (
+            section.scene.statuses.get("slow") is not None
+            and section.scene.statuses["slow"].state is State.RUNNING
+        ),
+        timeout=WAIT_MS,
+    )
+    assert not section.run()  # one run at a time
+    section.stop()
+    settle(qtbot, window)
+    assert section.scene.statuses["slow"].state is State.CANCELLED
+    assert "stopped" in section.banner.text.text()
+
+
+def test_auto_run_runs_after_a_change(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    section.auto.setChecked(True)
+    build_sum(window)
+    qtbot.waitUntil(lambda: section.runs.last_result is not None, timeout=WAIT_MS)
+    settle(qtbot, window)
+    assert section.runs.last_result.ok  # type: ignore[union-attr]
+
+
+def test_reports_go_to_results(window: MainWindow, project: Path, qtbot: QtBot) -> None:
+    # a tiny report node in the project, so the run produces a Report
+    (project / "nodes" / "tiny_report.py").write_text(
+        '"""A one-line report, for tests."""\n'
+        "from mycelia_sdk import Report\n"
+        'NODE = {"id": "tests.basic.tiny_report", "name": "Tiny report",\n'
+        '        "category": "Tests", "version": "1.0.0", "sdk": ">=0.1.dev0,<1",\n'
+        '        "inputs": {}, "outputs": {"report": {"type": "Report"}}}\n'
+        "def run(inputs, params, ctx):\n"
+        "    folder = ctx.workdir / 'tiny'\n"
+        "    folder.mkdir()\n"
+        "    (folder / 'report.md').write_text('# Tiny\\n\\nAll well.\\n')\n"
+        "    return {'report': Report(folder)}\n",
+        encoding="utf-8",
+    )
+    window.catalogue.reload()
+    section = window.patch
+    section.add_node(node(window, "tests.basic.tiny_report"), QPointF(0, 0))
+    assert section.run()
+    settle(qtbot, window)
+    assert "report(s) in Results" in section.banner.text.text()
+    assert window.results.list.count() == 1
+    section.scene.select_keys(["tiny_report"])
+    assert "All well." in section.preview.text.toPlainText()
+
+
+# -------------------------------------------------------- files, recovery --
+
+
+def test_save_open_and_bundled_patches(window: MainWindow, project: Path) -> None:
+    build_sum(window)
+    section = window.patch
+    assert section.save_as("my sum")
+    saved = project / "patches" / "my_sum.json"
+    assert saved.is_file() and not section.document.dirty
+    assert Patch.load(saved).name == "my sum"
+    section.new_patch()
+    assert section.document.patch.nodes == ()
+    assert section.open_patch(saved)
+    assert len(section.document.patch.nodes) == 3
+    broken = project / "patches" / "broken.json"
+    broken.write_text("{}", encoding="utf-8")
+    assert not section.open_patch(broken)
+    assert section.banner.isVisible()
+    assert section.open_bundled(LIBRARY / "october" / "analisi_completa.json")
+    assert (project / "patches" / "analisi_completa.json").is_file()
+    assert len(section.document.patch.nodes) == 20
+
+
+def test_autosave_and_recovery(window: MainWindow, project: Path) -> None:
+    build_sum(window)
+    section = window.patch
+    saved_aside = section.autosave()
+    assert saved_aside is not None and saved_aside.parent.name == ".recovery"
+    # as after a crash: the project opens again with the changes saved aside
+    window.state.close_project()
+    window.project.open_folder(project)
+    assert section.recovery_offer is not None
+    assert "never saved by you" in section.banner.text.text()
+    assert section.restore_recovery()
+    assert len(section.document.patch.nodes) == 3 and section.document.dirty
+    assert section.save_as("recovered")
+    assert not saved_aside.exists()
+
+
+# ------------------------------------------------------------- library --
+
+
+def test_library_lists_documents_and_creates_nodes(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    library = window.library
+    window.show_section("library")
+    assert library.select("mycelia.october.noise_figure")
+    assert "Noise figure" in library.page.toPlainText()
+    assert library.add_button.isEnabled()
+    library.filter.setText("zzzz nothing")
+    hidden = [
+        library.tree.topLevelItem(i).isHidden()  # type: ignore[union-attr]
+        for i in range(library.tree.topLevelItemCount())
+    ]
+    assert all(hidden)
+    library.filter.clear()
+    path = library.create_node("Pulse rate", "My nodes")
+    assert path is not None and path.parent == project / "nodes"
+    assert library.current is not None and library.current.name == "Pulse rate"
+    roots = [
+        library.tree.topLevelItem(i).text(0)  # type: ignore[union-attr]
+        for i in range(library.tree.topLevelItemCount())
+    ]
+    assert roots[0] == "This project"
+    assert library.create_node("Pulse rate", "My nodes") is None  # exists: said
+    library._check_current()
+    qtbot.waitUntil(lambda: library.check_button.isEnabled(), timeout=WAIT_MS)
+    assert "passes" in library.banner.text.text()
+    library._add_current()
+    assert window.current_section() == "patch"
+    assert window.patch.document.patch.node("pulse_rate") is not None
+
+
+def test_unreadable_nodes_are_listed_with_the_reason(
+    window: MainWindow, project: Path
+) -> None:
+    (project / "nodes" / "broken.py").write_text(
+        "NODE = {'id': 'x'}\n", encoding="utf-8"
+    )
+    window.catalogue.reload()
+    library = window.library
+    roots = [
+        library.tree.topLevelItem(i) for i in range(library.tree.topLevelItemCount())
+    ]
+    problems = [
+        r for r in roots if r is not None and r.text(0).startswith("Cannot be read")
+    ]
+    assert problems
+    child = problems[0].child(0)
+    assert child is not None
+    library.tree.setCurrentItem(child)
+    assert "cannot be read" in library.page.toPlainText().lower()
+
+
+# ---------------------------------------------------- the exit criterion --
+
+
+def build_october_by_hand(window: MainWindow) -> Patch:
+    """``analisi_completa`` made in the editor, node by node, link by link."""
+    bundled = Patch.load(LIBRARY / "october" / "analisi_completa.json")
+    section = window.patch
+    section.new_patch()
+    for entry in bundled.nodes:
+        declaration = node(window, entry.node)
+        key = section.add_node(declaration, QPointF(*entry.position))
+        assert key is not None
+        if key != entry.key:
+            section.scene.select_keys([key])
+            section.inspector.key_field.setText(entry.key)
+            section.inspector._rename_node()
+        section.scene.select_keys([entry.key])
+        for name, value in entry.params.items():
+            section.inspector._set_param(name, value)
+    scene = section.scene
+    for link in bundled.links:
+        assert scene.connect_pins(
+            pin(scene, link.source, link.source_pin, True),
+            pin(scene, link.target, link.target_pin, False),
+        ), link
+    return bundled
+
+
+def test_analisi_completa_can_be_built_in_the_editor(
+    window: MainWindow, project: Path
+) -> None:
+    bundled = build_october_by_hand(window)
+    built = window.patch.document.patch
+    assert editing.same_computation(built, bundled)
+
+
+@pytest.mark.skipif(not ARCHIVE.is_file(), reason="the October recordings are not here")
+def test_the_hand_built_patch_has_the_october_fingerprints(
+    window: MainWindow, project: Path
+) -> None:
+    with tarfile.open(ARCHIVE) as archive:
+        archive.extractall(project, filter="data")
+    bundled = build_october_by_hand(window)
+    engine = Engine(project, registry_for(project), workers=1)
+    by_hand = engine.plan(window.patch.document.patch)
+    reference = engine.plan(bundled)
+    assert {k: n.fingerprint for k, n in by_hand.nodes.items()} == {
+        k: n.fingerprint for k, n in reference.nodes.items()
+    }
+
+
+# ------------------------------------------------- real mouse and keys --
+
+
+def test_a_link_drawn_with_the_mouse(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.add"), QPointF(320, 0))
+    section.view.resetTransform()
+    section.view.centerOn(250, 60)
+    qtbot.wait(20)
+    view = section.view
+    start = view.mapFromScene(pin(section.scene, "constant", "value", True).scenePos())
+    end = view.mapFromScene(pin(section.scene, "add", "a", False).scenePos())
+    qtbot.mousePress(view.viewport(), Qt.MouseButton.LeftButton, pos=start)  # type: ignore[no-untyped-call]
+    qtbot.mouseMove(view.viewport(), pos=(start + end) / 2)  # type: ignore[no-untyped-call]
+    qtbot.mouseMove(view.viewport(), pos=end)  # type: ignore[no-untyped-call]
+    qtbot.mouseRelease(view.viewport(), Qt.MouseButton.LeftButton, pos=end)  # type: ignore[no-untyped-call]
+    assert Link("constant", "value", "add", "a") in section.document.patch.links
+    # Tab on the canvas opens the search; Enter adds the first match
+    view.setFocus()
+    qtbot.keyClick(view, Qt.Key.Key_Tab)  # type: ignore[no-untyped-call]
+    assert section.search.isVisible()
+    section.search.field.setText("slow")
+    qtbot.keyClick(section.search.field, Qt.Key.Key_Return)  # type: ignore[no-untyped-call]
+    assert section.document.patch.node("slow") is not None
+    # Delete on the canvas removes the selection (the new node)
+    view.setFocus()
+    qtbot.keyClick(view, Qt.Key.Key_Delete)  # type: ignore[no-untyped-call]
+    assert section.document.patch.node("slow") is None
+    before = view.zoom
+    view.zoom_by(2.0)
+    assert view.zoom == pytest.approx(before * 2.0)
+    view.zoom_by(100.0)
+    assert view.zoom == pytest.approx(3.0)
+    view.fit()
+    assert view.zoom <= 1.0
+
+
+def test_the_preview_shows_every_kind_of_value(tmp_path: Path, qtbot: QtBot) -> None:
+    import pandas as pd
+    from PySide6.QtGui import QColor, QImage
+
+    from mycelia.gui.patch.preview import Preview
+    from mycelia.gui.theme import LIGHT
+    from mycelia_sdk.values import Data, Figure, ReportSection, Scalar, Table, Verdict
+
+    create_application()
+    preview = Preview(LIGHT)
+    qtbot.addWidget(preview)
+    preview.show_value(
+        Table.of(
+            pd.DataFrame({"t": [0.0, 1.0, 2.0], "v": [1.0, 4.0, 9.0]}), {"v": "uV"}
+        )
+    )
+    assert preview.pages.currentWidget() is preview.table_tabs
+    assert preview.table.model().headerData(1, Qt.Orientation.Horizontal, 0) == "v (uV)"
+    assert preview.column.currentText() == "v" and preview.table_tabs.isTabEnabled(1)
+    image = QImage(40, 20, QImage.Format.Format_RGB32)
+    image.fill(QColor("white"))
+    path = tmp_path / "f.png"
+    image.save(str(path))
+    preview.show_value(Figure(path, "A figure"))
+    assert preview.pages.currentWidget() is preview.image_scroll
+    preview.show_value(Scalar(2.5, "uV", 0.1, "note"))
+    assert "2.5" in preview.text.toPlainText() and "0.1" in preview.text.toPlainText()
+    preview.show_value(
+        Verdict("rate", "inconclusive", 1.5, 0.2, ("small sample",), False, "FDR")
+    )
+    text = preview.text.toPlainText()
+    assert (
+        "inconclusive" in text
+        and "power not checked" in text
+        and "small sample" in text
+    )
+    preview.show_value(Data("me.Thing", {"a": 1}))
+    assert "me.Thing" in preview.text.toPlainText()
+    preview.show_value(ReportSection("Title", "line one\nline two", (("k", "v"),)))
+    assert "line one" in preview.text.toPlainText()
+    preview.show_folder(tmp_path / "nothing", "x")
+    assert preview.pages.currentWidget() is preview.empty

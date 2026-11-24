@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QFrame,
     QHBoxLayout,
@@ -61,7 +62,7 @@ def button(
     text: str,
     primary: bool = False,
     link: bool = False,
-    clicked: Callable[[], None] | None = None,
+    clicked: Callable[[], object] | None = None,
 ) -> QPushButton:
     """A button; at most one primary per view."""
     widget = QPushButton(text)
@@ -99,7 +100,7 @@ class Banner(QFrame):
         self.action.hide()
         layout.addWidget(self.text, 1)
         layout.addWidget(self.action)
-        self._callback: Callable[[], None] | None = None
+        self._callback: Callable[[], object] | None = None
         self.action.clicked.connect(self._act)
         self.hide()
 
@@ -108,7 +109,7 @@ class Banner(QFrame):
         text: str,
         kind: str = "caution",
         action: str = "",
-        callback: Callable[[], None] | None = None,
+        callback: Callable[[], object] | None = None,
     ) -> None:
         """Show a message; ``kind`` is caution, problem, good or info."""
         restyle(self, kind=kind)
@@ -123,6 +124,54 @@ class Banner(QFrame):
             self._callback()
 
 
+class Paragraph(QLabel):
+    """Wrapped text that always gets the height it needs.
+
+    A wrapped label placed in a layout with an alignment gets the height of
+    one line, and its text is cut above and below; this one asks for the
+    height its width needs whenever the width, the font or the style change.
+    """
+
+    def __init__(self, text: str = "", role: str | None = None, width: int = 0) -> None:
+        super().__init__(text)
+        if role:
+            self.setObjectName(role)
+        self.setWordWrap(True)
+        if width:
+            self.setFixedWidth(width)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
+
+    def fit(self) -> None:
+        """Ask for the height the text needs at the current width."""
+        width = self.width() if self.width() > 0 else self.sizeHint().width()
+        self.setMinimumHeight(self.heightForWidth(width))
+
+    def setText(self, text: str) -> None:  # noqa: N802 - Qt's name
+        """Change the text and fit it."""
+        super().setText(text)
+        self.fit()
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt's name
+        """Fit after a change of width."""
+        super().resizeEvent(event)
+        self.fit()
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802 - Qt's name
+        """Fit after a change of font or style (a theme switch)."""
+        super().changeEvent(event)
+        if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self.fit()
+
+
+def centred(widget: QWidget) -> QHBoxLayout:
+    """A row that centres a widget without giving it an alignment."""
+    row = QHBoxLayout()
+    row.addStretch(1)
+    row.addWidget(widget)
+    row.addStretch(1)
+    return row
+
+
 class EmptyState(QWidget):
     """What a view shows when it has nothing yet: an invitation, not an apology."""
 
@@ -132,11 +181,10 @@ class EmptyState(QWidget):
         layout.addStretch(1)
         self.title = label(title, "heading")
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.text = label(text, "muted", wrap=True)
+        self.text = Paragraph(text, "muted", width=460)
         self.text.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.text.setMaximumWidth(460)
         layout.addWidget(self.title, 0, Qt.AlignmentFlag.AlignHCenter)
-        layout.addWidget(self.text, 0, Qt.AlignmentFlag.AlignHCenter)
+        layout.addLayout(centred(self.text))
         self.buttons = QHBoxLayout()
         self.buttons.addStretch(1)
         layout.addSpacing(8)

@@ -1,0 +1,535 @@
+"""Editing a patch: every change the node editor can make, without Qt.
+
+A :class:`~mycelia.engine.patch.Patch` is immutable; each function here takes
+one and returns a changed copy. The editor keeps the copies for undo, and the
+tests can drive every edit without a window. Links are checked here the way
+the plan checks them, so a link the editor accepts is one the engine will
+run, and a link it refuses comes with the reason, in words.
+
+Comment frames live in ``patch.view["frames"]``: they are part of how a patch
+looks, never of what it computes.
+"""
+
+from __future__ import annotations
+
+import copy
+import re
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
+from typing import Any
+
+from mycelia.engine.patch import Link, Patch, PatchError, PatchNode
+from mycelia_sdk.declaration import Declaration
+from mycelia_sdk.types import compatible
+
+FRAGMENT_FORMAT = "mycelia-fragment"
+"""What the editor puts on the clipboard: some nodes and the links among them."""
+
+_KEY = re.compile(r"^[a-z][a-z0-9_]*$")
+
+Lookup = Callable[[PatchNode], Declaration | None]
+"""Finds the declaration of a patch node, or ``None`` if it is not installed."""
+
+
+class EditError(ValueError):
+    """An edit that cannot be made, with the reason for people."""
+
+
+@dataclass(frozen=True)
+class Frame:
+    """A comment frame on the canvas."""
+
+    id: str
+    title: str
+    rect: tuple[float, float, float, float]
+
+
+# ------------------------------------------------------------------- keys --
+
+
+def base_key(node_id: str) -> str:
+    """The key a new node starts from: the last part of its identifier."""
+    return node_id.rsplit(".", 1)[-1]
+
+
+def free_key(patch: Patch, base: str, taken: Iterable[str] = ()) -> str:
+    """``base`` if unused, else ``base_2``, ``base_3`` and so on."""
+    used = {n.key for n in patch.nodes} | set(taken)
+    if base not in used:
+        return base
+    number = 2
+    while f"{base}_{number}" in used:
+        number += 1
+    return f"{base}_{number}"
+
+
+def check_key(patch: Patch, key: str, current: str | None = None) -> None:
+    """Refuse a key that is malformed or already used by another node."""
+    if not _KEY.match(key):
+        raise EditError(
+            "a key starts with a lower-case letter and has only lower-case "
+            "letters, digits and underscores"
+        )
+    if key != current and patch.node(key) is not None:
+        raise EditError(f"another node is already called '{key}'")
+
+
+# ------------------------------------------------------------------ nodes --
+
+
+def add_node(
+    patch: Patch,
+    declaration: Declaration,
+    position: tuple[float, float],
+    key: str | None = None,
+    params: dict[str, Any] | None = None,
+) -> tuple[Patch, str]:
+    """A copy with a new node; returns it with the node's key."""
+    chosen = key or free_key(patch, base_key(declaration.id))
+    check_key(patch, chosen)
+    node = PatchNode(
+        chosen,
+        declaration.id,
+        declaration.version,
+        dict(params or {}),
+        (float(position[0]), float(position[1])),
+    )
+    return replace(patch, nodes=(*patch.nodes, node)), chosen
+
+
+def remove_nodes(patch: Patch, keys: Iterable[str]) -> Patch:
+    """A copy without some nodes and every link that touches them."""
+    gone = set(keys)
+    return replace(
+        patch,
+        nodes=tuple(n for n in patch.nodes if n.key not in gone),
+        links=tuple(
+            k for k in patch.links if k.source not in gone and k.target not in gone
+        ),
+    )
+
+
+def move_nodes(patch: Patch, positions: dict[str, tuple[float, float]]) -> Patch:
+    """A copy with some nodes elsewhere on the canvas."""
+    return replace(
+        patch,
+        nodes=tuple(
+            replace(
+                n, position=(float(positions[n.key][0]), float(positions[n.key][1]))
+            )
+            if n.key in positions
+            else n
+            for n in patch.nodes
+        ),
+    )
+
+
+def rename_node(patch: Patch, old: str, new: str) -> Patch:
+    """A copy where a node has another key; its links follow it.
+
+    The key enters the node's seed, so renaming a node that draws random
+    numbers changes its results: the editor says so.
+    """
+    if patch.node(old) is None:
+        raise EditError(f"the patch has no node '{old}'")
+    if old == new:
+        return patch
+    check_key(patch, new, current=old)
+    return replace(
+        patch,
+        nodes=tuple(replace(n, key=new) if n.key == old else n for n in patch.nodes),
+        links=tuple(
+            replace(
+                k,
+                source=new if k.source == old else k.source,
+                target=new if k.target == old else k.target,
+            )
+            for k in patch.links
+        ),
+    )
+
+
+def set_param(patch: Patch, key: str, name: str, value: Any) -> Patch:
+    """A copy with one parameter of one node set."""
+    try:
+        return patch.with_params(key, **{name: value})
+    except PatchError as problem:
+        raise EditError(str(problem)) from None
+
+
+def reset_param(patch: Patch, key: str, name: str) -> Patch:
+    """A copy where a parameter goes back to the node's default."""
+    node = patch.node(key)
+    if node is None:
+        raise EditError(f"the patch has no node '{key}'")
+    params = {k: v for k, v in node.params.items() if k != name}
+    return replace(
+        patch,
+        nodes=tuple(
+            replace(n, params=params) if n.key == key else n for n in patch.nodes
+        ),
+    )
+
+
+def set_environment(patch: Patch, key: str, python: str | None) -> Patch:
+    """A copy where a node runs in its own interpreter (``None``: the usual one)."""
+    return replace(
+        patch,
+        nodes=tuple(
+            replace(n, environment=python or None) if n.key == key else n
+            for n in patch.nodes
+        ),
+    )
+
+
+# ------------------------------------------------------------------ links --
+
+
+def downstream(patch: Patch, key: str) -> set[str]:
+    """Every node fed, directly or not, by ``key``."""
+    found: set[str] = set()
+    frontier = [key]
+    while frontier:
+        current = frontier.pop()
+        for link in patch.links:
+            if link.source == current and link.target not in found:
+                found.add(link.target)
+                frontier.append(link.target)
+    return found
+
+
+def ancestors(patch: Patch, key: str) -> set[str]:
+    """Every node that feeds, directly or not, ``key``."""
+    found: set[str] = set()
+    frontier = [key]
+    while frontier:
+        current = frontier.pop()
+        for link in patch.links:
+            if link.target == current and link.source not in found:
+                found.add(link.source)
+                frontier.append(link.source)
+    return found
+
+
+def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
+    """Why a link cannot be made, or ``None`` if it can."""
+    source, target = patch.node(link.source), patch.node(link.target)
+    if source is None or target is None:
+        return "one of the two nodes is not in the patch"
+    if link.source == link.target:
+        return "a node cannot feed itself"
+    out_decl, in_decl = lookup(source), lookup(target)
+    if out_decl is None or in_decl is None:
+        return "one of the two nodes is not installed"
+    out = out_decl.outputs.get(link.source_pin)
+    into = in_decl.inputs.get(link.target_pin)
+    if out is None:
+        return f"'{link.source}' has no output '{link.source_pin}'"
+    if into is None:
+        return f"'{link.target}' has no input '{link.target_pin}'"
+    if not compatible(out.type, into.type):
+        return f"a {out.type} cannot feed a {into.type}"
+    if link.source in downstream(patch, link.target):
+        return "the link would close a loop: results would depend on themselves"
+    if link in patch.links:
+        return "the two pins are already linked"
+    return None
+
+
+def add_link(patch: Patch, link: Link, lookup: Lookup) -> Patch:
+    """A copy with a new link.
+
+    An input that takes one link only loses the link it had, as in every node
+    editor: the new link replaces it.
+
+    Raises:
+        EditError: With the reason, if the link cannot be made.
+    """
+    problem = link_problem(patch, link, lookup)
+    if problem:
+        raise EditError(problem)
+    target = patch.node(link.target)
+    assert target is not None
+    declaration = lookup(target)
+    assert declaration is not None
+    links = patch.links
+    if not declaration.inputs[link.target_pin].multiple:
+        links = tuple(
+            k
+            for k in links
+            if not (k.target == link.target and k.target_pin == link.target_pin)
+        )
+    return replace(patch, links=(*links, link))
+
+
+def remove_links(patch: Patch, links: Iterable[Link]) -> Patch:
+    """A copy without some links."""
+    gone = set(links)
+    return replace(patch, links=tuple(k for k in patch.links if k not in gone))
+
+
+def insert_on_link(patch: Patch, link: Link, key: str, lookup: Lookup) -> Patch:
+    """A copy where node ``key`` sits in the middle of ``link``.
+
+    The node's first input of the link's type takes the link's source, and
+    its first output of the type the link's target expects feeds the target.
+
+    Raises:
+        EditError: If the node has no such input or output.
+    """
+    node, source, target = (
+        patch.node(key),
+        patch.node(link.source),
+        patch.node(link.target),
+    )
+    if node is None or source is None or target is None:
+        raise EditError("the node or the link is no longer in the patch")
+    declaration, out_decl, in_decl = lookup(node), lookup(source), lookup(target)
+    if declaration is None or out_decl is None or in_decl is None:
+        raise EditError("one of the nodes is not installed")
+    carried = out_decl.outputs[link.source_pin].type
+    expected = in_decl.inputs[link.target_pin].type
+    into = next(
+        (n for n, p in declaration.inputs.items() if compatible(carried, p.type)), None
+    )
+    out = next(
+        (n for n, p in declaration.outputs.items() if compatible(p.type, expected)),
+        None,
+    )
+    if into is None or out is None:
+        raise EditError(
+            f"'{key}' cannot go in the middle: it needs an input for a {carried} "
+            f"and an output for a {expected}"
+        )
+    changed = remove_links(patch, [link])
+    changed = add_link(changed, Link(link.source, link.source_pin, key, into), lookup)
+    return add_link(changed, Link(key, out, link.target, link.target_pin), lookup)
+
+
+def links_of(patch: Patch, key: str) -> list[Link]:
+    """Every link that touches a node."""
+    return [k for k in patch.links if key in (k.source, k.target)]
+
+
+def subpatch(patch: Patch, keys: Iterable[str]) -> Patch:
+    """A copy with only some nodes and the links among them (for *Run to here*)."""
+    kept = set(keys)
+    return replace(
+        patch,
+        nodes=tuple(n for n in patch.nodes if n.key in kept),
+        links=tuple(k for k in patch.links if k.source in kept and k.target in kept),
+    )
+
+
+def up_to(patch: Patch, key: str) -> Patch:
+    """The part of the patch a node needs: itself and what feeds it."""
+    return subpatch(patch, {key} | ancestors(patch, key))
+
+
+# ------------------------------------------------------- copy and paste --
+
+
+def copy_fragment(patch: Patch, keys: Iterable[str]) -> dict[str, Any]:
+    """Some nodes and the links among them, as JSON for the clipboard."""
+    part = subpatch(patch, keys)
+    document = part.to_json()
+    return {
+        "format": FRAGMENT_FORMAT,
+        "nodes": document["nodes"],
+        "links": document["links"],
+    }
+
+
+def paste_fragment(
+    patch: Patch, fragment: Any, offset: tuple[float, float] = (32.0, 32.0)
+) -> tuple[Patch, list[str]]:
+    """A copy with a fragment added, keys renamed where taken, nodes shifted.
+
+    Raises:
+        EditError: If the fragment is not one.
+    """
+    if not isinstance(fragment, dict) or fragment.get("format") != FRAGMENT_FORMAT:
+        raise EditError("the clipboard holds no MYCELIA nodes")
+    try:
+        part = Patch.from_json(
+            {
+                "format": "mycelia-patch",
+                "revision": "1.0",
+                "nodes": fragment["nodes"],
+                "links": fragment.get("links", []),
+            }
+        )
+    except (PatchError, KeyError) as problem:
+        raise EditError(f"the clipboard holds damaged nodes: {problem}") from None
+    renamed: dict[str, str] = {}
+    for node in part.nodes:
+        base = re.sub(r"_\d+$", "", node.key) or node.key
+        renamed[node.key] = free_key(patch, base, renamed.values())
+    nodes = tuple(
+        replace(
+            n,
+            key=renamed[n.key],
+            params=copy.deepcopy(n.params),
+            position=(n.position[0] + offset[0], n.position[1] + offset[1]),
+        )
+        for n in part.nodes
+    )
+    links = tuple(
+        Link(renamed[k.source], k.source_pin, renamed[k.target], k.target_pin)
+        for k in part.links
+    )
+    changed = replace(patch, nodes=(*patch.nodes, *nodes), links=(*patch.links, *links))
+    return changed, [n.key for n in nodes]
+
+
+# ----------------------------------------------------------------- frames --
+
+
+def frames(patch: Patch) -> list[Frame]:
+    """The comment frames of a patch."""
+    found = []
+    for raw in patch.view.get("frames", []):
+        try:
+            x, y, w, h = (float(v) for v in raw["rect"])
+            found.append(Frame(str(raw["id"]), str(raw.get("title", "")), (x, y, w, h)))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return found
+
+
+def _with_frames(patch: Patch, items: list[Frame]) -> Patch:
+    view = {
+        **patch.view,
+        "frames": [{"id": f.id, "title": f.title, "rect": list(f.rect)} for f in items],
+    }
+    return replace(patch, view=view)
+
+
+def add_frame(
+    patch: Patch, title: str, rect: tuple[float, float, float, float]
+) -> tuple[Patch, str]:
+    """A copy with a new comment frame; returns it with the frame's id."""
+    existing = {f.id for f in frames(patch)}
+    number = 1
+    while f"frame_{number}" in existing:
+        number += 1
+    frame = Frame(f"frame_{number}", title, rect)
+    return _with_frames(patch, [*frames(patch), frame]), frame.id
+
+
+def change_frame(
+    patch: Patch,
+    frame_id: str,
+    title: str | None = None,
+    rect: tuple[float, float, float, float] | None = None,
+) -> Patch:
+    """A copy where a frame has another title or place."""
+    return _with_frames(
+        patch,
+        [
+            replace(
+                f,
+                title=f.title if title is None else title,
+                rect=f.rect if rect is None else rect,
+            )
+            if f.id == frame_id
+            else f
+            for f in frames(patch)
+        ],
+    )
+
+
+def remove_frames(patch: Patch, ids: Iterable[str]) -> Patch:
+    """A copy without some frames (the nodes inside stay)."""
+    gone = set(ids)
+    return _with_frames(patch, [f for f in frames(patch) if f.id not in gone])
+
+
+def arrange(
+    patch: Patch,
+    height: Callable[[PatchNode], float],
+    width: float = 216.0,
+    gap_x: float = 80.0,
+    gap_y: float = 24.0,
+    grid: float = 8.0,
+    tallest: float = 960.0,
+) -> Patch:
+    """A copy with the nodes laid out in columns, left to right along the links.
+
+    Each node goes in the column after the deepest node feeding it; within a
+    column, nodes follow the average height of what feeds them, which keeps
+    links short and crossings few. A column taller than ``tallest`` goes on
+    in a second one beside it. Frames are left where they are.
+    """
+    depth: dict[str, int] = {}
+
+    def level(key: str, seen: frozenset[str] = frozenset()) -> int:
+        if key in depth:
+            return depth[key]
+        feeders = [
+            k.source for k in patch.links if k.target == key and k.source not in seen
+        ]
+        value = 1 + max((level(f, seen | {key}) for f in feeders), default=-1)
+        depth[key] = value
+        return value
+
+    for node in patch.nodes:
+        level(node.key)
+    columns: dict[int, list[PatchNode]] = {}
+    for node in patch.nodes:
+        columns.setdefault(depth[node.key], []).append(node)
+    placed: dict[str, tuple[float, float]] = {}
+    left = min((n.position[0] for n in patch.nodes), default=0.0)
+    top = min((n.position[1] for n in patch.nodes), default=0.0)
+
+    def snapped(value: float) -> float:
+        return round(value / grid) * grid
+
+    x = left
+    for column in sorted(columns):
+        nodes = columns[column]
+
+        def centre(node: PatchNode) -> float:
+            ys = [
+                placed[k.source][1]
+                for k in patch.links
+                if k.target == node.key and k.source in placed
+            ]
+            return sum(ys) / len(ys) if ys else float(patch.nodes.index(node)) * 1e-3
+
+        if column > 0:
+            nodes = sorted(nodes, key=centre)
+        y = top
+        for node in nodes:
+            tall = height(node)
+            if y > top and y + tall - top > tallest:
+                x += width + gap_x / 2
+                y = top
+            placed[node.key] = (snapped(x), snapped(y))
+            y += tall + gap_y
+        x += width + gap_x
+    return move_nodes(patch, placed)
+
+
+def same_computation(a: Patch, b: Patch) -> bool:
+    """Whether two patches compute the same thing (positions and frames aside)."""
+
+    def essence(patch: Patch) -> tuple[Any, ...]:
+        return (
+            patch.seed,
+            sorted(
+                (
+                    n.key,
+                    n.node,
+                    n.version,
+                    repr(sorted(n.params.items())),
+                    n.environment,
+                )
+                for n in patch.nodes
+            ),
+            sorted(
+                (k.source, k.source_pin, k.target, k.target_pin) for k in patch.links
+            ),
+        )
+
+    return essence(a) == essence(b)

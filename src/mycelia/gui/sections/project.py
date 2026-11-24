@@ -37,7 +37,15 @@ from mycelia.gui.sections.data import ROLE, sheet_words, table
 from mycelia.gui.state import AppState
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import LOGO, ThemeManager
-from mycelia.gui.widgets import Banner, Card, button, duration, label
+from mycelia.gui.widgets import (
+    Banner,
+    Card,
+    Paragraph,
+    button,
+    centred,
+    duration,
+    label,
+)
 
 
 def tr(text: str) -> str:
@@ -70,18 +78,18 @@ class Welcome(QWidget):
         title = label("MYCELIA", "title")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
-        words = label(
+        words = Paragraph(
             tr(
                 "Analysis of plant and fungal electrophysiology recorded by "
                 "USNEA. A project keeps the sessions you link, their review "
                 "sheets, and every result."
             ),
             "muted",
-            wrap=True,
+            width=520,
         )
         words.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        words.setFixedWidth(520)
-        layout.addWidget(words, 0, Qt.AlignmentFlag.AlignHCenter)
+        self.words = words
+        layout.addLayout(centred(words))
         layout.addSpacing(14)
         row = QHBoxLayout()
         row.addStretch(1)
@@ -101,7 +109,7 @@ class Welcome(QWidget):
         self.recent.itemActivated.connect(
             lambda item: section.open_folder(Path(item.data(ROLE)))
         )
-        layout.addWidget(self.recent, 0, Qt.AlignmentFlag.AlignHCenter)
+        layout.addLayout(centred(self.recent))
         layout.addStretch(2)
 
     def refresh(self) -> None:
@@ -409,6 +417,7 @@ class ProjectSection(QWidget):
         state.sessions_changed.connect(self.refresh)
         state.campaigns_changed.connect(self.refresh)
         state.sheet_changed.connect(lambda *_: self._refresh_overview(verify=False))
+        state.runs_changed.connect(lambda: self._refresh_overview(verify=False))
         themes.changed.connect(lambda _t: self._refresh_overview(verify=False))
         self.refresh()
 

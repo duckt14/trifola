@@ -1,0 +1,499 @@
+"""The inspector: the selected node's parameters, documentation and receipt.
+
+The controls are generated from the node's declaration: a number gets a
+field with its bounds and unit, a choice a list, a path a field with
+*Browse…*. A changed value is one step of the history; *↺* puts the default
+back. The receipt says where the latest result came from.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any
+
+from PySide6.QtCore import QCoreApplication, Qt, Signal
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QComboBox,
+    QDoubleSpinBox,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLineEdit,
+    QPlainTextEdit,
+    QScrollArea,
+    QSpinBox,
+    QStackedWidget,
+    QTabWidget,
+    QTextBrowser,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from mycelia.engine import editing
+from mycelia.engine.editing import EditError
+from mycelia.engine.patch import Patch, PatchNode
+from mycelia.engine.reference import node_reference
+from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.patch.document import PatchDocument
+from mycelia.gui.widgets import Banner, label
+from mycelia_sdk.declaration import Declaration, Param, coerce
+
+
+def tr(text: str) -> str:
+    """Translate a text of this module."""
+    return QCoreApplication.translate("Inspector", text)
+
+
+class CompactSpinBox(QDoubleSpinBox):
+    """A number field that shows 1 h, not 1.000000 h."""
+
+    def textFromValue(self, value: float) -> str:  # noqa: N802 - Qt's name
+        """The shortest text that gives the value back."""
+        text = f"{value:.10f}".rstrip("0").rstrip(".")
+        return text if text not in ("", "-0") else "0"
+
+    def valueFromText(self, text: str) -> float:  # noqa: N802 - Qt's name
+        """Read the number, ignoring the unit."""
+        cleaned = text.replace(self.suffix(), "").strip().replace(",", ".")
+        try:
+            return float(cleaned)
+        except ValueError:
+            return self.value()
+
+
+class ParamField(QWidget):
+    """The control of one parameter, with its reset button."""
+
+    edited = Signal(str, object)  # name, value
+    reset = Signal(str)
+
+    def __init__(self, param: Param, value: Any, is_default: bool) -> None:
+        super().__init__()
+        self.param = param
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.control = self._control(param, value)
+        row.addWidget(self.control, 1)
+        self.back = QToolButton()
+        self.back.setText("↺")
+        self.back.setToolTip(
+            tr("Back to the default: {value}").format(value=param.default)
+        )
+        self.back.setAccessibleName(
+            tr("Reset {name}").format(name=param.label or param.name)
+        )
+        self.back.setEnabled(not is_default)
+        self.back.clicked.connect(lambda: self.reset.emit(param.name))
+        row.addWidget(self.back)
+
+    def _control(self, param: Param, value: Any) -> QWidget:
+        name = param.name
+        if param.type == "bool":
+            box = QCheckBox()
+            box.setChecked(bool(value))
+            box.toggled.connect(lambda on: self.edited.emit(name, on))
+            return box
+        if param.type == "choice":
+            combo = QComboBox()
+            for choice in param.choices:
+                combo.addItem(str(choice), choice)
+            combo.setCurrentIndex(max(0, combo.findData(value)))
+            combo.activated.connect(lambda i: self.edited.emit(name, combo.itemData(i)))
+            return combo
+        if param.type in ("float", "int"):
+            spin: QDoubleSpinBox | QSpinBox
+            if param.type == "int":
+                spin = QSpinBox()
+                spin.setRange(
+                    int(param.minimum) if param.minimum is not None else -(2**31),
+                    int(param.maximum) if param.maximum is not None else 2**31 - 1,
+                )
+            else:
+                spin = CompactSpinBox()
+                spin.setDecimals(10)
+                spin.setRange(
+                    param.minimum if param.minimum is not None else -1e12,
+                    param.maximum if param.maximum is not None else 1e12,
+                )
+                spin.setStepType(QDoubleSpinBox.StepType.AdaptiveDecimalStepType)
+            if param.unit:
+                spin.setSuffix(f" {param.unit}")
+            spin.setKeyboardTracking(False)
+            if value is not None:
+                spin.setValue(value)
+            spin.valueChanged.connect(lambda v: self.edited.emit(name, v))
+            return spin
+        line = QLineEdit("" if value is None else str(value))
+        line.editingFinished.connect(lambda: self.edited.emit(name, line.text()))
+        if param.type != "path":
+            return line
+        holder = QWidget()
+        row = QHBoxLayout(holder)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(line, 1)
+        browse = QToolButton()
+        browse.setText(tr("Browse…"))
+
+        def choose() -> None:
+            chosen = QFileDialog.getExistingDirectory(self, tr("Choose a folder"))
+            if chosen:
+                line.setText(chosen)
+                self.edited.emit(name, chosen)
+
+        browse.clicked.connect(choose)
+        row.addWidget(browse)
+        return holder
+
+
+class Inspector(QWidget):
+    """What the selection is, and how to change it."""
+
+    renamed = Signal(str, str)  # old key, new key
+
+    def __init__(
+        self,
+        document: PatchDocument,
+        catalogue: NodeCatalogue,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.document = document
+        self.catalogue = catalogue
+        self.keys: list[str] = []
+        self.frame: str | None = None
+        self.receipt_source: Any = None
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        self.pages = QStackedWidget()
+        layout.addWidget(self.pages)
+
+        # nothing selected: the patch itself
+        self.patch_page = QWidget()
+        patch_layout = QVBoxLayout(self.patch_page)
+        patch_layout.setContentsMargins(14, 12, 14, 12)
+        patch_layout.addWidget(label(tr("Patch"), "heading"))
+        form = QFormLayout()
+        self.patch_name = QLineEdit()
+        self.patch_name.editingFinished.connect(self._rename_patch)
+        self.seed = QSpinBox()
+        self.seed.setRange(0, 2**31 - 1)
+        self.seed.setKeyboardTracking(False)
+        self.seed.setToolTip(tr("Every node that draws random numbers starts from it"))
+        self.seed.valueChanged.connect(self._set_seed)
+        form.addRow(tr("Name"), self.patch_name)
+        form.addRow(tr("Seed"), self.seed)
+        patch_layout.addLayout(form)
+        self.patch_summary = label("", "caption", wrap=True)
+        patch_layout.addWidget(self.patch_summary)
+        patch_layout.addWidget(
+            label(
+                tr(
+                    "Select a node to see its parameters. Tab adds a node where the "
+                    "pointer is; drag from a pin to another to link them."
+                ),
+                "muted",
+                wrap=True,
+            )
+        )
+        patch_layout.addStretch(1)
+        self.pages.addWidget(self.patch_page)
+
+        # several nodes
+        self.many_page = QWidget()
+        many = QVBoxLayout(self.many_page)
+        many.setContentsMargins(14, 12, 14, 12)
+        self.many_title = label("", "heading")
+        many.addWidget(self.many_title)
+        many.addWidget(
+            label(
+                tr("Move them together, copy them (Ctrl+C), or delete them (Delete)."),
+                "muted",
+                wrap=True,
+            )
+        )
+        many.addStretch(1)
+        self.pages.addWidget(self.many_page)
+
+        # a frame
+        self.frame_page = QWidget()
+        frame_layout = QVBoxLayout(self.frame_page)
+        frame_layout.setContentsMargins(14, 12, 14, 12)
+        frame_layout.addWidget(label(tr("Comment frame"), "heading"))
+        self.frame_title = QLineEdit()
+        self.frame_title.setPlaceholderText(tr("What this part of the patch does"))
+        self.frame_title.editingFinished.connect(self._retitle_frame)
+        frame_layout.addWidget(self.frame_title)
+        frame_layout.addWidget(
+            label(
+                tr("Moving the frame moves the nodes inside it."), "caption", wrap=True
+            )
+        )
+        frame_layout.addStretch(1)
+        self.pages.addWidget(self.frame_page)
+
+        # one node
+        self.node_page = QWidget()
+        node_layout = QVBoxLayout(self.node_page)
+        node_layout.setContentsMargins(14, 12, 14, 0)
+        self.node_title = label("", "heading", wrap=True)
+        self.node_id = label("", "caption", selectable=True)
+        node_layout.addWidget(self.node_title)
+        node_layout.addWidget(self.node_id)
+        self.banner = Banner()
+        node_layout.addWidget(self.banner)
+        self.tabs = QTabWidget()
+        node_layout.addWidget(self.tabs, 1)
+
+        params_scroll = QScrollArea()
+        params_scroll.setWidgetResizable(True)
+        params_scroll.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
+        params_holder = QWidget()
+        self.params_layout = QVBoxLayout(params_holder)
+        self.params_layout.setContentsMargins(2, 10, 2, 10)
+        key_form = QFormLayout()
+        self.key_field = QLineEdit()
+        self.key_field.setToolTip(
+            tr("The node's name in this patch; it also sets the node's random seed")
+        )
+        self.key_field.editingFinished.connect(self._rename_node)
+        key_form.addRow(tr("Key"), self.key_field)
+        self.environment = QLineEdit()
+        self.environment.setPlaceholderText(tr("the project's or the default"))
+        self.environment.setToolTip(tr("A Python interpreter for this node only"))
+        self.environment.editingFinished.connect(self._set_environment)
+        key_form.addRow(tr("Python"), self.environment)
+        self.params_layout.addLayout(key_form)
+        self.form = QFormLayout()
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        key_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        self.params_layout.addLayout(self.form)
+        self.params_layout.addStretch(1)
+        params_scroll.setWidget(params_holder)
+        self.tabs.addTab(params_scroll, tr("Parameters"))
+
+        self.docs = QTextBrowser()
+        self.docs.setOpenExternalLinks(True)
+        self.tabs.addTab(self.docs, tr("Documentation"))
+        self.receipt = QPlainTextEdit()
+        self.receipt.setReadOnly(True)
+        self.receipt.setPlaceholderText(
+            tr("Run the node to see where its result comes from.")
+        )
+        self.tabs.addTab(self.receipt, tr("Receipt"))
+        self.pages.addWidget(self.node_page)
+        document.changed.connect(lambda _patch: self.refresh())
+        self.refresh()
+
+    # ------------------------------------------------------------ show --
+
+    def show_selection(self, keys: list[str], frames: list[str]) -> None:
+        """Follow the canvas's selection."""
+        self.keys = keys
+        self.frame = frames[0] if frames and not keys else None
+        self.refresh()
+
+    def node(self) -> PatchNode | None:
+        """The one node shown, if exactly one is selected."""
+        if len(self.keys) != 1:
+            return None
+        return self.document.patch.node(self.keys[0])
+
+    def refresh(self) -> None:
+        """Show what is selected, as it is in the patch now."""
+        patch = self.document.patch
+        self.keys = [k for k in self.keys if patch.node(k) is not None]
+        if self.frame is not None:
+            frame = next((f for f in editing.frames(patch) if f.id == self.frame), None)
+            if frame is not None:
+                if not self.frame_title.hasFocus():
+                    self.frame_title.setText(frame.title)
+                self.pages.setCurrentWidget(self.frame_page)
+                return
+            self.frame = None
+        if not self.keys:
+            self._show_patch(patch)
+            return
+        if len(self.keys) > 1:
+            self.many_title.setText(tr("{n} nodes selected").format(n=len(self.keys)))
+            self.pages.setCurrentWidget(self.many_page)
+            return
+        entry = patch.node(self.keys[0])
+        assert entry is not None
+        self._show_node(entry, self.catalogue.lookup(entry))
+
+    def _show_patch(self, patch: Patch) -> None:
+        if not self.patch_name.hasFocus():
+            self.patch_name.setText(patch.name)
+        self.seed.blockSignals(True)
+        self.seed.setValue(patch.seed)
+        self.seed.blockSignals(False)
+        self.patch_summary.setText(
+            tr("{n} nodes, {k} links.").format(n=len(patch.nodes), k=len(patch.links))
+        )
+        self.pages.setCurrentWidget(self.patch_page)
+
+    def _show_node(self, entry: PatchNode, declaration: Declaration | None) -> None:
+        self.pages.setCurrentWidget(self.node_page)
+        self.banner.hide()
+        if not self.key_field.hasFocus():
+            self.key_field.setText(entry.key)
+        if not self.environment.hasFocus():
+            self.environment.setText(entry.environment or "")
+        while self.form.rowCount():
+            self.form.removeRow(0)
+        if declaration is None:
+            self.node_title.setText(tr("Not installed"))
+            self.node_id.setText(f"{entry.node} {entry.version}")
+            self.banner.show_message(self.catalogue.note(entry), "problem")
+            self.docs.setMarkdown("")
+            return
+        self.node_title.setText(declaration.name)
+        self.node_id.setText(f"{declaration.id} · {declaration.version}")
+        note = self.catalogue.note(entry)
+        if note:
+            self.banner.show_message(note, "info")
+        for name, param in declaration.params.items():
+            value = entry.params.get(name, param.default)
+            field = ParamField(param, value, name not in entry.params)
+            field.edited.connect(self._set_param)
+            field.reset.connect(self._reset_param)
+            text = param.label or name
+            row_label = label(text)
+            row_label.setToolTip(name)
+            self.form.addRow(row_label, field)
+        unknown = sorted(set(entry.params) - set(declaration.params))
+        if unknown:
+            self.banner.show_message(
+                tr(
+                    "The patch sets parameters this node does not have: {names}."
+                ).format(names=", ".join(unknown)),
+                "problem",
+            )
+        self.docs.setMarkdown(node_reference(declaration))
+        self.show_receipt(self.receipt_source)
+
+    def show_receipt(self, source: Any) -> None:
+        """Show where the selected node's latest result comes from."""
+        self.receipt_source = source
+        entry = self.node()
+        if entry is None or source is None:
+            self.receipt.clear()
+            return
+        lines = source(entry.key) if callable(source) else []
+        self.receipt.setPlainText("\n".join(lines))
+
+    # ---------------------------------------------------------- change --
+
+    def _apply(self, change: Any, text: str, merge: str = "") -> None:
+        try:
+            patch = change(self.document.patch)
+        except (EditError, ValueError) as problem:
+            self.banner.show_message(str(problem).capitalize() + ".", "caution")
+            return
+        self.document.apply(patch, text, merge)
+
+    def _set_param(self, name: str, value: Any) -> None:
+        entry = self.node()
+        if entry is None:
+            return
+        declaration = self.catalogue.lookup(entry)
+        if declaration is not None and name in declaration.params:
+            try:
+                value = coerce(declaration.params[name], value, entry.key)
+            except ValueError as problem:
+                self.banner.show_message(str(problem).capitalize() + ".", "caution")
+                return
+        key = entry.key
+        self._apply(
+            lambda p: editing.set_param(p, key, name, value),
+            tr("Set {key}.{name}").format(key=key, name=name),
+            merge=f"param:{key}.{name}",
+        )
+
+    def _reset_param(self, name: str) -> None:
+        entry = self.node()
+        if entry is not None:
+            key = entry.key
+            self._apply(
+                lambda p: editing.reset_param(p, key, name),
+                tr("Reset {key}.{name}").format(key=key, name=name),
+            )
+
+    def _rename_node(self) -> None:
+        entry = self.node()
+        new = self.key_field.text().strip()
+        if entry is None or new == entry.key:
+            return
+        old = entry.key
+        self._apply(
+            lambda p: editing.rename_node(p, old, new),
+            tr("Rename {old} to {new}").format(old=old, new=new),
+        )
+        if self.document.patch.node(old) is None:
+            self.keys = [new]
+            self.renamed.emit(old, new)
+        else:
+            self.key_field.setText(old)
+
+    def _set_environment(self) -> None:
+        entry = self.node()
+        if entry is not None:
+            key, python = entry.key, self.environment.text().strip() or None
+            self._apply(
+                lambda p: editing.set_environment(p, key, python),
+                tr("Interpreter of {key}").format(key=key),
+            )
+
+    def _rename_patch(self) -> None:
+        name = self.patch_name.text().strip()
+        if name and name != self.document.patch.name:
+            from dataclasses import replace
+
+            self._apply(lambda p: replace(p, name=name), tr("Rename patch"))
+
+    def _set_seed(self, seed: int) -> None:
+        from dataclasses import replace
+
+        self._apply(lambda p: replace(p, seed=seed), tr("Set seed"), merge="seed")
+
+    def _retitle_frame(self) -> None:
+        if self.frame is not None:
+            frame_id, title = self.frame, self.frame_title.text()
+            self._apply(
+                lambda p: editing.change_frame(p, frame_id, title=title),
+                tr("Rename frame"),
+            )
+
+
+def receipt_lines(outcome: Any, planned: Any, folder: Any) -> list[str]:
+    """The receipt of a node, in lines for people."""
+    lines: list[str] = []
+    if planned is not None:
+        lines.append(tr("Fingerprint  {fp}").format(fp=planned.fingerprint))
+        params = json.dumps(planned.params, ensure_ascii=False, sort_keys=True)
+        lines.append(tr("Parameters   {p}").format(p=params))
+        if planned.note:
+            lines.append(tr("Note         {n}").format(n=planned.note))
+    if outcome is not None:
+        lines.append(tr("State        {s}").format(s=outcome.state.value))
+        lines.append(tr("Time         {t:.2f} s").format(t=outcome.seconds))
+        if outcome.python:
+            lines.append(tr("Python       {p}").format(p=outcome.python))
+        for code, text in outcome.warnings:
+            lines.append(tr("Warning      {c}: {t}").format(c=code, t=text))
+        if outcome.error:
+            lines.append(tr("Error        {e}").format(e=outcome.error))
+        if outcome.log:
+            lines.append("")
+            lines.append(tr("Log:"))
+            lines.extend(outcome.log[-200:])
+        if outcome.traceback:
+            lines.append("")
+            lines.append(outcome.traceback.rstrip())
+    if folder is not None:
+        lines.append(tr("Result in    {f}").format(f=folder))
+    return lines
