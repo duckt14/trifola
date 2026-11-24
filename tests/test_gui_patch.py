@@ -625,3 +625,47 @@ def test_the_preview_shows_every_kind_of_value(tmp_path: Path, qtbot: QtBot) -> 
     assert "line one" in preview.text.toPlainText()
     preview.show_folder(tmp_path / "nothing", "x")
     assert preview.pages.currentWidget() is preview.empty
+
+
+def test_a_plan_made_during_a_run_does_not_hide_its_outcome(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    # On a slower computer the background check of the patch may finish
+    # after the run: it must not turn the run's Done into Cached.
+    section = window.patch
+    section.add_node(node(window, "tests.basic.slow"), QPointF(0, 0))
+    section.scene.select_keys(["slow"])
+    section.inspector._set_param("seconds", 1.0)
+    assert section.run()
+    qtbot.waitUntil(
+        lambda: (
+            section.scene.statuses.get("slow") is not None
+            and section.scene.statuses["slow"].state is State.RUNNING
+        ),
+        timeout=WAIT_MS,
+    )
+    section.probe()  # a check that starts while the node runs
+    settle(qtbot, window)
+    qtbot.wait(500)  # time for a late check to arrive
+    assert section.scene.statuses["slow"].state is State.DONE
+
+
+def test_a_check_after_the_run_keeps_the_run_outcome(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    build_sum(window)
+    section = window.patch
+    assert section.run()
+    settle(qtbot, window)
+    section.probe()  # as when the delayed check of an edit arrives late
+    qtbot.wait(800)
+    assert {section.scene.statuses[k].state for k in ("constant", "add")} == {
+        State.DONE
+    }
+    section.scene.select_keys(["constant"])
+    section.inspector._set_param("value", 9.0)  # a real change: stale again
+    section.probe()
+    qtbot.waitUntil(
+        lambda: section.scene.statuses["constant"].state is State.STALE, timeout=WAIT_MS
+    )
+    assert section.scene.statuses["add"].state is State.STALE

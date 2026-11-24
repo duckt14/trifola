@@ -655,6 +655,7 @@ class PatchSection(QWidget):
             )
             return False
         self.autosave()
+        self.probe_timer.stop()  # the run plans the patch itself
         started = self.runs.run(self.document.patch, self.catalogue.registry, target)
         if not started and self.runs.busy:
             self.banner.show_message(
@@ -690,7 +691,21 @@ class PatchSection(QWidget):
     def _states(self, states: dict[str, State]) -> None:
         if self.runs.busy:
             return
-        self.scene.set_statuses({k: NodeStatus(s) for k, s in states.items()})
+        # a node whose latest run made exactly this result keeps what that run
+        # showed (Done, Warning, its warnings), rather than a plain Cached
+        plan, result = self.runs.last_plan, self.runs.last_result
+        shown: dict[str, NodeStatus] = {}
+        for key, state in states.items():
+            outcome = result.outcomes.get(key) if result is not None else None
+            planned = plan.nodes.get(key) if plan is not None else None
+            same = (
+                outcome is not None
+                and planned is not None
+                and outcome.fingerprint == planned.fingerprint
+                and key in self.scene.statuses
+            )
+            shown[key] = self.scene.statuses[key] if same else NodeStatus(state)
+        self.scene.set_statuses(shown)
         self._selection_changed()
 
     def _started(self, plan: Any) -> None:

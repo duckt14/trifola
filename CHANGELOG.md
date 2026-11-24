@@ -45,6 +45,9 @@ semantic versioning.
 
 ### Fixed
 
+- After a run, a check of the patch that arrived late (on a slower computer)
+  showed the nodes as *Cached* instead of the run's *Done*, *Warning* or
+  *Failed*; a node now keeps its run's outcome while its result is the same.
 - Wrapped texts placed in centred rows (under the logo on the welcome page,
   in empty views) were cut above and below.
 - The bundled `analisi_completa` patch is laid out so its nodes no longer

@@ -108,7 +108,7 @@ class RunController(QObject):
                 if serial == self._probe_serial:
                     self._emit(self.planned, None, [str(problem)])
                 return
-            if serial != self._probe_serial:
+            if serial != self._probe_serial or self.busy:
                 return
             self.last_plan = plan
             self._emit(self.planned, plan, [])
@@ -164,6 +164,9 @@ class RunController(QObject):
                 self._done()
                 return
             self.last_result = result
+            # a plan made while the run went on would show its stored results
+            # as Cached over the run's own outcome: it is out of date now
+            self._probe_serial += 1
             self._emit(self.finished, result, reports)
             self._done()
 
