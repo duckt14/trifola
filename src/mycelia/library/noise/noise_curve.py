@@ -1,0 +1,108 @@
+"""Allan-type deviation: the noise of a recording at each time scale.
+
+For each window length, the level of every window is compared with the
+next one (medians of adjacent windows), the slow drift is removed, and the
+dispersion is measured on the quietest quarter of the changes. Plotted
+against the window length on log-log axes, the curve's slope names the
+noise: -0.5 is white noise (averaging longer helps), 0 is flicker (it does
+not), positive values mean the level wanders more the longer one waits.
+
+This is the measure of the October noise figure: a robust variant of the
+Allan deviation, insensitive to isolated events and to drift.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import AllanCurve, Context, Recording
+from mycelia_sdk.methods import SCALES, curve_slope, median_step, noise_curve
+from mycelia_sdk.series import recording_from_arrays
+
+NODE = {
+    "id": "mycelia.noise.allan_deviation",
+    "name": "Allan deviation",
+    "category": "Noise",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
+    "outputs": {"curve": {"type": "AllanCurve", "label": "Deviation by scale"}},
+    "params": {
+        "scales": {
+            "type": "str",
+            "default": "5, 10, 20, 30, 60, 120, 300, 600",
+            "label": "Window lengths (s)",
+        },
+        "slope_from_s": {
+            "type": "float",
+            "default": 30.0,
+            "min": 0.0,
+            "unit": "s",
+            "label": "Slope from this scale up",
+        },
+        "minimum_samples": {
+            "type": "int",
+            "default": 3000,
+            "min": 10,
+            "label": "Fewest samples to measure",
+        },
+    },
+    "requires": ["pandas"],
+    "example": "example",
+}
+
+
+def scales_of(text: str) -> tuple[float, ...]:
+    """The window lengths written as ``5, 10, 20``."""
+    values = tuple(float(x) for x in text.replace(";", ",").split(",") if x.strip())
+    if not values:
+        raise ValueError("no window length given")
+    return values
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """The curve, its slope and the hours it was measured on."""
+    recording: Recording = inputs["recording"]
+    t, values = recording.arrays()
+    time = t - t[0]
+    if len(values) < params["minimum_samples"]:
+        raise ValueError(
+            f"{recording.label} has {len(values)} samples: a curve needs "
+            f"{params['minimum_samples']}"
+        )
+    scales = scales_of(params["scales"]) if params["scales"] else SCALES
+    curve = noise_curve(time, values, scales)
+    if len(curve) < 3:
+        raise ValueError(f"{recording.label}: only {len(curve)} scale(s) measurable")
+    hours = len(values) * median_step(time) / 3600
+    slope = curve_slope(curve, params["slope_from_s"])
+    ctx.log(
+        f"{recording.label}: {hours:.2f} h, "
+        f"slope {slope:+.3f} from {params['slope_from_s']:g} s"
+    )
+    frame = pd.DataFrame(
+        {"tau_s": sorted(curve), "adev": [curve[k] for k in sorted(curve)]}
+    )
+    return {
+        "curve": AllanCurve.of(
+            frame,
+            label=recording.label,
+            role=recording.role,
+            unit="uV",
+            slope=slope,
+            slope_from_s=params["slope_from_s"],
+            hours=hours,
+            discarded_s=recording.meta.get("discarded_s", 0.0),
+            method="robust adjacent-window medians, drift removed",
+        )
+    }
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """An hour of white noise: the slope comes out near -0.5."""
+    rng = np.random.default_rng(1)
+    t = np.arange(18000) * 0.2
+    return {
+        "recording": recording_from_arrays(t, rng.normal(0, 1, len(t)), label="white")
+    }, {}

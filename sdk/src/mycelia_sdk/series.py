@@ -147,6 +147,45 @@ class Recording(Tabular):
         """Whether its review sheet is confirmed."""
         return bool(self.meta.get("reviewed", False))
 
+    def arrays(self) -> tuple[np.ndarray, np.ndarray]:
+        """Times (s, on the recording's clock) and values (µV)."""
+        return self.column("t"), self.column("value_uv")
+
+    def subset(self, keep: np.ndarray, why: str = "excluded", **meta: Any) -> Recording:
+        """The recording with only the samples where ``keep`` is true.
+
+        Segments follow: a removed stretch inside a segment splits it, and
+        the piece after the cut says ``why`` it begins there.
+        """
+        keep = np.asarray(keep, dtype=bool)
+        old = self.column("segment")
+        rows = np.flatnonzero(keep)
+        segments: list[Segment] = []
+        index = np.zeros(len(rows), dtype=np.int32)
+        t = self.column("t")
+        originals = self.segments
+        start = 0
+        for k in range(1, len(rows) + 1):
+            boundary = k == len(rows) or (
+                old[rows[k]] != old[rows[k - 1]] or rows[k] != rows[k - 1] + 1
+            )
+            if not boundary:
+                continue
+            first, last = rows[start], rows[k - 1]
+            original = originals[int(old[first])] if originals else None
+            begins_segment = first == 0 or old[first - 1] != old[first]
+            after = original.after if (original is not None and begins_segment) else why
+            segments.append(
+                Segment(float(t[first]), float(t[last]), int(k - start), after)
+            )
+            index[start:k] = len(segments) - 1
+            start = k
+        data = self.data.take(pa.array(rows)).set_column(
+            2, "segment", pa.array(index, type=pa.int32())
+        )
+        changed = {**self.meta, **meta, "segments": [g.to_json() for g in segments]}
+        return Recording(data, changed)
+
     def usable_mask(self) -> np.ndarray:
         """Which samples the review sheet keeps (transient and windows out)."""
         t = self.column("t")
@@ -215,9 +254,11 @@ class AllanCurve(Tabular):
 
 @dataclass(frozen=True)
 class Spectrum(Tabular):
-    """A power spectral density: columns ``frequency_hz``, ``psd``.
+    """A spectrum: ``frequency_hz`` and one of ``asd`` or ``psd``.
 
-    Meta keys: ``label``, ``unit`` (of the PSD), ``method``, ``slope``.
+    ``asd`` is the amplitude spectral density (µV/√Hz), ``psd`` the power
+    spectral density (µV²/Hz). Meta keys: ``label``, ``unit``, ``method``,
+    ``slope`` (log-log, over ``slope_band_hz``).
     """
 
     TYPE: ClassVar[str] = "Spectrum"

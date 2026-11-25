@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4b.2, quality and noise nodes
+
+- Quality: *Discard transient* (hours from the review sheet or given),
+  *Exclude windows* (segments split where a window is cut), *Segments*,
+  *Recording integrity* (gaps, disturbances beyond six robust sigmas and
+  their duration, a permutation test of their nearness to gaps, with its
+  power check).
+- Noise: *Allan deviation* (the October robust adjacent-window variant, with
+  its slope), *Specimen over instrument*, *Spectral density (Welch)* with the
+  slope its Allan curve predicts, *Hourly stationarity* (against a
+  stationary synthetic, with its power check).
+- Time-frequency: *Spectrogram* (logarithmic bands, band amplitudes) and
+  *Row-by-row contrast* (general modulation, bouts at one scale, or nothing
+  that noise does not explain, with its power check).
+- `mycelia_sdk.methods`: the October numerical methods, operation for
+  operation; `Recording.arrays()` and `Recording.subset()`.
+- A negative verdict (stationary, not near gaps, nothing in the contrast)
+  without a passed power check comes out *inconclusive*, through the
+  `power.checked` guardrail.
+- Regression: the integrity, noise, spectra and spectrogram numbers of the
+  29 October reference come out of the new nodes to within 1e-12; curves,
+  spectra and spectrogram matrices are bit for bit those of the scripts.
+
+
 ### Added — stage 4b.1, data types, guardrails, sessions as inputs
 
 - The kit's analysis types (`mycelia_sdk.series`): `Recording`,

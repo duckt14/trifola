@@ -39,6 +39,9 @@ def test_the_three_recordings_have_the_reference_sample_counts(october) -> None:
         reference = json.loads(
             (REFERENCE / f"integrita_{name}.json").read_text("utf-8")
         )
+        inspection = REFERENCE / f"ispeziona_{name}.json"
+        inspected = json.loads(inspection.read_text("utf-8"))
+        assert recording.data.num_rows == inspected["righe"], name
         t = recording.column("t")
         # the integrity script counts what follows the first hour, discarded
         assert int(np.sum(t - t[0] >= 3600.0)) == reference["campioni"], name

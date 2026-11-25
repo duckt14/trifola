@@ -1,0 +1,146 @@
+"""Is the recording stationary hour by hour?
+
+The Allan-type slope is measured on every whole hour. A specimen that
+changes state shows hourly slopes that scatter more than a stationary
+process would: the expected scatter is measured on a synthetic noise with
+the same mean slope, cut into the same number of hours. The recording is
+called stationary when its scatter stays within one and a half times that.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, PowerResult, Recording, Table, Verdict
+from mycelia_sdk.methods import hourly_slopes, stationary_scatter
+from mycelia_sdk.series import recording_from_arrays
+
+NODE = {
+    "id": "mycelia.noise.hourly_stationarity",
+    "name": "Hourly stationarity",
+    "category": "Noise",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
+    "outputs": {
+        "hours": {"type": "Table", "label": "Hour by hour"},
+        "summary": {"type": "Table", "label": "Summary"},
+        "stationary": {"type": "Verdict", "label": "Stationary"},
+    },
+    "params": {
+        "tolerance": {
+            "type": "float",
+            "default": 1.5,
+            "min": 1.0,
+            "label": "Scatter allowed, times the expected",
+        },
+        "check_power": {
+            "type": "bool",
+            "default": True,
+            "label": "Run the power check with the test",
+        },
+    },
+    "requires": ["pandas", "scipy"],
+    "guardrails": ["power.checked"],
+    "power_check": "power",
+    "example": "example",
+}
+
+
+def assess(
+    time: np.ndarray, values: np.ndarray, tolerance: float = 1.5
+) -> dict[str, Any]:
+    """Hourly slopes, their scatter, the scatter expected, the verdict."""
+    hours = hourly_slopes(time, values)
+    slopes = [h["slope"] for h in hours]
+    mean = float(np.mean(slopes)) if hours else 0.0
+    band = stationary_scatter(mean, max(2, len(hours)))
+    scatter = float(np.std(slopes)) if hours else float("nan")
+    stationary = bool(scatter <= tolerance * band[1]) if hours else None
+    return {
+        "hours": hours,
+        "mean": mean,
+        "scatter": scatter,
+        "expected_scatter": band[1],
+        "stationary": stationary,
+    }
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Slope hour by hour, against a stationary synthetic."""
+    recording: Recording = inputs["recording"]
+    t, values = recording.arrays()
+    ctx.progress(0.1, "hour by hour")
+    found = assess(t - t[0], values, params["tolerance"])
+    summary = {
+        "hours_analysed": len(found["hours"]),
+        "mean_slope": found["mean"],
+        "scatter": found["scatter"],
+        "expected_scatter": found["expected_scatter"],
+        "stationary": found["stationary"],
+    }
+    powered = False
+    stationary = found["stationary"]
+    if stationary is None:
+        outcome = "not applicable"
+    elif not stationary:
+        outcome = "not stationary"
+    else:
+        # "stationary" is the negative finding: nothing changed. It counts
+        # only if the test has shown it can see a change of state.
+        if params["check_power"]:
+            result = power(ctx)
+            powered = result.found >= result.minimum
+        outcome = "stationary"
+        if not ctx.guard(
+            "power.checked", powered, "stationarity without its power check"
+        ):
+            outcome = "inconclusive"
+    ctx.log(
+        f"{recording.label}: scatter {found['scatter']:.3f} against "
+        f"{found['expected_scatter']:.3f} expected, {outcome}"
+    )
+    verdict = Verdict(
+        "hourly stationarity",
+        outcome,
+        statistic=found["scatter"],
+        caveats=(f"expected scatter {found['expected_scatter']:.3f}",),
+        power_checked=powered or outcome == "not stationary",
+    )
+    return {
+        "hours": Table.of(
+            pd.DataFrame(
+                found["hours"], columns=["hour", "slope", "level_60", "level_300"]
+            ),
+            {"hour": "h", "level_60": "uV", "level_300": "uV"},
+        ),
+        "summary": Table.of(pd.DataFrame([summary])),
+        "stationary": verdict,
+    }
+
+
+def power(ctx: Context) -> PowerResult:
+    """A noise whose slope changes halfway must come out not stationary."""
+    rng = np.random.default_rng(7)
+    fs = 4.99
+    n = int(3600 * fs * 3)
+    white = rng.normal(0, 1, 2 * n)
+    walk = np.cumsum(rng.normal(0, 1, 2 * n)) / 30.0
+    values = np.concatenate([white[:n], walk[n:] + white[n:] * 0.05])
+    t = np.arange(2 * n) / fs
+    changed = assess(t, values)
+    return ctx.power_result(
+        1,
+        0 if changed["stationary"] else 1,
+        detail="white noise turning into a random walk",
+    )
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Three hours of white noise."""
+    rng = np.random.default_rng(3)
+    t = np.arange(3 * 3600 * 5) * 0.2
+    return {
+        "recording": recording_from_arrays(t, rng.normal(0, 1, len(t)), label="white")
+    }, {"check_power": False}

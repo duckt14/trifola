@@ -6,6 +6,12 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-25 | The October numerical methods live in `mycelia_sdk.methods`, ported operation for operation. | Library nodes run without MYCELIA; bit-for-bit identity with the scripts is tested. |
+| 2026-11-25 | The October "Allan" curve is kept as it was (robust adjacent-window medians, drift removed) and documented as an Allan-type deviation, not the textbook one. | The reference numbers depend on it; the node page says what it computes. |
+| 2026-11-25 | Discarding hours from a shorted input is not required to match the specimen: the `transient.same` warning applies only between recordings that both have electrodes. | A shorted input has nothing to settle (the October scripts' own reasoning). |
+| 2026-11-25 | Nodes with a verdict run their power check with the test (switchable); a negative verdict without it is *inconclusive*. | The regression switches it off for speed and checks the *inconclusive* outcome. |
+| 2026-11-25 | The format inspection of `ispeziona.py` (unit recognised from the typical value) belongs to the CSV importer of stage 4c; its row counts are already checked by the test reader. | A `Recording` is in µV by contract: there is nothing left to inspect. |
+| 2026-11-25 | A spectrogram travels as a long table (time, frequency, density, rows averaged). | Exact in Arrow, drawable later in Results, no new pin type. |
 | 2026-11-24 | Stage 4b in four deliveries: 4b.1 types, guardrails, inputs; 4b.2 quality and noise; 4b.3 events, pulses, statistics; 4b.4 figures, report, October patch on library nodes. | One patch each, each tested. |
 | 2026-11-24 | Analysis nodes produce data (curves, spectra, events, tables); figures are separate nodes. | Results can draw them interactively; raster images stay files on disk (Enrico's request). |
 | 2026-11-24 | Importers (USNEA and a CSV described by a mapping, per project or default) come right after 4b, as stage 4c. | Until then the October recordings are read only in tests, and the provisional October nodes stay in the program. |

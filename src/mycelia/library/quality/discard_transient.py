@@ -1,0 +1,81 @@
+"""Discard the first hours of a recording: the settling after the electrodes go in.
+
+Inserting electrodes produces a transient that lasts up to an hour or more.
+By default the hours come from the recording's review sheet (*Initial hours
+to discard*); they can be given here instead. What remains keeps its
+segments, and its meta says how much was discarded.
+
+A shorted input has no electrode to settle: discarding hours from it, but
+not from the specimen it is compared with, is the right choice there, and
+the comparison nodes know it.
+"""
+
+from typing import Any
+
+import numpy as np
+
+from mycelia_sdk import Context, Recording
+from mycelia_sdk.series import recording_from_arrays
+
+NODE = {
+    "id": "mycelia.quality.discard_transient",
+    "name": "Discard transient",
+    "category": "Quality",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
+    "outputs": {"recording": {"type": "Recording", "label": "Without the transient"}},
+    "params": {
+        "from_sheet": {
+            "type": "bool",
+            "default": True,
+            "label": "Hours from the review sheet",
+        },
+        "hours": {
+            "type": "float",
+            "default": 0.0,
+            "min": 0.0,
+            "unit": "h",
+            "label": "Hours to discard (when not from the sheet)",
+        },
+        "minimum_samples": {
+            "type": "int",
+            "default": 100,
+            "min": 1,
+            "label": "Fewest samples that must remain",
+        },
+    },
+    "example": "example",
+}
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Keep what comes after the transient."""
+    recording: Recording = inputs["recording"]
+    seconds = (
+        recording.transient_s if params["from_sheet"] else params["hours"] * 3600.0
+    )
+    t = recording.column("t")
+    relative = t - t[0]
+    keep = relative >= seconds
+    if int(keep.sum()) < params["minimum_samples"]:
+        raise ValueError(
+            f"discarding {seconds / 3600:.2f} h from {recording.label} leaves "
+            f"{int(keep.sum())} samples of {len(t)}"
+        )
+    ctx.log(
+        f"{recording.label}: {seconds / 3600:.2f} h discarded, "
+        f"{int(keep.sum())} of {len(t)} samples kept"
+    )
+    done = float(recording.meta.get("discarded_s", 0.0)) + seconds
+    kept = recording.subset(keep, "transient", transient_s=0.0, discarded_s=done)
+    return {"recording": kept}
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Two hours at 5 samples a second; the first hour goes."""
+    t = np.arange(36000) * 0.2
+    recording = recording_from_arrays(
+        t, np.zeros(len(t)), label="example", transient_s=3600.0
+    )
+    return {"recording": recording}, {"from_sheet": True}
