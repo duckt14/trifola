@@ -76,6 +76,9 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     spectrum = Spectrum.of(
         pd.DataFrame({"frequency_hz": f, "asd": asd}),
         label=recording.label,
+        role=recording.role,
+        organism=recording.meta.get("organism"),
+        session=recording.meta.get("session"),
         unit="uV/sqrt(Hz)",
         method="Welch, Hann, half overlap",
         slope=slope,

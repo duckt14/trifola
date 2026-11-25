@@ -84,8 +84,20 @@ def test_every_value_type_survives_the_disk(tmp_path: Path) -> None:
     assert roundtrip("Verdict", verdict, store) == verdict
     table = roundtrip("Table", Table.of(pa.table({"a": [1, 2]}), {"a": "s"}), store)
     assert table.data.to_pydict() == {"a": [1, 2]} and table.units == {"a": "s"}
-    figure = roundtrip("Figure", Figure(figure_file, "F", 4.0, 3.0, 300), store)
+    assert table.meta == {} and table.label == ""
+    labelled = Table.of(pa.table({"a": [1]}), label="A", spread=float("nan"))
+    other = tmp_path / "other"
+    other.mkdir()
+    back_table = roundtrip("Table", labelled, other)
+    assert back_table.label == "A" and back_table.meta == {"label": "A", "spread": None}
+    vector = tmp_path / "f.svg"
+    vector.write_text("<svg/>")
+    figure = roundtrip(
+        "Figure", Figure(figure_file, "F", 4.0, 3.0, 300, (vector,)), store
+    )
     assert figure.path.read_bytes() == b"\x89PNG" and figure.dpi == 300
+    assert figure.alternates[0].read_text() == "<svg/>"
+    assert figure.alternates[0].parent == store
     section = ReportSection(
         "T",
         "text",
@@ -109,6 +121,15 @@ def test_values_must_match_their_pin(tmp_path: Path) -> None:
         check("Scalar", 3.0)
     with pytest.raises(StorageError, match="figure file not found"):
         encode("Figure", Figure(tmp_path / "absent.png"), tmp_path, "x")
+    present = tmp_path / "present.png"
+    present.write_bytes(b"\x89PNG")
+    with pytest.raises(StorageError, match="figure file not found"):
+        encode(
+            "Figure",
+            Figure(present, alternates=(tmp_path / "absent.svg",)),
+            tmp_path,
+            "y",
+        )
     with pytest.raises(StorageError, match="report file not found"):
         encode("Report", Report(tmp_path), tmp_path, "x")
     pandas = pytest.importorskip("pandas")

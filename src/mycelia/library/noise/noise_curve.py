@@ -89,6 +89,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             frame,
             label=recording.label,
             role=recording.role,
+            organism=recording.meta.get("organism"),
+            session=recording.meta.get("session"),
             unit="uV",
             slope=slope,
             slope_from_s=params["slope_from_s"],

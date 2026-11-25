@@ -30,6 +30,8 @@ def to_events(recording: Recording, found: list[dict[str, Any]], **meta: Any) ->
         rows,
         label=recording.label,
         role=recording.role,
+        organism=recording.meta.get("organism"),
+        session=recording.meta.get("session"),
         discarded_s=recording.meta.get("discarded_s", 0.0),
         source=recording.meta.get("source", ""),
         **meta,

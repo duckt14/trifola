@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4b.4a, figures
+
+- Figures: *Noise figure*, *Spectra and stability*, *Signal strips*,
+  *Spectrogram figure* and *Pulse shapes*, the five October figures drawn
+  from the analysis nodes' outputs, with the same panels, rules and style.
+  Names, provenance, references and the instrument's description come from
+  the data or from parameters instead of being written into the figures.
+- A shared figure style (palette, Inter, notes above the panels, legends,
+  min-max envelopes) and deterministic PNG + SVG output.
+- `decimation.envelope` applied to every trace drawn.
+- `Table.meta` (label, role and what later nodes need) and
+  `Figure.alternates` (the same figure in other formats).
+- Spectrogram, hourly stationarity, Allan curve, spectrum and event outputs
+  say which recording, organism and session they come from.
+
+### Changed
+
+- *Slow events*: the power check counts only events found where they were
+  injected, and subtracts any found elsewhere.
+
 ### Added — stage 4b.3, events, pulses and statistics
 
 - Events: *Scale scan* (the change detector at every window length, with

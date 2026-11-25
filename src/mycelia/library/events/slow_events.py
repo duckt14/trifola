@@ -85,30 +85,47 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     return {"events": events, "summary": summarise(found, threshold, hours)}
 
 
-def synthetic(count: int = 20, seed: int = 13) -> tuple[np.ndarray, np.ndarray]:
-    """Ten hours of 30 nV noise with ``count`` events rising in a minute, 25 µV."""
+def synthetic(
+    count: int = 20, seed: int = 13
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Ten hours of 30 nV noise with ``count`` events rising in a minute, 25 µV.
+
+    Returns the times, the values and the samples where the events start.
+    """
     fs = 4.99
     n = int(10 * 3600 * fs)
     rng = np.random.default_rng(seed)
     values = 100.0 + rng.normal(0, 0.03, n)
-    for c in rng.choice(np.arange(1000, n - 9000, 8000), count, replace=False):
+    starts = rng.choice(np.arange(1000, n - 9000, 8000), count, replace=False)
+    for c in starts:
         d = np.arange(n) - c
         values += 25.0 * np.where(
             d < 0, 0, np.where(d < 300, d / 300.0, np.exp(-(d - 300) / 1500.0))
         )
-    return np.arange(n) / fs, values
+    return np.arange(n) / fs, values, np.sort(starts)
 
 
 def power(ctx: Context) -> PowerResult:
-    """Twenty known slow events must be found (a short-pulse pass finds none)."""
-    time, values = synthetic()
+    """Twenty known slow events must be found where they are, and nothing else.
+
+    A short-pulse pass finds none of them. An event counts as found when the
+    detector puts one within two minutes of its start (its rise alone lasts
+    one); every event the detector reports elsewhere counts against it.
+    """
+    time, values, starts = synthetic()
     found, _ = find_slow_events(time, values)
+    reach = int(60 * 4.99)
+    hits = {s for s in starts for e in found if abs(e["index"] - s) <= 2 * reach}
+    stray = sum(1 for e in found if min(abs(e["index"] - starts)) > 2 * reach)
     return ctx.power_result(
-        20, min(len(found), 20), minimum=18, detail="slow events found"
+        20,
+        max(0, len(hits) - stray),
+        minimum=18,
+        detail=f"slow events found where they were ({stray} elsewhere)",
     )
 
 
 def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
     """The synthetic with twenty slow events."""
-    time, values = synthetic()
+    time, values, _ = synthetic()
     return {"recording": recording_from_arrays(time, values, label="synthetic")}, {}

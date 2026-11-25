@@ -61,28 +61,48 @@ class Verdict:
 
 @dataclass(frozen=True)
 class Table:
-    """A table, with the unit of each column."""
+    """A table, with the unit of each column and a small meta.
+
+    The meta says what a bare table cannot: the ``label`` and ``role`` of the
+    recording it was computed from, and anything a later node (a figure, a
+    report) needs to read it right. JSON-serialisable.
+    """
 
     data: pa.Table
     units: dict[str, str] = field(default_factory=dict)
+    meta: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def of(cls, frame: Any, units: dict[str, str] | None = None) -> Table:
+    def of(cls, frame: Any, units: dict[str, str] | None = None, **meta: Any) -> Table:
         """A table from a pyarrow table or a pandas data frame."""
         if isinstance(frame, pa.Table):
-            return cls(frame, dict(units or {}))
-        return cls(pa.Table.from_pandas(frame, preserve_index=False), dict(units or {}))
+            return cls(frame, dict(units or {}), dict(meta))
+        return cls(
+            pa.Table.from_pandas(frame, preserve_index=False),
+            dict(units or {}),
+            dict(meta),
+        )
+
+    @property
+    def label(self) -> str:
+        """The name of what it was computed from, if known."""
+        return str(self.meta.get("label", ""))
 
 
 @dataclass(frozen=True)
 class Figure:
-    """A finished figure, as a file."""
+    """A finished figure, as a file, with the same figure in other formats.
+
+    ``path`` is the image people look at (PNG); ``alternates`` are the same
+    figure in other formats (SVG), kept beside it.
+    """
 
     path: Path
     title: str = ""
     width_in: float | None = None
     height_in: float | None = None
     dpi: int | None = None
+    alternates: tuple[Path, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -222,15 +242,27 @@ def encode(declared: str, value: Any, folder: Path, stem: str) -> dict[str, Any]
     if isinstance(value, Table):
         name = f"{stem}.arrow"
         feather.write_feather(value.data, folder / name, compression="zstd")
-        return {"type": declared, "kind": "arrow", "file": name, "units": value.units}
+        return {
+            "type": declared,
+            "kind": "arrow",
+            "file": name,
+            "units": value.units,
+            "meta": _json_safe(value.meta),
+        }
     if isinstance(value, Figure):
-        if not value.path.is_file():
-            raise StorageError(f"figure file not found: {value.path}")
+        for path in (value.path, *value.alternates):
+            if not path.is_file():
+                raise StorageError(f"figure file not found: {path}")
         name = _copy_into(value.path, folder, f"{stem}{value.path.suffix}")
+        others = [
+            _copy_into(path, folder, f"{stem}{path.suffix}")
+            for path in value.alternates
+        ]
         return {
             "type": declared,
             "kind": "figure",
             "file": name,
+            "alternates": others,
             "title": value.title,
             "width_in": value.width_in,
             "height_in": value.height_in,
@@ -305,6 +337,7 @@ def decode(descriptor: dict[str, Any], folder: Path) -> Any:
         return Table(
             feather.read_table(folder / descriptor["file"], memory_map=True),
             dict(descriptor.get("units", {})),
+            dict(descriptor.get("meta", {})),
         )
     if kind == "figure":
         return Figure(
@@ -313,6 +346,7 @@ def decode(descriptor: dict[str, Any], folder: Path) -> Any:
             descriptor.get("width_in"),
             descriptor.get("height_in"),
             descriptor.get("dpi"),
+            tuple(folder / name for name in descriptor.get("alternates", [])),
         )
     if kind == "report":
         return Report(

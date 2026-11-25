@@ -98,12 +98,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ]
     ctx.log(f"{recording.label}: {rows} bands x {len(times)} windows")
     meta_units = {"t_s": "s", "frequency_hz": "Hz", "density": "uV^2/Hz"}
-    map_table = Table.of(cells, meta_units)
+    about = {
+        "label": recording.label,
+        "role": recording.role,
+        "organism": recording.meta.get("organism"),
+        "session": recording.meta.get("session"),
+        "window_s": params["window_s"],
+    }
+    map_table = Table.of(cells, meta_units, **about)
     return {
         "map": map_table,
-        "bands": Table.of(pd.DataFrame(band_rows), {"t_s": "s", "amplitude_uv": "uV"}),
+        "bands": Table.of(
+            pd.DataFrame(band_rows), {"t_s": "s", "amplitude_uv": "uV"}, **about
+        ),
         "summary": Table.of(
-            pd.DataFrame(summary), {"minimum_uv": "uV", "maximum_uv": "uV"}
+            pd.DataFrame(summary), {"minimum_uv": "uV", "maximum_uv": "uV"}, **about
         ),
     }
 

@@ -114,8 +114,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
                 found["hours"], columns=["hour", "slope", "level_60", "level_300"]
             ),
             {"hour": "h", "level_60": "uV", "level_300": "uV"},
+            label=recording.label,
+            role=recording.role,
+            expected_scatter=found["expected_scatter"],
+            mean_slope=found["mean"],
         ),
-        "summary": Table.of(pd.DataFrame([summary])),
+        "summary": Table.of(
+            pd.DataFrame([summary]), label=recording.label, role=recording.role
+        ),
         "stationary": verdict,
     }
 
