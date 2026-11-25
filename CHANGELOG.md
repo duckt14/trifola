@@ -6,6 +6,35 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4b.3, events, pulses and statistics
+
+- Events: *Scale scan* (the change detector at every window length, with
+  the suggested window and whether the suggestion is weak), *Level changes*
+  (events measured against the trend before them; steps, pulses, mixed or
+  inconclusive with the reason, with its power check), *Short pulses*
+  (local, global or fixed threshold, written in the events' meta) and *Slow
+  events* (adjacent one-minute windows), both with their power checks.
+- Statistics: *Counts at a common amplitude* (the remedy to the October
+  mistake of comparing 4.75 µV with 0.19 µV) and *Rate comparison* (exact
+  test for two Poisson counts, refused unless both sides share a threshold).
+- Origin: *Control coupling* (level within 5 times, Allan slope within 0.3),
+  *Polarity* (binomial), *Polarity comparison* (Fisher, on all pulses and in
+  the common amplitude band), *Duration comparison* (Mann-Whitney) and
+  *Drift association* (4000 random draws); each with its power check. Their
+  verdicts say what they exclude, never that a signal is biological.
+- Quality: *Remove pulses*, the October cleaning (samples replaced by the
+  local baseline, never deleted).
+- `mycelia_sdk.events` (the October methods, operation for operation) and
+  `mycelia_sdk.comparison`; guardrails applied: `threshold.common`,
+  `origin.exclusion`, `control.coupling`, `transient.same`, `power.checked`.
+- `Tabular.of()` and `with_meta()` are typed as returning their own class.
+- Regression: the scan, search, pulse count (local and common threshold)
+  and pulse origin numbers of the 29 October reference come out of the new
+  nodes to within 1e-12; pulses, slow events, scan, event measures, counts
+  at a common amplitude, rate, polarity, duration, drift and coupling tests
+  are bit for bit those of the scripts; the cleaned copy matches the
+  script's to 1e-12 through CSV.
+
 ### Added — stage 4b.2, quality and noise nodes
 
 - Quality: *Discard transient* (hours from the review sheet or given),

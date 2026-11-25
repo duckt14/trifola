@@ -8,70 +8,32 @@ it, and compared with the reference to within 1e-12 (relative).
 
 from __future__ import annotations
 
-import json
-import math
-import tarfile
-from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pytest
 
 from mycelia_sdk import Recording
-from support.october import read_october
+from support.regression import (
+    ARCHIVE,
+    NAMES,
+    discarded,
+    october_recordings,
+    october_scripts,
+    reference,
+    same,
+    script_arrays,
+)
 from support.run_node import run_node
-
-HERE = Path(__file__).parent / "regression" / "october"
-ARCHIVE = HERE / "recordings.tar.xz"
-REFERENCE = HERE / "reference" / "riepiloghi"
-NAMES = {"carpoforo": 0, "cortocircuito": 1, "elettrodi": 2}
 
 pytestmark = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
 )
 
 
-def reference(name: str) -> dict[str, Any]:
-    found = json.loads((REFERENCE / f"{name}.json").read_text("utf-8"))
-    found.pop("generato", None)
-    found.pop("script", None)
-    return dict(found)
-
-
-def same(a: Any, b: Any, where: str = "") -> None:
-    """Equal to 1e-12 relative, recursively, keys and all."""
-    if isinstance(a, dict):
-        assert isinstance(b, dict) and set(a) == set(b), (where, sorted(a), sorted(b))
-        for key in a:
-            same(a[key], b[key], f"{where}.{key}")
-    elif isinstance(a, float) or isinstance(b, float):
-        assert a is not None and b is not None, where
-        assert math.isclose(float(a), float(b), rel_tol=1e-12, abs_tol=0.0), (
-            where,
-            a,
-            b,
-        )
-    else:
-        assert a == b, (where, a, b)
-
-
 @pytest.fixture(scope="module")
 def october(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Recording]:
-    root = tmp_path_factory.mktemp("october")
-    with tarfile.open(ARCHIVE) as archive:
-        archive.extractall(root, filter="data")
-    recordings = read_october(root).recordings
-    return {name: recordings[i] for name, i in NAMES.items()}
-
-
-def discarded(recording: Recording, hours: float = 1.0) -> Recording:
-    outputs, _ = run_node(
-        "quality/discard_transient.py",
-        {"recording": recording},
-        {"from_sheet": False, "hours": hours, "minimum_samples": 3000},
-    )
-    kept: Recording = outputs["recording"]
-    return kept
+    return october_recordings(tmp_path_factory.mktemp("october"))
 
 
 def first_row(table: Any) -> dict[str, Any]:
@@ -214,35 +176,14 @@ def test_spectrogram(october: dict[str, Recording]) -> None:
 @pytest.fixture(scope="module")
 def scripts():  # type: ignore[no-untyped-def]
     """The October scripts, verbatim, imported for an exact comparison."""
-    import importlib
-    import sys
-
     pytest.importorskip("matplotlib")
-    folder = (
-        Path(__file__).parents[1] / "src/mycelia/library/october/_scripts/diagnostics"
-    )
-    sys.path.insert(0, str(folder))
-    try:
-        yield {
-            name: importlib.import_module(name)
-            for name in (
-                "figura_rumore",
-                "figura_spettri",
-                "figura_spettrogramma",
-                "integrita_registrazione",
-            )
-        }
-    finally:
-        sys.path.remove(str(folder))
-
-
-def script_arrays(recording: Recording, hours: float) -> tuple[np.ndarray, np.ndarray]:
-    t, v = recording.arrays()
-    time = t - t[0]
-    if hours > 0:
-        inside = time >= hours * 3600
-        time, v = time[inside] - time[inside][0], v[inside]
-    return time, v
+    with october_scripts(
+        "figura_rumore",
+        "figura_spettri",
+        "figura_spettrogramma",
+        "integrita_registrazione",
+    ) as found:
+        yield found
 
 
 def test_every_value_is_bit_for_bit_the_scripts(

@@ -1,0 +1,111 @@
+"""Scale scan: the change detector at every window length, to choose one.
+
+The change detector compares the medians of two adjacent windows, and sees
+well only the events that last about as long as the window. Not knowing how
+long a specimen's events last, every scale is tried: for each window length
+the table gives the noise (one robust sigma), the threshold, the events and
+their rate.
+
+**The suggestion.** Averaging, sigma falls while noise dominates and rises
+again when drift does: the minimum of sigma is the boundary. Up to it the
+threshold is made of noise and the counts are honest; beyond it the
+threshold is made of drift and its zeros say nothing. Among the scales up
+to the minimum, the one with most events is suggested. The suggestion is
+*weak* when counts are small (under ten, or within the Poisson fluctuation
+of the runner-up): between 6 and 3 events, "the scale with most events" is
+"the scale that was lucky". With no event at the credible scales no window
+is suggested: an empty suggestion is better than a misleading one.
+
+Link the suggestion to *Level changes* to search at that window.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk.events import recommend_window, scan_scales
+from mycelia_sdk.series import recording_from_arrays
+
+NODE = {
+    "id": "mycelia.events.scale_scan",
+    "name": "Scale scan",
+    "category": "Events",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
+    "outputs": {
+        "scan": {"type": "Table", "label": "Scales"},
+        "suggestion": {"type": "Table", "label": "Suggested window"},
+    },
+    "params": {
+        "sigmas": {
+            "type": "float",
+            "default": 6.0,
+            "min": 1.0,
+            "label": "Robust sigmas",
+        },
+        "scales": {
+            "type": "str",
+            "default": "5, 10, 20, 30, 60, 120, 300, 600",
+            "label": "Window lengths (s)",
+        },
+    },
+    "requires": ["pandas"],
+    "example": "example",
+}
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """One row per scale, and the suggestion."""
+    recording: Recording = inputs["recording"]
+    t, values = recording.arrays()
+    time = t - t[0]
+    scales = tuple(
+        float(x)
+        for x in str(params["scales"]).replace(";", ",").split(",")
+        if x.strip()
+    )
+    if not scales:
+        raise ValueError("no window length given")
+    rows = scan_scales(time, values, float(params["sigmas"]), scales)
+    if not rows:
+        raise ValueError(f"{recording.label}: too short for any of the windows")
+    suggestion = recommend_window(rows)
+    hours = float(time[-1] / 3600)
+    suggestion["hours"] = hours
+    if suggestion["window_s"] is None:
+        ctx.log(
+            f"{recording.label}: no credible scale finds events; no window suggested"
+        )
+    else:
+        ctx.log(
+            f"{recording.label}: {suggestion['window_s']:g} s suggested "
+            f"({suggestion['events']} events"
+            + (", weak: small counts)" if suggestion["weak"] else ")")
+        )
+    units = {
+        "window_s": "s",
+        "sigma_uv": "uV",
+        "threshold_uv": "uV",
+        "events_per_hour": "1/h",
+    }
+    return {
+        "scan": Table.of(pd.DataFrame(rows), units),
+        "suggestion": Table.of(
+            pd.DataFrame([suggestion]), {"window_s": "s", "hours": "h"}
+        ),
+    }
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Three hours of white noise with twelve 10 s steps up and back."""
+    fs = 5.0
+    n = int(3 * 3600 * fs)
+    rng = np.random.default_rng(4)
+    values = rng.normal(0, 0.5, n)
+    for c in rng.choice(np.arange(5000, n - 5000, 3000), 12, replace=False):
+        values[c : c + 50] += 8.0
+    time = np.arange(n) / fs
+    return {"recording": recording_from_arrays(time, values, label="synthetic")}, {}

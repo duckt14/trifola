@@ -1,0 +1,175 @@
+"""Polarity comparison: do the specimen's pulses and the control's push alike?
+
+The question is not whether each population has a direction, but whether
+the two are the same thing. Fisher's exact test on the counts of positive
+and negative pulses of the two.
+
+**Size for size.** Polarity may depend on amplitude: if the control's
+pulses are larger, a difference could be only that. So the test is made
+twice: on all pulses, and only in the *common band*, the amplitudes where
+both populations live (from the larger of the two minima to the smaller of
+the two 80th percentiles). The verdict reads the common band when there is
+one, all pulses otherwise. Fewer than five pulses on either side are too
+few.
+
+**What it can say.** A difference excludes that the specimen's pulses are
+the same population as the control's, so they do not come from what the
+control contains (the electronics for a shorted input; the cables and the
+electrode interface too for electrodes in an inert substrate). It never says
+that they are biological: "A differs from B, so A is the fungus" was once
+written (the ``origin.exclusion`` guardrail). The reference must be a
+control, or the node stops.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk.comparison import amplitudes, control_reference, powered_negative
+from mycelia_sdk.events import common_band, compare_polarity
+
+from ._synthetic import cases, short_pulses
+
+NODE = {
+    "id": "mycelia.origin.polarity_comparison",
+    "name": "Polarity comparison",
+    "category": "Origin",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {
+        "specimen": {"type": "Events", "label": "Pulses of the specimen"},
+        "control": {"type": "Events", "label": "Pulses of the control"},
+    },
+    "outputs": {
+        "tests": {"type": "Table", "label": "All pulses and common band"},
+        "verdict": {"type": "Verdict", "label": "Same direction"},
+    },
+    "params": {
+        "band_share": {
+            "type": "float",
+            "default": 0.8,
+            "min": 0.1,
+            "max": 1.0,
+            "label": "Common band up to this quantile",
+        },
+        "check_power": {
+            "type": "bool",
+            "default": True,
+            "label": "Run the power check with the test",
+        },
+    },
+    "requires": ["pandas", "scipy"],
+    "guardrails": ["origin.exclusion", "power.checked"],
+    "power_check": "power",
+    "example": "example",
+}
+
+SIGNIFICANCE = 0.01
+
+
+def both(
+    a: np.ndarray, b: np.ndarray, share: float = 0.8
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None, tuple[float, float] | None]:
+    """The test on all pulses, in the common band, and the band."""
+    band = common_band(a, b, share)
+    return (
+        compare_polarity(a, b),
+        (compare_polarity(a, b, band) if band else None),
+        band,
+    )
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Both tests, and the verdict on the decisive one."""
+    specimen: Events = inputs["specimen"]
+    control: Events = inputs["control"]
+    excludes = control_reference(ctx, specimen, control)
+    every, banded, band = both(
+        amplitudes(specimen), amplitudes(control), float(params["band_share"])
+    )
+    rows = []
+    for name, test in (("all", every), ("common band", banded)):
+        rows.append(
+            {
+                "pulses": name,
+                "band_low_uv": band[0] if name != "all" and band else None,
+                "band_high_uv": band[1] if name != "all" and band else None,
+                **(
+                    test
+                    or {
+                        "positive_a": None,
+                        "n_a": None,
+                        "positive_b": None,
+                        "n_b": None,
+                        "p": None,
+                    }
+                ),
+            }
+        )
+    decisive, where = (banded, "common band") if banded else (every, "all pulses")
+    if decisive is None:
+        verdict = Verdict(
+            "same direction as the control",
+            "not applicable",
+            caveats=("fewer than five pulses on one side",),
+        )
+    else:
+        different = decisive["p"] < SIGNIFICANCE
+        powered, stands = powered_negative(
+            ctx, different, params["check_power"], power, "the polarity comparison"
+        )
+        verdict = Verdict(
+            "same direction as the control",
+            "different"
+            if different
+            else ("not different" if stands else "inconclusive"),
+            p=decisive["p"],
+            caveats=(
+                f"{where}: {decisive['positive_a']}/{decisive['n_a']} positive against "
+                f"{decisive['positive_b']}/{decisive['n_b']}",
+                excludes,
+            ),
+            power_checked=powered,
+        )
+    ctx.log(f"{specimen.label} against {control.label}: {verdict.outcome}")
+    units = {"band_low_uv": "uV", "band_high_uv": "uV"}
+    return {"tests": Table.of(pd.DataFrame(rows), units), "verdict": verdict}
+
+
+def power(ctx: Context) -> PowerResult:
+    """Opposite directions must be told apart, the same direction must not."""
+    found = 0
+    for name, should_differ in (("opposite", True), ("same", False)):
+        first, second = cases()[name]
+        a = np.array([p["amplitude"] for p in short_pulses(first)])
+        b = np.array([p["amplitude"] for p in short_pulses(second)])
+        _, banded, _ = both(a, b)
+        if banded is not None and (banded["p"] < SIGNIFICANCE) == should_differ:
+            found += 1
+    return ctx.power_result(
+        2, found, detail="opposite directions told apart, equal ones not"
+    )
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The October counts: 13 of 18 positive against 23 of 182."""
+    rng = np.random.default_rng(3)
+
+    def table(positive: int, n: int, label: str, role: str) -> Events:
+        signs = np.array([1.0] * positive + [-1.0] * (n - positive))
+        return Events.of(
+            {
+                "t_start": np.arange(n) * 60.0,
+                "t_end": np.arange(n) * 60.0,
+                "amplitude_uv": signs * rng.uniform(5, 30, n),
+            },
+            label=label,
+            role=role,
+        )
+
+    return {
+        "specimen": table(13, 18, "specimen", "living specimen"),
+        "control": table(23, 182, "electrodes", "inert substrate"),
+    }, {"check_power": False}

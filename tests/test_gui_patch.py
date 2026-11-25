@@ -574,7 +574,7 @@ def test_a_link_drawn_with_the_mouse(
     view.setFocus()
     qtbot.keyClick(view, Qt.Key.Key_Tab)  # type: ignore[no-untyped-call]
     assert section.search.isVisible()
-    section.search.field.setText("slow")
+    section.search.field.setText("basic.slow")  # "slow" also finds Slow events
     qtbot.keyClick(section.search.field, Qt.Key.Key_Return)  # type: ignore[no-untyped-call]
     assert section.document.patch.node("slow") is not None
     # Delete on the canvas removes the selection (the new node)

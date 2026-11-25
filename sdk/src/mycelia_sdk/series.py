@@ -14,7 +14,7 @@ that a node never has to guess.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Any, ClassVar, Self
 
 import numpy as np
 import pyarrow as pa
@@ -58,7 +58,7 @@ class Tabular:
     meta: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
-    def of(cls, frame: Any, **meta: Any) -> Any:
+    def of(cls, frame: Any, **meta: Any) -> Self:
         """A value from a pandas data frame, a pyarrow table or a dict of columns."""
         return cls(_table(frame), dict(meta))
 
@@ -71,7 +71,7 @@ class Tabular:
         """The name people use for it (usually the recording's)."""
         return str(self.meta.get("label", ""))
 
-    def with_meta(self, **changes: Any) -> Any:
+    def with_meta(self, **changes: Any) -> Self:
         """A copy with some meta changed."""
         return type(self)(self.data, {**self.meta, **changes})
 

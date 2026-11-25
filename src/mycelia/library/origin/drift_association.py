@@ -1,0 +1,180 @@
+"""Drift association: do the pulses fall where the baseline is sliding?
+
+If a pulse is a jolt of the contact, it comes when the contact is already
+moving. For each pulse the drift of the baseline (an 11 s rolling median) is
+measured around it: the medians of the five minutes before and after,
+leaving out the ten seconds right around the pulse, which would create the
+drift being measured. The median of those drifts is compared with that of
+as many instants drawn at random, 4000 times (one-sided: are the pulses'
+drifts larger?).
+
+A negligible drift cannot explain anything: under a microvolt an hour the
+test does not apply (in a shorted input the baseline moves by fractions of a
+nanovolt an hour, and the test gave p = 0.00025 on a ratio of two numbers
+practically zero).
+
+**When a negative says nothing.** The test itself can find a strong
+association: its power check gives it thirty pulses placed in the most
+restless quarter of a drifting recording, which it must find, and sixty at
+random instants, which it must not. A weaker link escapes it (pulses merely
+more frequent where the drift is faster, as in the October synthetic, gave
+p = 0.05 even at their true places), so a negative excludes a strong link
+only. But pulses found with a *local* threshold are found with the same
+sensitivity everywhere, which normalises away exactly what this test looks
+for: in October, on detected pulses, the test did not tell the two
+mechanisms apart. So with pulses found with a local threshold a positive
+counts, and a negative is inconclusive.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
+from mycelia_sdk.comparison import powered_negative
+from mycelia_sdk.events import drift_test
+
+from ._synthetic import TIME, cases
+
+NODE = {
+    "id": "mycelia.origin.drift_association",
+    "name": "Drift association",
+    "category": "Origin",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {
+        "recording": {"type": "Recording", "label": "Recording"},
+        "pulses": {"type": "Events", "label": "Its pulses"},
+    },
+    "outputs": {
+        "test": {"type": "Table", "label": "Drift at pulses and at random"},
+        "verdict": {"type": "Verdict", "label": "Associated with drift"},
+    },
+    "params": {
+        "draws": {"type": "int", "default": 4000, "min": 100, "label": "Random draws"},
+        "seed": {"type": "int", "default": 0, "label": "Seed of the draws"},
+        "check_power": {
+            "type": "bool",
+            "default": True,
+            "label": "Run the power check with the test",
+        },
+    },
+    "requires": ["pandas"],
+    "guardrails": ["power.checked"],
+    "power_check": "power",
+    "example": "example",
+}
+
+SIGNIFICANCE = 0.01
+
+
+def indices_of(recording: Recording, pulses: Events) -> list[int]:
+    """The samples of the recording at the pulses' peaks."""
+    t = recording.column("t")
+    peaks = pulses.column(
+        "t_peak" if "t_peak" in pulses.data.column_names else "t_start"
+    )
+    where = np.minimum(np.searchsorted(t, peaks), len(t) - 1)
+    if not np.array_equal(t[where], peaks):
+        raise ValueError(
+            f"the pulses of {pulses.label} are not at samples of {recording.label}: "
+            "link the recording they were found in"
+        )
+    return [int(i) for i in where]
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """The test and its verdict."""
+    recording: Recording = inputs["recording"]
+    pulses: Events = inputs["pulses"]
+    t, values = recording.arrays()
+    ctx.progress(0.1, "random draws")
+    result, reason = drift_test(
+        t - t[0],
+        values,
+        indices_of(recording, pulses),
+        seed=int(params["seed"]),
+        draws=int(params["draws"]),
+    )
+    local = bool(pulses.meta.get("local_threshold", False))
+    if result is None:
+        verdict = Verdict("associated with drift", "not applicable", caveats=(reason,))
+        row: dict[str, Any] = {
+            "observed": None,
+            "expected": None,
+            "ratio": None,
+            "p": None,
+        }
+    else:
+        row = dict(result)
+        associated = result["p"] < SIGNIFICANCE
+        if local and not associated:
+            powered = False
+            stands = ctx.guard(
+                "power.checked",
+                False,
+                "pulses found with a local threshold: on such pulses the test was "
+                "not able to find an association (October)",
+            )
+        else:
+            powered, stands = powered_negative(
+                ctx, associated, params["check_power"], power, "the drift test"
+            )
+        verdict = Verdict(
+            "associated with drift",
+            "associated"
+            if associated
+            else ("not associated" if stands else "inconclusive"),
+            statistic=result["ratio"],
+            p=result["p"],
+            caveats=(
+                f"drift at the pulses {result['observed']:.1f} uV/h, "
+                f"at random instants {result['expected']:.1f} uV/h",
+                "an association is a trait of a contact artefact"
+                if associated
+                else "a negative excludes a strong link with the drift, not a weak one",
+            ),
+            power_checked=powered,
+        )
+    row["reason"] = reason
+    ctx.log(
+        f"{recording.label}: {verdict.outcome}" + (f" ({reason})" if reason else "")
+    )
+    units = {"observed": "uV/h", "expected": "uV/h"}
+    return {"test": Table.of(pd.DataFrame([row]), units), "verdict": verdict}
+
+
+def power(ctx: Context) -> PowerResult:
+    """Pulses in the restless quarter must be associated; random ones not."""
+    found = 0
+    unstable, where = cases()["restless"]
+    result, _ = drift_test(TIME, unstable, [int(i) for i in where])
+    found += int(result is not None and result["p"] < SIGNIFICANCE)
+    independent, where = cases()["independent"]
+    result, _ = drift_test(TIME, independent, [int(i) for i in where])
+    found += int(result is not None and result["p"] >= SIGNIFICANCE)
+    return ctx.power_result(
+        2, found, detail="an association found, its absence not mistaken"
+    )
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A drifting recording, with pulses in its most restless quarter."""
+    from mycelia_sdk.series import recording_from_arrays
+
+    values, where = cases()["restless"]
+    recording = recording_from_arrays(TIME, values, label="unstable contact")
+    pulses = Events.of(
+        {
+            "t_start": TIME[where],
+            "t_end": TIME[where],
+            "t_peak": TIME[where],
+            "amplitude_uv": -40.0 * np.ones(len(where)),
+        },
+        label="unstable contact",
+    )
+    return {"recording": recording, "pulses": pulses}, {
+        "draws": 500,
+        "check_power": False,
+    }

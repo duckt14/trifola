@@ -6,6 +6,15 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-25 | The methods for events, pulses and their tests live in `mycelia_sdk.events`; the checks every comparison makes (hours, discarded hours, control role, power) in `mycelia_sdk.comparison`. | Event, statistics and origin nodes share them across packages, which may not import one another. |
+| 2026-11-25 | Event measures are kept at full precision; October rounded them before taking medians. | Medians move by less than the rounding step; every rounded field is checked against the script. |
+| 2026-11-25 | The scan's suggested window is chosen on sigma rounded to the nanovolt, as October chose it. | Ties are broken as the reference broke them. |
+| 2026-11-25 | Raw counts are compared only at the same threshold (*Rate comparison* stops otherwise); counts at different thresholds go through *Counts at a common amplitude*. | `threshold.common` applied as a block, overridable with a reason. |
+| 2026-11-25 | Origin nodes need a control as reference (shorted input, inert substrate, killed specimen, environment) and their verdicts state what they exclude, never that a signal is biological. | `origin.exclusion` applied as a block in the polarity and duration comparisons. |
+| 2026-11-25 | The drift test's power check uses pulses confined to the most restless quarter of a drifting recording; with October's weaker link (pulses only more frequent where the drift is faster) it gave p = 0.05 even at their true places. On pulses found with a local threshold a negative is *inconclusive*. | A negative excludes a strong link only; a test checks that the October finding still holds. |
+| 2026-11-25 | *Level changes* places an event where the change between windows peaks, about one window before the jump, as October did; short windows measure best. | Documented on the node page; its power check runs at 5 s. |
+| 2026-11-25 | *Short pulses* gains a fixed threshold in microvolts (October imposed one only to clean). | Counts at the same amplitude become possible for any pair of recordings. |
+| 2026-11-25 | The `segments.declared` guardrail is not yet applied by the analysis nodes; October recordings have one segment each. | To be applied together with running a node segment by segment, before stage 5. |
 | 2026-11-25 | The October numerical methods live in `mycelia_sdk.methods`, ported operation for operation. | Library nodes run without MYCELIA; bit-for-bit identity with the scripts is tested. |
 | 2026-11-25 | The October "Allan" curve is kept as it was (robust adjacent-window medians, drift removed) and documented as an Allan-type deviation, not the textbook one. | The reference numbers depend on it; the node page says what it computes. |
 | 2026-11-25 | Discarding hours from a shorted input is not required to match the specimen: the `transient.same` warning applies only between recordings that both have electrodes. | A shorted input has nothing to settle (the October scripts' own reasoning). |
