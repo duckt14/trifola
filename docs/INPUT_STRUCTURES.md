@@ -10,6 +10,57 @@ After the import the two are the same thing: the same checks, review sheets,
 campaigns, cache and nodes.
 
 This page describes the format `mycelia-input-structure`, revision **1.0**.
+Nobody needs to write one by hand: the guided import proposes it from the
+files (see below), and the Library keeps the saved ones.
+
+## The guided import
+
+In *Data*, **Import CSV files…** (Ctrl+Shift+I) asks for a folder and opens
+one window with everything in view:
+
+- **Start from**: a saved structure that can read the folder (its files
+  match and its columns are there) is chosen by itself; otherwise MYCELIA
+  proposes one from the files. Both stay in the list.
+- **What MYCELIA saw**: for each part of the proposal, the evidence it rests
+  on ("'timestamp_ns' grows steadily: the instrument's own clock", "typical
+  value 0.000177: volts"). A triangle marks a guess to look at.
+- **The first rows** of a file, with the role of each column written under
+  its name; right-click a name to say what the column is.
+- **What the import would give**: each recording with its role, samples,
+  duration, rate, continuous stretches and range of values in µV, and a plot.
+  It reads the first three files of each recording, redrawn half a second
+  after each change; *read every file* reads them all. A wrong unit shows
+  here as values a thousand times off.
+- At the bottom: the session's name, and whether to save the structure in
+  the project, in your structures or not at all (the session keeps its copy
+  in any case).
+
+**What is proposed, and how.** The files: the most common table suffix, and
+a common prefix of their names (`data_*.csv`). The separator: the one that
+splits most lines into the same number of fields; a decimal comma when
+numbers are written `3,14` and the separator is not a comma; the header
+when the first line is mostly words; lines before the table are skipped.
+The time: a column of seconds (or ms, µs, ns) since 1970 between 1999 and
+2103; an instrument's own count, recognised by its name (`_ns`, `millis`,
+`elapsed`…), with the wall clock beside it if there is one; dates written
+as text, read in the computer's time zone (to check); otherwise a fixed
+rate, to give. The signal: columns named like one (`channel`, `CH1`, `adc`,
+`V`…), or the numbers left; the unit written in the name (`CH1 (mV)`), or
+guessed from the typical value (below 0.1: volts; below 200: millivolts,
+to check; whole numbers in the thousands: raw codes, which need a scale).
+Environmental columns by their names (`Temp`, `RH`, `Pressure`, `Lux`).
+Recordings: one per subfolder when the files sit in several subfolders.
+
+From the command line, `mycelia structure propose FOLDER` prints the same
+proposal with its reasons.
+
+## Saved structures, in the Library
+
+*Library → Input structures* lists them by place. For each: *Edit…* (the
+same window; *Choose folder…* gives it a preview), *Duplicate…* into the
+project or your structures, *Rename…*, *Delete* (asked first), *Export…* to
+share it; *New from a folder…* and *Import a file…* add one. MYCELIA's own
+cannot be changed: editing one saves a copy.
 
 ## Where structures live
 

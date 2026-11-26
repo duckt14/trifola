@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import importlib.util
+import json
 import platform
 import sys
 from collections.abc import Sequence
@@ -117,6 +118,11 @@ def _build_parser() -> argparse.ArgumentParser:
         "check", help="Check an input structure file."
     )
     validated.add_argument("file", type=Path)
+    proposed = structure_commands.add_parser(
+        "propose",
+        help="Propose an input structure for a folder of CSV files, with the reasons.",
+    )
+    proposed.add_argument("folder", type=Path)
     node = commands.add_parser("node", help="Work with node files.")
     node_commands = node.add_subparsers(
         dest="node_command", metavar="action", required=True
@@ -190,6 +196,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     if arguments.command == "structure":
         if arguments.structure_command == "list":
             return _list_structures(arguments.project)
+        if arguments.structure_command == "propose":
+            return _propose_structure(arguments.folder)
         return _check_structure(arguments.file)
     if arguments.command == "run":
         return commands.run_patch(
@@ -279,4 +287,18 @@ def _check_structure(path: Path) -> int:
     )
     for remark in found.remarks:
         print(f"  note: {remark}")
+    return EXIT_OK
+
+
+def _propose_structure(folder: Path) -> int:
+    from mycelia.core import guess
+
+    try:
+        proposal = guess.propose(folder)
+    except guess.ProposalError as problem:
+        print(f"mycelia structure propose: {problem}", file=sys.stderr)
+        return EXIT_REFUSED
+    print(f"Proposed for {folder.name} (lines marked ? are guesses to check):")
+    print(guess.as_text(proposal))
+    print(json.dumps(proposal.structure.document(), indent=2, ensure_ascii=False))
     return EXIT_OK

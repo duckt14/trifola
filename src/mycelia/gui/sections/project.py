@@ -174,7 +174,10 @@ class Overview(QWidget):
         sessions_head.addWidget(label(tr("Sessions"), "heading"))
         sessions_head.addStretch(1)
         sessions_head.addWidget(
-            button(tr("Import session…"), clicked=section.import_requested)
+            button(tr("Import USNEA session…"), clicked=section.import_requested)
+        )
+        sessions_head.addWidget(
+            button(tr("Import CSV files…"), clicked=section.import_csv_requested)
         )
         layout.addLayout(sessions_head)
         self.sessions = table(
@@ -484,6 +487,11 @@ class ProjectSection(QWidget):
         """Import a session, through the Data section."""
         self.state.navigate.emit("data")
         self.data.choose_import()
+
+    def import_csv_requested(self) -> None:
+        """Import a folder of CSV files, through the Data section."""
+        self.state.navigate.emit("data")
+        self.data.choose_csv_import()
 
     def locate(self, name: str) -> None:
         """Locate a session that was moved (the outcome shows in Data)."""

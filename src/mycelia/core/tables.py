@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import fnmatch
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -49,7 +49,7 @@ from mycelia.core.model import (
 )
 from mycelia.core.notices import Notices
 from mycelia.core.revisions import Revision
-from mycelia.core.structure import TIME_UNITS, Structure
+from mycelia.core.structure import TIME_UNITS, Signal, Structure
 from mycelia.core.usnea.reader import SessionReadError
 
 READER_VERSION = "1.0"
@@ -84,8 +84,12 @@ class Part:
 
 def matching_files(folder: Path, structure: Structure) -> list[str]:
     """The files the structure reads, relative to the folder, in name order."""
-    spec = structure.files
-    found = folder.rglob(spec.pattern) if spec.recursive else folder.glob(spec.pattern)
+    return files_like(folder, structure.files.pattern, structure.files.recursive)
+
+
+def files_like(folder: Path, pattern: str, recursive: bool = True) -> list[str]:
+    """Files matching a pattern, relative to the folder, in name order."""
+    found = folder.rglob(pattern) if recursive else folder.glob(pattern)
     relative = []
     for path in found:
         if not path.is_file():
@@ -125,8 +129,16 @@ def _groups(
     return dict(sorted(groups.items()))
 
 
-def _signal_columns(columns: Sequence[str], structure: Structure) -> list[str]:
-    spec = structure.signal
+def signal_columns(columns: Sequence[str], structure: Structure) -> list[str]:
+    """The columns the structure takes as the signal.
+
+    Listed columns come in the order listed; a pattern keeps the file's order.
+    """
+    return columns_of(columns, structure.signal)
+
+
+def columns_of(columns: Sequence[str], spec: Signal) -> list[str]:
+    """The columns a signal specification takes, among those of a file."""
     if spec.columns:
         return [c for c in spec.columns if c in columns]
     assert spec.pattern is not None
@@ -158,7 +170,7 @@ def plan(
         columns: list[str | None] = [None]
         if structure.signal.combine == "separate":
             header = _header(folder, names, structure)
-            found = _signal_columns(header, structure) if header else []
+            found = signal_columns(header, structure) if header else []
             if len(found) > 1:
                 columns = list(found)
         for column in columns:
@@ -231,7 +243,7 @@ def _read_files(
                 file=name,
             )
             continue
-        if not _signal_columns(list(frame.columns), structure):
+        if not signal_columns(list(frame.columns), structure):
             notices.error(
                 "table.no-signal",
                 f"{name} has no column matching the signal "
@@ -484,7 +496,9 @@ def _environment(
 
 def _label(part: Part, structure: Structure, folder: Path) -> str:
     names = structure.recordings.names
-    for candidate in (part.key, part.group, part.column):
+    if part.key in names:  # "" names the one recording of a whole folder
+        return names[part.key]
+    for candidate in (part.group, part.column):
         if candidate and candidate in names:
             return names[candidate]
     if part.column and part.group:
@@ -495,7 +509,9 @@ def _label(part: Part, structure: Structure, folder: Path) -> str:
 def proposed_role(part: Part, structure: Structure) -> str | None:
     """The role the structure proposes for a recording, if any."""
     roles = structure.recordings.roles
-    for candidate in (part.key, part.group, part.column):
+    if part.key in roles:
+        return roles[part.key]
+    for candidate in (part.group, part.column):
         if candidate and candidate in roles:
             return roles[candidate]
     return None
@@ -506,7 +522,7 @@ def _values(frame: pd.DataFrame, part: Part, structure: Structure) -> np.ndarray
     columns = (
         [part.column]
         if part.column is not None
-        else _signal_columns(list(frame.columns), structure)
+        else signal_columns(list(frame.columns), structure)
     )
     numbers = np.column_stack(
         [_numbers(frame[c]).to_numpy(dtype=np.float64) for c in columns]
@@ -667,6 +683,7 @@ def read_table_session(
     name: str | None = None,
     remarks: Sequence[str] = (),
     newer: bool = False,
+    max_files: int | None = None,
 ) -> Session:
     """Read a folder of CSV files with an input structure.
 
@@ -676,6 +693,8 @@ def read_table_session(
         name: The session's name in the project; the folder's name if not given.
         remarks: What reading the structure noticed (unknown keys).
         newer: Whether the structure is of a newer minor revision.
+        max_files: Read only the first files of each recording, for a quick
+            preview; ``None`` reads them all (an import always does).
 
     Raises:
         SessionReadError: If no file matches, or no recording can be read.
@@ -687,6 +706,8 @@ def read_table_session(
     for remark in remarks:
         (notices.info if newer else notices.warning)("structure.unknown-key", remark)
     parts = plan(path, structure, notices)
+    if max_files is not None:
+        parts = [replace(p, files=p.files[:max_files]) for p in parts]
     recordings: dict[int, Recording] = {}
     environment: dict[int, EnvironmentSeries] = {}
     read: list[ReadPart] = []

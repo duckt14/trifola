@@ -1,5 +1,9 @@
 """Data: import a session, look at every recording, review its sheet.
 
+Two ways in: a USNEA session, which describes itself, and a folder of CSV
+files, read with an input structure in the guided import (one window, with
+a preview of what the import would give).
+
 On the left, the project's sessions with their recordings, and the
 campaigns. In the middle, the whole recording on one time axis, with what
 the checks found under it. On the right, the review sheet. Reading and
@@ -38,6 +42,7 @@ from mycelia.gui import icons
 from mycelia.gui.plots import RecordingPlots
 from mycelia.gui.review_panel import ReviewPanel
 from mycelia.gui.state import AppState
+from mycelia.gui.structure_dialog import StructureDialog
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import Theme, ThemeManager
 from mycelia.gui.widgets import Banner, EmptyState, button, duration, label
@@ -396,6 +401,7 @@ class DataSection(QWidget):
         self.themes = themes
         self.current: tuple[str, int] | None = None
         self.importing = False
+        self.csv_dialog: StructureDialog | None = None
 
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -409,11 +415,24 @@ class DataSection(QWidget):
         head.addWidget(label(tr("Data"), "title"))
         head.addStretch(1)
         self.import_button = button(
-            tr("Import session…"), primary=True, clicked=self.choose_import
+            tr("Import USNEA session…"), primary=True, clicked=self.choose_import
         )
         self.import_button.setToolTip(tr("Read a USNEA session folder (Ctrl+I)"))
-        head.addWidget(self.import_button)
+        self.csv_button = button(
+            tr("Import CSV files…"), clicked=self.choose_csv_import
+        )
+        self.csv_button.setToolTip(
+            tr(
+                "Read a folder of CSV files from another instrument, with an input "
+                "structure (Ctrl+Shift+I)"
+            )
+        )
         side_layout.addLayout(head)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.import_button)
+        buttons.addWidget(self.csv_button)
+        buttons.addStretch(1)
+        side_layout.addLayout(buttons)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([tr("Recording"), tr("Sheet")])
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -438,7 +457,8 @@ class DataSection(QWidget):
         self.empty = EmptyState(
             tr("Nothing selected"),
             tr(
-                "Import a USNEA session, then choose one of its recordings on the left."
+                "Import a USNEA session or a folder of CSV files, then choose one "
+                "of its recordings on the left."
             ),
         )
         self.no_project = EmptyState(
@@ -496,6 +516,7 @@ class DataSection(QWidget):
         self.tree.blockSignals(True)
         self.tree.clear()
         self.import_button.setEnabled(project is not None and not self.importing)
+        self.csv_button.setEnabled(project is not None and not self.importing)
         if project is None:
             self.tree.blockSignals(False)
             self.current = None
@@ -596,6 +617,41 @@ class DataSection(QWidget):
         if folder:
             self.import_folder(Path(folder))
 
+    def choose_csv_import(self) -> None:
+        """Ask for a folder of CSV files and open the guided import on it."""
+        if self.state.project is None or self.importing:
+            return
+        folder = QFileDialog.getExistingDirectory(
+            self, tr("Choose a folder of CSV files")
+        )
+        if folder:
+            self.start_csv_import(Path(folder))
+
+    def start_csv_import(self, folder: Path) -> StructureDialog | None:
+        """Open the guided import on a folder; it imports when accepted."""
+        project = self.state.project
+        if project is None:
+            return None
+        dialog = StructureDialog(
+            self.tasks, self.themes.theme, project.folder, folder, parent=self
+        )
+        self.csv_dialog = dialog
+
+        def accepted() -> None:
+            outcome = dialog.outcome
+            if outcome is None:
+                return
+            self._import(
+                outcome.session_name,
+                lambda: project.import_session(
+                    folder, structure=outcome.found, name=outcome.session_name
+                ),
+            )
+
+        dialog.accepted.connect(accepted)
+        dialog.open()
+        return dialog
+
     def import_folder(self, folder: Path) -> None:
         """Import a session folder in the background."""
         project = self.state.project
@@ -613,6 +669,7 @@ class DataSection(QWidget):
     def _import(self, name: str, work: Callable[[], ImportReport]) -> None:
         self.importing = True
         self.import_button.setEnabled(False)
+        self.csv_button.setEnabled(False)
         self.banner.show_message(tr("Importing {name}…").format(name=name), "info")
         self.tasks.run(
             tr("Importing {name}").format(name=name),
@@ -650,6 +707,7 @@ class DataSection(QWidget):
     def _import_failed(self, message: str, _trace: str) -> None:
         self.importing = False
         self.import_button.setEnabled(self.state.project is not None)
+        self.csv_button.setEnabled(self.state.project is not None)
         self.banner.show_message(
             tr("The session could not be imported: {why}").format(why=message),
             "problem",

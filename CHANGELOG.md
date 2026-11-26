@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4c.2, guided import
+
+- *Data → Import CSV files…* (Ctrl+Shift+I): one window that proposes how to
+  read a folder of CSV files (files, separator, decimal sign, header, time,
+  signal and unit, recordings, environment), says what each proposal rests
+  on and which are guesses, shows the first rows with the role of each
+  column (right-click to change it), and previews what the import would
+  give, with a plot, before importing. A saved structure that fits the
+  folder is offered by itself.
+- *Library → Input structures*: see, edit, duplicate, rename, delete, export
+  and import structures; MYCELIA's own are copied before being changed.
+- `mycelia structure propose FOLDER`.
+
+### Changed
+
+- *Import session…* is now *Import USNEA session…* (Ctrl+I), beside
+  *Import CSV files…*.
+
 ### Added — stage 4c.1, importers
 
 - Folders of CSV files written by any instrument are imported as sessions

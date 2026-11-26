@@ -148,11 +148,10 @@ To try the editor on the October analysis:
 
 1. Extract the October recordings into a folder of their own:
    `mkdir -p ~/MYCELIA/october-data && tar -xf tests/regression/october/recordings.tar.xz -C ~/MYCELIA/october-data`
-2. Import them into a project with the bundled input structure (the guided
-   import in *Data* comes with stage 4c.2):
-   `uv run mycelia import ~/MYCELIA/october-data --structure october_2026_recorder --project ~/MYCELIA/ottobre --name october`
-3. Open the project in the interface; in *Data*, look at and confirm each
-   review sheet.
+2. In a project, *Data → Import CSV files…* (Ctrl+Shift+I), choose
+   `~/MYCELIA/october-data`: the bundled structure *October 2026 recorder*
+   is offered; write `october` as the session's name and *Import*.
+3. In *Data*, look at and confirm each review sheet.
 4. *Patch → From the library → full_analysis*; select the node `load` and
    choose the session `october`.
 5. *Run* (Ctrl+R). Select a node to see its output under the canvas and its

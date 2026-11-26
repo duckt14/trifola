@@ -437,3 +437,112 @@ def save(structure: Structure, folder: Path) -> Path:
     )
     temporary.replace(path)
     return path
+
+
+# ------------------------------------------------------------- management --
+
+
+def folder_of(place: Place, project: Path | None) -> Path:
+    """The folder where structures of a place are written.
+
+    Raises:
+        StructureError: For MYCELIA's own structures, which are never written,
+            or the project's when no project is open.
+    """
+    if place is Place.USER:
+        return user_folder()
+    if place is Place.PROJECT and project is not None:
+        return project / FOLDER
+    if place is Place.PROJECT:
+        raise StructureError("no project is open")
+    raise StructureError("the structures of MYCELIA cannot be changed: duplicate one")
+
+
+def store(
+    structure: Structure,
+    place: Place,
+    project: Path | None = None,
+    replace_existing: bool = False,
+) -> Found:
+    """Save a structure in the project or among the user's own.
+
+    Raises:
+        StructureError: If one of that name is already there and
+            ``replace_existing`` is not set, or the place cannot be written.
+    """
+    folder = folder_of(place, project)
+    path = folder / f"{structure.name}.json"
+    if path.exists() and not replace_existing:
+        raise StructureError(
+            f"a structure named '{structure.name}' is already there: choose "
+            "another name"
+        )
+    return Found(structure, place, save(structure, folder))
+
+
+def _writable(found: Found) -> Path:
+    if found.place not in (Place.PROJECT, Place.USER) or found.path is None:
+        raise StructureError(
+            "the structures of MYCELIA cannot be changed: duplicate one"
+        )
+    return found.path
+
+
+def remove(found: Found) -> None:
+    """Delete a structure of the project or of the user.
+
+    Sessions imported with it keep their own copy and read as before.
+
+    Raises:
+        StructureError: For MYCELIA's own structures.
+    """
+    _writable(found).unlink(missing_ok=True)
+
+
+def rename(found: Found, name: str, title: str | None = None) -> Found:
+    """Give a structure of the project or of the user another name.
+
+    Raises:
+        StructureError: If the name is not valid, is taken in that place, or
+            the structure is MYCELIA's.
+    """
+    path = _writable(found)
+    document = {**found.structure.document(), "name": name}
+    if title is not None:
+        document["title"] = title
+    renamed, _, _ = parse(document, f"'{name}'")
+    if renamed.name != found.structure.name and (path.parent / f"{name}.json").exists():
+        raise StructureError(f"a structure named '{name}' is already there")
+    new_path = save(renamed, path.parent)
+    if new_path != path:
+        path.unlink(missing_ok=True)
+    return Found(renamed, found.place, new_path)
+
+
+def duplicate(
+    found: Found, place: Place, project: Path | None = None, name: str | None = None
+) -> Found:
+    """A copy of a structure in the project or among the user's own.
+
+    Without a name, ``<name>_copy`` (``_copy_2``… if taken) is used.
+
+    Raises:
+        StructureError: If the place cannot be written or the name is taken.
+    """
+    folder = folder_of(place, project)
+    base = name or f"{found.structure.name}_copy"
+    chosen, number = base, 2
+    while name is None and (folder / f"{chosen}.json").exists():
+        chosen, number = f"{base}_{number}", number + 1
+    document = {**found.structure.document(), "name": chosen[:64]}
+    copy, _, _ = parse(document, f"'{chosen}'")
+    return store(copy, place, project)
+
+
+def export(found: Found, path: Path) -> Path:
+    """Write a structure to a file of the user's choosing."""
+    path.write_text(
+        json.dumps(found.structure.document(), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return path

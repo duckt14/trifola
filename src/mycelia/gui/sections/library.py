@@ -1,5 +1,7 @@
 """Library: every node, its documentation, the project's own nodes.
 
+A second tab lists the input structures (:mod:`mycelia.gui.structures_page`).
+
 Nodes are listed by category; the page of each is generated from its
 declaration and docstring. *New node…* writes a working node into the
 project's ``nodes/`` folder, ready to be changed; *Check node* runs the same
@@ -20,6 +22,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLineEdit,
     QSplitter,
+    QTabWidget,
     QTextBrowser,
     QTreeWidget,
     QTreeWidgetItem,
@@ -31,6 +34,7 @@ from mycelia.engine.reference import module_name, new_node_source, node_referenc
 from mycelia.gui import icons
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.state import AppState
+from mycelia.gui.structures_page import StructuresPage
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import ThemeManager
 from mycelia.gui.widgets import Banner, button, label
@@ -98,8 +102,13 @@ class LibrarySection(QWidget):
         self.current: Declaration | None = None
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
+        layout.addWidget(self.tabs)
         split = QSplitter(Qt.Orientation.Horizontal)
-        layout.addWidget(split)
+        self.tabs.addTab(split, tr("Nodes"))
+        self.structures = StructuresPage(state, tasks, themes)
+        self.tabs.addTab(self.structures, tr("Input structures"))
 
         side = QWidget()
         side_layout = QVBoxLayout(side)

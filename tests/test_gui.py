@@ -95,7 +95,12 @@ def test_the_window_has_six_sections_and_shortcuts(
     keys = {k for k, _ in window.shortcuts}
     assert len(keys) == len(window.shortcuts)  # no shortcut used twice
     actions = {a for _, a in window.shortcuts}
-    assert {"Import session", "Confirm sheet", "Keyboard shortcuts"} <= actions
+    assert {
+        "Import USNEA session",
+        "Import CSV files",
+        "Confirm sheet",
+        "Keyboard shortcuts",
+    } <= actions
     qtbot.keyClick(window, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier)  # type: ignore[no-untyped-call]
     assert window.current_section() == "data"
     assert window.project.pages.currentWidget() is window.project.welcome
