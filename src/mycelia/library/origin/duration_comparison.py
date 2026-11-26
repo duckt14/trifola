@@ -23,8 +23,10 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
-from mycelia_sdk.comparison import control_reference, powered_negative
+from mycelia_sdk.comparison import control_reference, exclusion, powered_negative
 from mycelia_sdk.events import common_band, compare_durations, in_band
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 NODE = {
     "id": "mycelia.origin.duration_comparison",
@@ -39,6 +41,11 @@ NODE = {
     "outputs": {
         "tests": {"type": "Table", "label": "All pulses and common band"},
         "verdict": {"type": "Verdict", "label": "Same duration"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "band_share": {
@@ -132,7 +139,42 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         "median_a": "s",
         "median_b": "s",
     }
-    return {"tests": Table.of(pd.DataFrame(rows), units), "verdict": verdict}
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Duration comparison: {a} against {b}", a=specimen.label, b=control.label),
+        subject=specimen.label,
+        paragraphs=[
+            say(
+                "{name}: median {median_a:.2f} s against {median_b:.2f} s, "
+                "Mann-Whitney p = {p:.2e}.",
+                name=say(name),
+                median_a=test["median_a"],
+                median_b=test["median_b"],
+                p=test["p"],
+            )
+            for name, test in (("All pulses", every), ("In the common band", banded))
+            if test is not None
+        ],
+        numbers=[]
+        if decisive is None
+        else [
+            number(
+                say("durations, {a} against {b}", a=specimen.label, b=control.label),
+                say("p = {p:.2e}", p=decisive["p"]),
+            )
+        ],
+        verdict=verdict,
+        caveats=[exclusion(specimen, control)],
+    )
+    return {
+        "tests": Table.of(
+            pd.DataFrame(rows), units, label=specimen.label, control=control.label
+        ),
+        "verdict": verdict,
+        "section": section,
+    }
 
 
 def steps(rng: np.random.Generator, mean_samples: float, n: int) -> np.ndarray:

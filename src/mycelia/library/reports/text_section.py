@@ -1,0 +1,50 @@
+"""Text section: a part of the report written by hand.
+
+An introduction, a description of the set-up, a note on what happened
+during the recording: what the numbers cannot say. The text is written into
+the report as it is, in whatever language it was written, and is never
+translated. Paragraphs are separated by an empty line; Markdown works.
+"""
+
+from typing import Any
+
+from mycelia_sdk import Context, ReportSection
+from mycelia_sdk.report import literal
+from mycelia_sdk.report import section as report_section
+
+NODE = {
+    "id": "mycelia.reports.text_section",
+    "name": "Text section",
+    "category": "Reports",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {},
+    "outputs": {"section": {"type": "ReportSection", "label": "Report section"}},
+    "params": {
+        "title": {"type": "str", "default": "Notes", "label": "Title"},
+        "text": {"type": "str", "default": "", "label": "Text"},
+    },
+    "example": "example",
+}
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """The section, as written."""
+    text = str(params["text"]).replace("\\n", "\n")
+    paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
+    section: ReportSection = report_section(
+        ctx,
+        NODE,
+        params,
+        literal(str(params["title"]) or "Notes"),
+        paragraphs=[literal(p) for p in paragraphs],
+    )
+    return {"section": section}
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Two paragraphs."""
+    return {}, {
+        "title": "Set-up",
+        "text": "One electrode pair on the fruiting body.\n\nRoom at 21 °C.",
+    }

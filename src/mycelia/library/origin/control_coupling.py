@@ -31,6 +31,8 @@ import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Recording, Table, Verdict
 from mycelia_sdk.events import LEVEL_FACTOR, SLOPE_DIFFERENCE, characterise, coupling
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -46,6 +48,11 @@ NODE = {
     "outputs": {
         "profiles": {"type": "Table", "label": "Profiles side by side"},
         "verdict": {"type": "Verdict", "label": "Coupled"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {},
     "requires": ["pandas"],
@@ -117,7 +124,56 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(f"{control.label}: {verdict.outcome} to {specimen.label}")
     frame = pd.DataFrame(rows)
     frame["comparison"] = frame["comparison"].astype(float)
-    return {"profiles": Table.of(frame), "verdict": verdict}
+    yes, no = say("yes"), say("no")
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say(
+            "Control coupling: {control} to {label}",
+            control=control.label,
+            label=specimen.label,
+        ),
+        subject=control.label,
+        paragraphs=[
+            say(
+                "The deviation of {control} is {level:.3g} times that of {label}; "
+                "their Allan slopes from 30 s are {own:+.2f} and {other:+.2f}.",
+                control=control.label,
+                level=found["level"],
+                label=specimen.label,
+                own=a["slope"],
+                other=b["slope"],
+            )
+        ],
+        numbers=[
+            number(
+                say("the control «{control}» is coupled", control=control.label),
+                say("yes") if found["coupled"] else say("NO (see its section)"),
+                key=True,
+            )
+        ],
+        verdict=verdict,
+        caveats=[
+            say(
+                "level {level:.3g}\u00d7 (within {factor:g}\u00d7: {answer})",
+                level=found["level"],
+                factor=LEVEL_FACTOR,
+                answer=yes if found["level_ok"] else no,
+            ),
+            say(
+                "Allan slope differs by {difference:.2f} (within {limit:g}: {answer})",
+                difference=found["slope_difference"],
+                limit=SLOPE_DIFFERENCE,
+                answer=yes if found["kind_ok"] else no,
+            ),
+        ],
+    )
+    return {
+        "profiles": Table.of(frame, label=specimen.label, control=control.label),
+        "verdict": verdict,
+        "section": section,
+    }
 
 
 def pair(kind: str, seed: int = 9) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

@@ -11,6 +11,8 @@ from typing import Any
 import pandas as pd
 
 from mycelia_sdk import AllanCurve, Context, Table
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 NODE = {
     "id": "mycelia.noise.over_instrument",
@@ -22,7 +24,14 @@ NODE = {
         "specimen": {"type": "AllanCurve", "label": "Specimen"},
         "instrument": {"type": "AllanCurve", "label": "Instrument (shorted input)"},
     },
-    "outputs": {"ratios": {"type": "Table", "label": "Ratios by scale"}},
+    "outputs": {
+        "ratios": {"type": "Table", "label": "Ratios by scale"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
     "params": {},
     "requires": ["pandas"],
     "guardrails": ["transient.same"],
@@ -65,10 +74,71 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{a[common[0]] / b[common[0]]:.1f}x at {common[0]:g} s, "
         f"{a[common[-1]] / b[common[-1]]:.1f}x at {common[-1]:g} s"
     )
+    short, long = common[0], common[-1]
+    numbers = []
+    for curve in (instrument, specimen):
+        slope = curve.meta.get("slope")
+        if slope is None:
+            continue
+        value = (
+            say("W^{slope:+.2f} (-0.50 = white noise)", slope=float(slope))
+            if curve is instrument
+            else say("W^{slope:+.2f}", slope=float(slope))
+        )
+        numbers.append(
+            number(say("Allan slope, {label}", label=curve.label), value, key=True)
+        )
+    numbers.append(
+        number(
+            say("instrument noise at {scale:g} s", scale=short),
+            say("{value:.0f} nV", value=b[short] * 1000),
+            key=True,
+        )
+    )
+    for scale in (short, long):
+        numbers.append(
+            number(
+                say(
+                    "{label} above the instrument at {scale:g} s",
+                    label=specimen.label,
+                    scale=scale,
+                ),
+                say("{ratio:.0f}\u00d7", ratio=a[scale] / b[scale]),
+                key=True,
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say(
+            "{label} over the instrument ({instrument})",
+            label=specimen.label,
+            instrument=instrument.label,
+        ),
+        subject=specimen.label,
+        paragraphs=[
+            say(
+                "{label} sits {short:.0f} times above the instrument at {first:g} s "
+                "and {long:.0f} times at {last:g} s: the longer the averaging, the "
+                "less the instrument contributes.",
+                label=specimen.label,
+                short=a[short] / b[short],
+                first=short,
+                long=a[long] / b[long],
+                last=long,
+            )
+        ],
+        numbers=numbers,
+    )
     return {
         "ratios": Table.of(
-            frame, {"tau_s": "s", "specimen_uv": "uV", "instrument_uv": "uV"}
-        )
+            frame,
+            {"tau_s": "s", "specimen_uv": "uV", "instrument_uv": "uV"},
+            label=specimen.label,
+            instrument=instrument.label,
+        ),
+        "section": section,
     }
 
 

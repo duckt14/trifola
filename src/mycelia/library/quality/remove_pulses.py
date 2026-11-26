@@ -26,6 +26,8 @@ import pyarrow as pa
 
 from mycelia_sdk import Context, Recording, Table
 from mycelia_sdk.events import replace_pulses
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -38,6 +40,11 @@ NODE = {
     "outputs": {
         "recording": {"type": "Recording", "label": "Recording without pulses"},
         "summary": {"type": "Table", "label": "Summary"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "sigmas": {
@@ -91,9 +98,36 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         if summary["replaced_samples"]
         else f"{recording.label}: no pulse found, nothing replaced"
     )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Pulses removed: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{samples} samples ({share:.3%}) replaced by the local baseline, "
+                "beyond {limit:.2f} µV; none deleted.",
+                samples=summary["replaced_samples"],
+                share=summary["replaced_share"],
+                limit=limit,
+            )
+            if summary["replaced_samples"]
+            else say("No pulse found: nothing replaced.")
+        ],
+        numbers=[
+            number(
+                say("{label}: samples replaced", label=recording.label),
+                say("{samples}", samples=summary["replaced_samples"]),
+            )
+        ],
+    )
     return {
         "recording": copy,
-        "summary": Table.of(pd.DataFrame([summary]), {"limit_uv": "uV"}),
+        "summary": Table.of(
+            pd.DataFrame([summary]), {"limit_uv": "uV"}, label=recording.label
+        ),
+        "section": section,
     }
 
 

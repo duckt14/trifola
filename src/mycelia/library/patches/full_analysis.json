@@ -1,0 +1,1798 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.0",
+  "name": "full_analysis",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        296.0,
+        0.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        592.0,
+        0.0
+      ]
+    },
+    {
+      "key": "hour_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": false,
+        "hours": 1.0
+      },
+      "position": [
+        592.0,
+        128.0
+      ]
+    },
+    {
+      "key": "integrity_specimen",
+      "node": "mycelia.quality.integrity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        144.0
+      ]
+    },
+    {
+      "key": "curve_specimen",
+      "node": "mycelia.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        0.0
+      ]
+    },
+    {
+      "key": "spectrum_specimen",
+      "node": "mycelia.noise.spectral_density",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        0.0
+      ]
+    },
+    {
+      "key": "spectrogram_specimen",
+      "node": "mycelia.noise.spectrogram",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        128.0
+      ]
+    },
+    {
+      "key": "pulses_specimen",
+      "node": "mycelia.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        288.0
+      ]
+    },
+    {
+      "key": "slow_specimen",
+      "node": "mycelia.events.slow_events",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        440.0
+      ]
+    },
+    {
+      "key": "polarity_specimen",
+      "node": "mycelia.origin.polarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        560.0
+      ]
+    },
+    {
+      "key": "drift_specimen",
+      "node": "mycelia.origin.drift_association",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        144.0
+      ]
+    },
+    {
+      "key": "pick_shorted",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "shorted input"
+      },
+      "position": [
+        296.0,
+        128.0
+      ]
+    },
+    {
+      "key": "settle_shorted",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        592.0,
+        248.0
+      ]
+    },
+    {
+      "key": "hour_shorted",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": false,
+        "hours": 1.0
+      },
+      "position": [
+        592.0,
+        368.0
+      ]
+    },
+    {
+      "key": "integrity_shorted",
+      "node": "mycelia.quality.integrity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        288.0
+      ]
+    },
+    {
+      "key": "curve_shorted",
+      "node": "mycelia.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        336.0
+      ]
+    },
+    {
+      "key": "spectrum_shorted",
+      "node": "mycelia.noise.spectral_density",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        704.0
+      ]
+    },
+    {
+      "key": "spectrogram_shorted",
+      "node": "mycelia.noise.spectrogram",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        464.0
+      ]
+    },
+    {
+      "key": "pulses_shorted",
+      "node": "mycelia.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        624.0
+      ]
+    },
+    {
+      "key": "slow_shorted",
+      "node": "mycelia.events.slow_events",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        776.0
+      ]
+    },
+    {
+      "key": "polarity_shorted",
+      "node": "mycelia.origin.polarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        728.0
+      ]
+    },
+    {
+      "key": "drift_shorted",
+      "node": "mycelia.origin.drift_association",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2208.0,
+        504.0
+      ]
+    },
+    {
+      "key": "pick_substrate",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "inert substrate"
+      },
+      "position": [
+        296.0,
+        248.0
+      ]
+    },
+    {
+      "key": "settle_substrate",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        592.0,
+        496.0
+      ]
+    },
+    {
+      "key": "hour_substrate",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.0.0",
+      "params": {
+        "from_sheet": false,
+        "hours": 1.0
+      },
+      "position": [
+        592.0,
+        624.0
+      ]
+    },
+    {
+      "key": "integrity_substrate",
+      "node": "mycelia.quality.integrity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1656.0,
+        144.0
+      ]
+    },
+    {
+      "key": "curve_substrate",
+      "node": "mycelia.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        480.0
+      ]
+    },
+    {
+      "key": "spectrum_substrate",
+      "node": "mycelia.noise.spectral_density",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        144.0
+      ]
+    },
+    {
+      "key": "spectrogram_substrate",
+      "node": "mycelia.noise.spectrogram",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        608.0
+      ]
+    },
+    {
+      "key": "pulses_substrate",
+      "node": "mycelia.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        776.0
+      ]
+    },
+    {
+      "key": "slow_substrate",
+      "node": "mycelia.events.slow_events",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1656.0,
+        0.0
+      ]
+    },
+    {
+      "key": "polarity_substrate",
+      "node": "mycelia.origin.polarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2720.0,
+        144.0
+      ]
+    },
+    {
+      "key": "drift_substrate",
+      "node": "mycelia.origin.drift_association",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2720.0,
+        0.0
+      ]
+    },
+    {
+      "key": "over_instrument",
+      "node": "mycelia.noise.over_instrument",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        288.0
+      ]
+    },
+    {
+      "key": "stationarity",
+      "node": "mycelia.noise.hourly_stationarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        584.0
+      ]
+    },
+    {
+      "key": "contrast",
+      "node": "mycelia.noise.spectrogram_contrast",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2208.0,
+        0.0
+      ]
+    },
+    {
+      "key": "scan",
+      "node": "mycelia.events.scale_scan",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        888.0,
+        752.0
+      ]
+    },
+    {
+      "key": "changes",
+      "node": "mycelia.events.level_changes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2208.0,
+        336.0
+      ]
+    },
+    {
+      "key": "common_shorted",
+      "node": "mycelia.statistics.common_amplitude",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        0.0
+      ]
+    },
+    {
+      "key": "common_substrate",
+      "node": "mycelia.statistics.common_amplitude",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        288.0
+      ]
+    },
+    {
+      "key": "coupling_substrate",
+      "node": "mycelia.origin.control_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        0.0
+      ]
+    },
+    {
+      "key": "coupling_shorted",
+      "node": "mycelia.origin.control_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1144.0,
+        0.0
+      ]
+    },
+    {
+      "key": "polarities",
+      "node": "mycelia.origin.polarity_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        440.0
+      ]
+    },
+    {
+      "key": "durations",
+      "node": "mycelia.origin.duration_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2464.0,
+        584.0
+      ]
+    },
+    {
+      "key": "noise_figure",
+      "node": "mycelia.figures.noise_figure",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2208.0,
+        144.0
+      ]
+    },
+    {
+      "key": "spectra_figure",
+      "node": "mycelia.figures.spectra_figure",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        3016.0,
+        0.0
+      ]
+    },
+    {
+      "key": "signal_strips",
+      "node": "mycelia.figures.signal_strips",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1400.0,
+        144.0
+      ]
+    },
+    {
+      "key": "spectrogram_figure",
+      "node": "mycelia.figures.spectrogram_figure",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1952.0,
+        416.0
+      ]
+    },
+    {
+      "key": "pulse_shapes",
+      "node": "mycelia.figures.pulse_shapes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2208.0,
+        648.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Full analysis",
+        "language": "en"
+      },
+      "position": [
+        3312.0,
+        0.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "hour_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "hour_specimen",
+        "recording"
+      ],
+      "to": [
+        "integrity_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "curve_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "spectrum_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "spectrum_specimen",
+        "curve"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulses_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "slow_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarity_specimen",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "drift_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "drift_specimen",
+        "pulses"
+      ]
+    },
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_shorted",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_shorted",
+        "first"
+      ],
+      "to": [
+        "settle_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_shorted",
+        "first"
+      ],
+      "to": [
+        "hour_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "hour_shorted",
+        "recording"
+      ],
+      "to": [
+        "integrity_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "curve_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "spectrum_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "curve_shorted",
+        "curve"
+      ],
+      "to": [
+        "spectrum_shorted",
+        "curve"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "pulses_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "slow_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "pulses"
+      ],
+      "to": [
+        "polarity_shorted",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "drift_shorted",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "pulses"
+      ],
+      "to": [
+        "drift_shorted",
+        "pulses"
+      ]
+    },
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_substrate",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_substrate",
+        "first"
+      ],
+      "to": [
+        "settle_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_substrate",
+        "first"
+      ],
+      "to": [
+        "hour_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "hour_substrate",
+        "recording"
+      ],
+      "to": [
+        "integrity_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "curve_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "spectrum_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "curve_substrate",
+        "curve"
+      ],
+      "to": [
+        "spectrum_substrate",
+        "curve"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "pulses_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "slow_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "polarity_substrate",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "drift_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "drift_substrate",
+        "pulses"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "over_instrument",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "curve_shorted",
+        "curve"
+      ],
+      "to": [
+        "over_instrument",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "stationarity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_specimen",
+        "map"
+      ],
+      "to": [
+        "contrast",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_shorted",
+        "map"
+      ],
+      "to": [
+        "contrast",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "scan",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "changes",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "scan",
+        "suggestion"
+      ],
+      "to": [
+        "changes",
+        "suggestion"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "common_shorted",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "pulses"
+      ],
+      "to": [
+        "common_shorted",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "common_substrate",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "common_substrate",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "coupling_substrate",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "coupling_substrate",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "coupling_shorted",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "coupling_shorted",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "curve_shorted",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "curve_substrate",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "substrate"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "noise_figure",
+        "specimen_pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "pulses"
+      ],
+      "to": [
+        "noise_figure",
+        "instrument_pulses"
+      ]
+    },
+    {
+      "from": [
+        "spectrum_specimen",
+        "spectrum"
+      ],
+      "to": [
+        "spectra_figure",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "spectrum_shorted",
+        "spectrum"
+      ],
+      "to": [
+        "spectra_figure",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "spectrum_substrate",
+        "spectrum"
+      ],
+      "to": [
+        "spectra_figure",
+        "substrate"
+      ]
+    },
+    {
+      "from": [
+        "stationarity",
+        "hours"
+      ],
+      "to": [
+        "spectra_figure",
+        "hours"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "spectra_figure",
+        "specimen_curve"
+      ]
+    },
+    {
+      "from": [
+        "curve_shorted",
+        "curve"
+      ],
+      "to": [
+        "spectra_figure",
+        "instrument_curve"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "signal_strips",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "recording"
+      ],
+      "to": [
+        "signal_strips",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "signal_strips",
+        "substrate"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_figure",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_specimen",
+        "map"
+      ],
+      "to": [
+        "spectrogram_figure",
+        "map"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_substrate",
+        "map"
+      ],
+      "to": [
+        "spectrogram_figure",
+        "control_map"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulse_shapes",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "pulse_shapes",
+        "specimen_pulses"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "pulse_shapes",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "pulse_shapes",
+        "control_pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "pulses"
+      ],
+      "to": [
+        "pulse_shapes",
+        "instrument_pulses"
+      ]
+    },
+    {
+      "from": [
+        "over_instrument",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "spectrum_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "stationarity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "contrast",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "integrity_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "integrity_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "integrity_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulses_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarity_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarity_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarity_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarities",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "coupling_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "coupling_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "changes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "scan",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "settle_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "hour_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "hour_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "hour_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "curve_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "curve_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "slow_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "slow_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "slow_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "common_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "common_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "durations",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "drift_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "drift_shorted",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "drift_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "noise_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "spectra_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "signal_strips",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "pulse_shapes",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {}
+}

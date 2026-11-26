@@ -20,6 +20,8 @@ import numpy as np
 from mycelia_sdk import Context, Events, PowerResult, Recording
 from mycelia_sdk.events import find_slow_events
 from mycelia_sdk.methods import median_step
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 from ._tables import to_events
@@ -35,6 +37,11 @@ NODE = {
     "outputs": {
         "events": {"type": "Events", "label": "Slow events"},
         "summary": {"type": "Table", "label": "Summary"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "sigmas": {
@@ -82,7 +89,38 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {len(found)} slow event(s) in {hours:.2f} h beyond "
         f"{threshold:.3f} uV"
     )
-    return {"events": events, "summary": summarise(found, threshold, hours)}
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Slow events: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "Changes of level between adjacent {window:g} s windows beyond "
+                "{threshold:.2f} µV.",
+                window=window,
+                threshold=threshold,
+            )
+        ],
+        numbers=[
+            number(
+                say("{label}: slow events", label=recording.label),
+                say(
+                    "{count} in {hours} h (threshold {threshold:.2f} µV)",
+                    count=len(found),
+                    hours=round(hours, 2),
+                    threshold=threshold,
+                ),
+            )
+        ],
+        data={"threshold_uv": threshold, "hours": hours, "count": len(found)},
+    )
+    return {
+        "events": events,
+        "summary": summarise(found, threshold, hours, recording.label),
+        "section": section,
+    }
 
 
 def synthetic(

@@ -15,6 +15,8 @@ import pandas as pd
 
 from mycelia_sdk import AllanCurve, Context, Recording, Spectrum, Table
 from mycelia_sdk.methods import spectral_slope, welch_asd
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -30,6 +32,11 @@ NODE = {
     "outputs": {
         "spectrum": {"type": "Spectrum", "label": "Spectrum"},
         "summary": {"type": "Table", "label": "Slopes"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "segments": {"type": "int", "default": 11, "min": 2, "label": "Segments"},
@@ -84,7 +91,41 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         slope=slope,
         slope_band_hz=[params["slope_low_hz"], params["slope_high_hz"]],
     )
-    return {"spectrum": spectrum, "summary": Table.of(pd.DataFrame([row]))}
+    if curve is not None:
+        value = say(
+            "f^{slope:+.2f} (expected from time: f^{expected:+.2f}; difference "
+            "{difference:.2f})",
+            slope=slope,
+            expected=row["expected_spectral_slope"],
+            difference=abs(row["difference"]),
+        )
+    else:
+        value = say("f^{slope:+.2f}", slope=slope)
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Amplitude spectral density: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "Welch's method, {segments} segments; slope fitted from "
+                "{low:g} to {high:g} Hz.",
+                segments=params["segments"],
+                low=params["slope_low_hz"],
+                high=params["slope_high_hz"],
+            )
+        ],
+        numbers=[
+            number(say("spectral slope of {label}", label=recording.label), value, True)
+        ],
+        data=row,
+    )
+    return {
+        "spectrum": spectrum,
+        "summary": Table.of(pd.DataFrame([row]), label=recording.label),
+        "section": section,
+    }
 
 
 def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:

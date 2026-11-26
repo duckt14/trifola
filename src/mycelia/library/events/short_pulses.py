@@ -32,6 +32,8 @@ from mycelia_sdk.events import (
     PULSE_MAX_S,
     find_pulses,
 )
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 from ._tables import to_events
@@ -46,6 +48,11 @@ NODE = {
     "outputs": {
         "pulses": {"type": "Events", "label": "Pulses"},
         "summary": {"type": "Table", "label": "Summary"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "threshold": {
@@ -115,7 +122,9 @@ def detect(
     return found, scale, threshold, hours
 
 
-def summarise(found: list[dict[str, Any]], threshold: float, hours: float) -> Table:
+def summarise(
+    found: list[dict[str, Any]], threshold: float, hours: float, label: str = ""
+) -> Table:
     """Count, rate, threshold and amplitudes, as the October summary."""
     amplitudes = np.abs([p["amplitude"] for p in found])
     row = {
@@ -139,7 +148,7 @@ def summarise(found: list[dict[str, Any]], threshold: float, hours: float) -> Ta
         "amplitude_max_uv": "uV",
         "duration_median_s": "s",
     }
-    return Table.of(pd.DataFrame([row]), units)
+    return Table.of(pd.DataFrame([row]), units, label=label)
 
 
 def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
@@ -162,7 +171,68 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {len(found)} pulse(s) in {hours:.2f} h beyond "
         f"{threshold:.3f} uV ({params['threshold']} threshold)"
     )
-    return {"pulses": pulses, "summary": summarise(found, threshold, hours)}
+    summary = summarise(found, threshold, hours, recording.label)
+    row = summary.data.to_pylist()[0]
+    name = recording.label
+    numbers = [
+        number(
+            say("{label}: short pulses", label=name),
+            say(
+                "{count} in {hours} h (threshold {threshold:.2f} µV)",
+                count=len(found),
+                hours=round(hours, 2),
+                threshold=threshold,
+            ),
+            key=True,
+        )
+    ]
+    if found:
+        numbers += [
+            number(
+                say("{label}: pulse amplitudes", label=name),
+                say(
+                    "from {low} to {high} µV, median {median}",
+                    low=round(row["amplitude_min_uv"], 2),
+                    high=round(row["amplitude_max_uv"], 2),
+                    median=round(row["amplitude_median_uv"], 2),
+                ),
+                key=True,
+            ),
+            number(
+                say("{label}: median duration of the pulses", label=name),
+                say("{duration:.2f} s", duration=row["duration_median_s"]),
+                key=True,
+            ),
+        ]
+    mode = {
+        "local": say("a local threshold, eight times the dispersion around each point"),
+        "global": say("one threshold for the whole recording"),
+        "fixed": say("a fixed amplitude"),
+    }[params["threshold"]]
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Short pulses: {label}", label=name),
+        subject=name,
+        paragraphs=[
+            say(
+                "Pulses of {longest:g} s or less beyond {threshold:.2f} µV, with "
+                "{mode}.",
+                longest=float(params["max_duration_s"]),
+                threshold=threshold,
+                mode=mode,
+            )
+        ],
+        numbers=numbers,
+        data={
+            "threshold_uv": threshold,
+            "hours": hours,
+            "count": len(found),
+            "counts": True,
+        },
+    )
+    return {"pulses": pulses, "summary": summary, "section": section}
 
 
 def synthetic(count: int = 20, seed: int = 13) -> tuple[np.ndarray, np.ndarray]:

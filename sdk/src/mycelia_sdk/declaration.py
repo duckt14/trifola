@@ -61,6 +61,10 @@ class Pin:
     multiple: bool = False
     roles: tuple[str, ...] = ()
     label: str = ""
+    tolerant: bool = False
+    """A multiple input that runs the node even when some of its sources
+    failed: the node gets what arrived, and ``ctx.missing`` says what did
+    not (the report's *What is missing*)."""
 
 
 @dataclass(frozen=True)
@@ -305,9 +309,13 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
         if not isinstance(spec, dict) or "type" not in spec:
             problems.append(f"{where}: a pin needs a 'type'")
             continue
-        extra = sorted(set(spec) - {"type", "optional", "multiple", "roles", "label"})
+        extra = sorted(
+            set(spec) - {"type", "optional", "multiple", "roles", "label", "tolerant"}
+        )
         if extra:
             problems.append(f"{where}: unknown keys {extra}")
+        if spec.get("tolerant") and not (what == "inputs" and spec.get("multiple")):
+            problems.append(f"{where}: only a multiple input can be tolerant")
         if not is_known_type(str(spec["type"])):
             problems.append(f"{where}: unknown type {spec['type']!r}")
         pins[name] = Pin(
@@ -317,6 +325,7 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
             multiple=bool(spec.get("multiple", False)),
             roles=tuple(spec.get("roles", ())),
             label=str(spec.get("label", "")),
+            tolerant=bool(spec.get("tolerant", False)),
         )
     return pins
 

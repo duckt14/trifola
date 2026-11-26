@@ -24,6 +24,8 @@ from mycelia_sdk.methods import (
     read_comparison,
     spectrogram,
 )
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 from .spectrogram import matrix
 
@@ -40,6 +42,11 @@ NODE = {
     "outputs": {
         "rows": {"type": "Table", "label": "Ratio by frequency"},
         "reading": {"type": "Verdict", "label": "Reading"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "smoothing": {
@@ -108,7 +115,46 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         ),
         power_checked=powered or kind != "nothing",
     )
-    return {"rows": Table.of(rows, {"frequency_hz": "Hz"}), "reading": verdict}
+    specimen, control = inputs["specimen"].label, inputs["control"].label
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say(
+            "Spectrogram of {label} against {control}, row by row",
+            label=specimen or "the specimen",
+            control=control or "the control",
+        ),
+        subject=specimen,
+        paragraphs=[
+            say(
+                "Ratio of how much each frequency row swings, specimen over "
+                "control: median {median:.2f}, maximum {maximum:.2f} at "
+                "{frequency:.2f} mHz.",
+                median=found["median"],
+                maximum=found["maximum"],
+                frequency=found["frequency"] * 1000,
+            )
+        ],
+        numbers=[
+            number(
+                say("spectrogram against «{control}»", control=control or "control"),
+                say(
+                    "{reading} (median {median}\u00d7, maximum {maximum}\u00d7)",
+                    reading=say(READINGS[kind]),
+                    median=round(float(found["median"]), 2),
+                    maximum=round(float(found["maximum"]), 2),
+                ),
+                key=True,
+            )
+        ],
+        verdict=verdict,
+    )
+    return {
+        "rows": Table.of(rows, {"frequency_hz": "Hz"}, label=specimen),
+        "reading": verdict,
+        "section": section,
+    }
 
 
 def power(ctx: Context) -> PowerResult:

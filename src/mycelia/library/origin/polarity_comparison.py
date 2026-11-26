@@ -27,8 +27,15 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
-from mycelia_sdk.comparison import amplitudes, control_reference, powered_negative
+from mycelia_sdk.comparison import (
+    amplitudes,
+    control_reference,
+    exclusion,
+    powered_negative,
+)
 from mycelia_sdk.events import common_band, compare_polarity
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 from ._synthetic import cases, short_pulses
 
@@ -45,6 +52,11 @@ NODE = {
     "outputs": {
         "tests": {"type": "Table", "label": "All pulses and common band"},
         "verdict": {"type": "Verdict", "label": "Same direction"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "band_share": {
@@ -135,7 +147,63 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         )
     ctx.log(f"{specimen.label} against {control.label}: {verdict.outcome}")
     units = {"band_low_uv": "uV", "band_high_uv": "uV"}
-    return {"tests": Table.of(pd.DataFrame(rows), units), "verdict": verdict}
+    numbers = []
+    if every is not None:
+        numbers.append(
+            number(
+                say("polarity, {a} against {b}", a=specimen.label, b=control.label),
+                say("p = {p:.2e}", p=every["p"]),
+                key=True,
+            )
+        )
+    if banded is not None:
+        numbers.append(
+            number(
+                say("the same, at matched amplitude"),
+                say("p = {p:.2e}", p=banded["p"]),
+                key=True,
+            )
+        )
+    paragraphs = [
+        say(
+            "{name}: {positive_a}/{count_a} positive against {positive_b}/{count_b}, "
+            "Fisher's exact test p = {p:.2e}.",
+            name=say(name),
+            positive_a=test["positive_a"],
+            count_a=test["n_a"],
+            positive_b=test["positive_b"],
+            count_b=test["n_b"],
+            p=test["p"],
+        )
+        for name, test in (("All pulses", every), ("In the common band", banded))
+        if test is not None
+    ]
+    if band:
+        paragraphs.append(
+            say(
+                "Common band: from {low:.2f} to {high:.2f} µV.",
+                low=band[0],
+                high=band[1],
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Polarity comparison: {a} against {b}", a=specimen.label, b=control.label),
+        subject=specimen.label,
+        paragraphs=paragraphs,
+        numbers=numbers,
+        verdict=verdict,
+        caveats=[exclusion(specimen, control)],
+    )
+    return {
+        "tests": Table.of(
+            pd.DataFrame(rows), units, label=specimen.label, control=control.label
+        ),
+        "verdict": verdict,
+        "section": section,
+    }
 
 
 def power(ctx: Context) -> PowerResult:

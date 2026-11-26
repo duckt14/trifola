@@ -20,8 +20,16 @@ from typing import Any
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
-from mycelia_sdk.comparison import amplitudes, hours, powered_negative, same_transient
+from mycelia_sdk.comparison import (
+    amplitudes,
+    excess_message,
+    hours,
+    powered_negative,
+    same_transient,
+)
 from mycelia_sdk.events import compare_rates
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 from .common_amplitude import counts
 
@@ -38,6 +46,11 @@ NODE = {
     "outputs": {
         "test": {"type": "Table", "label": "Counts and rates"},
         "verdict": {"type": "Verdict", "label": "Excess in A"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "check_power": {
@@ -99,7 +112,38 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         )
     ctx.log(f"{a.label} against {b.label}: {na} and {nb} events, {verdict.outcome}")
     units = {"hours_a": "h", "hours_b": "h", "rate_a": "1/h", "rate_b": "1/h"}
-    return {"test": Table.of(pd.DataFrame([row]), units), "verdict": verdict}
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Rate comparison: {a} against {b}", a=a.label, b=b.label),
+        subject=a.label,
+        paragraphs=[
+            say(
+                "{count_a} events in {hours_a:.2f} h against {count_b} in "
+                "{hours_b:.2f} h, both at {threshold:.2f} µV.",
+                count_a=na,
+                hours_a=hours(a),
+                count_b=nb,
+                hours_b=hours(b),
+                threshold=first if first is not None else float("nan"),
+            )
+        ],
+        numbers=[]
+        if test is None
+        else [
+            number(
+                say("{a} against {b}, rate", a=a.label, b=b.label),
+                excess_message(test["excess"], test["p"]),
+            )
+        ],
+        verdict=verdict,
+    )
+    return {
+        "test": Table.of(pd.DataFrame([row]), units, label=a.label, control=b.label),
+        "verdict": verdict,
+        "section": section,
+    }
 
 
 def power(ctx: Context) -> PowerResult:

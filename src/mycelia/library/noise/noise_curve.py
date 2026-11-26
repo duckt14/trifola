@@ -18,6 +18,8 @@ import pandas as pd
 
 from mycelia_sdk import AllanCurve, Context, Recording
 from mycelia_sdk.methods import SCALES, curve_slope, median_step, noise_curve
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -27,7 +29,14 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
-    "outputs": {"curve": {"type": "AllanCurve", "label": "Deviation by scale"}},
+    "outputs": {
+        "curve": {"type": "AllanCurve", "label": "Deviation by scale"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
     "params": {
         "scales": {
             "type": "str",
@@ -84,7 +93,43 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     frame = pd.DataFrame(
         {"tau_s": sorted(curve), "adev": [curve[k] for k in sorted(curve)]}
     )
+    first, last = min(curve), max(curve)
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Noise against averaging window: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "Measured over {hours:.2f} h: {low:.3g} µV at {first:g} s, "
+                "{high:.3g} µV at {last:g} s; slope from {start:g} s "
+                "W^{slope:+.2f}.",
+                hours=hours,
+                low=curve[first],
+                first=first,
+                high=curve[last],
+                last=last,
+                start=params["slope_from_s"],
+                slope=slope,
+            )
+        ],
+        numbers=[
+            number(
+                say("{label}: Allan slope", label=recording.label),
+                say("W^{slope:+.2f}", slope=slope),
+            ),
+            number(
+                say(
+                    "{label}: noise at {scale:g} s", label=recording.label, scale=first
+                ),
+                say("{value:.3g} µV", value=curve[first]),
+            ),
+        ],
+        data={"slope": slope, "hours": hours},
+    )
     return {
+        "section": section,
         "curve": AllanCurve.of(
             frame,
             label=recording.label,
@@ -97,7 +142,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             hours=hours,
             discarded_s=recording.meta.get("discarded_s", 0.0),
             method="robust adjacent-window medians, drift removed",
-        )
+        ),
     }
 
 

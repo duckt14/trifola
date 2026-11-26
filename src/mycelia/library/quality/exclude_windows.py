@@ -11,6 +11,8 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Recording
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -20,7 +22,14 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
-    "outputs": {"recording": {"type": "Recording", "label": "Without the windows"}},
+    "outputs": {
+        "recording": {"type": "Recording", "label": "Without the windows"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
     "params": {},
     "example": "example",
 }
@@ -31,13 +40,48 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     recording: Recording = inputs["recording"]
     t = recording.column("t")
     keep = np.ones(len(t), dtype=bool)
+    lines = []
     for start, end, reason in recording.excluded:
         inside = (t >= start) & (t <= end)
         ctx.log(f"{recording.label}: {int(inside.sum())} samples out ({reason})")
         keep &= ~inside
+        lines.append(
+            say(
+                "From {start:.0f} s to {end:.0f} s, {samples} samples: {reason}",
+                start=start - t[0],
+                end=end - t[0],
+                samples=int(inside.sum()),
+                reason=reason,
+            )
+        )
     if not keep.any():
         raise ValueError(f"the excluded windows cover all of {recording.label}")
-    return {"recording": recording.subset(keep, "excluded", excluded=[])}
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Windows excluded: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{count} window(s) excluded by the review sheet, "
+                "{samples} samples out.",
+                count=len(lines),
+                samples=int((~keep).sum()),
+            ),
+            *lines,
+        ],
+        numbers=[
+            number(
+                say("{label}: windows excluded", label=recording.label),
+                say("{count}", count=len(lines)),
+            )
+        ],
+    )
+    return {
+        "recording": recording.subset(keep, "excluded", excluded=[]),
+        "section": section,
+    }
 
 
 def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:

@@ -25,6 +25,8 @@ import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
 from mycelia_sdk.methods import NOT_A_DISTURBANCE_S, integrity
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -39,6 +41,11 @@ NODE = {
         "gaps": {"type": "Table", "label": "Gaps"},
         "events": {"type": "Events", "label": "Disturbances"},
         "near_gaps": {"type": "Verdict", "label": "Disturbances at the gaps"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "check_power": {
@@ -135,11 +142,77 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{summary['gaps']} gap(s), {summary['events']} event(s) beyond "
         f"{summary['threshold_uv']:.2f} uV"
     )
+    name = recording.label
+    numbers = [
+        number(
+            say("{label}: useful duration", label=name),
+            say("{hours} h", hours=round(summary["hours"], 2)),
+            key=True,
+        ),
+        number(
+            say("{label}: gaps in the recording", label=name),
+            say("{count}", count=summary["gaps"]),
+            key=True,
+        ),
+        number(
+            say("{label}: samples present", label=name),
+            say("{share:.1%}", share=summary["present_share"]),
+        ),
+        number(
+            say("{label}: hours lost in gaps", label=name),
+            say("{hours:.2f} h", hours=summary["lost_hours"]),
+        ),
+    ]
+    if summary["median_duration_s"] is not None:
+        numbers.append(
+            number(
+                say("{label}: median duration of the disturbances", label=name),
+                say(
+                    "{duration:.2f} s over {count} events, threshold "
+                    "{threshold:.2f} µV",
+                    duration=summary["median_duration_s"],
+                    count=summary["events"],
+                    threshold=summary["threshold_uv"],
+                ),
+                key=True,
+            )
+        )
+    caveats = (
+        [say(c) for c in verdict.caveats]
+        if verdict.p is None
+        else [
+            say("expected by chance {expected:.1f} s", expected=nearness["expected_s"])
+        ]
+    )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Recording integrity: {label}", label=name),
+        subject=name,
+        paragraphs=[
+            say(
+                "{samples} samples over {hours:.2f} h, a sample every {step:.2f} s; "
+                "{gaps} gap(s), {events} disturbance(s) beyond {threshold:.2f} µV.",
+                samples=summary["samples"],
+                hours=summary["hours"],
+                step=step,
+                gaps=summary["gaps"],
+                events=summary["events"],
+                threshold=summary["threshold_uv"],
+            )
+        ],
+        numbers=numbers,
+        verdict=verdict,
+        caveats=caveats,
+        data={"summary": summary},
+    )
     return {
-        "summary": Table.of(pd.DataFrame([summary]), units),
-        "gaps": Table.of(gap_table, {"start_s": "s", "duration_s": "s"}),
+        "summary": Table.of(pd.DataFrame([summary]), units, label=name),
+        "gaps": Table.of(gap_table, {"start_s": "s", "duration_s": "s"}, label=name),
         "events": event_table,
         "near_gaps": verdict,
+        "section": section,
     }
 
 

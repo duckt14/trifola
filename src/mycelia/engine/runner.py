@@ -32,6 +32,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
+from mycelia.core import fingerprint as fingerprints
 from mycelia.engine import environments
 from mycelia.engine.patch import Patch
 from mycelia.engine.plan import Plan, build_plan
@@ -270,25 +271,51 @@ class _Run:
     def _upstream_states(self, key: str) -> set[State]:
         return {self.outcomes[u].state for u in self.plan.nodes[key].upstream}
 
+    def _tolerated(self, key: str, upstream: str) -> bool:
+        """Whether every link from ``upstream`` enters ``key`` by a tolerant input."""
+        node = self.plan.nodes[key]
+        for name, sources in node.inputs.items():
+            pin = node.declaration.inputs[name]
+            if any(s.node == upstream for s in sources) and not pin.tolerant:
+                return False
+        return True
+
+    def _readiness(self, key: str) -> str:
+        """``"ready"``, ``"wait"`` or ``"blocked"``.
+
+        A failed source blocks a node, unless all its links reach the node
+        through tolerant inputs: then the node runs, once every source has
+        finished, with what arrived.
+        """
+        upstream = self.plan.nodes[key].upstream
+        failed = [u for u in upstream if self.outcomes[u].state in FINISHED_BAD]
+        if any(not self._tolerated(key, u) for u in failed):
+            return "blocked"
+        finished = all(
+            self.outcomes[u].state in FINISHED_OK | FINISHED_BAD for u in upstream
+        )
+        return "ready" if finished else "wait"
+
     def _any_ready(self) -> bool:
-        return any(self._upstream_states(k) <= FINISHED_OK for k in self.pending)
+        return any(self._readiness(k) != "wait" for k in self.pending)
 
     def _dispatch(self, pool: WorkerPool) -> None:
         for key in list(self.pending):
-            states = self._upstream_states(key)
-            if states & FINISHED_BAD:
+            readiness = self._readiness(key)
+            if readiness == "blocked":
                 self.pending.remove(key)
                 failed = sorted(
                     u
                     for u in self.plan.nodes[key].upstream
                     if self.outcomes[u].state in FINISHED_BAD
+                    and not self._tolerated(key, u)
                 )
                 self.outcomes[
                     key
                 ].error = f"upstream did not finish: {', '.join(failed)}"
                 self.set_state(key, State.BLOCKED, self.outcomes[key].error)
                 continue
-            if not states <= FINISHED_OK or self.cancel.is_set():
+            if readiness == "wait" or self.cancel.is_set():
                 continue
             node = self.plan.nodes[key]
             python = environments.choose(
@@ -312,7 +339,22 @@ class _Run:
                 self.outcomes[key].error = str(problem)
                 self.set_state(key, State.FAILED, str(problem))
                 continue
-            staging, work = self.cache.staging(node.fingerprint)
+            outcome = self.outcomes[key]
+            if job["missing"]:
+                # a result made without some inputs is not the planned one:
+                # it is kept under its own fingerprint, so the next run that
+                # has them all does not take it from the cache
+                gone = sorted(f"{m['node']}.{m['pin']}" for m in job["missing"])
+                outcome.fingerprint = fingerprints.combine(
+                    [node.fingerprint, "missing", *gone]
+                )
+                outcome.warnings.append(
+                    (
+                        "inputs.missing",
+                        "ran without: " + ", ".join(gone),
+                    )
+                )
+            staging, work = self.cache.staging(outcome.fingerprint)
             job.update(workdir=str(work), outdir=str(staging))
             worker.job = key
             worker.send(job)
@@ -339,10 +381,22 @@ class _Run:
     def _job(self, key: str) -> dict[str, Any]:
         node = self.plan.nodes[key]
         inputs: dict[str, Any] = {}
+        missing: list[dict[str, str]] = []
         for name, pin in node.declaration.inputs.items():
             stored: list[dict[str, Any]] = []
             for source in node.inputs.get(name, []):
-                folder = self.outcomes[source.node].folder
+                upstream = self.outcomes[source.node]
+                if pin.tolerant and upstream.state in FINISHED_BAD:
+                    missing.append(
+                        {
+                            "node": source.node,
+                            "pin": source.pin,
+                            "input": name,
+                            "error": upstream.error or upstream.state.value,
+                        }
+                    )
+                    continue
+                folder = upstream.folder
                 assert folder is not None
                 descriptors = json.loads((folder / "outputs.json").read_text("utf-8"))
                 if source.pin not in descriptors:
@@ -366,6 +420,7 @@ class _Run:
             "inputs": inputs,
             "params": self._params(node),
             "overrides": node.overrides,
+            "missing": missing,
             "seed": node.seed,
             "requires": list(node.declaration.requires),
             "outputs": {
@@ -436,12 +491,12 @@ class _Run:
         node = self.plan.nodes[key]
         if state in (State.DONE, State.WARNING):
             outcome.folder = self.cache.commit(
-                node.fingerprint,
+                outcome.fingerprint,
                 staging,
                 {
                     "node": node.declaration.id,
                     "version": node.declaration.version,
-                    "fingerprint": node.fingerprint,
+                    "fingerprint": outcome.fingerprint,
                     "seconds": outcome.seconds,
                     "warnings": outcome.warnings,
                     "log": outcome.log[-200:],

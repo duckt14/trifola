@@ -15,6 +15,8 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Recording
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -24,7 +26,14 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
-    "outputs": {"recording": {"type": "Recording", "label": "Without the transient"}},
+    "outputs": {
+        "recording": {"type": "Recording", "label": "Without the transient"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
     "params": {
         "from_sheet": {
             "type": "bool",
@@ -69,7 +78,36 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     done = float(recording.meta.get("discarded_s", 0.0)) + seconds
     kept = recording.subset(keep, "transient", transient_s=0.0, discarded_s=done)
-    return {"recording": kept}
+    source = (
+        say("from the review sheet")
+        if params["from_sheet"]
+        else say("as set on the node")
+    )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Settling time discarded: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{hours:.2f} h discarded at the start ({source}); {kept} of "
+                "{total} samples kept.",
+                hours=seconds / 3600,
+                source=source,
+                kept=int(keep.sum()),
+                total=len(t),
+            )
+        ],
+        numbers=[
+            number(
+                say("{label}: hours discarded at the start", label=recording.label),
+                say("{hours:.2f} h", hours=seconds / 3600),
+            )
+        ],
+        data={"discarded_s": seconds},
+    )
+    return {"recording": kept, "section": section}
 
 
 def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:

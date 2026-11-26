@@ -14,6 +14,8 @@ import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Recording, Table, Verdict
 from mycelia_sdk.methods import hourly_slopes, stationary_scatter
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -27,6 +29,11 @@ NODE = {
         "hours": {"type": "Table", "label": "Hour by hour"},
         "summary": {"type": "Table", "label": "Summary"},
         "stationary": {"type": "Verdict", "label": "Stationary"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "tolerance": {
@@ -108,7 +115,43 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         caveats=(f"expected scatter {found['expected_scatter']:.3f}",),
         power_checked=powered or outcome == "not stationary",
     )
+    numbers = []
+    if found["stationary"] is not None:
+        numbers.append(
+            number(
+                say("{label} stationary hour by hour", label=recording.label),
+                say(
+                    "{answer} (scatter {scatter} against {expected} of the estimate)",
+                    answer=say("yes") if found["stationary"] else say("NO"),
+                    scatter=round(found["scatter"], 3),
+                    expected=round(found["expected_scatter"], 3),
+                ),
+                key=True,
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Hourly stationarity: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "Allan slope over {count} hours: mean {mean:+.2f}, scatter "
+                "{scatter:.3f}; a stationary process of the same length scatters "
+                "{expected:.3f} by itself.",
+                count=len(found["hours"]),
+                mean=found["mean"],
+                scatter=found["scatter"],
+                expected=found["expected_scatter"],
+            )
+        ],
+        numbers=numbers,
+        verdict=verdict,
+        data=summary,
+    )
     return {
+        "section": section,
         "hours": Table.of(
             pd.DataFrame(
                 found["hours"], columns=["hour", "slope", "level_60", "level_300"]

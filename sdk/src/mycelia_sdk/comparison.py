@@ -92,3 +92,30 @@ def control_reference(ctx: Context, specimen: Any, control: Any) -> str:
         f"the same population as those of {control.label or 'the control'} ({role}); "
         "it does not show that they are biological"
     )
+
+
+def exclusion(specimen: Any, control: Any) -> dict[str, Any]:
+    """What a difference from the control excludes, as a report message."""
+    from mycelia_sdk.report import say
+
+    return say(
+        "a difference excludes that the events of {specimen} are the same "
+        "population as those of {control} ({role}); it does not show that "
+        "they are biological",
+        specimen=specimen.label or "the specimen",
+        control=control.label or "the control",
+        role=say(str(control.meta.get("role", "other"))),
+    )
+
+
+def excess_message(excess: float, p: float) -> dict[str, Any]:
+    """The ratio of two rates and its p, as a report message.
+
+    When the second side has no event the ratio has no value: the message
+    says so instead of printing an infinity.
+    """
+    from mycelia_sdk.report import say
+
+    if not np.isfinite(excess):
+        return say("events on one side only, p = {p:.2e}", p=p)
+    return say("excess {excess:.1f}, p = {p:.2e}", excess=excess, p=p)

@@ -34,6 +34,8 @@ import pandas as pd
 from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
 from mycelia_sdk.comparison import powered_negative
 from mycelia_sdk.events import drift_test
+from mycelia_sdk.report import say
+from mycelia_sdk.report import section as report_section
 
 from ._synthetic import TIME, cases
 
@@ -50,6 +52,11 @@ NODE = {
     "outputs": {
         "test": {"type": "Table", "label": "Drift at pulses and at random"},
         "verdict": {"type": "Verdict", "label": "Associated with drift"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "draws": {"type": "int", "default": 4000, "min": 100, "label": "Random draws"},
@@ -142,7 +149,57 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {verdict.outcome}" + (f" ({reason})" if reason else "")
     )
     units = {"observed": "uV/h", "expected": "uV/h"}
-    return {"test": Table.of(pd.DataFrame([row]), units), "verdict": verdict}
+    caveats = []
+    if result is None:
+        paragraphs = [say("The test does not apply: {reason}.", reason=why(reason))]
+    else:
+        associated = result["p"] < SIGNIFICANCE
+        paragraphs = [
+            say(
+                "Drift of the baseline at the pulses {observed:.1f} µV/h, at "
+                "{draws} random sets of instants {expected:.1f} µV/h; p = {p:.3g}.",
+                observed=result["observed"],
+                draws=int(params["draws"]),
+                expected=result["expected"],
+                p=result["p"],
+            )
+        ]
+        caveats.append(
+            say("an association is a trait of a contact artefact")
+            if associated
+            else say("a negative excludes a strong link with the drift, not a weak one")
+        )
+        if local and not associated:
+            caveats.append(
+                say(
+                    "pulses found with a local threshold: on such pulses the test "
+                    "could not find an association, so a negative says nothing"
+                )
+            )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Drift association: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=paragraphs,
+        verdict=verdict,
+        caveats=caveats,
+        data=dict(row),
+    )
+    return {
+        "test": Table.of(pd.DataFrame([row]), units, label=recording.label),
+        "verdict": verdict,
+        "section": section,
+    }
+
+
+def why(reason: str) -> dict[str, Any]:
+    """The reason the test does not apply, as a report message."""
+    if reason.startswith("negligible drift"):
+        drift = float(reason.split("(", 1)[1].split(" ", 1)[0])
+        return say("negligible drift ({drift:.3f} µV/h)", drift=drift)
+    return say(reason)
 
 
 def power(ctx: Context) -> PowerResult:

@@ -18,6 +18,8 @@ import pandas as pd
 
 from mycelia_sdk import Context, Recording, Table
 from mycelia_sdk.methods import band_amplitudes, spectrogram
+from mycelia_sdk.report import say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -31,6 +33,11 @@ NODE = {
         "map": {"type": "Table", "label": "Map"},
         "bands": {"type": "Table", "label": "Band amplitudes"},
         "summary": {"type": "Table", "label": "Bands at a glance"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "window_s": {
@@ -106,7 +113,38 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         "window_s": params["window_s"],
     }
     map_table = Table.of(cells, meta_units, **about)
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Spectrogram: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{windows} windows of {window:g} s every {step:g} s, {rows} "
+                "logarithmic bands from {low:.2g} to {high:.2g} Hz.",
+                windows=len(times),
+                window=params["window_s"],
+                step=params["step_s"],
+                rows=rows,
+                low=float(f[0]),
+                high=float(f[-1]),
+            ),
+            *[
+                say(
+                    "Band {band}: from {low:.3g} to {high:.3g} µV, a factor "
+                    "{ratio:.1f}.",
+                    band=row["band"],
+                    low=row["minimum_uv"],
+                    high=row["maximum_uv"],
+                    ratio=row["ratio"],
+                )
+                for row in summary
+            ],
+        ],
+    )
     return {
+        "section": section,
         "map": map_table,
         "bands": Table.of(
             pd.DataFrame(band_rows), {"t_s": "s", "amplitude_uv": "uV"}, **about

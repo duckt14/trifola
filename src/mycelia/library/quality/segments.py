@@ -11,6 +11,8 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
 
 NODE = {
@@ -20,7 +22,14 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
-    "outputs": {"segments": {"type": "Table", "label": "Segments"}},
+    "outputs": {
+        "segments": {"type": "Table", "label": "Segments"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
     "params": {},
     "requires": ["pandas"],
     "example": "example",
@@ -31,7 +40,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     """One row per segment."""
     recording: Recording = inputs["recording"]
     t0 = float(recording.column("t")[0]) if recording.data.num_rows else 0.0
-    rows = [
+    rows: list[dict[str, Any]] = [
         {
             "segment": i,
             "begins_after": s.after,
@@ -44,7 +53,38 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ]
     ctx.log(f"{recording.label}: {len(rows)} segment(s)")
     units = {"start_s": "s", "end_s": "s", "duration_s": "s"}
-    return {"segments": Table.of(pd.DataFrame(rows), units)}
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Segments: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say("{count} continuous segment(s).", count=len(rows)),
+            *[
+                say(
+                    "Segment {number} begins after {after}: {hours:.2f} h, "
+                    "{samples} samples.",
+                    number=row["segment"],
+                    after=say(row["begins_after"]),
+                    hours=row["duration_s"] / 3600,
+                    samples=row["samples"],
+                )
+                for row in rows
+                if row["segment"] > 0
+            ],
+        ],
+        numbers=[
+            number(
+                say("{label}: continuous segments", label=recording.label),
+                say("{count}", count=len(rows)),
+            )
+        ],
+    )
+    return {
+        "segments": Table.of(pd.DataFrame(rows), units, label=recording.label),
+        "section": section,
+    }
 
 
 def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:

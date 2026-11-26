@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4b.4b, report
+
+- Every analysis node has an optional *section* output: what it did, its
+  result, its numbers (the key ones marked), its verdict with the caveats,
+  its warnings and its parameters.
+- Reports: *Report* (key numbers, figures, one part per section, *What is
+  missing*, warnings; British English or Italian), *Text section* (a part
+  written by hand) and *Save figure* (PNG or JPG at the dpi chosen, into a
+  folder of the project).
+- `mycelia_sdk.report` (sentences as translatable templates, sections) and
+  the Italian catalogue of every sentence of the library.
+- Tolerant multiple inputs: a node can run with the sources that arrived,
+  and `ctx.missing` says which did not.
+- The bundled patch `full_analysis`: the October analysis on library nodes,
+  from a session to the report. Its Italian report gives the October key
+  numbers value for value.
+
 ### Added — stage 4b.4a, figures
 
 - Figures: *Noise figure*, *Spectra and stability*, *Signal strips*,

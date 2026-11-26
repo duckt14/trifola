@@ -23,8 +23,16 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
-from mycelia_sdk.comparison import amplitudes, hours, powered_negative, same_transient
+from mycelia_sdk.comparison import (
+    amplitudes,
+    excess_message,
+    hours,
+    powered_negative,
+    same_transient,
+)
 from mycelia_sdk.events import PULSE_MAX_S, common_amplitude_rows, find_pulses
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 NODE = {
     "id": "mycelia.statistics.common_amplitude",
@@ -39,6 +47,11 @@ NODE = {
     "outputs": {
         "counts": {"type": "Table", "label": "Counts by amplitude"},
         "verdict": {"type": "Verdict", "label": "Excess in A"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "check_power": {
@@ -132,11 +145,68 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{a.label} against {b.label}: {verdict.outcome}")
+    messages = []
+    if decisive is not None:
+        messages.append(
+            say(
+                "at {level:.2f} µV and above: {rate_a:.2f} against {rate_b:.2f} "
+                "per hour",
+                level=rows[0][0],
+                rate_a=decisive["rate_a"],
+                rate_b=decisive["rate_b"],
+            )
+        )
+    else:
+        messages.append(say("no event above a common amplitude"))
+    if len(amp_a) and len(amp_b) and amp_a.min() > amp_b.max():
+        messages.append(
+            say(
+                "the populations do not overlap: the smallest of {a} ({low:.2f} µV) "
+                "is {times:.0f} times the largest of {b} ({high:.2f} µV)",
+                a=a.label,
+                low=amp_a.min(),
+                times=amp_a.min() / amp_b.max(),
+                b=b.label,
+                high=amp_b.max(),
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Counts at a common amplitude: {a} against {b}", a=a.label, b=b.label),
+        subject=a.label,
+        paragraphs=[
+            say(
+                "Above {level:.2f} µV: {count_a} in {a}, {count_b} in {b}.",
+                level=level,
+                count_a=na,
+                a=a.label,
+                count_b=nb,
+                b=b.label,
+            )
+            for level, na, nb, _ in rows
+        ],
+        numbers=[
+            number(
+                say("{a} against {b}, at a common amplitude", a=a.label, b=b.label),
+                excess_message(decisive["excess"], decisive["p"]),
+            )
+        ]
+        if decisive is not None
+        else [],
+        verdict=verdict,
+        caveats=messages,
+    )
     return {
         "counts": Table.of(
-            frame, {"amplitude_uv": "uV", "rate_a": "1/h", "rate_b": "1/h"}
+            frame,
+            {"amplitude_uv": "uV", "rate_a": "1/h", "rate_b": "1/h"},
+            label=a.label,
+            control=b.label,
         ),
         "verdict": verdict,
+        "section": section,
     }
 
 

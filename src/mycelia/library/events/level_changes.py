@@ -42,6 +42,8 @@ import pandas as pd
 from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
 from mycelia_sdk.events import find_changes, measure_change
 from mycelia_sdk.methods import median_step
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -62,6 +64,11 @@ NODE = {
         "events": {"type": "Events", "label": "Events, measured"},
         "summary": {"type": "Table", "label": "Summary"},
         "verdict": {"type": "Verdict", "label": "Steps or pulses"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "window_s": {
@@ -224,10 +231,60 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         "median_duration_s": "s",
         "median_amplitude_uv": "uV",
     }
+    numbers = []
+    if summary["threshold_uv"] is not None:
+        numbers.append(
+            number(
+                say("event search: window and threshold"),
+                say(
+                    "{window} s, {threshold} µV",
+                    window=window,
+                    threshold=round(summary["threshold_uv"], 2),
+                ),
+                key=True,
+            )
+        )
+    if summary["concluded"]:
+        numbers.append(
+            number(
+                say("events that return to the baseline"),
+                say("{share:.0f}%", share=100 * summary["return_share"]),
+                key=True,
+            )
+        )
+    else:
+        numbers.append(
+            number(
+                say("event search: outcome"),
+                say("not concluded — {reason}", reason=say(summary["reason"])),
+                key=True,
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Level changes: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{events} events at {window:g} s windows; {measurable} measurable, "
+                "{classifiable} with a jump of at least four local noises.",
+                events=summary["events"],
+                window=window,
+                measurable=summary["measurable"] or 0,
+                classifiable=summary["classifiable"] or 0,
+            )
+        ],
+        numbers=numbers,
+        verdict=verdict,
+        data=summary,
+    )
     return {
         "events": table,
-        "summary": Table.of(pd.DataFrame([summary]), units),
+        "summary": Table.of(pd.DataFrame([summary]), units, label=recording.label),
         "verdict": verdict,
+        "section": section,
     }
 
 

@@ -20,6 +20,8 @@ import pandas as pd
 from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
 from mycelia_sdk.comparison import amplitudes, powered_negative
 from mycelia_sdk.events import polarity_test
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 
 from ._synthetic import cases, short_pulses
 
@@ -33,6 +35,11 @@ NODE = {
     "outputs": {
         "test": {"type": "Table", "label": "Positive share"},
         "verdict": {"type": "Verdict", "label": "Preferred direction"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "check_power": {
@@ -86,7 +93,50 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{events.label}: {verdict.outcome}")
-    return {"test": Table.of(pd.DataFrame([row])), "verdict": verdict}
+    numbers = []
+    paragraphs = []
+    if test is not None:
+        numbers.append(
+            number(
+                say("{label}: positive pulses", label=events.label),
+                say("{share:.0f}%", share=100 * test["share"]),
+                key=True,
+            )
+        )
+        paragraphs.append(
+            say(
+                "{positive} positive of {count}; two-sided binomial against one "
+                "half, p = {p:.3g}.",
+                positive=test["positive"],
+                count=test["n"],
+                p=test["p"],
+            )
+        )
+    else:
+        paragraphs.append(
+            say(
+                "{count} pulses: too few for a polarity test.",
+                count=len(amplitudes(events)),
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Polarity: {label}", label=events.label),
+        subject=events.label,
+        paragraphs=paragraphs,
+        numbers=numbers,
+        verdict=verdict,
+        caveats=[
+            say("a direction excludes a symmetric process; it names no mechanism")
+        ],
+    )
+    return {
+        "test": Table.of(pd.DataFrame([row]), label=events.label),
+        "verdict": verdict,
+        "section": section,
+    }
 
 
 def power(ctx: Context) -> PowerResult:

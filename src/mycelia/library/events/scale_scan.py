@@ -26,6 +26,8 @@ import pandas as pd
 
 from mycelia_sdk import Context, Recording, Table
 from mycelia_sdk.events import recommend_window, scan_scales
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -38,6 +40,11 @@ NODE = {
     "outputs": {
         "scan": {"type": "Table", "label": "Scales"},
         "suggestion": {"type": "Table", "label": "Suggested window"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
     },
     "params": {
         "sigmas": {
@@ -91,11 +98,58 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         "threshold_uv": "uV",
         "events_per_hour": "1/h",
     }
-    return {
-        "scan": Table.of(pd.DataFrame(rows), units),
-        "suggestion": Table.of(
-            pd.DataFrame([suggestion]), {"window_s": "s", "hours": "h"}
+    numbers = []
+    if suggestion["window_s"] is not None:
+        numbers.append(
+            number(
+                say("{label}: suggested window", label=recording.label),
+                say("{window:g} s", window=suggestion["window_s"]),
+            )
+        )
+    if suggestion["weak"]:
+        numbers.append(
+            number(
+                say("choice of the time scale"),
+                say(
+                    "weak suggestion: the counts are too small for one scale to be "
+                    "better than the others"
+                ),
+                key=True,
+            )
+        )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Scale scan: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "{window:g} s: sigma {sigma:.3f} µV, threshold {threshold:.2f} µV, "
+                "{events} events.",
+                window=r["window_s"],
+                sigma=r["sigma_uv"],
+                threshold=r["threshold_uv"],
+                events=r["events"],
+            )
+            for r in rows
+        ]
+        + (
+            [say("No credible scale finds events: no window is suggested.")]
+            if suggestion["window_s"] is None
+            else []
         ),
+        numbers=numbers,
+        data={"suggestion": suggestion},
+    )
+    return {
+        "scan": Table.of(pd.DataFrame(rows), units, label=recording.label),
+        "suggestion": Table.of(
+            pd.DataFrame([suggestion]),
+            {"window_s": "s", "hours": "h"},
+            label=recording.label,
+        ),
+        "section": section,
     }
 
 

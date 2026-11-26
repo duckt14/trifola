@@ -425,6 +425,8 @@ def test_save_open_and_bundled_patches(window: MainWindow, project: Path) -> Non
     assert section.open_bundled(LIBRARY / "october" / "analisi_completa.json")
     assert (project / "patches" / "analisi_completa.json").is_file()
     assert len(section.document.patch.nodes) == 20
+    assert section.open_bundled(LIBRARY / "patches" / "full_analysis.json")
+    assert len(section.document.patch.nodes) == 51
 
 
 def test_autosave_and_recovery(window: MainWindow, project: Path) -> None:

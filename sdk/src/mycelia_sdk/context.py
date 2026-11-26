@@ -65,6 +65,7 @@ class Context:
         send: Sender | None = None,
         cancel: threading.Event | None = None,
         overrides: dict[str, str] | None = None,
+        missing: list[dict[str, str]] | None = None,
     ) -> None:
         self.workdir = workdir
         self.seed = seed
@@ -73,6 +74,8 @@ class Context:
         self.warnings: list[tuple[str, str]] = []
         self.overrides: dict[str, str] = dict(overrides or {})
         """Guardrails overridden on this node, with the reason given."""
+        self.missing: list[dict[str, str]] = list(missing or [])
+        """What a tolerant input did not receive: ``node``, ``pin``, ``error``."""
 
     def progress(self, fraction: float, phase: str = "") -> None:
         """Report progress, from 0 to 1, with a short phrase."""
