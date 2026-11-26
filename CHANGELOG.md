@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed
+
+- Typing a value in a numeric field of the inspector and pressing Enter
+  (for instance 96 in the *dpi* of *Save figure*) closed MYCELIA at once.
+  The edit rebuilt the parameter form while the field was still sending its
+  signal, and the field was destroyed under it. The form's widgets are now
+  removed after the edit has finished; every kind of control is tested by
+  keyboard and mouse.
+
 ### Added — stage 4b.4b, report
 
 - Every analysis node has an optional *section* output: what it did, its

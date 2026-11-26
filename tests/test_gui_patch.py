@@ -24,7 +24,14 @@ pytest.importorskip("pytestqt")
 pytest.importorskip("pyqtgraph")
 
 from PySide6.QtCore import QPointF, Qt
-from PySide6.QtWidgets import QApplication
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import (
+    QAbstractSpinBox,
+    QApplication,
+    QCheckBox,
+    QComboBox,
+    QLineEdit,
+)
 from pytestqt.qtbot import QtBot
 
 from mycelia.cli.commands import LIBRARY, registry_for
@@ -32,6 +39,7 @@ from mycelia.engine import editing
 from mycelia.engine.patch import Link, Patch
 from mycelia.engine.runner import Engine, State
 from mycelia.gui.app import create_application
+from mycelia.gui.patch.inspector import Inspector, ParamField
 from mycelia.gui.patch.scene import NodeItem, PatchScene
 from mycelia.gui.theme import Mode, ThemeManager
 from mycelia.gui.window import MainWindow
@@ -180,6 +188,94 @@ def test_inspector_controls_follow_the_declaration(
     assert inspector.pages.currentWidget() is inspector.many_page
     section.scene.clearSelection()
     assert inspector.pages.currentWidget() is inspector.patch_page
+
+
+def field(inspector: Inspector, name: str) -> ParamField:
+    """The visible control of one parameter, as the inspector shows it now."""
+    items = (inspector.form.itemAt(i) for i in range(inspector.form.count()))
+    widgets = (item.widget() for item in items if item is not None)
+    found = [w for w in widgets if isinstance(w, ParamField) and w.param.name == name]
+    assert len(found) == 1, name
+    return found[0]
+
+
+def type_into(widget: QLineEdit, text: str) -> None:
+    """Replace a field's text by typing, then press Enter, as a person does."""
+    widget.setFocus()
+    widget.selectAll()
+    QTest.keyClicks(widget, text)
+    QTest.keyClick(widget, Qt.Key.Key_Return)
+
+
+def test_typing_in_the_inspector_does_not_crash(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    """Every kind of control edited with keyboard and mouse, not by calling code.
+
+    Each edit changes the patch, which rebuilds the form while the edited
+    widget is still sending its signal. The form used to delete that widget
+    there and then, and MYCELIA died (typing 96 in a ``dpi`` field did it).
+    """
+    window.resize(1600, 1000)  # room for the inspector beside the canvas
+    section = window.patch
+    section.add_node(node(window, "mycelia.reports.save_figure"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 200))
+    section.add_node(node(window, "tests.basic.add"), QPointF(0, 400))
+    inspector = section.inspector
+
+    def params(key: str) -> dict[str, object]:
+        entry = section.document.patch.node(key)
+        assert entry is not None
+        return dict(entry.params)
+
+    section.scene.select_keys(["save_figure"])
+    dpi = field(inspector, "dpi").control
+    assert isinstance(dpi, QAbstractSpinBox)
+    type_into(dpi.lineEdit(), "96")  # the reported crash
+    qtbot.wait(20)
+    assert params("save_figure") == {"dpi": 96}
+    assert isinstance(field(inspector, "dpi").control, QAbstractSpinBox)
+
+    name = field(inspector, "name").control
+    assert isinstance(name, QLineEdit)
+    type_into(name, "spectrum")
+    qtbot.wait(20)
+    assert params("save_figure")["name"] == "spectrum"
+
+    folder = field(inspector, "folder").control.findChild(QLineEdit)
+    assert folder is not None
+    type_into(folder, "figures")
+    qtbot.wait(20)
+    assert params("save_figure")["folder"] == "figures"
+
+    kind = field(inspector, "format").control
+    assert isinstance(kind, QComboBox)
+    kind.setFocus()
+    QTest.keyClick(kind, Qt.Key.Key_Down)
+    qtbot.wait(20)
+    assert params("save_figure")["format"] == "jpg"
+
+    back = field(inspector, "dpi").back
+    assert back.isEnabled()
+    QTest.mouseClick(back, Qt.MouseButton.LeftButton)
+    qtbot.wait(20)
+    assert "dpi" not in params("save_figure")
+
+    section.scene.select_keys(["constant"])
+    value = field(inspector, "value").control
+    assert isinstance(value, QAbstractSpinBox)
+    type_into(value.lineEdit(), "2.5")
+    qtbot.wait(20)
+    assert params("constant") == {"value": 2.5}
+
+    section.scene.select_keys(["add"])
+    warn = field(inspector, "warn").control
+    assert isinstance(warn, QCheckBox)
+    warn.setFocus()
+    QTest.keyClick(warn, Qt.Key.Key_Space)
+    qtbot.wait(20)
+    assert "warn" in params("add")
+    assert inspector.pages.currentWidget() is inspector.node_page
 
 
 def test_copy_paste_duplicate_delete(window: MainWindow, project: Path) -> None:

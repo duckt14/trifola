@@ -366,8 +366,7 @@ class Inspector(QWidget):
             self.key_field.setText(entry.key)
         if not self.environment.hasFocus():
             self.environment.setText(entry.environment or "")
-        while self.form.rowCount():
-            self.form.removeRow(0)
+        self._clear_form()
         if declaration is None:
             self.node_title.setText(tr("Not installed"))
             self.node_id.setText(f"{entry.node} {entry.version}")
@@ -399,6 +398,28 @@ class Inspector(QWidget):
             )
         self.docs.setMarkdown(node_reference(declaration))
         self.show_receipt(self.receipt_source)
+
+    def _clear_form(self) -> None:
+        """Empty the parameter form without destroying a widget mid-signal.
+
+        An edit in the form changes the patch, and the patch's change rebuilds
+        the form while the edited widget is still emitting its signal (a spin
+        box sends ``valueChanged`` from inside its own key handler). Deleting
+        that widget there, as ``removeRow`` does, frees it under Qt's feet and
+        the program dies. So the rows are taken out, their widgets silenced,
+        hidden and handed to ``deleteLater``: Qt destroys them once control is
+        back in the event loop, when nothing is using them any more.
+        """
+        while self.form.rowCount():
+            row = self.form.takeRow(0)
+            for item in (row.labelItem, row.fieldItem):
+                widget = item.widget() if item is not None else None
+                if widget is not None:
+                    widget.blockSignals(True)
+                    for child in widget.findChildren(QWidget):
+                        child.blockSignals(True)
+                    widget.hide()
+                    widget.deleteLater()
 
     def _sessions(self) -> list[str]:
         folder = self.catalogue.project
