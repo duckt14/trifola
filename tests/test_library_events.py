@@ -423,7 +423,7 @@ def test_remove_pulses_is_the_october_cleaning(
     raw = october_recordings(root)
     cleaned, _ = run_node("quality/remove_pulses.py", {"recording": raw["carpoforo"]})
     out = root / "raw_data_pulito"
-    scripts["anomalie"].pulisci(root / "raw_data", out, 8.0)
+    scripts["anomalie"].pulisci(root / "raw" / "raw_data", out, 8.0)
     pieces = [pd.read_csv(p) for p in sorted(out.rglob("data_*.csv"))]
     frame = pd.concat(pieces, ignore_index=True).sort_values("timestamp_ns")
     channels = [c for c in frame.columns if c.lower().startswith("channel")]

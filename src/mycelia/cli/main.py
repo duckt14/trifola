@@ -1,8 +1,10 @@
 """The ``mycelia`` command.
 
 ``info`` shows versions and formats; ``import`` reads and checks a USNEA
-session; ``run`` runs a patch with the engine; ``node check`` checks a node;
-``env`` lists and checks the Python environments that can run nodes.
+session, or a folder of CSV files with an input structure; ``structure``
+lists and checks input structures; ``run`` runs a patch with the engine;
+``node check`` checks a node; ``env`` lists and checks the Python
+environments that can run nodes.
 """
 
 from __future__ import annotations
@@ -18,9 +20,11 @@ import mycelia_sdk
 from mycelia import __version__
 from mycelia.cli import commands
 from mycelia.cli.report import import_report, session_report
-from mycelia.core import revisions
+from mycelia.core import revisions, structure
 from mycelia.core.checks import Status, run_checks
 from mycelia.core.project import Project, ProjectError
+from mycelia.core.structure import StructureError
+from mycelia.core.tables import read_table_session
 from mycelia.core.usnea import SessionReadError, read_session
 
 EXIT_OK = 0
@@ -46,17 +50,25 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     importer = commands.add_parser(
         "import",
-        help="Read and check a USNEA session; with --project, link it to a project.",
+        help="Read and check a session; with --project, link it to a project.",
         description=(
-            "Read a USNEA session and run the automatic checks. Without --project "
-            "nothing is written. With --project the session is linked to that "
-            "project (created if the folder is empty or absent): the samples are "
-            "cached, a review sheet is proposed for each recording, and each "
-            "recording is proposed for a campaign. Nothing is confirmed for you."
+            "Read a USNEA session, or a folder of CSV files with --structure, and "
+            "run the automatic checks. Without --project nothing is written. With "
+            "--project the session is linked to that project (created if the "
+            "folder is empty or absent): the samples are cached, a review sheet is "
+            "proposed for each recording, and each recording is proposed for a "
+            "campaign. Nothing is confirmed for you."
         ),
     )
     importer.add_argument("session", type=Path, help="the session folder")
     importer.add_argument("--project", type=Path, help="the project folder")
+    importer.add_argument(
+        "--structure",
+        help="read CSV files with this input structure (a name, or a .json file)",
+    )
+    importer.add_argument(
+        "--name", help="the session's name in the project (default: the folder's)"
+    )
     importer.add_argument(
         "--all-notices", action="store_true", help="also list informational notices"
     )
@@ -67,7 +79,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "Run a patch in a project. Results already computed with the same "
             "inputs are taken from the project's cache; reports are copied into "
             "results/. PATCH is a patch file or the name of a bundled patch "
-            "(for example analisi_completa)."
+            "(for example full_analysis)."
         ),
     )
     runner.add_argument("patch", help="patch file, or name of a bundled patch")
@@ -91,6 +103,20 @@ def _build_parser() -> argparse.ArgumentParser:
         "--force", action="store_true", help="recompute everything, ignoring the cache"
     )
     runner.add_argument("--quiet", action="store_true", help="only the final summary")
+    structures = commands.add_parser(
+        "structure", help="Input structures: how to read folders of CSV files."
+    )
+    structure_commands = structures.add_subparsers(
+        dest="structure_command", metavar="action", required=True
+    )
+    shown = structure_commands.add_parser(
+        "list", help="List the input structures of the project, yours and MYCELIA's."
+    )
+    shown.add_argument("--project", type=Path, default=None)
+    validated = structure_commands.add_parser(
+        "check", help="Check an input structure file."
+    )
+    validated.add_argument("file", type=Path)
     node = commands.add_parser("node", help="Work with node files.")
     node_commands = node.add_subparsers(
         dest="node_command", metavar="action", required=True
@@ -154,7 +180,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(_info())
         return EXIT_OK
     if arguments.command == "import":
-        return _import(arguments.session, arguments.project, arguments.all_notices)
+        return _import(
+            arguments.session,
+            arguments.project,
+            arguments.all_notices,
+            arguments.structure,
+            arguments.name,
+        )
+    if arguments.command == "structure":
+        if arguments.structure_command == "list":
+            return _list_structures(arguments.project)
+        return _check_structure(arguments.file)
     if arguments.command == "run":
         return commands.run_patch(
             arguments.patch,
@@ -180,18 +216,67 @@ def _need_python() -> int:
     return EXIT_REFUSED
 
 
-def _import(session: Path, project: Path | None, all_notices: bool) -> int:
+def _import(
+    session: Path,
+    project: Path | None,
+    all_notices: bool,
+    structure_name: str | None = None,
+    name: str | None = None,
+) -> int:
     try:
+        found = (
+            structure.find(structure_name, project)
+            if structure_name is not None
+            else None
+        )
         if project is None:
-            read = read_session(session)
+            read = (
+                read_session(session)
+                if found is None
+                else read_table_session(
+                    session, found.structure, name, found.remarks, found.newer
+                )
+            )
             checks = run_checks(read)
             print(session_report(read, checks, all_notices))
             failed = any(c.worst is Status.FAILED for c in checks.values())
         else:
-            report = Project.open_or_create(project).import_session(session)
+            report = Project.open_or_create(project).import_session(
+                session, structure=found, name=name
+            )
             print(import_report(report, project, all_notices))
             failed = any(r.checks.worst is Status.FAILED for r in report.recordings)
-    except (SessionReadError, ProjectError) as problem:
+    except (SessionReadError, ProjectError, StructureError) as problem:
         print(f"mycelia import: {problem}", file=sys.stderr)
         return EXIT_REFUSED
     return EXIT_CHECKS_FAILED if failed else EXIT_OK
+
+
+def _list_structures(project: Path | None) -> int:
+    found, problems = structure.available(project)
+    if not found:
+        print("No input structures found.")
+    width = max((len(f.structure.name) for f in found), default=0)
+    for item in found:
+        print(
+            f"{item.structure.name:<{width}}  {item.place.value:<7}  "
+            f"{item.structure.title or ''}"
+        )
+    for problem in problems:
+        print(f"cannot be used: {problem}", file=sys.stderr)
+    return EXIT_OK
+
+
+def _check_structure(path: Path) -> int:
+    try:
+        found = structure.load(path)
+    except StructureError as problem:
+        print(f"mycelia structure check: {problem}", file=sys.stderr)
+        return EXIT_REFUSED
+    print(
+        f"{found.structure.name}: a usable input structure, revision "
+        f"{found.structure.revision}."
+    )
+    for remark in found.remarks:
+        print(f"  note: {remark}")
+    return EXIT_OK

@@ -1,4 +1,9 @@
-"""Shared by the regression tests against the October 2026 reference."""
+"""Shared by the regression tests against the October 2026 reference.
+
+The October recordings are read as a person would read them: imported into a
+project with the bundled input structure ``october_2026_recorder``, their
+review sheets confirmed, and handed to the nodes by the engine.
+"""
 
 from __future__ import annotations
 
@@ -14,15 +19,20 @@ from typing import Any
 
 import numpy as np
 
+from mycelia.core import structure
+from mycelia.core.project import Project
+from mycelia.engine.sessions import to_kit
 from mycelia_sdk import Recording
-from support.october import read_october
 from support.run_node import run_node
 
 HERE = Path(__file__).parents[1] / "regression" / "october"
 ARCHIVE = HERE / "recordings.tar.xz"
 REFERENCE = HERE / "reference" / "riepiloghi"
 NAMES = {"carpoforo": 0, "cortocircuito": 1, "elettrodi": 2}
-SCRIPTS = Path(__file__).parents[2] / "src/mycelia/library/october/_scripts/diagnostics"
+"""October name -> position in the session (the structure's subfolder order)."""
+SCRIPTS = HERE / "scripts" / "diagnostics"
+STRUCTURE = "october_2026_recorder"
+SESSION = "october"
 
 
 def reference(name: str) -> dict[str, Any]:
@@ -54,11 +64,41 @@ def same(a: Any, b: Any, where: str = "") -> None:
         assert a == b, (where, a, b)
 
 
-def october_recordings(root: Path) -> dict[str, Recording]:
-    """The three October recordings, unpacked under ``root``, by October name."""
+def unpack(root: Path) -> Path:
+    """The October folders, unpacked under ``root``."""
+    root.mkdir(parents=True, exist_ok=True)
     with tarfile.open(ARCHIVE) as archive:
         archive.extractall(root, filter="data")
-    recordings = read_october(root).recordings
+    return root
+
+
+def october_project(root: Path, settling: dict[str, float] | None = None) -> Project:
+    """A project with the October session imported and its sheets confirmed.
+
+    Args:
+        root: An empty folder: the recordings go in ``raw/``, the project in
+            ``project/``.
+        settling: Seconds to discard at the start, by October name (none if
+            not given), as the review would have written them.
+    """
+    raw = unpack(root / "raw")
+    project = Project.create(root / "project", "October")
+    project.import_session(raw, structure=structure.find(STRUCTURE), name=SESSION)
+    for name, position in NAMES.items():
+        sheet = project.sheet(SESSION, position + 1)
+        assert sheet is not None
+        for field in sheet.pending:
+            sheet = sheet.accept(field)
+        sheet = sheet.correct(
+            "transient_s", (settling or {}).get(name, 0.0), "as in October"
+        )
+        project.save_sheet(sheet.confirm())
+    return project
+
+
+def october_recordings(root: Path) -> dict[str, Recording]:
+    """The three October recordings, imported under ``root``, by October name."""
+    recordings = to_kit(october_project(root), SESSION).recordings
     return {name: recordings[i] for name, i in NAMES.items()}
 
 

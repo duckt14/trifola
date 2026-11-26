@@ -171,7 +171,7 @@ def test_run_reports_failures_and_refusals(
     out = capsys.readouterr().out
     assert "failed    a: this node always fails" in out and "Blocked" in out
     assert main(["run", "no-such-patch", "--project", str(project)]) == EXIT_REFUSED
-    assert "bundled: analisi_completa" in capsys.readouterr().err
+    assert "bundled: full_analysis" in capsys.readouterr().err
     assert main(
         ["run", str(patch), "--project", str(project), "--set", "nonsense"]
     ) == (EXIT_REFUSED)

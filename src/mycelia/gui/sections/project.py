@@ -493,7 +493,7 @@ class ProjectSection(QWidget):
     def reimport(self, check: SessionCheck) -> None:
         """Import again a session whose files changed."""
         self.state.navigate.emit("data")
-        self.data.import_folder(check.folder)
+        self.data.import_again(check.name)
 
     def show_session(self, name: str) -> None:
         """Show the first recording of a session in Data."""

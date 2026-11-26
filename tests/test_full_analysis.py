@@ -1,12 +1,12 @@
-"""Stage 4b.4b: the October analysis rebuilt on library nodes, with its report.
+"""Stages 4b.4b and 4c: the October analysis on library nodes, from the import.
 
-The bundled patch ``full_analysis`` runs through the real engine on the
-October recordings. They come in through a small project node that hands on
-the recordings the tests read (the program itself has no reader of the old
-format: the importers come with stage 4c); everything after it is the patch
-as shipped. The report, written in Italian, must give the October key
-numbers row for row and value for value; the one difference is explained
-below.
+Everything is done as a person would do it in the program: the October
+folders are imported into a project with the bundled input structure, the
+review sheets are confirmed (an hour to settle for the specimen and the
+electrodes, as in October), and the bundled patch ``full_analysis`` runs
+through the real engine, unchanged but for the session it loads. The report,
+written in Italian, must give the October key numbers row for row and value
+for value; the one difference is explained below.
 """
 
 from __future__ import annotations
@@ -22,35 +22,13 @@ from mycelia.cli.commands import LIBRARY, bundled_patches, registry_for
 from mycelia.core.project import Project
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.runner import Engine, State
-from mycelia_sdk import RecordingSet
-from mycelia_sdk.series import PREPARED
-from mycelia_sdk.values import decode, encode
+from mycelia_sdk.values import decode
 from support import full_analysis
-from support.regression import ARCHIVE, HERE, october_recordings
+from support.regression import ARCHIVE, HERE, SESSION, october_project
 
 october_data = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
 )
-
-SOURCE_NODE = '''"""The October recordings, as the tests prepared them (tests only)."""
-
-from mycelia_sdk.series import load_session
-
-NODE = {
-    "id": "tests.input.october_recordings",
-    "name": "October recordings",
-    "category": "Input",
-    "version": "1.0.0",
-    "sdk": ">=0.1.dev0,<1",
-    "inputs": {},
-    "outputs": {"recordings": {"type": "RecordingSet"}},
-    "params": {"folder": {"type": "path", "default": ""}},
-}
-
-
-def run(inputs, params, ctx):
-    return {"recordings": load_session({"folder": params["folder"]})}
-'''
 
 SETTLING_S = {"carpoforo": 3600.0, "cortocircuito": 0.0, "elettrodi": 3600.0}
 """What the October review would have written: an hour for the electrodes,
@@ -162,31 +140,8 @@ def test_the_bundled_patch_is_what_the_builder_writes() -> None:
 @pytest.fixture(scope="module")
 def october_run(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     root = tmp_path_factory.mktemp("full")
-    recordings = october_recordings(root / "raw")
-    reviewed = RecordingSet(
-        tuple(
-            recordings[name].with_meta(transient_s=SETTLING_S[name], reviewed=True)
-            for name in ("carpoforo", "cortocircuito", "elettrodi")
-        )
-    )
-    prepared = root / "prepared"
-    prepared.mkdir()
-    descriptor = encode("RecordingSet", reviewed, prepared, "recordings")
-    (prepared / PREPARED).write_text(json.dumps(descriptor), encoding="utf-8")
-
-    project = Project.create(root / "project", "October")
-    (project.folder / "nodes").mkdir(exist_ok=True)
-    (project.folder / "nodes" / "october_recordings.py").write_text(SOURCE_NODE)
-    shipped = Patch.load(full_analysis.PATH)
-    nodes = tuple(
-        PatchNode(
-            "load", "tests.input.october_recordings", "1.0.0", {"folder": str(prepared)}
-        )
-        if n.key == "load"
-        else n
-        for n in shipped.nodes
-    )
-    patch = Patch("full_analysis", nodes, shipped.links)
+    project = october_project(root, SETTLING_S)
+    patch = Patch.load(full_analysis.PATH).with_params("load", session=SESSION)
     engine = Engine(project.folder, registry_for(project.folder), workers=4)
     results = {}
     for language in ("it", "en"):
@@ -327,8 +282,6 @@ def test_every_sentence_of_the_library_has_its_italian() -> None:
     lacking = []
     for root in (LIBRARY, Path(__file__).parents[1] / "sdk" / "src" / "mycelia_sdk"):
         for path in sorted(root.rglob("*.py")):
-            if "october" in path.parts:
-                continue
             for call in ast.walk(ast.parse(path.read_text("utf-8"))):
                 if not isinstance(call, ast.Call) or not call.args:
                     continue

@@ -69,6 +69,7 @@ def test_a_declared_pause(tmp_path: Path) -> None:
     assert not session.notices.at_least(Severity.WARNING), session.notices.codes()
     gap = session.recordings[1].gaps[0]
     assert (gap.kind, gap.reason, gap.paused) == ("pausa", "autotest", 20)
+    assert session.manifest is not None
     manifest = session.manifest.node(1)
     assert manifest is not None and manifest.samples is not None
     assert manifest.samples.paused == 20 and manifest.samples.lost == 0

@@ -36,10 +36,8 @@ def session_report(
     session: Session, checks: dict[int, RecordingChecks], all_notices: bool = False
 ) -> str:
     """The session, its checks and its notices, as text."""
-    program = session.manifest.program
-    made_by = f", {program.name} {program.version}" if program and program.name else ""
     lines = [
-        f"Session   {session.name}  (revision {session.revision}{made_by})",
+        f"Session   {session.name}  ({session.described})",
         f"From      {_when(session.start_t)}",
         f"To        {_when(session.end_t)}",
         f"Nodes     {_plural(len(session.recordings), 'organism recording')}, "
@@ -49,7 +47,8 @@ def session_report(
         result = checks.get(number)
         lines += [
             "",
-            f"Node {number} · {recording.organism or 'unknown organism'} · "
+            f"Node {number} · "
+            f"{recording.organism or recording.point or 'unknown organism'} · "
             f"{_plural(recording.rows, 'sample')} · "
             f"{_plural(len(recording.segments), 'continuous segment')}",
         ]

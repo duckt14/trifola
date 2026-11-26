@@ -142,6 +142,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             hours=hours,
             discarded_s=recording.meta.get("discarded_s", 0.0),
             method="robust adjacent-window medians, drift removed",
+            **(
+                {"instrument": recording.meta["instrument"]}
+                if recording.meta.get("instrument")
+                else {}
+            ),
         ),
     }
 

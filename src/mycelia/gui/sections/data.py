@@ -9,6 +9,7 @@ importing run in the background; the window never waits on them.
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -600,14 +601,22 @@ class DataSection(QWidget):
         project = self.state.project
         if project is None:
             return
+        self._import(folder.name, lambda: project.import_session(folder))
+
+    def import_again(self, name: str) -> None:
+        """Import a linked session again, the way it was first imported."""
+        project = self.state.project
+        if project is None:
+            return
+        self._import(name, lambda: project.import_again(name))
+
+    def _import(self, name: str, work: Callable[[], ImportReport]) -> None:
         self.importing = True
         self.import_button.setEnabled(False)
-        self.banner.show_message(
-            tr("Importing {name}…").format(name=folder.name), "info"
-        )
+        self.banner.show_message(tr("Importing {name}…").format(name=name), "info")
         self.tasks.run(
-            tr("Importing {name}").format(name=folder.name),
-            lambda: project.import_session(folder),
+            tr("Importing {name}").format(name=name),
+            work,
             self._imported,
             self._import_failed,
         )
@@ -704,7 +713,7 @@ class DataSection(QWidget):
                 ).format(name=name, files=", ".join(check.changed)),
                 "caution",
                 tr("Import again"),
-                lambda: self.import_folder(check.folder),
+                lambda: self.import_again(name),
             )
             return
         assert session is not None

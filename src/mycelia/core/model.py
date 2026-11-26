@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
@@ -42,6 +42,17 @@ SAMPLE_COLUMNS: tuple[str, ...] = (
 ``value_uv`` is the value MYCELIA uses: recomputed from ``code`` when the raw
 code is present (full precision), otherwise the value written in the file.
 ``value_uv_written`` keeps what the file said, for comparison.
+
+A recording read with an input structure whose time is counted by the
+instrument (not the wall clock) has one more column, :data:`CLOCK_COLUMN`.
+"""
+
+CLOCK_COLUMN = "t_clock"
+"""Seconds on the instrument's own clock, when that is not the wall clock.
+
+Analyses use differences of times. Moving an instrument's clock onto the wall
+clock (adding some 1.8e9 s) would round every difference, so the instrument's
+own seconds are kept beside ``t_unix`` and handed to the nodes as they are.
 """
 
 ENVIRONMENT_COLUMNS: tuple[str, ...] = (
@@ -149,6 +160,9 @@ class Recording:
         segments: The continuous stretches, in order.
         gaps: The node's rows of ``buchi.csv`` that belong to the recording.
         files: The node's sample files, relative to the session folder.
+        instrument: What the instrument says about how it recorded: gain,
+            rate, filter, its configurations (empty when nothing is known).
+        declared_role: The role an input structure proposes for it, if any.
     """
 
     node: int
@@ -161,6 +175,8 @@ class Recording:
     segments: tuple[Segment, ...]
     gaps: tuple[Gap, ...]
     files: tuple[str, ...]
+    instrument: dict[str, Any] = field(default_factory=dict)
+    declared_role: str | None = None
 
     @property
     def rows(self) -> int:
@@ -189,39 +205,94 @@ class DiaryEntry:
     text: str
 
 
+@dataclass(frozen=True, slots=True)
+class Origin:
+    """How a session that is not a USNEA session was read.
+
+    Attributes:
+        importer: The importer that read it (``"csv"``).
+        structure: The input structure's name.
+        title: The input structure's title, for people.
+        document: The whole input structure, as it was used.
+        start_t: Wall-clock time of the first sample.
+        end_t: Wall-clock time of the last sample.
+    """
+
+    importer: str
+    structure: str
+    title: str
+    document: dict[str, Any]
+    start_t: float
+    end_t: float | None
+
+
 @dataclass(frozen=True, eq=False)
 class Session:
-    """A USNEA session as MYCELIA read it.
+    """A session as MYCELIA read it: from USNEA, or with an input structure.
 
     Attributes:
         path: The session folder.
-        manifest: The parsed ``sessione.json``.
-        revision: The format revision the session declares.
+        manifest: The parsed ``sessione.json`` of a USNEA session; ``None``
+            for a session read with an input structure.
+        revision: The revision of the format read: the USNEA session's, or
+            the input structure's.
         recordings: Organism nodes, by node number.
         environment: Environmental nodes, by node number.
         diary: The diary, in order.
         notices: Everything reading found worth saying.
+        origin: For a session read with an input structure, how.
+        title: The session's name, when it is not the folder's name.
     """
 
     path: Path
-    manifest: Manifest
+    manifest: Manifest | None
     revision: Revision
     recordings: dict[int, Recording]
     environment: dict[int, EnvironmentSeries]
     diary: tuple[DiaryEntry, ...]
     notices: Notices = field(default_factory=Notices)
+    origin: Origin | None = None
+    title: str | None = None
 
     @property
     def name(self) -> str:
-        """The session folder's name, for example ``sessione_2026-11-23_11-45-56``."""
-        return self.path.name
+        """The session's name: given at import, or the folder's.
+
+        For example ``sessione_2026-11-23_11-45-56``.
+        """
+        return self.title or self.path.name
+
+    @property
+    def importer(self) -> str:
+        """``"usnea"``, or the importer named in :attr:`origin`."""
+        return self.origin.importer if self.origin is not None else "usnea"
+
+    @property
+    def described(self) -> str:
+        """The format, in words: what the session is and what wrote it."""
+        if self.origin is not None:
+            return (
+                f"CSV files read with the input structure '{self.origin.title}' "
+                f"(revision {self.revision})"
+            )
+        program = self.manifest.program if self.manifest else None
+        made_by = (
+            f", {program.name} {program.version}" if program and program.name else ""
+        )
+        return f"USNEA session, revision {self.revision}{made_by}"
 
     @property
     def start_t(self) -> float:
-        """``inizio.t_unix`` from the manifest."""
-        return self.manifest.start.t_unix
+        """``inizio.t_unix`` from the manifest, or the first sample's time."""
+        if self.manifest is not None:
+            return self.manifest.start.t_unix
+        assert self.origin is not None
+        return self.origin.start_t
 
     @property
     def end_t(self) -> float | None:
         """``fine.t_unix``, or ``None`` if the session is open or interrupted."""
-        return self.manifest.end.t_unix if self.manifest.end else None
+        if self.manifest is not None:
+            return self.manifest.end.t_unix if self.manifest.end else None
+        assert self.origin is not None
+        return self.origin.end_t

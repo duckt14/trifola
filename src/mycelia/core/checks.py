@@ -136,8 +136,12 @@ CHECKS: tuple[tuple[str, str], ...] = (
 """Identifier and title of the eleven checks, in the design document's order."""
 
 _PREFIXES: dict[str, tuple[str, ...]] = {
-    "format": ("revision.", "session.", "organisms.", "file.bom"),
+    "format": ("revision.", "session.", "organisms.", "file.bom", "structure."),
     "completeness": (
+        "table.none",
+        "table.missing-columns",
+        "table.no-signal",
+        "table.outside-subfolders",
         "files.",
         "samples.missing-file",
         "samples.none",
@@ -152,6 +156,11 @@ _PREFIXES: dict[str, tuple[str, ...]] = {
         "samples.empty-key-field",
         "samples.unreadable",
         "file.unknown-columns",
+        "table.unreadable",
+        "table.dropped-rows",
+        "table.duplicate-times",
+        "table.unsorted",
+        "table.empty",
     ),
     "values": ("values.", "config.word-"),
     "configurations": (
@@ -346,10 +355,81 @@ def check_boots_gaps(recording: Recording, base: CheckResult) -> CheckResult:
     )
 
 
+def _not_applicable(check: str, summary: str) -> CheckResult:
+    return CheckResult(check, dict(CHECKS)[check], Status.NOT_APPLICABLE, summary)
+
+
+def check_declared_rate(recording: Recording) -> CheckResult:
+    """The rate measured in each stretch, against the one the structure declares."""
+    title = dict(CHECKS)["configurations"]
+    rates = [s.measured_rate_sps for s in recording.segments if s.measured_rate_sps]
+    if not rates:
+        return CheckResult(
+            "configurations",
+            title,
+            Status.NOT_APPLICABLE,
+            "Too few samples to measure the rate.",
+        )
+    measured = float(np.median(rates))
+    declared = recording.instrument.get("rate_sps")
+    evidence: dict[str, object] = {
+        "measured_sps": round(measured, 6),
+        "declared_sps": declared,
+        "segments": [round(r, 6) for r in rates],
+    }
+    if not isinstance(declared, int | float) or declared <= 0:
+        return CheckResult(
+            "configurations",
+            title,
+            Status.PASSED,
+            f"Measured rate {measured:.4g} samples per second; the input structure "
+            "declares none.",
+            evidence,
+        )
+    off = measured / float(declared) - 1
+    evidence["deviation"] = round(off, 6)
+    if abs(off) > 0.02:
+        return CheckResult(
+            "configurations",
+            title,
+            Status.WARNING,
+            f"The measured rate ({measured:.4g} sps) departs from the declared one "
+            f"({declared:g} sps) by {off:.1%} (allowed 2%).",
+            evidence,
+        )
+    return CheckResult(
+        "configurations",
+        title,
+        Status.PASSED,
+        f"Rate as declared: {measured:.4g} sps against {declared:g} ({off:+.3%}).",
+        evidence,
+    )
+
+
+def check_deduced_gaps(recording: Recording, base: CheckResult) -> CheckResult:
+    """Continuous stretches, and the gaps deduced from pauses in the times."""
+    deduced = sum(s.after is Interruption.UNDECLARED_GAP for s in recording.segments)
+    evidence = {
+        **base.evidence,
+        "segments": len(recording.segments),
+        "inferred_gaps": deduced,
+    }
+    summary = base.summary
+    if base.status is Status.PASSED:
+        summary = (
+            f"{_plural(len(recording.segments), 'continuous segment')}; "
+            f"{_plural(deduced, 'gap')} deduced from pauses in the times "
+            "(nothing in the files declares gaps)."
+        )
+    return CheckResult(
+        base.check, base.title, base.status, summary, evidence, base.notices
+    )
+
+
 def propose_role(
-    recording: Recording, is_organism: bool
+    recording: Recording, is_organism: bool, from_structure: bool = False
 ) -> tuple[CheckResult, Role, str, bool, tuple[tuple[float, float, str], ...]]:
-    """Propose a role from the manifest and the noise-test marks."""
+    """Propose a role from the manifest or input structure, and noise-test marks."""
     samples = recording.samples
     quality = samples["quality"].to_numpy(dtype=np.int64)
     words = samples["config_word"]
@@ -358,7 +438,18 @@ def propose_role(
     )
     share = float(shorted.mean()) if len(shorted) else 0.0
     windows: tuple[tuple[float, float, str], ...] = ()
-    if not is_organism:
+    if from_structure:
+        declared = recording.declared_role
+        role, why = (
+            (Role(declared), "the input structure proposes it.")
+            if declared
+            else (
+                Role.LIVING_SPECIMEN,
+                "the input structure proposes no role, so it is taken as a living "
+                "specimen until you say otherwise.",
+            )
+        )
+    elif not is_organism:
         role, why = Role.ENVIRONMENT, "the manifest gives the node the role 'ambiente'."
     elif share >= 0.99:
         role, why = (
@@ -630,31 +721,59 @@ def run_checks(session: Session) -> dict[int, RecordingChecks]:
     session_wide = [n for n in session.notices if n.node is None]
     for number, recording in session.recordings.items():
         notices = session_wide + [n for n in session.notices if n.node == number]
-        node = session.manifest.node(number)
+        from_structure = session.manifest is None
+        node = None if from_structure else session.manifest.node(number)  # type: ignore[union-attr]
         role_result, role, why, uncertain, windows = propose_role(
-            recording, node is not None and node.is_organism
+            recording,
+            from_structure or (node is not None and node.is_organism),
+            from_structure,
         )
         transient_result, transient_s, confidence, transient_why = estimate_transient(
             recording
         )
+        if from_structure:
+            hardware = (
+                _from_notices("format", notices, _sentence(session.described)),
+                _from_notices(
+                    "completeness",
+                    notices,
+                    "Every file the input structure matches was read.",
+                ),
+                _from_notices(
+                    "order", notices, "Samples in order, without duplicates."
+                ),
+                _not_applicable(
+                    "values",
+                    "The files hold values, not raw codes: nothing to compare.",
+                ),
+                check_declared_rate(recording),
+                check_deduced_gaps(recording, _from_notices("boots-gaps", notices, "")),
+                _not_applicable("quality", "The files carry no quality flags."),
+            )
+        else:
+            hardware = (
+                _from_notices(
+                    "format",
+                    notices,
+                    f"Format usnea-sessione, revision {session.revision}.",
+                ),
+                _from_notices(
+                    "completeness", notices, "Every file the manifest lists is present."
+                ),
+                _from_notices(
+                    "order", notices, "Samples in order, without duplicates."
+                ),
+                _from_notices(
+                    "values", notices, "Every written value matches its raw code."
+                ),
+                check_configurations_rate(
+                    recording, _from_notices("configurations", notices, "")
+                ),
+                check_boots_gaps(recording, _from_notices("boots-gaps", notices, "")),
+                check_quality(recording, _from_notices("quality", notices, "")),
+            )
         results = (
-            _from_notices(
-                "format",
-                notices,
-                f"Format usnea-sessione, revision {session.revision}.",
-            ),
-            _from_notices(
-                "completeness", notices, "Every file the manifest lists is present."
-            ),
-            _from_notices("order", notices, "Samples in order, without duplicates."),
-            _from_notices(
-                "values", notices, "Every written value matches its raw code."
-            ),
-            check_configurations_rate(
-                recording, _from_notices("configurations", notices, "")
-            ),
-            check_boots_gaps(recording, _from_notices("boots-gaps", notices, "")),
-            check_quality(recording, _from_notices("quality", notices, "")),
+            *hardware,
             role_result,
             transient_result,
             check_gap_edges(recording),

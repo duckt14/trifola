@@ -6,6 +6,36 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — stage 4c.1, importers
+
+- Folders of CSV files written by any instrument are imported as sessions
+  through an *input structure* (`docs/INPUT_STRUCTURES.md`): which files, the
+  delimiter and decimal sign, the time (seconds since 1970, an instrument's
+  own count with its wall clock, a date and time with its zone, or a fixed
+  rate), the signal columns and their unit, how files make recordings, and
+  environmental columns. After the import they are sessions like USNEA's:
+  checks, review sheets, campaigns, cache and nodes.
+- Structures live in the project, in your own folder, or come with MYCELIA
+  (`october_2026_recorder`); the structure used is kept with the session.
+- `mycelia import FOLDER --structure NAME [--name NAME]`,
+  `mycelia structure list` and `mycelia structure check FILE`.
+- Every recording's meta carries what is known of its instrument (from the
+  USNEA manifest, or declared by the structure); panel D of *Noise figure*
+  writes it when no lines are given.
+
+### Changed
+
+- The October recordings are read by the CSV importer everywhere, bit for
+  bit as the October scripts read them; the bundled `full_analysis` runs on
+  the imported session through *Load session*.
+- A changed session is imported again the way it was first imported.
+
+### Removed
+
+- The provisional October nodes and the bundled patch `analisi_completa`:
+  the library nodes and `full_analysis` reproduce every October number. The
+  October scripts stay as the tests' reference.
+
 ### Fixed
 
 - Typing a value in a numeric field of the inspector and pressing Enter

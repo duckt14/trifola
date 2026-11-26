@@ -133,11 +133,17 @@ REVIEW = Revision(1, 0)
 CAMPAIGN = Revision(1, 0)
 """MYCELIA's ``campaigns.json``."""
 
-SESSIONS = Revision(1, 0)
-"""MYCELIA's ``sessions.json``: the sessions a project links to."""
+SESSIONS = Revision(1, 1)
+"""MYCELIA's ``sessions.json``: the sessions a project links to.
+
+1.1 adds ``importer`` and, for a session read with an input structure, the
+whole ``structure``; an entry without ``importer`` is a USNEA session."""
 
 IMPORT = Revision(1, 0)
 """MYCELIA's import record: notices and checks of one session's import."""
+
+STRUCTURE = Revision(1, 0)
+"""An input structure: how to read a folder of CSV files as a session."""
 
 KNOWN: dict[str, Revision] = {
     "usnea-sessione": USNEA_SESSION,
@@ -148,5 +154,6 @@ KNOWN: dict[str, Revision] = {
     "mycelia-campaigns": CAMPAIGN,
     "mycelia-sessions": SESSIONS,
     "mycelia-import": IMPORT,
+    "mycelia-input-structure": STRUCTURE,
 }
 """Every format by the name written in its ``format`` (or ``formato``) key."""

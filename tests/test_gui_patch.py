@@ -5,8 +5,10 @@
 
 Runs headless. The test nodes of ``tests/support/nodes`` are copied into the
 project's own ``nodes/`` folder, so runs take a fraction of a second; the
-exit criterion (``analisi_completa`` built by hand in the editor) is checked
-against the bundled patch, and its fingerprints against the October run.
+exit criterion (the October analysis built by hand in the editor, now the
+bundled ``full_analysis``) is checked against the bundled patch, and its
+fingerprints against those of the bundled patch on the imported October
+session.
 """
 
 from __future__ import annotations
@@ -35,6 +37,8 @@ from PySide6.QtWidgets import (
 from pytestqt.qtbot import QtBot
 
 from mycelia.cli.commands import LIBRARY, registry_for
+from mycelia.core import structure
+from mycelia.core.project import Project
 from mycelia.engine import editing
 from mycelia.engine.patch import Link, Patch
 from mycelia.engine.runner import Engine, State
@@ -518,10 +522,8 @@ def test_save_open_and_bundled_patches(window: MainWindow, project: Path) -> Non
     broken.write_text("{}", encoding="utf-8")
     assert not section.open_patch(broken)
     assert section.banner.isVisible()
-    assert section.open_bundled(LIBRARY / "october" / "analisi_completa.json")
-    assert (project / "patches" / "analisi_completa.json").is_file()
-    assert len(section.document.patch.nodes) == 20
     assert section.open_bundled(LIBRARY / "patches" / "full_analysis.json")
+    assert (project / "patches" / "full_analysis.json").is_file()
     assert len(section.document.patch.nodes) == 51
 
 
@@ -549,7 +551,7 @@ def test_library_lists_documents_and_creates_nodes(
 ) -> None:
     library = window.library
     window.show_section("library")
-    assert library.select("mycelia.october.noise_figure")
+    assert library.select("mycelia.figures.noise_figure")
     assert "Noise figure" in library.page.toPlainText()
     assert library.add_button.isEnabled()
     library.filter.setText("zzzz nothing")
@@ -600,9 +602,11 @@ def test_unreadable_nodes_are_listed_with_the_reason(
 # ---------------------------------------------------- the exit criterion --
 
 
-def build_october_by_hand(window: MainWindow) -> Patch:
-    """``analisi_completa`` made in the editor, node by node, link by link."""
-    bundled = Patch.load(LIBRARY / "october" / "analisi_completa.json")
+def build_october_by_hand(window: MainWindow, session: str = "") -> Patch:
+    """``full_analysis`` made in the editor, node by node, link by link."""
+    bundled = Patch.load(LIBRARY / "patches" / "full_analysis.json")
+    if session:
+        bundled = bundled.with_params("load", session=session)
     section = window.patch
     section.new_patch()
     for entry in bundled.nodes:
@@ -625,7 +629,7 @@ def build_october_by_hand(window: MainWindow) -> Patch:
     return bundled
 
 
-def test_analisi_completa_can_be_built_in_the_editor(
+def test_the_october_analysis_can_be_built_in_the_editor(
     window: MainWindow, project: Path
 ) -> None:
     bundled = build_october_by_hand(window)
@@ -638,8 +642,11 @@ def test_the_hand_built_patch_has_the_october_fingerprints(
     window: MainWindow, project: Path
 ) -> None:
     with tarfile.open(ARCHIVE) as archive:
-        archive.extractall(project, filter="data")
-    bundled = build_october_by_hand(window)
+        archive.extractall(project / "october", filter="data")
+    Project.open(project).import_session(
+        project / "october", structure=structure.find("october_2026_recorder")
+    )
+    bundled = build_october_by_hand(window, "october")
     engine = Engine(project, registry_for(project), workers=1)
     by_hand = engine.plan(window.patch.document.patch)
     reference = engine.plan(bundled)

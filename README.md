@@ -2,13 +2,15 @@
 
 Post-hoc analysis of plant and fungal electrophysiology.
 
-MYCELIA reads sessions recorded by [USNEA](#relationship-with-usnea), checks
-them, analyses them with typed node patches and produces reproducible tables,
+MYCELIA reads sessions recorded by [USNEA](#relationship-with-usnea), and
+folders of CSV files from other instruments described by an
+[input structure](docs/INPUT_STRUCTURES.md); it checks them, analyses them with typed node patches and produces reproducible tables,
 figures and reports — for a single session or for a campaign of months.
 
-> **Status: pre-alpha, stage 0 of 8.** The repository holds the foundations:
-> package layout, layer rules, checks and continuous integration. Nothing here
-> analyses data yet. See [the development plan](#development-plan).
+> **Status: pre-alpha.** Stages 0 to 3 and 4a–4b are done: reading and
+> checking sessions, the engine, the interface, the node editor and the
+> library that rebuilds the October analysis with its report. Stage 4c, the
+> importers, is under way. See [the development plan](#development-plan).
 
 ## What it is for
 
@@ -37,9 +39,9 @@ following the *USNEA session format, revision 1.0*, and never writes into them.
 
 ```
 src/mycelia/          the application
-  core/               data model, pin types, USNEA reader, format revisions
+  core/               data model, USNEA reader, CSV importer, format revisions
   engine/             graph, fingerprints, cache, worker processes
-  library/            standard nodes and presets
+  library/            standard nodes, bundled patches and input structures
   cli/                the `mycelia` command
   gui/                the graphical interface (PySide6)
 sdk/                  mycelia-sdk, the kit for writing nodes (separate package)

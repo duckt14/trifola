@@ -165,6 +165,7 @@ def test_a_new_project_has_the_documented_layout(tmp_path: Path) -> None:
             "project.json",
             "results",
             "reviews",
+            "structures",
             "sessions.json",
         ]
     )

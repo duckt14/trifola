@@ -16,7 +16,9 @@ Four panels, one idea each, as the October figure:
   single event (largest pulse of the instrument, detection threshold,
   median and largest pulse of the specimen) or a reference you give.
 - **D**, the instrument: the lines you give (converter, gain, filter...)
-  and the figures measured here.
+  and the figures measured here. Without lines of yours, what the recording
+  says of its instrument (a USNEA manifest's configuration, or what an input
+  structure declares) is written instead.
 
 Why an Allan diagram and not a histogram: the question is not "how large is
 the noise" but "how does it change when averaging", a *slope*; on two
@@ -118,6 +120,37 @@ def pairs(text: str) -> list[tuple[str, str]]:
             label, value = line.split("=", 1)
             if label.strip():
                 found.append((label.strip(), value.strip()))
+    return found
+
+
+INSTRUMENT_LINES = (
+    ("name", "Instrument", "{}"),
+    ("program", "Recorded with", "{}"),
+    ("firmware", "Firmware", "{}"),
+    ("gain", "Gain", "{:g}\u00d7"),
+    ("rate_sps", "Rate", "{:g} sps"),
+    ("filter", "Filter", "{}"),
+    ("chopper", "Chopper", "{}"),
+)
+"""Keys of a recording's ``instrument`` meta written in panel D, in order."""
+
+
+def instrument_pairs(instrument: dict[str, Any] | None) -> list[tuple[str, str]]:
+    """Panel D's lines from what a recording says of its instrument."""
+    found = []
+    for key, label, form in INSTRUMENT_LINES:
+        value = (instrument or {}).get(key)
+        if value is None or value == "":
+            continue
+        if isinstance(value, bool):
+            value = "on" if value else "off"
+        try:
+            found.append((label, form.format(value)))
+        except (TypeError, ValueError):
+            found.append((label, str(value)))
+    changes = len((instrument or {}).get("configurations", [])) - 1
+    if changes > 0:
+        found.append(("Configuration changes", str(changes)))
     return found
 
 
@@ -556,7 +589,9 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
                 f"{own[longest] / shorted[longest]:.0f}\u00d7",
             )
         )
-    lines = pairs(params["instrument_lines"])
+    lines = pairs(params["instrument_lines"]) or instrument_pairs(
+        specimen.meta.get("instrument")
+    )
     lines += ([("", "")] if lines and measured else []) + measured
     spans = [
         f"{label} over {float(value.meta['hours']):.1f} h"

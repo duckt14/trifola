@@ -58,6 +58,10 @@ def test_a_session_becomes_the_kits_recordings(
     assert recording.data.num_rows == session.recordings[1].rows
     assert recording.meta["clock"] == "unix" and recording.meta["unit"] == "uV"
     assert recording.role in ROLES and not recording.reviewed
+    instrument = recording.meta["instrument"]
+    assert instrument["gain"] == 16 and len(instrument["configurations"]) >= 1
+    assert instrument["configurations"][0]["gain"] == 16
+    assert recording.meta["rate_sps"] == instrument["rate_sps"]
     assert sum(s.rows for s in recording.segments) == recording.data.num_rows
     folder = prepare(project, NAME, tmp_path / "prepared")
     again = load_session({"name": NAME, "folder": str(folder)})

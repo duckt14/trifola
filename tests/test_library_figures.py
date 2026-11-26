@@ -410,3 +410,27 @@ def test_figures_label_what_they_show() -> None:
     curve, _ = run_node("noise/noise_curve.py", {"recording": recording})
     assert curve["curve"].meta["organism"] == "plant"
     assert style().provenance(curve["curve"].meta, found["map"].meta) == "plant · s1"
+
+
+def test_panel_d_says_what_the_recording_knows_of_its_instrument() -> None:
+    noise = module("noise_figure")
+    assert noise.instrument_pairs(None) == [] and noise.instrument_pairs({}) == []
+    lines = noise.instrument_pairs(
+        {
+            "program": "USNEA 1.5",
+            "gain": 16,
+            "rate_sps": 20.0,
+            "filter": "SINC4",
+            "chopper": False,
+            "configurations": [{}, {}],
+        }
+    )
+    assert lines == [
+        ("Recorded with", "USNEA 1.5"),
+        ("Gain", "16\u00d7"),
+        ("Rate", "20 sps"),
+        ("Filter", "SINC4"),
+        ("Chopper", "off"),
+        ("Configuration changes", "1"),
+    ]
+    assert noise.instrument_pairs({"gain": "high"}) == [("Gain", "high")]

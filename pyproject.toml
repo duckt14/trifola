@@ -81,7 +81,7 @@ target-version = "py312"
 line-length = 88
 src = ["src", "sdk/src", "tests", "sdk/tests"]
 # The October scripts are kept byte for byte (see their README).
-extend-exclude = ["src/mycelia/library/october/_scripts"]
+extend-exclude = ["tests/regression/october/scripts"]
 
 [tool.ruff.lint]
 select = [
@@ -119,7 +119,7 @@ strict = true
 files = ["src", "sdk/src", "tests", "sdk/tests"]
 warn_unreachable = true
 # The verbatim October scripts, and node files used as test fixtures.
-exclude = ["src/mycelia/library/october/_scripts/", "tests/support/nodes/"]
+exclude = ["tests/regression/october/scripts/", "tests/support/nodes/"]
 
 [[tool.mypy.overrides]]
 # Libraries that ship without type information.
@@ -141,7 +141,7 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source = ["mycelia", "mycelia_sdk"]
 branch = true
-omit = ["*/library/october/_scripts/*"]
+omit = ["*/regression/october/scripts/*"]
 
 [tool.coverage.report]
 show_missing = true

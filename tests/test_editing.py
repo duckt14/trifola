@@ -233,10 +233,10 @@ def test_arrange_puts_nodes_in_columns(registry: Registry) -> None:
 
 
 def test_node_reference_and_new_node_template(tmp_path: Path) -> None:
-    october = read_declaration(LIBRARY / "october" / "noise_figure.py")
-    page = node_reference(october)
+    figure = read_declaration(LIBRARY / "figures" / "noise_figure.py")
+    page = node_reference(figure)
     assert page.startswith("# Noise figure")
-    assert "## Inputs" in page and "## Parameters" in page and "`skip_hours`" in page
+    assert "## Inputs" in page and "## Parameters" in page and "`dpi`" in page
     assert module_name("Pulse rate (µV)") == "pulse_rate_v"
     assert module_name("3 phases") == "node_3_phases"
     path = tmp_path / "pulse_rate.py"

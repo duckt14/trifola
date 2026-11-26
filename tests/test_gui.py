@@ -23,7 +23,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem
 from pytestqt.qtbot import QtBot
 
-from mycelia.core import settings
+from mycelia.core import settings, structure
 from mycelia.core.project import Project
 from mycelia.gui import icons
 from mycelia.gui.app import create_application, install_translation
@@ -258,6 +258,51 @@ def test_a_changed_session_offers_to_import_again(
     window.data.banner.action.click()
     idle(qtbot, window)
     assert "Files changed since the last import" in window.data.banner.text.text()
+
+
+def test_a_session_of_csv_files_is_shown_and_imported_again(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path
+) -> None:
+    folder = tmp_path / "logger"
+    for name, start in (("plant", 1_790_000_000), ("soil", 1_790_000_000)):
+        rows = [f"{start + i * 0.5},{(i % 7) * 0.3}" for i in range(400)]
+        (folder / name).mkdir(parents=True)
+        (folder / name / "a.csv").write_text("time,v\n" + "\n".join(rows) + "\n")
+    found, _, _ = structure.parse(
+        {
+            "format": "mycelia-input-structure",
+            "revision": "1.0",
+            "name": "logger",
+            "title": "Garden logger",
+            "files": {"pattern": "*.csv"},
+            "recordings": {"split": "subfolder"},
+            "time": {"kind": "unix", "column": "time"},
+            "signal": {"columns": ["v"], "unit": "mV"},
+        }
+    )
+    window.project.create_folder(tmp_path / "project")
+    project = window.state.project
+    assert project is not None
+    project.import_session(folder, structure=found)
+    window.show_section("data")
+    window.data.refresh()
+    window.data.open_recording("logger", 2)
+    idle(qtbot, window)
+    view: RecordingView = window.data.recording
+    assert window.data.pages.currentWidget() is view
+    assert view.title.text() == "Node 2" and "soil" in view.subtitle.text()
+    assert view.checks.topLevelItemCount() == 11
+    assert view.plots.signal_plot is not None
+    # changed files: imported again with the structure it was imported with
+    (folder / "soil" / "a.csv").write_text("time,v\n1790000000,1\n1790000001,2\n")
+    window.state.sessions.clear()
+    window.data.open_recording("logger", 2)
+    idle(qtbot, window)
+    assert "changed since it was imported" in window.data.banner.text.text()
+    window.data.banner.action.click()
+    idle(qtbot, window)
+    assert "Files changed since the last import" in window.data.banner.text.text()
+    assert project.entry("logger")["importer"] == "csv"
 
 
 def test_confirming_a_campaign_link(

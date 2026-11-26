@@ -163,6 +163,7 @@ def test_counts_follow_the_quality_flags(tmp_path: Path) -> None:
     builder.gap(1, 0, 200, 10, recovered=10, lost=0, outcome="recuperato")
     session = read_session(builder.build())
     assert not session.notices.at_least(Severity.WARNING)
+    assert session.manifest is not None
     manifest = session.manifest.node(1)
     assert manifest is not None and manifest.samples is not None
     assert (manifest.samples.redundancy, manifest.samples.recovered) == (16, 10)
@@ -230,6 +231,7 @@ def test_a_reboot_starts_a_new_segment_from_sample_1(tmp_path: Path) -> None:
     segments = session.recordings[1].segments
     assert [s.after for s in segments] == [Interruption.START, Interruption.REBOOT]
     assert segments[1].first_sample == 4
+    assert session.manifest is not None
     manifest = session.manifest.node(1)
     assert manifest is not None and [b.boot for b in manifest.boots] == [0, 1]
 
@@ -299,6 +301,7 @@ def test_a_configuration_change_during_the_session(tmp_path: Path) -> None:
     samples = session.recordings[1].samples
     late = samples[samples["sample"] == 600].iloc[0]
     assert late["value_uv"] == pytest.approx(microvolts(int(late["code"]), 8))
+    assert session.manifest is not None
     manifest = session.manifest.node(1)
     assert manifest is not None and [c.word for c in manifest.configurations] == [
         804,

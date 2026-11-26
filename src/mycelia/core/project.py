@@ -1,7 +1,11 @@
 """A MYCELIA project folder and the import of a session into it (design, 4 and 9).
 
 Sessions are linked, never copied: ``sessions.json`` keeps each session's
-path, relative to the project, and the fingerprint of every file. Importing
+path, relative to the project, and the fingerprint of every file. A session
+is either a USNEA session or a folder of CSV files read with an input
+structure (:mod:`mycelia.core.structure`); for the latter the whole structure
+is kept in ``sessions.json``, so the session always reads as it was imported.
+Importing
 reads the session, runs the checks, stores a Parquet copy of each recording
 in the cache, proposes a review sheet for each recording that has none, and
 proposes the campaign each recording belongs to. Nothing is confirmed on the
@@ -18,13 +22,14 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from mycelia.core import fingerprint, revisions
+from mycelia.core import fingerprint, revisions, tables
 from mycelia.core.cache import SampleCache
 from mycelia.core.campaign import Campaigns, Match
 from mycelia.core.checks import RecordingChecks, run_checks
 from mycelia.core.model import Session
 from mycelia.core.review import ReviewError, ReviewSheet
 from mycelia.core.revisions import Revision
+from mycelia.core.structure import Found, Place, Structure, StructureError, parse
 from mycelia.core.usnea import READER_VERSION, read_session, reopen_session
 from mycelia.core.usnea.reader import GAPS, MANIFEST
 
@@ -43,6 +48,7 @@ FOLDERS = (
     "cache",
     "logs",
     "exports",
+    "structures",
 )
 GITIGNORE = "cache/\nlogs/\n"
 
@@ -239,13 +245,37 @@ class Project:
 
     # ----------------------------------------------------------- import --
 
-    def import_session(self, path: Path, when: datetime | None = None) -> ImportReport:
+    def import_session(
+        self,
+        path: Path,
+        when: datetime | None = None,
+        structure: Found | Structure | None = None,
+        name: str | None = None,
+    ) -> ImportReport:
         """Read, check and link a session; propose sheets and campaigns.
+
+        Args:
+            path: A USNEA session, or a folder of CSV files.
+            when: The moment of the import (for tests); now if not given.
+            structure: How to read a folder of CSV files; ``None`` for a USNEA
+                session.
+            name: The session's name in the project, for a folder read with a
+                structure; the folder's name if not given.
 
         Raises:
             mycelia.core.usnea.SessionReadError: If the session must not be read.
         """
-        session = read_session(path)
+        if structure is None:
+            session = read_session(path)
+        else:
+            found = (
+                structure
+                if isinstance(structure, Found)
+                else Found(structure, place=Place.FILE, path=None)
+            )
+            session = tables.read_table_session(
+                path, found.structure, name, found.remarks, found.newer
+            )
         files = _file_fingerprints(session)
         entries = self.sessions()
         previous = next((e for e in entries if e["name"] == session.name), None)
@@ -274,6 +304,14 @@ class Project:
                 RecordingImport(number, stamp, all_checks[number], sheet, state, cached)
             )
 
+        readings: dict[str, str] = {}
+        if session.origin is not None:
+            for number, series in sorted(session.environment.items()):
+                stamp = environment_fingerprint(session, number, files)
+                readings[str(number)] = stamp
+                if not self.cache.has(stamp):
+                    self.cache.store_environment(stamp, series.data)
+
         self._write_import_record(session, all_checks, when)
 
         campaigns = self.campaigns()
@@ -292,6 +330,10 @@ class Project:
             .astimezone(UTC)
             .isoformat(timespec="seconds"),
         }
+        if session.origin is not None:
+            entry["importer"] = session.origin.importer
+            entry["structure"] = session.origin.document
+            entry["environment"] = readings
         others = [e for e in entries if e["name"] != session.name]
         _write_json(
             self.folder / "sessions.json",
@@ -304,6 +346,23 @@ class Project:
         return ImportReport(
             session, tuple(recordings), matches, changed, first_import=previous is None
         )
+
+    def import_again(self, name: str, when: datetime | None = None) -> ImportReport:
+        """Import a linked session again, as it was imported the first time.
+
+        A folder of CSV files is read with the structure stored for it, under
+        the same name.
+
+        Raises:
+            ProjectError: If the project has no such session.
+            mycelia.core.usnea.SessionReadError: If it must not be read.
+        """
+        entry = self.entry(name)
+        structure = _structure_of(entry)
+        folder = self.session_path(entry)
+        if structure is None:
+            return self.import_session(folder, when)
+        return self.import_session(folder, when, structure, name)
 
     def _write_import_record(
         self,
@@ -415,9 +474,9 @@ class Project:
         """Whether a linked session is still where it was, with the same files."""
         entry = self.entry(name)
         folder = self.session_path(entry)
-        if not (folder / MANIFEST).is_file():
+        if not _is_session(folder, entry):
             return SessionCheck(name, SessionStatus.MISSING, folder)
-        changed = _differing(folder, entry.get("files", {}))
+        changed = _differing(folder, entry.get("files", {}), _structure_of(entry))
         status = SessionStatus.CHANGED if changed else SessionStatus.FOUND
         return SessionCheck(name, status, folder, changed)
 
@@ -431,9 +490,14 @@ class Project:
             ProjectError: If the folder does not hold the same files.
         """
         entry = self.entry(name)
-        if not (folder / MANIFEST).is_file():
-            raise ProjectError(f"{folder} is not a USNEA session")
-        changed = _differing(folder, entry.get("files", {}))
+        if not _is_session(folder, entry):
+            what = (
+                "a USNEA session"
+                if _structure_of(entry) is None
+                else "a folder of the session's CSV files"
+            )
+            raise ProjectError(f"{folder} is not {what}")
+        changed = _differing(folder, entry.get("files", {}), _structure_of(entry))
         if changed:
             raise ProjectError(
                 f"{folder} does not hold the same files: {', '.join(changed)} differ"
@@ -460,13 +524,24 @@ class Project:
         """
         entry = self.entry(name)
         folder = self.session_path(entry)
-        tables = {}
+        structure = _structure_of(entry)
+        samples = {}
         for node, stamp in entry.get("recordings", {}).items():
             table = self.cache.load(stamp)
             if table is None:
-                return read_session(folder)
-            tables[int(node)] = table
-        return reopen_session(folder, tables)
+                if structure is None:
+                    return read_session(folder)
+                return tables.read_table_session(folder, structure, name)
+            samples[int(node)] = table
+        if structure is None:
+            return reopen_session(folder, samples)
+        readings = {}
+        for node, stamp in entry.get("environment", {}).items():
+            frame = self.cache.load_environment(stamp)
+            if frame is None:
+                return tables.read_table_session(folder, structure, name)
+            readings[int(node)] = frame
+        return tables.reopen_table_session(folder, structure, name, samples, readings)
 
     def sheet(self, session: str, node: int) -> ReviewSheet | None:
         """The review sheet of a recording, if any."""
@@ -527,14 +602,46 @@ def _plain(value: Any) -> Any:
     return value
 
 
-def _differing(folder: Path, files: dict[str, str]) -> tuple[str, ...]:
-    """The files whose content is not what the fingerprints say."""
+def _structure_of(entry: dict[str, Any]) -> Structure | None:
+    """The input structure a session was imported with; ``None`` for USNEA.
+
+    Raises:
+        ProjectError: If the stored structure can no longer be used.
+    """
+    if entry.get("importer", "usnea") == "usnea":
+        return None
+    try:
+        structure, _, _ = parse(entry.get("structure"), f"session {entry['name']}")
+    except StructureError as problem:
+        raise ProjectError(str(problem)) from None
+    return structure
+
+
+def _is_session(folder: Path, entry: dict[str, Any]) -> bool:
+    """Whether a folder holds the kind of session the entry is."""
+    if _structure_of(entry) is None:
+        return (folder / MANIFEST).is_file()
+    return folder.is_dir()
+
+
+def _differing(
+    folder: Path, files: dict[str, str], structure: Structure | None = None
+) -> tuple[str, ...]:
+    """The files whose content is not what the fingerprints say.
+
+    For a folder read with a structure, a file the structure would now read
+    that was not there at import counts as changed too.
+    """
     changed = []
     for name, stamp in sorted(files.items()):
         path = folder / name
         if not path.is_file() or fingerprint.of_file(path) != stamp:
             changed.append(name)
-    return tuple(changed)
+    if structure is not None and folder.is_dir():
+        changed += [
+            n for n in tables.matching_files(folder, structure) if n not in files
+        ]
+    return tuple(sorted(changed))
 
 
 def _relative(target: Path, base: Path) -> str:
@@ -547,6 +654,9 @@ def _relative(target: Path, base: Path) -> str:
 
 def _file_fingerprints(session: Session) -> dict[str, str]:
     """Fingerprints of the files that determine what the reader returns."""
+    if session.manifest is None:
+        names = sorted({f for r in session.recordings.values() for f in r.files})
+        return {n: fingerprint.of_file(session.path / n) for n in names}
     names = [MANIFEST, GAPS, "ambiente.csv", "diario.jsonl"]
     for node in session.manifest.organism_nodes:
         names.extend(node.files)
@@ -559,10 +669,39 @@ def _file_fingerprints(session: Session) -> dict[str, str]:
 
 
 def recording_fingerprint(session: Session, node: int, files: dict[str, str]) -> str:
-    """The fingerprint of one recording: reader, manifest, gaps and its samples."""
+    """The fingerprint of one recording: reader, manifest, gaps and its samples.
+
+    For a folder read with an input structure: reader, structure and files.
+    """
+    if session.manifest is None:
+        return _table_fingerprint(session, node, files, "samples")
     manifest_node = session.manifest.node(node)
     own = list(manifest_node.files) if manifest_node else []
     parts = [f"reader {READER_VERSION}", f"node {node}"]
     for name in [MANIFEST, GAPS, *own]:
         parts.append(f"{name}={files.get(name, 'absent')}")
+    return fingerprint.combine(parts)
+
+
+def environment_fingerprint(session: Session, node: int, files: dict[str, str]) -> str:
+    """The fingerprint of the environmental readings of a structure-read session."""
+    return _table_fingerprint(session, node, files, "environment")
+
+
+def _table_fingerprint(
+    session: Session, node: int, files: dict[str, str], what: str
+) -> str:
+    assert session.origin is not None
+    structure = fingerprint.combine(
+        [json.dumps(session.origin.document, sort_keys=True, ensure_ascii=False)]
+    )
+    parts = [
+        f"table reader {tables.READER_VERSION}",
+        f"structure {structure}",
+        f"{what} {node}",
+    ]
+    own = (
+        session.recordings[node].files if node in session.recordings else sorted(files)
+    )
+    parts += [f"{name}={files.get(name, 'absent')}" for name in own]
     return fingerprint.combine(parts)

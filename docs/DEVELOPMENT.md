@@ -75,7 +75,7 @@ stops the whole test session.
 uv run pytest tests/test_revisions.py -k parse
 ```
 
-## Checking a USNEA session
+## Checking a session
 
 ```
 uv run mycelia import path/to/sessione_2026-11-23_11-45-56
@@ -87,16 +87,22 @@ the session to a project (created if the folder is empty or absent), caches
 its samples and proposes a review sheet and a campaign for each recording.
 `--all-notices` also lists the informational notices.
 
+A folder of CSV files written by another instrument is read with an input
+structure ([INPUT_STRUCTURES.md](INPUT_STRUCTURES.md)):
+
+```
+uv run mycelia structure list
+uv run mycelia import path/to/folder --structure october_2026_recorder --project ~/MYCELIA/ottobre --name october
+```
+
 ## Running a patch
 
 ```
-uv run mycelia run analisi_completa --project ~/MYCELIA/ottobre
-uv run mycelia run analisi_completa --project ~/MYCELIA/ottobre \
-    --set carpoforo.path=/path/to/raw_data --set scan.skip_hours=1.5
+uv run mycelia run full_analysis --project ~/MYCELIA/ottobre --set load.session=october
 ```
 
-`analisi_completa` is the bundled October patch; a patch file can be given
-instead. Paths in parameters are relative to the project. Results already
+`full_analysis` is the bundled October analysis on library nodes; a patch
+file can be given instead. Paths in parameters are relative to the project. Results already
 computed are reused from `cache/`; reports are copied into `results/`, and a
 record of the run goes into `logs/`. Ctrl-C stops the running nodes cleanly.
 
@@ -106,9 +112,12 @@ uv run mycelia env list
 uv run mycelia env check /path/to/python
 ```
 
-The October regression test (`tests/test_october.py`) takes about two
-minutes. It needs `tests/regression/october/recordings.tar.xz`; without it,
-it is skipped.
+The October regression tests (`tests/test_library_*.py`,
+`tests/test_full_analysis.py`, `tests/test_tables.py`) import the October
+recordings with the bundled input structure and compare every number with
+the October scripts, kept verbatim in `tests/regression/october/scripts/`.
+They need `tests/regression/october/recordings.tar.xz`; without it, they are
+skipped.
 
 ## Testing a case of the USNEA format
 
@@ -137,14 +146,17 @@ tests use:
 
 To try the editor on the October analysis:
 
-1. In a project, *Patch → From the library → analisi_completa*.
-2. Extract the October recordings into the project folder, so that
-   `raw_data`, `raw_data_corto` and `raw_data_elettrodi` sit next to
-   `project.json`:
-   `tar -xf tests/regression/october/recordings.tar.xz -C <project folder>`
-3. *Run* (Ctrl+R). About a minute and a half on an M1; the second run comes
-   from the cache in a second. Select a node to see its output under the
-   canvas and its receipt in the inspector.
+1. Extract the October recordings into a folder of their own:
+   `mkdir -p ~/MYCELIA/october-data && tar -xf tests/regression/october/recordings.tar.xz -C ~/MYCELIA/october-data`
+2. Import them into a project with the bundled input structure (the guided
+   import in *Data* comes with stage 4c.2):
+   `uv run mycelia import ~/MYCELIA/october-data --structure october_2026_recorder --project ~/MYCELIA/ottobre --name october`
+3. Open the project in the interface; in *Data*, look at and confirm each
+   review sheet.
+4. *Patch → From the library → full_analysis*; select the node `load` and
+   choose the session `october`.
+5. *Run* (Ctrl+R). Select a node to see its output under the canvas and its
+   receipt in the inspector; the report goes to *Results*.
 
 F1 lists every shortcut. The theme and the default Python environment are in
 *Settings*; they are saved in `~/Library/Application Support/MYCELIA/settings.json`
