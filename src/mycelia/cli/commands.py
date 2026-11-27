@@ -8,7 +8,6 @@ Useful for long analyses, for automation and to prove the engine on its own.
 from __future__ import annotations
 
 import json
-import shutil
 import subprocess
 import sys
 import threading
@@ -17,7 +16,7 @@ from typing import Any
 
 import mycelia.library
 from mycelia.core.project import Project, ProjectError
-from mycelia.engine import environments
+from mycelia.engine import environments, reports
 from mycelia.engine.patch import Patch, PatchError
 from mycelia.engine.plan import PlanError
 from mycelia.engine.registry import Registry
@@ -184,25 +183,11 @@ def summary(result: RunResult) -> str:
 
 
 def export_reports(result: RunResult, project: Path) -> list[Path]:
-    """Copy every report the run produced into the project's ``results/``."""
-    stamp = result.started.astimezone().strftime("%Y-%m-%d_%H%M%S")
-    exported: list[Path] = []
-    for key, planned in result.plan.nodes.items():
-        outcome = result.outcomes[key]
-        if outcome.state not in (State.DONE, State.WARNING, State.CACHED):
-            continue
-        for pin, spec in planned.declaration.outputs.items():
-            if spec.type != "Report":
-                continue
-            try:
-                report = result.output(key, pin)
-            except LookupError:
-                continue
-            target = project / "results" / f"{result.plan.patch.name}_{stamp}" / key
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copytree(report.folder, target, dirs_exist_ok=True)
-            exported.append(target / report.main)
-    return exported
+    """Fix every report the run produced in the project's ``results/``.
+
+    An identical earlier result is replaced (:mod:`mycelia.engine.reports`).
+    """
+    return [e.path for e in reports.export_reports(result, project)]
 
 
 # ------------------------------------------------------------------ nodes --

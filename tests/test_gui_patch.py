@@ -238,7 +238,10 @@ def test_typing_in_the_inspector_does_not_crash(
     type_into(dpi.lineEdit(), "96")  # the reported crash
     qtbot.wait(20)
     assert params("save_figure") == {"dpi": 96}
-    assert isinstance(field(inspector, "dpi").control, QAbstractSpinBox)
+    rebuilt = field(inspector, "dpi").control
+    assert isinstance(rebuilt, QAbstractSpinBox)
+    # the cursor stays in the field just confirmed
+    qtbot.waitUntil(lambda: QApplication.focusWidget() in (rebuilt, rebuilt.lineEdit()))
 
     name = field(inspector, "name").control
     assert isinstance(name, QLineEdit)
@@ -408,7 +411,8 @@ def test_run_shows_states_preview_and_receipt(
     assert preview.pages.currentWidget() is preview.text
     assert "3.5" in preview.text.toPlainText()
     receipt = section.inspector.receipt.toPlainText()
-    assert "Fingerprint" in receipt and "State        Done" in receipt
+    assert "Fingerprint" in receipt and "Computed" in receipt
+    assert "Preview · Add" in preview.title.text()
     assert "Run complete" in section.banner.text.text()
     # a second run takes everything from the cache
     assert section.run()
@@ -696,47 +700,112 @@ def test_a_link_drawn_with_the_mouse(
 
 
 def test_the_preview_shows_every_kind_of_value(tmp_path: Path, qtbot: QtBot) -> None:
+    import numpy as np
     import pandas as pd
     from PySide6.QtGui import QColor, QImage
 
     from mycelia.gui.patch.preview import Preview
     from mycelia.gui.theme import LIGHT
-    from mycelia_sdk.values import Data, Figure, ReportSection, Scalar, Table, Verdict
+    from mycelia_sdk.series import (
+        AllanCurve,
+        Events,
+        RecordingSet,
+        Spectrum,
+        recording_from_arrays,
+    )
+    from mycelia_sdk.values import (
+        Data,
+        Figure,
+        Report,
+        ReportSection,
+        Scalar,
+        Table,
+        Verdict,
+    )
 
     create_application()
     preview = Preview(LIGHT)
     qtbot.addWidget(preview)
     preview.show_value(
         Table.of(
-            pd.DataFrame({"t": [0.0, 1.0, 2.0], "v": [1.0, 4.0, 9.0]}), {"v": "uV"}
+            pd.DataFrame({"t": [0.0, 1.0, 2.0], "v": [1.0, 4.0, 9.0]}),
+            {"v": "uV"},
+            label="specimen",
         )
     )
     assert preview.pages.currentWidget() is preview.table_tabs
-    assert preview.table.model().headerData(1, Qt.Orientation.Horizontal, 0) == "v (uV)"
-    assert preview.column.currentText() == "v" and preview.table_tabs.isTabEnabled(1)
+    assert preview.table.model().headerData(1, Qt.Orientation.Horizontal, 0) == "v (µV)"
+    assert preview.column.currentText() == "v" and preview.table_tabs.isTabEnabled(2)
+    overview = preview.overview.toPlainText()
+    assert "specimen" in overview and "3 row(s), 2 column(s)" in overview
+    # a recording: its overview, all its samples in the plot
+    t = np.arange(20_000) / 5.0
+    recording = recording_from_arrays(
+        t, np.sin(t), label="Fruiting body", role="living specimen", transient_s=60.0
+    )
+    preview.show_value(recording)
+    overview = preview.overview.toPlainText()
+    assert "Fruiting body" in overview and "living specimen" in overview
+    assert "Discarded at the start" in overview and "1 min 00 s" in overview
+    assert preview.column.currentText() == "value_uv"
+    assert len(preview.plot.listDataItems()) == 1
+    # several recordings, one at a time
+    other = recording.with_meta(label="Electrodes", role="inert substrate")
+    preview.show_value(RecordingSet((recording, other)))
+    assert preview.member.isVisibleTo(preview) and preview.member.count() == 2
+    assert "Electrodes" in preview.overview.toPlainText()
+    preview.member.setCurrentIndex(1)
+    preview._show_member()
+    assert preview.table_tabs.currentIndex() == 2
+    events = Events.of(
+        {"t_start": [1.0, 5.0], "t_end": [1.2, 5.4], "amplitude_uv": [6.0, -8.0]},
+        label="Fruiting body",
+        threshold_uv=4.7,
+    )
+    preview.show_value(events)
+    assert "1 of 2" in preview.overview.toPlainText()
+    assert "4.7 µV" in preview.overview.toPlainText()
+    curve = AllanCurve.of({"tau_s": [1.0, 10.0], "adev": [2.0, 1.0], "n": [9, 3]})
+    preview.show_value(curve)
+    assert preview.column.currentText() == "adev"
+    spectrum = Spectrum.of({"frequency_hz": [0.0, 0.1, 1.0], "asd": [1.0, 0.5, 0.1]})
+    preview.show_value(spectrum)
+    assert preview.column.currentText() == "asd"
     image = QImage(40, 20, QImage.Format.Format_RGB32)
     image.fill(QColor("white"))
     path = tmp_path / "f.png"
     image.save(str(path))
     preview.show_value(Figure(path, "A figure"))
-    assert preview.pages.currentWidget() is preview.image_scroll
+    assert preview.pages.currentWidget() is preview.text
+    assert "A figure" in preview.text.toPlainText()
+    assert "f.png" in preview.text.toPlainText()
     preview.show_value(Scalar(2.5, "uV", 0.1, "note"))
     assert "2.5" in preview.text.toPlainText() and "0.1" in preview.text.toPlainText()
     preview.show_value(
         Verdict("rate", "inconclusive", 1.5, 0.2, ("small sample",), False, "FDR")
     )
     text = preview.text.toPlainText()
-    assert (
-        "inconclusive" in text
-        and "power not checked" in text
-        and "small sample" in text
-    )
-    preview.show_value(Data("me.Thing", {"a": 1}))
-    assert "me.Thing" in preview.text.toPlainText()
+    assert "rate: inconclusive" in text and "not checked" in text
+    assert "small sample" in text and "FDR" in text
+    preview.show_value(Data("me.Thing", {"a": 1, "b": {"c": 2}}))
+    text = preview.text.toPlainText()
+    assert "me.Thing" in text and '"c": 2' in text
     preview.show_value(ReportSection("Title", "line one\nline two", (("k", "v"),)))
     assert "line one" in preview.text.toPlainText()
+    report = tmp_path / "report"
+    report.mkdir()
+    (report / "report.md").write_text(
+        "# The report\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"
+    )
+    preview.show_value(Report(report))
+    assert "The report" in preview.text.toPlainText()
+    preview.show_value(object())
+    assert "No view for this kind of value" in preview.text.toPlainText()
     preview.show_folder(tmp_path / "nothing", "x")
     assert preview.pages.currentWidget() is preview.empty
+    preview.show_folder(None, "load_session", "Load session")
+    assert preview.title.text() == "Preview · Load session"
+    assert preview.title.toolTip() == "load_session"
 
 
 def test_a_plan_made_during_a_run_does_not_hide_its_outcome(
@@ -812,7 +881,7 @@ def test_session_parameters_and_guardrail_overrides(
     assert section.run()
     settle(qtbot, window)
     assert section.scene.statuses["load_session"].state is State.WARNING
-    assert "Session      session = " in inspector.receipt.toPlainText()
+    assert f"Session (session)\n{fixture.name}" in inspector.receipt.toPlainText()
     # the node's block guardrail can be overridden only with a reason
     inspector._set_override("units.microvolts", "values checked by hand")
     assert section.document.patch.overrides_of("load_session") == {

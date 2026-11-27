@@ -15,11 +15,11 @@ from typing import Any
 
 from PySide6.QtCore import QObject, Signal
 
-from mycelia.cli.commands import export_reports
 from mycelia.engine import editing, environments
 from mycelia.engine.patch import Patch
 from mycelia.engine.plan import Plan, PlanError
 from mycelia.engine.registry import Registry
+from mycelia.engine.reports import export_reports
 from mycelia.engine.runner import Engine, NodeEvent, RunResult, State
 
 

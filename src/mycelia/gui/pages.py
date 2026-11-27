@@ -1,0 +1,742 @@
+"""Pages for people: what a value, a node or a run is, in the program's style.
+
+Every view that explains something builds its page here, with
+:class:`mycelia.gui.rich.Html`: a node's documentation (from its declaration,
+not from Markdown), a node's receipt, and the overview of each kind of value
+a node can produce. Nothing a value carries is left out: what has no place of
+its own goes into a table of further details at the end.
+"""
+
+from __future__ import annotations
+
+import json
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+from PySide6.QtCore import QCoreApplication
+
+from mycelia.engine.reports import shown
+from mycelia.gui.rich import Html, badge, esc
+from mycelia.gui.theme import Theme
+from mycelia.gui.widgets import duration, number
+from mycelia_sdk.declaration import Declaration, Param, Pin
+from mycelia_sdk.guardrails import RULES
+from mycelia_sdk.report import render
+from mycelia_sdk.series import (
+    AllanCurve,
+    Events,
+    Recording,
+    RecordingSet,
+    Spectrum,
+    Tabular,
+    TimeSeries,
+)
+from mycelia_sdk.values import (
+    Data,
+    Figure,
+    Report,
+    ReportSection,
+    Scalar,
+    Table,
+    Verdict,
+)
+
+
+def tr(text: str) -> str:
+    """Translate a text of this module."""
+    return QCoreApplication.translate("Pages", text)
+
+
+ROLE_WORDS = {
+    "living specimen": "living specimen",
+    "shorted input": "shorted input",
+    "inert substrate": "inert substrate",
+    "killed specimen": "killed specimen",
+    "other": "other",
+}
+
+KNOWN_META = {
+    "label": "Name",
+    "role": "Role",
+    "organism": "Organism",
+    "node": "Node",
+    "point": "Point",
+    "session": "Session",
+    "unit": "Unit",
+    "clock": "Clock",
+    "t0_unix": "First sample",
+    "rate_sps": "Rate",
+    "transient_s": "Discarded at the start",
+    "discarded_s": "Discarded at the start",
+    "reviewed": "Review sheet",
+    "review_version": "Sheet version",
+    "source": "Source",
+    "threshold_uv": "Threshold",
+    "band": "Band",
+    "method": "Method",
+    "hours": "Hours searched",
+    "slope": "Log-log slope",
+    "slope_band_hz": "Slope over",
+    "note": "Note",
+    "control": "Against",
+}
+SKIPPED_META = {"segments", "excluded", "instrument"}
+
+
+def _moment(value: Any) -> str:
+    try:
+        return (
+            datetime.fromtimestamp(float(value), UTC)
+            .astimezone()
+            .strftime("%d %b %Y, %H:%M:%S")
+        )
+    except (TypeError, ValueError, OverflowError, OSError):
+        return shown(value)
+
+
+def meta_value(key: str, value: Any) -> str:
+    """One meta entry, written for people."""
+    if value is None or value == "":
+        return "—"
+    if key == "t0_unix":
+        return _moment(value)
+    if key in ("transient_s", "discarded_s"):
+        return duration(float(value))
+    if key == "rate_sps":
+        return f"{number(float(value))} samples per second"
+    if key == "threshold_uv":
+        return f"{number(float(value))} µV"
+    if key == "reviewed":
+        return tr("confirmed") if value else tr("not confirmed yet")
+    if key == "clock":
+        return (
+            tr("the instrument's own clock")
+            if value == "node"
+            else tr("the wall clock")
+        )
+    if key == "unit":
+        return "µV" if value == "uV" else str(value)
+    if key == "band" and isinstance(value, list | tuple) and len(value) == 2:
+        low, high = value
+        lower = "—" if low is None else number(low)
+        upper = "—" if high is None else number(high)
+        return f"{lower} … {upper} Hz"
+    if key == "hours":
+        return duration(float(value) * 3600)
+    if isinstance(value, float):
+        return number(value)
+    if isinstance(value, dict | list):
+        text = json.dumps(value, ensure_ascii=False)
+        return text if len(text) < 160 else text[:157] + "…"
+    return str(value)
+
+
+def meta_rows(meta: dict[str, Any]) -> list[tuple[str, str]]:
+    """Every meta entry, known ones by their names, the others as they are."""
+    rows = [
+        (tr(KNOWN_META[k]), meta_value(k, meta[k]))
+        for k in KNOWN_META
+        if k in meta and meta[k] not in (None, "")
+    ]
+    rows += [
+        (k, meta_value(k, v))
+        for k, v in meta.items()
+        if k not in KNOWN_META and k not in SKIPPED_META
+    ]
+    return rows
+
+
+# --------------------------------------------------------------- values --
+
+
+def _columns(page: Html, data: Any, units: dict[str, str]) -> None:
+    rows = []
+    for field in data.schema:
+        name = str(field.name)
+        rows.append([name, units.get(name, ""), str(field.type)])
+    page.heading(tr("Columns"), 3)
+    page.table([tr("Column"), tr("Unit"), tr("Kind")], rows)
+
+
+def _segments(page: Html, meta: dict[str, Any]) -> None:
+    segments = meta.get("segments") or []
+    if not segments:
+        return
+    rows = []
+    for i, s in enumerate(segments[:40], start=1):
+        start, end = float(s.get("start_t", 0)), float(s.get("end_t", 0))
+        rows.append(
+            [
+                str(i),
+                duration(end - start),
+                f"{int(s.get('rows', 0))}",
+                str(s.get("after", "")),
+            ]
+        )
+    page.heading(tr("Continuous stretches ({n})").format(n=len(segments)), 3)
+    page.table(
+        [tr("#"), tr("Length"), tr("Samples"), tr("After")], rows, right=(0, 1, 2)
+    )
+    if len(segments) > 40:
+        page.para(tr("… and {n} more.").format(n=len(segments) - 40), "muted small")
+
+
+def _excluded(page: Html, meta: dict[str, Any]) -> None:
+    windows = meta.get("excluded") or []
+    if not windows:
+        return
+    page.heading(tr("Excluded windows ({n})").format(n=len(windows)), 3)
+    page.table(
+        [tr("From"), tr("To"), tr("Why")],
+        [
+            [number(float(w[0])), number(float(w[1])), str(w[2]) if len(w) > 2 else ""]
+            for w in windows
+        ],
+    )
+
+
+def _instrument(page: Html, meta: dict[str, Any]) -> None:
+    instrument = meta.get("instrument") or {}
+    if not instrument:
+        return
+    page.heading(tr("Instrument"), 3)
+    simple = [
+        (k, meta_value(k, v)) for k, v in instrument.items() if k != "configurations"
+    ]
+    page.facts(simple)
+    configurations = instrument.get("configurations") or []
+    if len(configurations) > 1:
+        page.table(
+            [tr("From sample"), tr("Gain"), tr("Rate"), tr("Filter"), tr("Chopper")],
+            [
+                [
+                    f"{c.get('boot')}/{c.get('sample')}",
+                    shown(c.get("gain")),
+                    shown(c.get("rate_sps")),
+                    shown(c.get("filter")),
+                    shown(c.get("chopper")),
+                ]
+                for c in configurations
+            ],
+        )
+
+
+def tabular_page(theme: Theme, value: Tabular | Table) -> Html:
+    """The overview of a table of numbers: what it is, its columns, its meta."""
+    page = Html(theme)
+    kind = value.TYPE if isinstance(value, Tabular) else "Table"
+    title = value.label or {
+        "Recording": tr("Recording"),
+        "Events": tr("Events"),
+        "AllanCurve": tr("Allan deviation curve"),
+        "Spectrum": tr("Spectrum"),
+        "TimeSeries": tr("Time series"),
+    }.get(kind, tr("Table"))
+    rows = value.data.num_rows
+    note = f"{badge(theme, kind, 'info')} &nbsp; " + esc(
+        tr("{rows} row(s), {cols} column(s)").format(
+            rows=f"{rows:,}".replace(",", " "), cols=value.data.num_columns
+        )
+    )
+    page.heading(title, 1, note)
+    facts: list[tuple[str, str]] = []
+    if isinstance(value, Recording):
+        t = (
+            value.column("t")
+            if "t" in value.data.column_names and rows
+            else np.zeros(0)
+        )
+        if len(t):
+            facts.append((tr("Length"), duration(float(t[-1] - t[0]))))
+        facts.append((tr("Role"), tr(ROLE_WORDS.get(value.role, value.role))))
+        v = (
+            value.column("value_uv")
+            if "value_uv" in value.data.column_names and rows
+            else np.zeros(0)
+        )
+        if len(v):
+            facts.append(
+                (
+                    tr("Values"),
+                    f"{number(float(np.nanmin(v)))} … {number(float(np.nanmax(v)))} µV "
+                    f"(median {number(float(np.nanmedian(v)))})",
+                )
+            )
+    elif isinstance(value, Events):
+        facts.append((tr("Events"), f"{rows}"))
+        if rows and "amplitude_uv" in value.data.column_names:
+            a = value.column("amplitude_uv").astype(float)
+            facts.append(
+                (
+                    tr("Amplitudes"),
+                    f"{number(float(np.nanmin(a)))} … {number(float(np.nanmax(a)))} µV",
+                )
+            )
+            above = int(np.sum(a > 0))
+            facts.append((tr("Positive"), f"{above} of {rows}"))
+    elif isinstance(value, AllanCurve) and rows:
+        tau = np.asarray(value.column("tau_s"), dtype=float)
+        facts.append(
+            (tr("Averaging windows"), f"{number(tau.min())} … {number(tau.max())} s")
+        )
+    elif isinstance(value, Spectrum) and rows:
+        frequencies = np.asarray(value.column("frequency_hz"), dtype=float)
+        positive = frequencies[frequencies > 0]
+        if len(positive):
+            facts.append(
+                (
+                    tr("Frequencies"),
+                    f"{number(positive.min())} … {number(positive.max())} Hz",
+                )
+            )
+    elif isinstance(value, TimeSeries) and rows and "t" in value.data.column_names:
+        t = value.column("t").astype(float)
+        facts.append((tr("Length"), duration(float(t[-1] - t[0]))))
+    meta = dict(value.meta)
+    page.facts(facts + meta_rows(meta))
+    _segments(page, meta)
+    _excluded(page, meta)
+    _instrument(page, meta)
+    _columns(page, value.data, value.units if isinstance(value, Table) else {})
+    return page
+
+
+def recording_set_page(theme: Theme, value: RecordingSet) -> Html:
+    """The overview of several recordings."""
+    page = Html(theme)
+    page.heading(
+        tr("{n} recordings").format(n=len(value)),
+        1,
+        badge(theme, "RecordingSet", "info"),
+    )
+    rows = []
+    for r in value.recordings:
+        t = r.column("t") if r.data.num_rows else np.zeros(0)
+        rows.append(
+            [
+                r.label or "—",
+                tr(ROLE_WORDS.get(r.role, r.role)),
+                duration(float(t[-1] - t[0])) if len(t) else "—",
+                f"{r.data.num_rows:,}".replace(",", " "),
+                tr("confirmed") if r.meta.get("reviewed") else tr("not confirmed"),
+            ]
+        )
+    page.table(
+        [tr("Recording"), tr("Role"), tr("Length"), tr("Samples"), tr("Sheet")],
+        rows,
+        right=(2, 3),
+    )
+    page.para(
+        tr("Choose a recording above the Table and Plot tabs to see its samples."),
+        "muted small",
+    )
+    return page
+
+
+def scalar_page(theme: Theme, value: Scalar) -> Html:
+    """A number, large, with its unit and uncertainty."""
+    page = Html(theme)
+    shown_number = "—" if value.value is None else number(float(value.value), 4)
+    big = (
+        f'<span class="big">{esc(shown_number)}</span> '
+        f'<span class="muted">{esc(value.unit)}</span>'
+    )
+    if value.uncertainty is not None:
+        big += f' <span class="muted">± {esc(number(float(value.uncertainty)))}</span>'
+    page.raw(f"<p>{big}</p>")
+    if value.note:
+        page.para(value.note, "muted")
+    return page
+
+
+VERDICT_KINDS = {
+    "not applicable": "muted",
+    "inconclusive": "caution",
+    "not concluded": "caution",
+}
+
+
+def verdict_page(theme: Theme, value: Verdict) -> Html:
+    """A test's outcome, its numbers and its cautions."""
+    page = Html(theme)
+    kind = VERDICT_KINDS.get(value.outcome, "info")
+    page.callout(kind, f"{value.test}: {value.outcome}")
+    rows = []
+    if value.statistic is not None:
+        rows.append((tr("Statistic"), number(float(value.statistic), 4)))
+    if value.p is not None:
+        rows.append(
+            (
+                tr("p"),
+                f"{value.p:.4g}"
+                + (f" ({value.correction})" if value.correction else ""),
+            )
+        )
+    rows.append(
+        (
+            tr("Power"),
+            tr("checked: the test could have found it")
+            if value.power_checked
+            else tr("not checked"),
+        )
+    )
+    page.facts(rows)
+    if value.caveats:
+        page.heading(tr("Cautions"), 3)
+        page.raw(
+            "<ul>" + "".join(f"<li>{esc(c)}</li>" for c in value.caveats) + "</ul>"
+        )
+    return page
+
+
+def section_page(theme: Theme, value: ReportSection, base: Path | None) -> Html:
+    """A node's report section, as it will read in the report."""
+    page = Html(theme)
+    meta = value.meta or {}
+    title = render(meta["title"]) if meta.get("title") else value.title
+    note = ""
+    if meta.get("subject"):
+        note = esc(tr("About {subject}").format(subject=meta["subject"]))
+    page.heading(title, 1, note)
+    paragraphs = meta.get("paragraphs")
+    if paragraphs:
+        for message in paragraphs:
+            page.para(render(message))
+    elif value.text:
+        page.para(esc(value.text).replace("\n", "<br>"), escape=False)
+    verdict = meta.get("verdict")
+    if verdict:
+        outcome = render(verdict.get("outcome", ""))
+        body = f"p = {verdict['p']:.3g}" if verdict.get("p") is not None else ""
+        page.callout(
+            VERDICT_KINDS.get(outcome, "info"),
+            f"{render(verdict.get('question', ''))}: {outcome}",
+            body,
+        )
+    caveats = meta.get("caveats") or []
+    if caveats:
+        page.raw(
+            "<ul>" + "".join(f"<li>{esc(render(c))}</li>" for c in caveats) + "</ul>"
+        )
+    numbers = meta.get("numbers")
+    if numbers:
+        page.heading(tr("Numbers"), 3)
+        page.table(
+            [tr("What"), tr("Value"), ""],
+            [
+                [
+                    render(n["label"]),
+                    render(n["value"]),
+                    tr("key") if n.get("key") else "",
+                ]
+                for n in numbers
+            ],
+        )
+    elif value.key_numbers:
+        page.heading(tr("Key numbers"), 3)
+        page.table([tr("What"), tr("Value")], [list(k) for k in value.key_numbers])
+    for code, text in meta.get("warnings", []):
+        page.callout("caution", str(code), str(text))
+    for figure in value.figures:
+        path = (
+            figure.path
+            if figure.path.is_absolute() or base is None
+            else base / figure.path
+        )
+        page.figure(path, figure.title)
+    skip = meta.get("skip_reason")
+    if skip:
+        page.callout("info", str(skip))
+    node = meta.get("node") or {}
+    params = meta.get("params") or {}
+    if node or params:
+        page.heading(tr("Node and parameters"), 4)
+        page.facts(
+            [
+                (
+                    tr("Node"),
+                    f"{node.get('name', '')} · {node.get('id', '')} "
+                    f"{node.get('version', '')}",
+                )
+            ]
+            + [(k, shown(v)) for k, v in params.items()]
+        )
+    return page
+
+
+def figure_page(theme: Theme, value: Figure) -> Html:
+    """A figure, as wide as the view; a click opens the original."""
+    page = Html(theme)
+    if value.title:
+        page.heading(value.title, 2)
+    page.figure(value.path)
+    rows = [(tr("File"), value.path.name)]
+    if value.width_in and value.height_in:
+        rows.append(
+            (
+                tr("Size"),
+                f"{value.width_in:g} \u00d7 {value.height_in:g} in"
+                + (f" at {value.dpi} dpi" if value.dpi else ""),
+            )
+        )
+    if value.alternates:
+        rows.append((tr("Also as"), ", ".join(p.name for p in value.alternates)))
+    page.facts(rows)
+    page.para(tr("Click the figure to open it at full size."), "muted small")
+    return page
+
+
+def data_page(theme: Theme, value: Data) -> Html:
+    """Structured data: its simple entries as facts, the rest as written."""
+    page = Html(theme)
+    page.heading(value.type, 2, badge(theme, "Data", "info"))
+    content: Any = value.content
+    if isinstance(content, dict):
+        simple = [
+            (str(k), meta_value(str(k), v))
+            for k, v in content.items()
+            if not isinstance(v, dict | list)
+        ]
+        page.facts(simple)
+        nested = {k: v for k, v in content.items() if isinstance(v, dict | list)}
+        if nested:
+            page.heading(tr("Further details"), 3)
+            page.code(json.dumps(nested, indent=2, ensure_ascii=False)[:200_000])
+    else:
+        page.code(json.dumps(content, indent=2, ensure_ascii=False)[:200_000])
+    return page
+
+
+def problem_page(theme: Theme, title: str, why: str) -> Html:
+    """A box saying something cannot be shown, and why."""
+    return Html(theme).callout("problem", title, why)
+
+
+def report_page(theme: Theme, value: Report) -> tuple[str, Path]:
+    """A report's Markdown and the folder its figures are in."""
+    main = value.folder / value.main
+    return main.read_text(encoding="utf-8", errors="replace"), value.folder
+
+
+# ---------------------------------------------------------------- nodes --
+
+
+def _named(title: str, name: str) -> str:
+    """A name people read, with the name in the code under it."""
+    return f"<b>{esc(title)}</b><br><span class='mono faint'>{esc(name)}</span>"
+
+
+def _pins(theme: Theme, pins: dict[str, Pin]) -> list[list[str]]:
+    rows = []
+    for name, pin in pins.items():
+        notes = []
+        if pin.optional:
+            notes.append(tr("optional"))
+        if pin.multiple:
+            notes.append(tr("takes several links"))
+        if getattr(pin, "tolerant", False):
+            notes.append(tr("runs without the ones that fail"))
+        if pin.roles:
+            notes.append(tr("roles: ") + ", ".join(pin.roles))
+        rows.append(
+            [
+                _named(pin.label or name, name),
+                badge(theme, pin.type, "info"),
+                esc("; ".join(notes)),
+            ]
+        )
+    return rows
+
+
+def _default(param: Param) -> str:
+    if param.required:
+        return tr("required")
+    if param.default is None:
+        return "—"
+    if isinstance(param.default, bool):
+        return tr("on") if param.default else tr("off")
+    return shown(param.default)
+
+
+def _range(param: Param) -> str:
+    if param.choices:
+        return ", ".join(str(c) for c in param.choices)
+    if param.minimum is None and param.maximum is None:
+        return ""
+    low = "" if param.minimum is None else f"{param.minimum:g}"
+    high = "" if param.maximum is None else f"{param.maximum:g}"
+    return f"{low} … {high}"
+
+
+def node_page(theme: Theme, d: Declaration) -> Html:
+    """A node's documentation, from its declaration and its docstring."""
+    page = Html(theme)
+    note = (
+        f"{badge(theme, d.category, 'info')} &nbsp; "
+        f"<span class='mono faint'>{esc(d.id)} · {esc(d.version)}</span>"
+    )
+    page.heading(d.name, 1, note)
+    if d.doc.strip():
+        page.markdown(d.doc.strip())
+    page.heading(tr("Inputs"), 2)
+    if d.inputs:
+        page.table(
+            [tr("Input"), tr("Type"), tr("Notes")], _pins(theme, d.inputs), escape=False
+        )
+    else:
+        page.para(tr("None: this node starts a patch."), "muted")
+    page.heading(tr("Outputs"), 2)
+    if d.outputs:
+        page.table(
+            [tr("Output"), tr("Type"), tr("Notes")],
+            _pins(theme, d.outputs),
+            escape=False,
+        )
+    else:
+        page.para(tr("None."), "muted")
+    if d.params:
+        page.heading(tr("Parameters"), 2)
+        rows = []
+        for name, param in d.params.items():
+            details = [
+                f"{esc(tr('kind'))} <b>{esc(param.type)}</b>",
+                f"{esc(tr('default'))} <b>{esc(_default(param))}</b>",
+            ]
+            limits = _range(param)
+            if limits:
+                details.append(f"{esc(tr('range'))} {esc(limits)}")
+            if param.unit:
+                details.append(esc(tr("in {u}").format(u=param.unit)))
+            line = " · ".join(details)
+            if param.source:
+                line += (
+                    "<br><span class='faint small'>"
+                    + esc(tr("its content enters the fingerprint"))
+                    + "</span>"
+                )
+            rows.append([_named(param.label or name, name), line])
+        page.table([tr("Parameter"), tr("How it is set")], rows, escape=False)
+    if d.guardrails:
+        page.heading(tr("Guardrails"), 2)
+        for rule_id in d.guardrails:
+            rule = RULES.get(rule_id)
+            if rule is None:
+                continue
+            kind = "problem" if rule.grade == "block" else "caution"
+            page.callout(kind, f"{rule.title} · {rule.grade}", rule.why)
+    facts = []
+    if d.band is not None:
+        facts.append((tr("Declared band"), shown(d.band)))
+    facts.append((tr("Power check"), d.power_check or tr("not declared")))
+    facts.append((tr("Example"), d.example or tr("not declared")))
+    if d.requires:
+        facts.append((tr("Needs"), ", ".join(d.requires)))
+    facts.append((tr("Kit"), d.sdk))
+    if d.path is not None:
+        facts.append((tr("File"), str(d.path)))
+    page.heading(tr("Checks and needs"), 2)
+    page.facts(facts)
+    return page
+
+
+# -------------------------------------------------------------- receipt --
+
+STATE_KINDS = {
+    "done": "good",
+    "cached": "good",
+    "warning": "caution",
+    "failed": "problem",
+    "blocked": "problem",
+    "cancelled": "caution",
+    "skipped": "muted",
+}
+
+
+def receipt_page(theme: Theme, outcome: Any, planned: Any, folder: Path | None) -> Html:
+    """Where a node's latest result comes from, and what happened when it ran."""
+    page = Html(theme)
+    if outcome is None and planned is None:
+        page.para(tr("Run the node to see where its result comes from."), "muted")
+        return page
+    if outcome is not None:
+        state = outcome.state.value.lower()
+        title = {
+            "done": tr("Computed"),
+            "cached": tr("Taken from the cache: nothing it depends on changed"),
+            "warning": tr("Computed, with warnings"),
+            "failed": tr("Failed"),
+            "blocked": tr("Not run: something it needs failed"),
+            "cancelled": tr("Stopped"),
+        }.get(state, state.capitalize())
+        body = (
+            tr("in {t}").format(t=_seconds(outcome.seconds)) if outcome.seconds else ""
+        )
+        page.callout(STATE_KINDS.get(state, "info"), title, body)
+        if outcome.error:
+            page.callout("problem", tr("Error"), outcome.error)
+        for code, text in outcome.warnings:
+            page.callout("caution", str(code), str(text))
+    if planned is not None:
+        page.heading(tr("Parameters"), 3)
+        declaration = planned.declaration
+        rows = []
+        for name, value in planned.params.items():
+            param = declaration.params.get(name)
+            label = param.label if param is not None and param.label else name
+            default = param.default if param is not None else None
+            changed = value != default
+            text = esc(shown(value))
+            if changed:
+                text = (
+                    f"<b>{text}</b> &nbsp;<span class='faint small'>"
+                    f"{esc(tr('default'))} {esc(shown(default))}</span>"
+                )
+            rows.append([esc(label), text])
+        if rows:
+            page.table([tr("Setting"), tr("Value")], rows, escape=False)
+        else:
+            page.para(tr("This node has no parameters."), "muted")
+        sessions = getattr(planned, "sessions", {}) or {}
+        overrides = getattr(planned, "overrides", {}) or {}
+        facts = [
+            (tr("Session ({p})").format(p=n), s)
+            for n, (s, _t) in sorted(sessions.items())
+        ]
+        if planned.note:
+            facts.append((tr("Note"), planned.note))
+        page.facts(facts)
+        for rule_id, reason in sorted(overrides.items()):
+            page.callout(
+                "caution", tr("Guardrail overridden: {r}").format(r=rule_id), reason
+            )
+    page.heading(tr("Where it comes from"), 3)
+    facts = []
+    if planned is not None:
+        facts.append(
+            (tr("Node"), f"{planned.declaration.id} · {planned.declaration.version}")
+        )
+        facts.append(
+            (tr("Fingerprint"), f"<span class='mono'>{esc(planned.fingerprint)}</span>")
+        )
+    if outcome is not None and outcome.python:
+        facts.append((tr("Python"), esc(outcome.python)))
+    if folder is not None:
+        facts.append((tr("Result in"), f"<span class='mono'>{esc(folder)}</span>"))
+    page.facts([(a, b) for a, b in facts], escape=False)
+    if outcome is not None and outcome.log:
+        page.heading(tr("What the node wrote"), 3)
+        page.code("\n".join(outcome.log[-200:]))
+    if outcome is not None and outcome.traceback:
+        page.heading(tr("Where it failed (for whoever wrote the node)"), 3)
+        page.code(outcome.traceback.rstrip())
+    return page
+
+
+def _seconds(value: float) -> str:
+    if value < 1:
+        return f"{value * 1000:.0f} ms"
+    if value < 60:
+        return f"{value:.1f} s"
+    return duration(value)

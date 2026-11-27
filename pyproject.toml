@@ -37,6 +37,7 @@ dependencies = [
 gui = [
     "PySide6>=6.8",
     "pyqtgraph>=0.13.7",
+    "markdown-it-py>=3.0",
 ]
 dev = [
     "pytest>=8.3",

@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMenu,
     QSplitter,
-    QTextBrowser,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
@@ -31,6 +30,7 @@ from PySide6.QtWidgets import (
 from mycelia.core import structure
 from mycelia.core.structure import Found, Place, StructureError
 from mycelia.gui import icons
+from mycelia.gui.rich import RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structure_dialog import PLACES, StructureDialog
 from mycelia.gui.tasks import Tasks
@@ -207,14 +207,18 @@ class StructuresPage(QWidget):
         page_layout.addLayout(actions)
         self.banner = Banner()
         page_layout.addWidget(self.banner)
-        self.page = QTextBrowser()
+        self.page = RichView(themes.theme)
         page_layout.addWidget(self.page, 1)
         split.addWidget(page)
         split.setStretchFactor(1, 1)
         split.setSizes([320, 880])
 
         state.project_changed.connect(self.refresh)
-        themes.changed.connect(lambda _t: self.refresh())
+        themes.changed.connect(self._theme_changed)
+        self.refresh()
+
+    def _theme_changed(self, theme: object) -> None:
+        self.page.set_theme(self.themes.theme)
         self.refresh()
 
     # ------------------------------------------------------------ list --
@@ -304,7 +308,7 @@ class StructuresPage(QWidget):
         self.delete_button.setEnabled(writable)
         self.export_button.setEnabled(found is not None)
         if found is None:
-            self.page.setMarkdown(
+            self.page.show_markdown(
                 "# "
                 + tr("Input structures")
                 + "\n\n"
@@ -317,7 +321,7 @@ class StructuresPage(QWidget):
                 )
             )
             return
-        self.page.setMarkdown(describe(found))
+        self.page.show_markdown(describe(found))
 
     # --------------------------------------------------------- actions --
 

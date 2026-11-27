@@ -23,20 +23,20 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QSplitter,
     QTabWidget,
-    QTextBrowser,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from mycelia.engine.reference import module_name, new_node_source, node_reference
-from mycelia.gui import icons
+from mycelia.engine.reference import module_name, new_node_source
+from mycelia.gui import icons, pages
 from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.rich import Html, RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structures_page import StructuresPage
 from mycelia.gui.tasks import Tasks
-from mycelia.gui.theme import ThemeManager
+from mycelia.gui.theme import Theme, ThemeManager
 from mycelia.gui.widgets import Banner, button, label
 from mycelia_sdk.declaration import Declaration
 
@@ -163,8 +163,8 @@ class LibrarySection(QWidget):
         page_layout.addLayout(actions)
         self.banner = Banner()
         page_layout.addWidget(self.banner)
-        self.page = QTextBrowser()
-        self.page.setOpenExternalLinks(True)
+        self.themes = themes
+        self.page = RichView(themes.theme)
         page_layout.addWidget(self.page, 1)
         split.addWidget(page)
         split.setStretchFactor(1, 1)
@@ -172,7 +172,7 @@ class LibrarySection(QWidget):
 
         catalogue.changed.connect(self.refresh)
         state.project_changed.connect(self._project_changed)
-        themes.changed.connect(lambda _t: self.refresh())
+        themes.changed.connect(self._theme_changed)
         self.refresh()
 
     # ------------------------------------------------------------ list --
@@ -261,33 +261,38 @@ class LibrarySection(QWidget):
             self._show(value)
         elif value is not None:
             self.current = None
-            self.page.setMarkdown(
-                "# "
-                + tr("This file cannot be read")
-                + "\n\n"
-                + "\n".join(f"- {p}" for p in value.problems)
-                + (f"\n\n`{value.path}`" if value.path else "")
-            )
+            page = Html(self.themes.theme)
+            page.heading(tr("This file cannot be read"), 1)
+            for problem in value.problems:
+                page.callout("problem", problem)
+            if value.path:
+                page.para(str(value.path), "mono faint")
+            self.page.show_page(page)
             self._enable(False, path=value.path is not None)
 
     def _show(self, declaration: Declaration | None) -> None:
         self.current = declaration
         self.banner.hide()
         if declaration is None:
-            self.page.setMarkdown(
-                "# "
-                + tr("Nodes")
-                + "\n\n"
-                + tr(
+            page = Html(self.themes.theme)
+            page.heading(tr("Nodes"), 1)
+            page.para(
+                tr(
                     "Choose a node on the left to read its page. "
                     "Double-click a node, or press Add to patch, "
                     "to put it in the patch."
-                )
+                ),
+                "muted",
             )
+            self.page.show_page(page)
             self._enable(False)
             return
-        self.page.setMarkdown(node_reference(declaration))
+        self.page.show_page(pages.node_page(self.themes.theme, declaration))
         self._enable(True, path=declaration.path is not None)
+
+    def _theme_changed(self, theme: Theme) -> None:
+        self.page.set_theme(theme)
+        self.refresh()
 
     def _enable(self, node: bool, path: bool = False) -> None:
         self.add_button.setEnabled(node and self.state.project is not None)

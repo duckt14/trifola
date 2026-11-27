@@ -8,11 +8,11 @@ back. The receipt says where the latest result came from.
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
+    QApplication,
     QCheckBox,
     QComboBox,
     QDoubleSpinBox,
@@ -20,12 +20,10 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLineEdit,
-    QPlainTextEdit,
     QScrollArea,
     QSpinBox,
     QStackedWidget,
     QTabWidget,
-    QTextBrowser,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -34,9 +32,11 @@ from PySide6.QtWidgets import (
 from mycelia.engine import editing
 from mycelia.engine.editing import EditError
 from mycelia.engine.patch import Patch, PatchNode
-from mycelia.engine.reference import node_reference
+from mycelia.gui import pages
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
+from mycelia.gui.rich import RichView
+from mycelia.gui.theme import LIGHT, Theme
 from mycelia.gui.widgets import Banner, label
 from mycelia_sdk.declaration import Declaration, Param, coerce
 from mycelia_sdk.guardrails import RULES
@@ -179,11 +179,13 @@ class Inspector(QWidget):
         self,
         document: PatchDocument,
         catalogue: NodeCatalogue,
+        theme: Theme | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.document = document
         self.catalogue = catalogue
+        self.theme = theme or LIGHT
         self.keys: list[str] = []
         self.frame: str | None = None
         self.receipt_source: Any = None
@@ -298,14 +300,9 @@ class Inspector(QWidget):
         params_scroll.setWidget(params_holder)
         self.tabs.addTab(params_scroll, tr("Parameters"))
 
-        self.docs = QTextBrowser()
-        self.docs.setOpenExternalLinks(True)
+        self.docs = RichView(self.theme)
         self.tabs.addTab(self.docs, tr("Documentation"))
-        self.receipt = QPlainTextEdit()
-        self.receipt.setReadOnly(True)
-        self.receipt.setPlaceholderText(
-            tr("Run the node to see where its result comes from.")
-        )
+        self.receipt = RichView(self.theme)
         self.tabs.addTab(self.receipt, tr("Receipt"))
         self.pages.addWidget(self.node_page)
         document.changed.connect(lambda _patch: self.refresh())
@@ -366,12 +363,17 @@ class Inspector(QWidget):
             self.key_field.setText(entry.key)
         if not self.environment.hasFocus():
             self.environment.setText(entry.environment or "")
+        focused = self._focused_param()
         self._clear_form()
         if declaration is None:
             self.node_title.setText(tr("Not installed"))
             self.node_id.setText(f"{entry.node} {entry.version}")
             self.banner.show_message(self.catalogue.note(entry), "problem")
-            self.docs.setMarkdown("")
+            self.docs.show_page(
+                pages.problem_page(
+                    self.theme, tr("Not installed"), self.catalogue.note(entry)
+                )
+            )
             return
         self.node_title.setText(declaration.name)
         self.node_id.setText(f"{declaration.id} · {declaration.version}")
@@ -388,6 +390,9 @@ class Inspector(QWidget):
             row_label.setToolTip(name)
             self.form.addRow(row_label, field)
         self._guardrails(entry, declaration)
+        if focused:
+            # the edited field was rebuilt: give the cursor back to its new copy
+            QTimer.singleShot(0, self, lambda: self._focus_param(focused))
         unknown = sorted(set(entry.params) - set(declaration.params))
         if unknown:
             self.banner.show_message(
@@ -396,8 +401,36 @@ class Inspector(QWidget):
                 ).format(names=", ".join(unknown)),
                 "problem",
             )
-        self.docs.setMarkdown(node_reference(declaration))
+        self.docs.show_page(pages.node_page(self.theme, declaration))
         self.show_receipt(self.receipt_source)
+
+    def _fields(self) -> list[ParamField]:
+        found = []
+        for i in range(self.form.count()):
+            item = self.form.itemAt(i)
+            widget = item.widget() if item is not None else None
+            if isinstance(widget, ParamField):
+                found.append(widget)
+        return found
+
+    def _focused_param(self) -> str:
+        """The parameter whose field has the keyboard, if any."""
+        focus = QApplication.focusWidget()
+        for field in self._fields():
+            if focus is not None and (focus is field or field.isAncestorOf(focus)):
+                return field.param.name
+        return ""
+
+    def _focus_param(self, name: str) -> None:
+        for field in self._fields():
+            if field.param.name == name:
+                target = field.control
+                inner = target.findChild(QLineEdit)
+                (inner or target).setFocus(Qt.FocusReason.OtherFocusReason)
+                if isinstance(inner, QLineEdit):
+                    inner.deselect()
+                    inner.end(False)
+                return
 
     def _clear_form(self) -> None:
         """Empty the parameter form without destroying a widget mid-signal.
@@ -482,11 +515,18 @@ class Inspector(QWidget):
         """Show where the selected node's latest result comes from."""
         self.receipt_source = source
         entry = self.node()
-        if entry is None or source is None:
-            self.receipt.clear()
+        if entry is None or source is None or not callable(source):
+            self.receipt.show_page(pages.receipt_page(self.theme, None, None, None))
             return
-        lines = source(entry.key) if callable(source) else []
-        self.receipt.setPlainText("\n".join(lines))
+        outcome, planned, folder = source(entry.key)
+        self.receipt.show_page(pages.receipt_page(self.theme, outcome, planned, folder))
+
+    def set_theme(self, theme: Theme) -> None:
+        """Redraw the documentation and the receipt in another theme."""
+        self.theme = theme
+        self.docs.set_theme(theme)
+        self.receipt.set_theme(theme)
+        self.refresh()
 
     # ---------------------------------------------------------- change --
 
@@ -569,40 +609,6 @@ class Inspector(QWidget):
                 lambda p: editing.change_frame(p, frame_id, title=title),
                 tr("Rename frame"),
             )
-
-
-def receipt_lines(outcome: Any, planned: Any, folder: Any) -> list[str]:
-    """The receipt of a node, in lines for people."""
-    lines: list[str] = []
-    if planned is not None:
-        lines.append(tr("Fingerprint  {fp}").format(fp=planned.fingerprint))
-        params = json.dumps(planned.params, ensure_ascii=False, sort_keys=True)
-        lines.append(tr("Parameters   {p}").format(p=params))
-        if planned.note:
-            lines.append(tr("Note         {n}").format(n=planned.note))
-        for rule_id, reason in sorted(getattr(planned, "overrides", {}).items()):
-            lines.append(tr("Overridden   {r}: {why}").format(r=rule_id, why=reason))
-        for name, (session, _token) in sorted(getattr(planned, "sessions", {}).items()):
-            lines.append(tr("Session      {n} = {s}").format(n=name, s=session))
-    if outcome is not None:
-        lines.append(tr("State        {s}").format(s=outcome.state.value))
-        lines.append(tr("Time         {t:.2f} s").format(t=outcome.seconds))
-        if outcome.python:
-            lines.append(tr("Python       {p}").format(p=outcome.python))
-        for code, text in outcome.warnings:
-            lines.append(tr("Warning      {c}: {t}").format(c=code, t=text))
-        if outcome.error:
-            lines.append(tr("Error        {e}").format(e=outcome.error))
-        if outcome.log:
-            lines.append("")
-            lines.append(tr("Log:"))
-            lines.extend(outcome.log[-200:])
-        if outcome.traceback:
-            lines.append("")
-            lines.append(outcome.traceback.rstrip())
-    if folder is not None:
-        lines.append(tr("Result in    {f}").format(f=folder))
-    return lines
 
 
 def entry_reason(patch: Patch, key: str, rule_id: str) -> str:

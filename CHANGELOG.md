@@ -6,6 +6,49 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — interface polish R1, readability and Results
+
+- Every page people read is drawn in the program's style, in the light and
+  dark themes: a node's documentation (in the inspector and the Library),
+  its receipt, every preview, the Library's pages of input structures, the
+  evidence of the checks in Data, and Results. Headings, tables with
+  alternate rows, boxes for outcomes, warnings and notes; logs and traces
+  in their own boxes. Nothing is left out.
+- The receipt is a card: what happened (computed, from the cache, failed),
+  the time, the parameters with those not at their default marked, the
+  sessions, the overridden guardrails, where the result comes from, and
+  what the node wrote.
+- The preview names the node as people know it (*Preview · Load session*).
+  Tables of numbers open on an overview beside the table and a plot drawn
+  for their kind (recordings against time, events as points, Allan curves
+  and spectra on logarithmic axes) over every row; several recordings can
+  be looked at one by one; figures, verdicts, numbers, report sections and
+  reports have pages of their own.
+- Figures fit the width of the view; a screen copy is made once and kept,
+  the original opens with a click.
+- Results is immediate when going from one report to another (the 5000-pixel
+  figures were decoded at full size every time). Each report says, in the
+  list and in a card on top, which run made it: the patch, when, the
+  sessions, what changed since the previous run of the same patch, and
+  every setting not at its default.
+- A run identical to an earlier one (the same report fingerprint: same
+  patch, settings, sessions and sheets, node versions) replaces its result
+  instead of adding a second one.
+- After confirming a value in the inspector, the cursor stays in its field.
+
+### Added
+
+- *Export .md…* in Results: the report as a Markdown file, its figures in a
+  folder beside it.
+- *Remove duplicates…* in Results: deletes the results identical to a newer
+  one (also those fixed before runs were recorded), after asking.
+- Every result in `results/` has a `result.json` saying which run made it.
+- The `gui` extra needs `markdown-it-py`: run `uv sync --all-extras` once.
+
+### Fixed
+
+- The preview of a table with a text column no longer fails.
+
 ### Added — stage 4c.2, guided import
 
 - *Data → Import CSV files…* (Ctrl+Shift+I): one window that proposes how to

@@ -35,10 +35,11 @@ from PySide6.QtWidgets import (
 from mycelia.engine import editing
 from mycelia.engine.editing import EditError
 from mycelia.engine.patch import Link, Patch, PatchError
+from mycelia.engine.reports import Exported
 from mycelia.engine.runner import NodeEvent, RunResult, State
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
-from mycelia.gui.patch.inspector import Inspector, receipt_lines
+from mycelia.gui.patch.inspector import Inspector
 from mycelia.gui.patch.preview import Preview
 from mycelia.gui.patch.runs import RunController
 from mycelia.gui.patch.scene import (
@@ -149,7 +150,7 @@ class PatchSection(QWidget):
         )
         self.view = PatchView(self.scene, themes.theme)
         self.preview = Preview(themes.theme)
-        self.inspector = Inspector(self.document, catalogue)
+        self.inspector = Inspector(self.document, catalogue, themes.theme)
         self.inspector.setMinimumWidth(300)
         self.search = NodeSearch(catalogue, self)
         left = QSplitter(Qt.Orientation.Vertical)
@@ -724,7 +725,7 @@ class PatchSection(QWidget):
             NodeStatus(event.state, event.fraction, event.phase, warnings),
         )
 
-    def _finished(self, result: RunResult, reports: list[Path]) -> None:
+    def _finished(self, result: RunResult, reports: list[Exported]) -> None:
         for key, outcome in result.outcomes.items():
             self.scene.set_status(
                 key, NodeStatus(outcome.state, None, "", len(outcome.warnings))
@@ -749,8 +750,14 @@ class PatchSection(QWidget):
             )
         else:
             words = tr("Run complete in {s:.1f} s.").format(s=seconds)
+            replaced = [r for r in reports if r.replaced is not None]
             if reports:
                 words += " " + tr("{n} report(s) in Results.").format(n=len(reports))
+            if replaced:
+                words += " " + tr(
+                    "Nothing changed since an earlier run: its result was replaced "
+                    "rather than kept twice."
+                )
             self.banner.show_message(words, "good")
         self.state.runs_changed.emit()
         if reports:
@@ -772,22 +779,33 @@ class PatchSection(QWidget):
         keys = self.scene.selected_keys()
         self.inspector.show_selection(keys, self.scene.selected_frames())
         if len(keys) == 1:
-            self.preview.show_folder(self.runs.output_folder(keys[0]), keys[0])
+            entry = self.document.patch.node(keys[0])
+            declaration = self.catalogue.lookup(entry) if entry is not None else None
+            self.preview.show_folder(
+                self.runs.output_folder(keys[0]),
+                keys[0],
+                declaration.name if declaration is not None else "",
+                {
+                    pin: spec.label or pin
+                    for pin, spec in (
+                        declaration.outputs.items() if declaration else ()
+                    )
+                },
+            )
         else:
             self.preview.show_folder(None, "")
         self.inspector.show_receipt(self._receipt)
 
-    def _receipt(self, key: str) -> list[str]:
+    def _receipt(self, key: str) -> tuple[Any, Any, Path | None]:
         plan = self.runs.last_plan
         planned = plan.nodes.get(key) if plan is not None else None
-        return receipt_lines(
-            self.runs.outcome(key), planned, self.runs.output_folder(key)
-        )
+        return self.runs.outcome(key), planned, self.runs.output_folder(key)
 
     # ------------------------------------------------------------- theme --
 
     def _theme_changed(self, theme: Theme) -> None:
         self.scene.set_theme(theme)
+        self.inspector.set_theme(theme)
         self.view.set_theme(theme)
         self.preview.set_theme(theme)
 

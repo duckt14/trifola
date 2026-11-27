@@ -133,7 +133,7 @@ class MainWindow(QMainWindow):
         self.catalogue = NodeCatalogue(self)
         self.data = DataSection(self.state, self.tasks, themes)
         self.project = ProjectSection(self.state, self.tasks, themes, self.data)
-        self.results = ResultsSection(self.state)
+        self.results = ResultsSection(self.state, themes, self.tasks)
         self.settings = SettingsSection(self.state, self.tasks, themes)
         self.patch = PatchSection(self.state, self.catalogue, themes)
         self.library = LibrarySection(self.state, self.catalogue, self.tasks, themes)

@@ -1,32 +1,61 @@
-"""Results: the reports runs have fixed in ``results/``, read and compared.
+"""Results: the reports runs have fixed in ``results/``, read, compared, exported.
 
-A report is Markdown with its figures beside it; it is shown as written, with
-the figures in place. *Compare* puts two reports side by side, scrolling
-together, to see what changed between two runs.
+Each report is shown in the program's style (:mod:`mycelia.gui.rich`), its
+figures fitted to the width of the view, with a card on top saying which
+run made it: the patch, when, the sessions, what changed since the previous
+run of the same patch, and every setting not at its default. The list says
+the same in a line under each report, so two runs of one patch are told
+apart at a glance.
+
+Pages already shown are kept, so going back and forth between reports is
+immediate; the figures' screen copies are prepared in the background.
+
+A run identical to an earlier one replaces its result (see
+:mod:`mycelia.engine.reports`); *Remove duplicates* tidies those fixed
+before that rule existed.
 """
 
 from __future__ import annotations
 
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
-from PySide6.QtCore import QCoreApplication, Qt, QUrl
-from PySide6.QtGui import QDesktopServices
+from PySide6.QtCore import (
+    QCoreApplication,
+    QModelIndex,
+    QPersistentModelIndex,
+    QRect,
+    QSize,
+    Qt,
+    QUrl,
+)
+from PySide6.QtGui import QColor, QDesktopServices, QFont, QFontMetrics, QPainter
 from PySide6.QtWidgets import (
     QCheckBox,
+    QFileDialog,
     QHBoxLayout,
     QLineEdit,
     QListWidget,
     QListWidgetItem,
     QSplitter,
     QStackedWidget,
-    QTextBrowser,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
     QVBoxLayout,
     QWidget,
 )
 
-from mycelia.gui.sections.data import ROLE
+from mycelia.engine import reports
+from mycelia.engine.reports import Entry
+from mycelia.gui import rich
 from mycelia.gui.state import AppState
-from mycelia.gui.widgets import EmptyState, button, label
+from mycelia.gui.tasks import Tasks
+from mycelia.gui.theme import LIGHT, Theme, ThemeManager
+from mycelia.gui.widgets import Banner, EmptyState, button, label
+
+ROLE = Qt.ItemDataRole.UserRole
 
 
 def tr(text: str) -> str:
@@ -34,29 +63,201 @@ def tr(text: str) -> str:
     return QCoreApplication.translate("ResultsSection", text)
 
 
-def reader() -> QTextBrowser:
-    """A read-only Markdown view that opens outside links in the browser."""
-    view = QTextBrowser()
-    view.setOpenExternalLinks(True)
-    view.setOpenLinks(True)
-    view.document().setDocumentMargin(18)
-    return view
+def when(moment: datetime | None) -> str:
+    """A moment for people, in local time: '27 Nov 2026, 11:31'."""
+    if moment is None:
+        return tr("unknown time")
+    return moment.astimezone().strftime("%d %b %Y, %H:%M")
 
 
-def show_markdown(view: QTextBrowser, path: Path) -> None:
-    """Show a Markdown file with its relative images resolved."""
-    view.setSearchPaths([str(path.parent)])
-    view.document().setBaseUrl(QUrl.fromLocalFile(str(path.parent) + "/"))
-    view.setMarkdown(path.read_text(encoding="utf-8", errors="replace"))
+def shown_value(value: Any) -> str:
+    """A parameter's value, short."""
+    return reports.shown(value)
+
+
+def _not_default(record: dict[str, Any]) -> list[list[str]]:
+    rows = []
+    names = reports.node_names(record)
+    for key, node in record.get("nodes", {}).items():
+        defaults = node.get("defaults", {})
+        labels = node.get("labels", {})
+        for name, value in node.get("params", {}).items():
+            if name in defaults and value != defaults[name]:
+                rows.append([names[key], labels.get(name, name), shown_value(value)])
+    return rows
+
+
+def run_card(theme: Theme, entry: Entry, previous: Entry | None) -> str:
+    """The card on top of a report: which run made it, and how it differs."""
+    page = rich.Html(theme)
+    page.para(tr("This run"), "label small")
+    record = entry.record
+    if record is None:
+        page.para(
+            tr(
+                "Fixed before MYCELIA recorded its runs: the settings it was made "
+                "with are not known."
+            ),
+            "muted",
+        )
+        page.facts(
+            [
+                (tr("Run on"), when(entry.run_time)),
+                (tr("Folder"), entry.folder.parent.name),
+            ]
+        )
+        return rich.card(theme, page.text())
+    nodes = record.get("nodes", {})
+    sessions = sorted(
+        {s for node in nodes.values() for s in node.get("sessions", {}).values() if s}
+    )
+    page.facts(
+        [
+            (tr("Patch"), str(record.get("patch", ""))),
+            (tr("Run on"), when(entry.run_time)),
+            (tr("Report written by"), f"{record.get('node_name', '')} ({entry.node})"),
+            (tr("Sessions"), ", ".join(sessions) or tr("none")),
+        ]
+    )
+    date = when(previous.run_time) if previous else "?"
+    if entry.first:
+        page.callout("info", tr("First run of this patch in Results"))
+    elif entry.changes:
+        page.callout(
+            "caution", tr("What changed since the run of {date}").format(date=date)
+        )
+        page.table(
+            [tr("Node"), tr("Setting"), tr("Before"), tr("Now")],
+            [
+                [c.node_name, c.what, shown_value(c.before), shown_value(c.after)]
+                for c in entry.changes
+            ],
+        )
+    else:
+        page.callout(
+            "info",
+            tr("Same settings as the run of {date}").format(date=date),
+            tr(
+                "The result differs because what it read changed: the code of a "
+                "node, for example."
+            ),
+        )
+    changed = _not_default(record)
+    if changed:
+        page.para(tr("Settings not at their defaults"), "label small")
+        page.table([tr("Node"), tr("Setting"), tr("Value")], changed)
+    return rich.card(theme, page.text())
+
+
+class EntryDelegate(QStyledItemDelegate):
+    """Three lines per report: title and time; patch and node; what changed."""
+
+    def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.theme = theme
+
+    def sizeHint(  # noqa: N802 - Qt's name
+        self, option: QStyleOptionViewItem, index: QModelIndex | QPersistentModelIndex
+    ) -> QSize:
+        """Room for three lines."""
+        metrics = QFontMetrics(option.font)
+        return QSize(200, metrics.height() * 3 + 16)
+
+    def paint(
+        self,
+        painter: QPainter,
+        option: QStyleOptionViewItem,
+        index: QModelIndex | QPersistentModelIndex,
+    ) -> None:
+        """Draw the report's lines in the theme's colours."""
+        entry = index.data(ROLE)
+        if not isinstance(entry, Entry):
+            super().paint(painter, option, index)
+            return
+        t = self.theme
+        rect: QRect = option.rect
+        state = option.state
+        selected = bool(state & QStyle.StateFlag.State_Selected)
+        painter.save()
+        painter.fillRect(rect, QColor(t.accent_tint if selected else t.surface))
+        if selected:
+            painter.fillRect(
+                QRect(rect.left(), rect.top(), 3, rect.height()), QColor(t.accent)
+            )
+        font = QFont(option.font)
+        metrics = QFontMetrics(font)
+        line = metrics.height()
+        inner = rect.adjusted(12, 7, -10, -7)
+        bold = QFont(font)
+        bold.setWeight(QFont.Weight.DemiBold)
+        stamp = when(entry.run_time)
+        stamp_width = metrics.horizontalAdvance(stamp)
+        painter.setFont(font)
+        painter.setPen(QColor(t.text_muted))
+        painter.drawText(
+            QRect(inner.right() - stamp_width, inner.top(), stamp_width, line),
+            Qt.AlignmentFlag.AlignRight,
+            stamp,
+        )
+        title_box = QRect(
+            inner.left(), inner.top(), inner.width() - stamp_width - 10, line
+        )
+        painter.setFont(bold)
+        painter.setPen(QColor(t.text))
+        painter.drawText(
+            title_box,
+            Qt.AlignmentFlag.AlignLeft,
+            QFontMetrics(bold).elidedText(
+                entry.title, Qt.TextElideMode.ElideRight, title_box.width()
+            ),
+        )
+        painter.setFont(font)
+        painter.setPen(QColor(t.text_muted))
+        painter.drawText(
+            QRect(inner.left(), inner.top() + line, inner.width(), line),
+            Qt.AlignmentFlag.AlignLeft,
+            metrics.elidedText(
+                f"{entry.patch} · {entry.node}",
+                Qt.TextElideMode.ElideRight,
+                inner.width(),
+            ),
+        )
+        summary = entry.summary() or tr("settings not recorded")
+        colour = (
+            t.text_faint
+            if entry.record is None
+            else (t.caution if entry.changes else t.text_muted)
+        )
+        painter.setPen(QColor(colour))
+        painter.drawText(
+            QRect(inner.left(), inner.top() + 2 * line, inner.width(), line),
+            Qt.AlignmentFlag.AlignLeft,
+            metrics.elidedText(summary, Qt.TextElideMode.ElideRight, inner.width()),
+        )
+        painter.setPen(QColor(t.line))
+        painter.drawLine(
+            rect.left() + 8, rect.bottom(), rect.right() - 8, rect.bottom()
+        )
+        painter.restore()
 
 
 class ResultsSection(QWidget):
     """The list of reports and the report on screen."""
 
-    def __init__(self, state: AppState, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        state: AppState,
+        themes: ThemeManager | None = None,
+        tasks: Tasks | None = None,
+        parent: QWidget | None = None,
+    ) -> None:
         super().__init__(parent)
         self.state = state
+        self.tasks = tasks
+        self.theme = themes.theme if themes is not None else LIGHT
         self.root: Path | None = None
+        self.entries: list[Entry] = []
+        self.pages_cache: dict[tuple[str, int, str], str] = {}
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -73,6 +274,8 @@ class ResultsSection(QWidget):
         side_layout.addWidget(self.filter)
         self.list = QListWidget()
         self.list.setAccessibleName(tr("Reports"))
+        self.delegate = EntryDelegate(self.theme, self.list)
+        self.list.setItemDelegate(self.delegate)
         self.list.currentItemChanged.connect(self._selected)
         side_layout.addWidget(self.list, 1)
         self.compare = QCheckBox(tr("Compare with…"))
@@ -83,32 +286,51 @@ class ResultsSection(QWidget):
         side_layout.addWidget(self.compare)
         self.other = QListWidget()
         self.other.setAccessibleName(tr("Report to compare with"))
+        self.other_delegate = EntryDelegate(self.theme, self.other)
+        self.other.setItemDelegate(self.other_delegate)
         self.other.currentItemChanged.connect(self._other_selected)
         self.other.hide()
         side_layout.addWidget(self.other, 1)
         row = QHBoxLayout()
+        self.export_button = button(
+            tr("Export .md…"), primary=True, clicked=self.choose_export
+        )
+        self.export_button.setToolTip(
+            tr("Save this report as a Markdown file, its figures in a folder beside it")
+        )
         self.open_folder = button(tr("Open folder"), clicked=self._open_folder)
         self.open_folder.setToolTip(tr("Show the report's folder in the file manager"))
+        row.addWidget(self.export_button)
         row.addWidget(self.open_folder)
         row.addStretch(1)
         side_layout.addLayout(row)
+        self.tidy_button = button(tr("Remove duplicates…"), clicked=self.ask_tidy)
+        self.tidy_button.setToolTip(
+            tr("Delete results identical to a newer one (the newest is kept)")
+        )
+        side_layout.addWidget(self.tidy_button)
         split.addWidget(side)
 
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        self.banner = Banner()
+        right_layout.addWidget(self.banner)
         self.pages = QStackedWidget()
         self.empty = EmptyState(
             tr("No results yet"),
             tr(
-                "Reports appear here once a patch has run. Until the Patch section "
-                "arrives, run one from the terminal, for example:\n"
-                "mycelia run analisi_completa.json --project <project folder>"
+                "Reports appear here once a patch with a Report node has run in the "
+                "Patch section (or from the terminal: mycelia run <patch> --project "
+                "<project folder>)."
             ),
         )
         self.no_project = EmptyState(
             tr("No project open"), tr("Open a project to read its results.")
         )
         views = QSplitter(Qt.Orientation.Horizontal)
-        self.left = reader()
-        self.right = reader()
+        self.left = rich.RichView(self.theme)
+        self.right = rich.RichView(self.theme)
         self.right.hide()
         views.addWidget(self.left)
         views.addWidget(self.right)
@@ -116,66 +338,157 @@ class ResultsSection(QWidget):
         self.views = views
         for page in (self.no_project, self.empty, views):
             self.pages.addWidget(page)
-        split.addWidget(self.pages)
+        right_layout.addWidget(self.pages, 1)
+        split.addWidget(right)
         split.setStretchFactor(1, 1)
-        split.setSizes([300, 900])
+        split.setSizes([320, 900])
         state.project_changed.connect(self.refresh)
+        if themes is not None:
+            themes.changed.connect(self.set_theme)
         self.refresh()
 
+    # ------------------------------------------------------------ list --
+
     def refresh(self) -> None:
-        """List the project's reports."""
+        """List the project's reports, newest run first."""
         project = self.state.project
-        self.list.clear()
-        self.other.clear()
-        self.open_folder.setEnabled(False)
+        for target in (self.list, self.other):
+            target.blockSignals(True)
+            target.clear()
+            target.blockSignals(False)
+        self.banner.hide()
+        for widget in (self.open_folder, self.export_button):
+            widget.setEnabled(False)
         if project is None:
             self.root = None
+            self.entries = []
+            self.tidy_button.setEnabled(False)
             self.pages.setCurrentWidget(self.no_project)
             return
         self.root = project.folder / "results"
-        reports = project.results()
-        for path in reports:
+        self.entries = reports.entries(project.folder)
+        self.tidy_button.setEnabled(len(self.entries) > 1)
+        for entry in self.entries:
+            tip = "\n".join(
+                part
+                for part in (
+                    entry.title,
+                    when(entry.run_time),
+                    str(entry.path.relative_to(project.folder)),
+                    entry.summary(limit=8),
+                )
+                if part
+            )
             for target in (self.list, self.other):
-                item = QListWidgetItem(self._name(path))
-                item.setData(ROLE, str(path))
-                item.setToolTip(str(path.relative_to(project.folder)))
+                item = QListWidgetItem(entry.title)
+                item.setData(ROLE, entry)
+                item.setToolTip(tip)
                 target.addItem(item)
-        if not reports:
+        if not self.entries:
             self.pages.setCurrentWidget(self.empty)
             return
         self.pages.setCurrentWidget(self.views)
+        self._prepare_figures()
         self.list.setCurrentRow(0)
         self._filter(self.filter.text())
 
-    def _name(self, path: Path) -> str:
-        assert self.root is not None
-        try:
-            parts = path.relative_to(self.root).parts
-        except ValueError:
-            return path.name
-        return " / ".join(parts[:-1]) + ("\n" if len(parts) > 1 else "") + path.stem
+    def _prepare_figures(self) -> None:
+        """Make the figures' screen copies in the background, once."""
+        if self.tasks is None:
+            return
+        figures = [
+            p for e in self.entries for p in e.folder.rglob("*.png") if p.is_file()
+        ]
+
+        def work() -> int:
+            for path in figures:
+                rich.fitted(path)
+            return len(figures)
+
+        self.tasks.run(tr("Preparing figures"), work, lambda _n: None, lambda *_: None)
 
     def _filter(self, text: str) -> None:
         words = text.lower().split()
         for target in (self.list, self.other):
             for i in range(target.count()):
                 item = target.item(i)
-                haystack = (item.text() + " " + item.toolTip()).lower()
+                entry: Entry = item.data(ROLE)
+                haystack = " ".join(
+                    (
+                        entry.title,
+                        entry.patch,
+                        entry.node,
+                        when(entry.run_time),
+                        entry.summary(limit=20),
+                        item.toolTip(),
+                    )
+                ).lower()
                 item.setHidden(not all(w in haystack for w in words))
 
-    def current_path(self) -> Path | None:
+    def current_entry(self) -> Entry | None:
         """The report on the left, if any."""
         item = self.list.currentItem()
-        return Path(item.data(ROLE)) if item is not None else None
+        value = item.data(ROLE) if item is not None else None
+        return value if isinstance(value, Entry) else None
+
+    def current_path(self) -> Path | None:
+        """The main file of the report on the left, if any."""
+        entry = self.current_entry()
+        return entry.path if entry is not None else None
+
+    # ------------------------------------------------------------ show --
+
+    def previous(self, entry: Entry) -> Entry | None:
+        """The run of the same patch and node just before this one."""
+        if entry.record is None:
+            return None
+        found = False
+        for other in self.entries:
+            if other is entry:
+                found = True
+            elif (
+                found
+                and other.record is not None
+                and (other.patch, other.node) == (entry.patch, entry.node)
+            ):
+                return other
+        return None
+
+    def page_of(self, entry: Entry) -> str:
+        """The page of a report: the run's card and the report (kept once made)."""
+        try:
+            stamp = entry.path.stat().st_mtime_ns
+        except OSError:
+            stamp = 0
+        key = (str(entry.path), stamp, self.theme.name)
+        if key not in self.pages_cache:
+            try:
+                text = entry.path.read_text(encoding="utf-8", errors="replace")
+            except OSError:
+                # replaced by an identical run since the list was made
+                return rich.callout(
+                    self.theme,
+                    "info",
+                    tr("This result is no longer here"),
+                    tr("A newer identical run has taken its place."),
+                )
+            self.pages_cache[key] = run_card(
+                self.theme, entry, self.previous(entry)
+            ) + rich.markdown_html(text, self.theme, entry.folder)
+        return self.pages_cache[key]
+
+    def _show(self, view: rich.RichView, entry: Entry) -> None:
+        view.show_html(self.page_of(entry), entry.folder)
 
     def _selected(self, item: QListWidgetItem | None, *_: object) -> None:
-        self.open_folder.setEnabled(item is not None)
+        for widget in (self.open_folder, self.export_button):
+            widget.setEnabled(item is not None)
         if item is not None:
-            show_markdown(self.left, Path(item.data(ROLE)))
+            self._show(self.left, item.data(ROLE))
 
     def _other_selected(self, item: QListWidgetItem | None, *_: object) -> None:
         if item is not None:
-            show_markdown(self.right, Path(item.data(ROLE)))
+            self._show(self.right, item.data(ROLE))
 
     def _compare_toggled(self, on: bool) -> None:
         self.other.setVisible(on)
@@ -191,7 +504,94 @@ class ResultsSection(QWidget):
         if source.maximum() > 0:
             target.setValue(round(value / source.maximum() * target.maximum()))
 
+    def set_theme(self, theme: Theme) -> None:
+        """Redraw in another theme."""
+        self.theme = theme
+        self.delegate.theme = theme
+        self.other_delegate.theme = theme
+        for view in (self.left, self.right):
+            view.set_theme(theme)
+        self.list.viewport().update()
+        self.other.viewport().update()
+        current = self.list.currentItem()
+        if current is not None:
+            self._selected(current)
+        other = self.other.currentItem()
+        if other is not None and self.right.isVisible():
+            self._other_selected(other)
+
+    # --------------------------------------------------------- actions --
+
     def _open_folder(self) -> None:
         path = self.current_path()
         if path is not None:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+    def choose_export(self) -> None:
+        """Ask where to save the report on screen as Markdown."""
+        entry = self.current_entry()
+        if entry is None:
+            return
+        moment = entry.run_time.astimezone() if entry.run_time else None
+        suggested = (
+            f"{entry.patch}_{moment:%Y-%m-%d_%H%M}.md" if moment else "report.md"
+        )
+        path, _ = QFileDialog.getSaveFileName(
+            self, tr("Export the report as Markdown"), suggested, tr("Markdown (*.md)")
+        )
+        if path:
+            self.export_to(Path(path))
+
+    def export_to(self, target: Path) -> Path | None:
+        """Save the report on screen as ``target``, its figures beside it."""
+        entry = self.current_entry()
+        if entry is None:
+            return None
+        try:
+            written = reports.export_markdown(entry.path, target)
+        except OSError as problem:
+            self.banner.show_message(
+                tr("The report could not be written: {why}").format(why=problem),
+                "problem",
+            )
+            return None
+        self.banner.show_message(
+            tr("Written to {path}, its figures in {folder}.").format(
+                path=written, folder=f"{written.stem}_figures"
+            ),
+            "good",
+            tr("Show"),
+            lambda: QDesktopServices.openUrl(QUrl.fromLocalFile(str(written.parent))),
+        )
+        return written
+
+    def ask_tidy(self) -> None:
+        """Say how many duplicates there are, and offer to delete them."""
+        count = sum(len(g) - 1 for g in reports.duplicates(self.entries))
+        if not count:
+            self.banner.show_message(
+                tr("No duplicates: every result differs from the others."), "good"
+            )
+            return
+        self.banner.show_message(
+            tr(
+                "{n} result(s) are identical to a newer one of the same patch. Delete "
+                "them? The newest of each is kept."
+            ).format(n=count),
+            "caution",
+            tr("Delete {n}").format(n=count),
+            self.tidy,
+        )
+
+    def tidy(self) -> list[Path]:
+        """Delete the results identical to a newer one."""
+        project = self.state.project
+        if project is None:
+            return []
+        removed = reports.remove_duplicates(project.folder)
+        self.pages_cache.clear()
+        self.refresh()
+        self.banner.show_message(
+            tr("{n} duplicate(s) deleted.").format(n=len(removed)), "good"
+        )
+        return removed

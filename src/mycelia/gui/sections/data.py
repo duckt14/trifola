@@ -12,7 +12,6 @@ importing run in the background; the window never waits on them.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +22,6 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QHeaderView,
-    QPlainTextEdit,
     QSplitter,
     QStackedWidget,
     QTabWidget,
@@ -38,9 +36,10 @@ from mycelia.core.campaign import Campaign, CampaignError
 from mycelia.core.model import Session
 from mycelia.core.project import ImportReport, SessionCheck, SessionStatus
 from mycelia.core.review import ReviewSheet
-from mycelia.gui import icons
+from mycelia.gui import icons, pages
 from mycelia.gui.plots import RecordingPlots
 from mycelia.gui.review_panel import ReviewPanel
+from mycelia.gui.rich import Html, RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structure_dialog import StructureDialog
 from mycelia.gui.tasks import Tasks
@@ -105,15 +104,20 @@ class RecordingView(QWidget):
         split.addWidget(self.plots)
         self.tabs = QTabWidget()
         self.checks = table([tr("Check"), tr("Status"), tr("Summary")])
-        self.evidence = QPlainTextEdit()
-        self.evidence.setReadOnly(True)
-        self.evidence.setPlaceholderText(tr("Select a check to see its evidence."))
-        self.evidence.setMaximumHeight(110)
+        self.evidence = RichView(theme)
+        self.evidence.setMinimumHeight(80)
+        self.evidence.show_page(
+            Html(theme).para(tr("Select a check to see its evidence."), "muted")
+        )
         checks_page = QWidget()
         checks_layout = QVBoxLayout(checks_page)
         checks_layout.setContentsMargins(0, 6, 0, 0)
-        checks_layout.addWidget(self.checks, 1)
-        checks_layout.addWidget(self.evidence)
+        checks_split = QSplitter(Qt.Orientation.Vertical)
+        checks_split.addWidget(self.checks)
+        checks_split.addWidget(self.evidence)
+        checks_split.setStretchFactor(0, 3)
+        checks_split.setStretchFactor(1, 2)
+        checks_layout.addWidget(checks_split, 1)
         self.checks.currentItemChanged.connect(self._show_evidence)
         self.notices = table(
             [tr("Severity"), tr("Code"), tr("File"), tr("Message")], sortable=True
@@ -145,6 +149,8 @@ class RecordingView(QWidget):
         """Redraw in another theme."""
         self.theme = theme
         self.plots.set_theme(theme)
+        self.evidence.set_theme(theme)
+        self._show_evidence(self.checks.currentItem())
 
     def show_recording(
         self, session: Session, node: int, record: dict[str, Any] | None
@@ -176,7 +182,7 @@ class RecordingView(QWidget):
 
     def _fill_checks(self, record: dict[str, Any] | None, node: int) -> None:
         self.checks.clear()
-        self.evidence.clear()
+        self._show_evidence(None)
         results = (record or {}).get("recordings", {}).get(str(node))
         if not results:
             item = QTreeWidgetItem(
@@ -202,18 +208,35 @@ class RecordingView(QWidget):
 
     def _show_evidence(self, item: QTreeWidgetItem | None, *_: object) -> None:
         result = item.data(0, ROLE) if item is not None else None
+        page = Html(self.theme)
         if not isinstance(result, dict):
-            self.evidence.clear()
+            page.para(tr("Select a check to see its evidence."), "muted")
+            self.evidence.show_page(page)
             return
-        lines = [result.get("summary", "")]
+        status = str(result.get("status", ""))
+        kind = {
+            "passed": "good",
+            "warning": "caution",
+            "failed": "problem",
+        }.get(status, "info")
+        page.callout(
+            kind,
+            result.get("title") or result.get("check", ""),
+            result.get("summary", ""),
+        )
         evidence = result.get("evidence") or {}
-        if evidence:
-            lines.append(json.dumps(evidence, indent=2, ensure_ascii=False))
+        page.facts(
+            [
+                (str(k).replace("_", " ").capitalize(), pages.meta_value(str(k), v))
+                for k, v in evidence.items()
+            ]
+        )
         if result.get("notices"):
-            lines.append(
-                tr("Notices: {codes}").format(codes=", ".join(result["notices"]))
+            page.para(
+                tr("Notices: {codes}").format(codes=", ".join(result["notices"])),
+                "muted small",
             )
-        self.evidence.setPlainText("\n\n".join(line for line in lines if line))
+        self.evidence.show_page(page)
 
     def _fill_notices(
         self, session: Session, record: dict[str, Any] | None, node: int
