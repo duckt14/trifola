@@ -50,6 +50,7 @@ from PySide6.QtWidgets import (
 from mycelia.engine import reports
 from mycelia.engine.reports import Entry
 from mycelia.gui import rich
+from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.state import AppState
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import LIGHT, Theme, ThemeManager
@@ -266,7 +267,10 @@ class ResultsSection(QWidget):
         side = QWidget()
         side_layout = QVBoxLayout(side)
         side_layout.setContentsMargins(12, 12, 6, 12)
-        side_layout.addWidget(label(tr("Results"), "title"))
+        head = QHBoxLayout()
+        head.addWidget(label(tr("Results"), "title"))
+        head.addStretch(1)
+        side_layout.addLayout(head)
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(tr("Filter reports"))
         self.filter.setClearButtonEnabled(True)
@@ -309,7 +313,10 @@ class ResultsSection(QWidget):
             tr("Delete results identical to a newer one (the newest is kept)")
         )
         side_layout.addWidget(self.tidy_button)
-        split.addWidget(side)
+        self.panels = PanelGroup("results", self, self.theme)
+        reports_panel = Panel(self.panels, "reports", tr("Reports"), side, False)
+        head.addWidget(reports_panel.controls)
+        split.addWidget(reports_panel)
 
         right = QWidget()
         right_layout = QVBoxLayout(right)
@@ -342,6 +349,8 @@ class ResultsSection(QWidget):
         split.addWidget(right)
         split.setStretchFactor(1, 1)
         split.setSizes([320, 900])
+        self.panels.splitter("main", split)
+        self.panels.ready()
         state.project_changed.connect(self.refresh)
         if themes is not None:
             themes.changed.connect(self.set_theme)
@@ -507,6 +516,7 @@ class ResultsSection(QWidget):
     def set_theme(self, theme: Theme) -> None:
         """Redraw in another theme."""
         self.theme = theme
+        self.panels.set_theme(theme)
         self.delegate.theme = theme
         self.other_delegate.theme = theme
         for view in (self.left, self.right):

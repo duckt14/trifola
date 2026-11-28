@@ -38,8 +38,10 @@ from mycelia.engine.patch import Link, Patch, PatchError
 from mycelia.engine.reports import Exported
 from mycelia.engine.runner import NodeEvent, RunResult, State
 from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.patch.inspector import Inspector
+from mycelia.gui.patch.prefs import EditorPrefs, EditorSettings
 from mycelia.gui.patch.preview import Preview
 from mycelia.gui.patch.runs import RunController
 from mycelia.gui.patch.scene import (
@@ -48,7 +50,6 @@ from mycelia.gui.patch.scene import (
     PatchScene,
     PinItem,
     first_compatible,
-    snap,
 )
 from mycelia.gui.patch.view import NodeSearch, PatchView
 from mycelia.gui.state import AppState
@@ -83,11 +84,13 @@ class PatchSection(QWidget):
         catalogue: NodeCatalogue,
         themes: ThemeManager,
         parent: QWidget | None = None,
+        editor: EditorSettings | None = None,
     ) -> None:
         super().__init__(parent)
         self.state = state
         self.catalogue = catalogue
         self.themes = themes
+        self.editor = editor if editor is not None else EditorSettings(self)
         self.document = PatchDocument(self)
         self.runs = RunController(self)
         self.auto_pending = False
@@ -146,24 +149,40 @@ class PatchSection(QWidget):
         layout.addLayout(banner_box)
 
         self.scene = PatchScene(
-            self.document, catalogue, themes.theme, themes.family, self
+            self.document,
+            catalogue,
+            themes.theme,
+            themes.family,
+            self,
+            prefs=self.editor.prefs,
         )
         self.view = PatchView(self.scene, themes.theme)
         self.preview = Preview(themes.theme)
         self.inspector = Inspector(self.document, catalogue, themes.theme)
         self.inspector.setMinimumWidth(300)
         self.search = NodeSearch(catalogue, self)
+        self.panels = PanelGroup("patch", self, themes.theme)
+        preview_panel = Panel(
+            self.panels, "preview", tr("Preview"), self.preview, header=False
+        )
+        self.preview.head.addWidget(preview_panel.controls)
+        inspector_panel = Panel(
+            self.panels, "inspector", tr("Inspector"), self.inspector
+        )
         left = QSplitter(Qt.Orientation.Vertical)
         left.addWidget(self.view)
-        left.addWidget(self.preview)
+        left.addWidget(preview_panel)
         left.setStretchFactor(0, 3)
         left.setStretchFactor(1, 1)
         left.setSizes([560, 220])
         split = QSplitter(Qt.Orientation.Horizontal)
         split.addWidget(left)
-        split.addWidget(self.inspector)
+        split.addWidget(inspector_panel)
         split.setStretchFactor(0, 1)
         split.setSizes([900, 340])
+        self.panels.splitter("canvas", left)
+        self.panels.splitter("main", split)
+        self.panels.ready()
         layout.addWidget(split, 1)
 
         self.search_target: QPointF = QPointF(0, 0)
@@ -205,6 +224,7 @@ class PatchSection(QWidget):
         catalogue.changed.connect(self._catalogue_changed)
         state.project_changed.connect(self._project_changed)
         themes.changed.connect(self._theme_changed)
+        self.editor.changed.connect(self._prefs_changed)
         self._fill_bundled()
         self._project_changed()
 
@@ -510,8 +530,9 @@ class PatchSection(QWidget):
         """Add a node (linked to ``pin`` if given); returns its key."""
         if at is None:
             at = self.view.mapToScene(self.view.viewport().rect().center())
-        x = snap(at.x() - (0 if pin is None or pin.output else NODE_WIDTH))
-        position = (x, snap(at.y() - 20))
+        place = self.scene.prefs.place
+        x = place(at.x() - (0 if pin is None or pin.output else NODE_WIDTH))
+        position = (x, place(at.y() - 20))
         patch, key = editing.add_node(self.document.patch, declaration, position)
         if pin is not None:
             other = first_compatible(declaration, pin.pin.type, want_input=pin.output)
@@ -573,7 +594,8 @@ class PatchSection(QWidget):
                 centre.x() + 200,
                 centre.y() + 120,
             )
-        rect = (snap(left), snap(top), snap(right - left), snap(bottom - top))
+        place = self.scene.prefs.place
+        rect = (place(left), place(top), place(right - left), place(bottom - top))
         patch, frame_id = editing.add_frame(self.document.patch, tr("Comment"), rect)
         self.document.apply(patch, tr("Add frame"))
         return frame_id
@@ -803,7 +825,12 @@ class PatchSection(QWidget):
 
     # ------------------------------------------------------------- theme --
 
+    def _prefs_changed(self, prefs: EditorPrefs) -> None:
+        self.scene.set_prefs(prefs)
+        self.view.set_prefs(prefs)
+
     def _theme_changed(self, theme: Theme) -> None:
+        self.panels.set_theme(theme)
         self.scene.set_theme(theme)
         self.inspector.set_theme(theme)
         self.view.set_theme(theme)

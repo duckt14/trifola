@@ -25,6 +25,7 @@ from PySide6.QtGui import (
     QColor,
     QFont,
     QFontMetricsF,
+    QGuiApplication,
     QPainter,
     QPainterPath,
     QPainterPathStroker,
@@ -48,11 +49,11 @@ from mycelia.engine.runner import State
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.patch.pins import SHAPE_WORDS, shape_path, style
+from mycelia.gui.patch.prefs import GRID, EditorPrefs, link_path, snap
 from mycelia.gui.theme import Theme
 from mycelia_sdk.declaration import Declaration, Pin
 from mycelia_sdk.types import compatible
 
-GRID = 8.0
 NODE_WIDTH = 216.0
 HEADER = 40.0
 ROW = 22.0
@@ -65,9 +66,14 @@ def tr(text: str) -> str:
     return QCoreApplication.translate("PatchScene", text)
 
 
-def snap(value: float) -> float:
-    """The nearest grid line."""
-    return round(value / GRID) * GRID
+def free_gesture() -> bool:
+    """Whether Shift is held: a drag then does the opposite of the grid setting.
+
+    Shift rather than Alt, because on Linux many desktops keep Alt-drag for
+    moving windows.
+    """
+    modifiers = QGuiApplication.queryKeyboardModifiers()
+    return bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
 
 
 @dataclass
@@ -395,6 +401,11 @@ class NodeItem(QGraphicsObject):
         self.update()
 
     def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
+        if (
+            change is QGraphicsItem.GraphicsItemChange.ItemPositionChange
+            and self._scene.hand_moving
+        ):
+            value = self._scene.placed(value)
         if change is QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             self._scene.node_moving(self)
         if change is QGraphicsItem.GraphicsItemChange.ItemSelectedHasChanged:
@@ -403,6 +414,7 @@ class NodeItem(QGraphicsObject):
 
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         self.pressed_at = self.pos()
+        self._scene.hand_moving = True
         if self.status.warnings and QRectF(NODE_WIDTH - 28, 4, 24, 22).contains(
             event.pos()
         ):
@@ -411,6 +423,7 @@ class NodeItem(QGraphicsObject):
 
     def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         super().mouseReleaseEvent(event)
+        self._scene.hand_moving = False
         if self.pressed_at is not None and self.pos() != self.pressed_at:
             self._scene.nodes_dropped(self)
         self.pressed_at = None
@@ -421,16 +434,6 @@ class NodeItem(QGraphicsObject):
 
 
 # ------------------------------------------------------------------ links --
-
-
-def link_path(start: QPointF, end: QPointF) -> QPainterPath:
-    """A smooth curve from an output to an input."""
-    path = QPainterPath(start)
-    reach = max(40.0, abs(end.x() - start.x()) * 0.5)
-    path.cubicTo(
-        QPointF(start.x() + reach, start.y()), QPointF(end.x() - reach, end.y()), end
-    )
-    return path
 
 
 class LinkItem(QGraphicsPathItem):
@@ -455,7 +458,7 @@ class LinkItem(QGraphicsPathItem):
         end = self._scene.pin_position(self.link.target, self.link.target_pin, False)
         if start is None or end is None:
             return
-        self.setPath(link_path(start, end))
+        self.setPath(link_path(start, end, self._scene.prefs.link_shape))
         self.restyle()
 
     def restyle(self) -> None:
@@ -554,6 +557,7 @@ class FrameItem(QGraphicsObject):
         ).contains(event.pos())
         self.pressed_at = self.pos()
         self.last = self.pos()
+        self._scene.hand_moving = True
         bounds = QRectF(self.pos(), QPointF(self.pos().x() + w, self.pos().y() + h))
         self.carried = [
             n
@@ -568,26 +572,29 @@ class FrameItem(QGraphicsObject):
     def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         if self.resizing:
             self.prepareGeometryChange()
-            self.size = (
-                max(120.0, snap(event.pos().x())),
-                max(60.0, snap(event.pos().y())),
-            )
+            corner = self._scene.placed(event.pos())
+            self.size = (max(120.0, corner.x()), max(60.0, corner.y()))
             self.update()
             return
         super().mouseMoveEvent(event)
 
     def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        self._scene.hand_moving = False
         if self.resizing:
             self.resizing = False
             self._scene.frame_changed(self, [])
             return
         super().mouseReleaseEvent(event)
         if self.pressed_at is not None and self.pos() != self.pressed_at:
-            self.setPos(snap(self.pos().x()), snap(self.pos().y()))
             self._scene.frame_changed(self, self.carried)
         self.pressed_at = None
 
     def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
+        if (
+            change is QGraphicsItem.GraphicsItemChange.ItemPositionChange
+            and self._scene.hand_moving
+        ):
+            value = self._scene.placed(value)
         if change is QGraphicsItem.GraphicsItemChange.ItemPositionHasChanged:
             delta = self.pos() - self.last
             self.last = self.pos()
@@ -621,8 +628,11 @@ class PatchScene(QGraphicsScene):
         theme: Theme,
         font_family: str = "Inter",
         parent: QObject | None = None,
+        prefs: EditorPrefs | None = None,
     ) -> None:
         super().__init__(parent)
+        self.prefs = prefs or EditorPrefs()
+        self.hand_moving = False  # a node or frame is being dragged by hand
         self.document = document
         self.catalogue = catalogue
         self.theme = theme
@@ -646,6 +656,21 @@ class PatchScene(QGraphicsScene):
         for link in self.link_items:
             link.restyle()
         self.update()
+
+    def set_prefs(self, prefs: EditorPrefs) -> None:
+        """Draw the links in another shape; place what moves next by the grid."""
+        self.prefs = prefs
+        for link in self.link_items:
+            link.refresh()
+        self.update()
+
+    def place(self, value: float) -> float:
+        """Where a coordinate let go by hand lands (Shift inverts the grid)."""
+        return self.prefs.place(value, free_gesture())
+
+    def placed(self, point: QPointF) -> QPointF:
+        """A point let go by hand, placed by :meth:`place`."""
+        return QPointF(self.place(point.x()), self.place(point.y()))
 
     def sync(self, patch: Patch) -> None:
         """Make the canvas show ``patch``."""
@@ -769,7 +794,7 @@ class PatchScene(QGraphicsScene):
     def nodes_dropped(self, item: NodeItem) -> None:
         """A drag ended: snap, save the new places, maybe insert on a link."""
         moved = {
-            i.key: (snap(i.pos().x()), snap(i.pos().y()))
+            i.key: (self.place(i.pos().x()), self.place(i.pos().y()))
             for i in self.node_items.values()
             if i.isSelected() or i is item
         }
@@ -800,7 +825,7 @@ class PatchScene(QGraphicsScene):
     def frame_changed(self, frame: FrameItem, carried: list[NodeItem]) -> None:
         """A frame moved or was resized: save it, and the nodes it carried."""
         rect = frame.rect()
-        moved = {n.key: (snap(n.pos().x()), snap(n.pos().y())) for n in carried}
+        moved = {n.key: (n.pos().x(), n.pos().y()) for n in carried}
 
         def change(patch: Patch) -> Patch:
             return editing.move_nodes(
@@ -881,10 +906,11 @@ class PatchScene(QGraphicsScene):
         if self.dragging is None or self.drag_from is None:
             return
         start = self.drag_from.scenePos()
+        shape = self.prefs.link_shape
         if self.drag_from.output:
-            self.dragging.setPath(link_path(start, at))
+            self.dragging.setPath(link_path(start, at, shape))
         else:
-            self.dragging.setPath(link_path(at, start))
+            self.dragging.setPath(link_path(at, start, shape))
 
     def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         if self.dragging is not None:
@@ -952,6 +978,7 @@ def first_compatible(
 
 
 __all__ = [
+    "GRID",
     "FrameItem",
     "LinkItem",
     "NodeItem",

@@ -32,7 +32,8 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.gui.catalogue import NodeCatalogue
-from mycelia.gui.patch.scene import GRID, PatchScene
+from mycelia.gui.patch.prefs import GRID, EditorPrefs
+from mycelia.gui.patch.scene import PatchScene
 from mycelia.gui.theme import Theme
 from mycelia_sdk.declaration import Declaration
 from mycelia_sdk.types import compatible
@@ -216,6 +217,12 @@ class PatchView(QGraphicsView):
         self.viewport().update()
         self.minimap.viewport().update()
 
+    def set_prefs(self, prefs: EditorPrefs) -> None:
+        """Show or hide the grid."""
+        del prefs  # the scene holds them; the background reads them there
+        self.resetCachedContent()
+        self.viewport().update()
+
     def resizeEvent(self, event: object) -> None:  # noqa: N802 - Qt's name
         """Keep the minimap in the bottom-right corner."""
         super().resizeEvent(event)  # type: ignore[arg-type]
@@ -381,6 +388,9 @@ class PatchView(QGraphicsView):
         rect = QRectF(rect)
         t = self.theme
         painter.fillRect(rect, QColor(t.window))
+        scene = self.scene()
+        if isinstance(scene, PatchScene) and not scene.prefs.grid_visible:
+            return
         minor = QColor(t.grid)
         minor.setAlpha(150 if t.dark else 255)
         major = QColor(t.line)

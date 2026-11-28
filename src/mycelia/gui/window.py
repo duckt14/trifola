@@ -24,6 +24,8 @@ from PySide6.QtWidgets import (
 
 from mycelia import __version__
 from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.panels import PanelGroup
+from mycelia.gui.patch.prefs import EditorSettings
 from mycelia.gui.sections.data import DataSection, table
 from mycelia.gui.sections.library import LibrarySection
 from mycelia.gui.sections.patch import PatchSection
@@ -134,8 +136,13 @@ class MainWindow(QMainWindow):
         self.data = DataSection(self.state, self.tasks, themes)
         self.project = ProjectSection(self.state, self.tasks, themes, self.data)
         self.results = ResultsSection(self.state, themes, self.tasks)
-        self.settings = SettingsSection(self.state, self.tasks, themes)
-        self.patch = PatchSection(self.state, self.catalogue, themes)
+        self.editor = EditorSettings(self)
+        self.settings = SettingsSection(
+            self.state, self.tasks, themes, editor=self.editor
+        )
+        self.patch = PatchSection(
+            self.state, self.catalogue, themes, editor=self.editor
+        )
         self.library = LibrarySection(self.state, self.catalogue, self.tasks, themes)
         self.library.add_requested.connect(self._add_from_library)
         self.patch.status_message.connect(
@@ -206,6 +213,11 @@ class MainWindow(QMainWindow):
             self._action(
                 view, titles[key], f"Ctrl+{number}", lambda k=key: self.show_section(k)
             )
+        view.addSeparator()
+        self._action(view, tr("Show all panels"), "Ctrl+Shift+A", self.show_all_panels)
+        self.shortcuts.append(
+            (tr("Esc (a panel expanded)"), tr("Bring the other areas back"))
+        )
         edit = bar.addMenu(tr("&Edit"))
         p = self.patch
         self.patch_actions = [
@@ -279,6 +291,17 @@ class MainWindow(QMainWindow):
     def _confirm_sheet(self) -> None:
         if self.stack.currentWidget() is self.data and self.data.review.isEnabled():
             self.data.review.confirm.click()
+
+    def panel_groups(self) -> list[PanelGroup]:
+        """The panel groups of the section on screen."""
+        section = self.stack.currentWidget()
+        found = section.findChildren(PanelGroup) if section is not None else []
+        return [g for g in found if isinstance(g, PanelGroup)]
+
+    def show_all_panels(self) -> None:
+        """Reopen every closed panel of the section on screen."""
+        for group in self.panel_groups():
+            group.open_all()
 
     def show_shortcuts(self) -> None:
         """Open the panel of keyboard shortcuts."""

@@ -157,8 +157,9 @@ To try the editor on the October analysis:
 5. *Run* (Ctrl+R). Select a node to see its output under the canvas and its
    receipt in the inspector; the report goes to *Results*.
 
-F1 lists every shortcut. The theme and the default Python environment are in
-*Settings*; they are saved in `~/Library/Application Support/MYCELIA/settings.json`
+F1 lists every shortcut. The theme, the patch editor (shape of the links,
+magnetic or free grid) and the default Python environment are in *Settings*;
+they are saved, with the layout of the panels, in `~/Library/Application Support/MYCELIA/settings.json`
 on macOS and `~/.config/mycelia/settings.json` on Linux (the variable
 `MYCELIA_SETTINGS` names another file; the tests use it to never touch yours).
 

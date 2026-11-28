@@ -137,6 +137,7 @@ class ReviewPanel(QWidget):
         layout.setSpacing(10)
 
         head = QHBoxLayout()
+        self.head = head  # where the panel's buttons go
         head.addWidget(label(tr("Review sheet"), "heading"))
         head.addStretch(1)
         self.version = badge("")

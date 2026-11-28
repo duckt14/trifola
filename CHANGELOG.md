@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — interface polish R2, the editor and the panels
+
+- Settings has a *Patch editor* card: links drawn curved, straight, or at
+  right angles as in a circuit diagram; a magnetic or free grid; the grid
+  shown or hidden. A small drawing shows the choice; the canvas follows at
+  once. The choice is the person's, the same for every patch.
+- With the magnetic grid, nodes and comment frames snap while they are
+  dragged; with the free grid they stay where they are let go. Holding
+  Shift during a drag does the opposite for that one move.
+- Every panel beside a section's main content can be closed and expanded:
+  the Preview and the Inspector in Patch; the sessions, the signals, the
+  details and the review sheet in Data; the list of nodes and of input
+  structures in Library; the list of reports in Results. Closed, a panel
+  leaves a thin rail with its name, a click opens it again at its size.
+  Expanded, it takes the whole section; the same button, Esc or a
+  double-click on its header brings the rest back. *View → Show all panels*
+  (Ctrl+Shift+A) reopens everything in the section on screen.
+- What is closed and how wide each area is are remembered between sessions.
+
 ### Changed — interface polish R1, readability and Results
 
 - Every page people read is drawn in the program's style, in the light and

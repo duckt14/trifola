@@ -155,6 +155,7 @@ class Preview(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(12, 6, 12, 6)
         head = QHBoxLayout()
+        self.head = head  # where the panel's buttons go
         self.title = label(tr("Preview"), "subheading")
         head.addWidget(self.title)
         head.addStretch(1)

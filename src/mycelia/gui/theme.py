@@ -223,6 +223,14 @@ QLabel#muted, QLabel#caption {{ color: {t.text_muted}; }}
 QLabel#caption {{ font-size: 12px; }}
 QLabel#faint {{ color: {t.text_faint}; font-size: 12px; }}
 QLabel#figure {{ font-size: 20px; font-weight: 600; }}
+QLabel#panelTitle {{ color: {t.text_muted}; font-size: 12px; font-weight: 600; }}
+QFrame#panelHeader {{ background: {t.window}; border: none;
+    border-bottom: 1px solid {t.line}; }}
+QToolButton#panelButton {{ background: transparent; border: none; border-radius: 4px;
+    padding: 0; }}
+QToolButton#panelButton:hover {{ background: {t.accent_tint}; }}
+QToolButton#panelButton:pressed {{ background: {t.line}; }}
+QToolButton#panelButton:disabled {{ background: transparent; }}
 
 QFrame#card {{ background: {t.surface}; border: 1px solid {t.line}; border-radius: 8px; }}
 QFrame#card[uncertain="true"] {{ border: 1px solid {t.caution}; }}

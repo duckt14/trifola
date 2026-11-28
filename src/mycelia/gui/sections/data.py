@@ -37,6 +37,7 @@ from mycelia.core.model import Session
 from mycelia.core.project import ImportReport, SessionCheck, SessionStatus
 from mycelia.core.review import ReviewSheet
 from mycelia.gui import icons, pages
+from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.plots import RecordingPlots
 from mycelia.gui.review_panel import ReviewPanel
 from mycelia.gui.rich import Html, RichView
@@ -89,7 +90,12 @@ def table(headers: list[str], sortable: bool = False) -> QTreeWidget:
 class RecordingView(QWidget):
     """One recording: its picture, its checks, notices, diary and segments."""
 
-    def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        theme: Theme,
+        parent: QWidget | None = None,
+        panels: PanelGroup | None = None,
+    ) -> None:
         super().__init__(parent)
         self.theme = theme
         layout = QVBoxLayout(self)
@@ -100,8 +106,8 @@ class RecordingView(QWidget):
         layout.addWidget(self.title)
         layout.addWidget(self.subtitle)
         split = QSplitter(Qt.Orientation.Vertical)
+        self.split = split
         self.plots = RecordingPlots(theme)
-        split.addWidget(self.plots)
         self.tabs = QTabWidget()
         self.checks = table([tr("Check"), tr("Status"), tr("Summary")])
         self.evidence = RichView(theme)
@@ -140,7 +146,15 @@ class RecordingView(QWidget):
         self.tabs.addTab(self.notices, tr("Notices"))
         self.tabs.addTab(self.diary, tr("Diary"))
         self.tabs.addTab(self.segments, tr("Segments"))
-        split.addWidget(self.tabs)
+        if panels is not None:
+            signals = Panel(panels, "signals", tr("Signals"), self.plots)
+            details = Panel(panels, "details", tr("Details"), self.tabs, header=False)
+            self.tabs.setCornerWidget(details.controls, Qt.Corner.TopRightCorner)
+            split.addWidget(signals)
+            split.addWidget(details)
+        else:
+            split.addWidget(self.plots)
+            split.addWidget(self.tabs)
         split.setStretchFactor(0, 3)
         split.setStretchFactor(1, 2)
         layout.addWidget(split, 1)
@@ -430,6 +444,7 @@ class DataSection(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         split = QSplitter(Qt.Orientation.Horizontal)
         layout.addWidget(split)
+        self.panels = PanelGroup("data", self, themes.theme)
 
         side = QWidget()
         side_layout = QVBoxLayout(side)
@@ -466,7 +481,9 @@ class DataSection(QWidget):
         self.tree.setIndentation(14)
         self.tree.currentItemChanged.connect(self._selected)
         side_layout.addWidget(self.tree, 1)
-        split.addWidget(side)
+        sessions = Panel(self.panels, "sessions", tr("Sessions"), side, header=False)
+        head.addWidget(sessions.controls)
+        split.addWidget(sessions)
 
         middle = QWidget()
         middle_layout = QVBoxLayout(middle)
@@ -491,7 +508,7 @@ class DataSection(QWidget):
         self.loading = EmptyState(
             tr("Reading…"), tr("The recording is being read in the background.")
         )
-        self.recording = RecordingView(themes.theme)
+        self.recording = RecordingView(themes.theme, panels=self.panels)
         self.campaign = CampaignView(themes.theme)
         for page in (
             self.no_project,
@@ -506,11 +523,16 @@ class DataSection(QWidget):
 
         self.review = ReviewPanel()
         self.review.setMinimumWidth(300)
-        split.addWidget(self.review)
+        review = Panel(self.panels, "review", tr("Review sheet"), self.review, False)
+        self.review.head.addWidget(review.controls)
+        split.addWidget(review)
         split.setStretchFactor(0, 0)
         split.setStretchFactor(1, 1)
         split.setStretchFactor(2, 0)
         split.setSizes([330, 720, 350])
+        self.panels.splitter("main", split)
+        self.panels.splitter("recording", self.recording.split)
+        self.panels.ready()
 
         self.review.sheet_edited.connect(self._sheet_edited)
         self.review.add_window_requested.connect(
@@ -906,6 +928,7 @@ class DataSection(QWidget):
     # ------------------------------------------------------------- theme --
 
     def _theme_changed(self, theme: Theme) -> None:
+        self.panels.set_theme(theme)
         self.recording.set_theme(theme)
         self.campaign.theme = theme
         self.refresh()

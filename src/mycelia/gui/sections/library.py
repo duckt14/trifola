@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
 from mycelia.engine.reference import module_name, new_node_source
 from mycelia.gui import icons, pages
 from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.rich import Html, RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structures_page import StructuresPage
@@ -107,6 +108,7 @@ class LibrarySection(QWidget):
         layout.addWidget(self.tabs)
         split = QSplitter(Qt.Orientation.Horizontal)
         self.tabs.addTab(split, tr("Nodes"))
+        self.panels = PanelGroup("library", self, themes.theme)
         self.structures = StructuresPage(state, tasks, themes)
         self.tabs.addTab(self.structures, tr("Input structures"))
 
@@ -118,6 +120,7 @@ class LibrarySection(QWidget):
         head.addStretch(1)
         head.addWidget(button(tr("Reload"), clicked=catalogue.reload))
         side_layout.addLayout(head)
+        self.side_head = head
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(tr("Filter nodes"))
         self.filter.setClearButtonEnabled(True)
@@ -140,7 +143,9 @@ class LibrarySection(QWidget):
         row.addWidget(self.folder_button)
         row.addStretch(1)
         side_layout.addLayout(row)
-        split.addWidget(side)
+        nodes = Panel(self.panels, "nodes", tr("Nodes"), side, header=False)
+        self.side_head.addWidget(nodes.controls)
+        split.addWidget(nodes)
 
         page = QWidget()
         page_layout = QVBoxLayout(page)
@@ -169,6 +174,8 @@ class LibrarySection(QWidget):
         split.addWidget(page)
         split.setStretchFactor(1, 1)
         split.setSizes([320, 880])
+        self.panels.splitter("main", split)
+        self.panels.ready()
 
         catalogue.changed.connect(self.refresh)
         state.project_changed.connect(self._project_changed)
@@ -291,6 +298,7 @@ class LibrarySection(QWidget):
         self._enable(True, path=declaration.path is not None)
 
     def _theme_changed(self, theme: Theme) -> None:
+        self.panels.set_theme(theme)
         self.page.set_theme(theme)
         self.refresh()
 
