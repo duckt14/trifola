@@ -166,7 +166,7 @@ def test_reviewing_a_sheet_from_the_interface(
 ) -> None:
     import_fixture(qtbot, window, tmp_path, session)
     review = window.data.review
-    assert review.isEnabled() and review.sheet is not None
+    assert review.active() and review.sheet is not None
     assert review.sheet.pending
     review.confirm.click()  # refused, inline: fields to look at first
     assert review.banner.isVisible() and not review.sheet.reviewed

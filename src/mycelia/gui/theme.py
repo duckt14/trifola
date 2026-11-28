@@ -231,6 +231,12 @@ QToolButton#panelButton {{ background: transparent; border: none; border-radius:
 QToolButton#panelButton:hover {{ background: {t.accent_tint}; }}
 QToolButton#panelButton:pressed {{ background: {t.line}; }}
 QToolButton#panelButton:disabled {{ background: transparent; }}
+QFrame#panelHeader[expanded="true"] {{ background: {t.accent_tint};
+    border-bottom: 1px solid {t.accent}; }}
+QFrame#panelHeader[expanded="true"] QLabel#panelTitle {{ color: {t.accent}; }}
+QToolButton#panelBack {{ background: {t.accent_tint}; color: {t.accent}; font-weight: 600;
+    border: 1px solid {t.accent}; border-radius: 5px; padding: 2px 8px 2px 6px; }}
+QToolButton#panelBack:hover {{ background: {t.surface}; }}
 
 QFrame#card {{ background: {t.surface}; border: 1px solid {t.line}; border-radius: 8px; }}
 QFrame#card[uncertain="true"] {{ border: 1px solid {t.caution}; }}
@@ -278,8 +284,15 @@ QTreeWidget, QTreeView, QListWidget, QTableWidget, QTableView, QTextBrowser {{
 QTreeView::item, QListView::item, QTableView::item {{ padding: 4px 4px; }}
 QTreeView::item:selected, QListView::item:selected, QTableView::item:selected {{
     background: {t.accent_tint}; color: {t.text}; }}
+QHeaderView {{ background: transparent; border: none; }}
 QHeaderView::section {{ background: {t.surface}; color: {t.text_muted}; border: none;
     border-bottom: 1px solid {t.line}; padding: 5px 6px; font-weight: 600; }}
+QHeaderView::section:horizontal:first, QHeaderView::section:horizontal:only-one {{
+    border-top-left-radius: 7px; }}
+QHeaderView::section:horizontal:last, QHeaderView::section:horizontal:only-one {{
+    border-top-right-radius: 7px; }}
+QTableView QTableCornerButton::section {{ background: {t.surface}; border: none;
+    border-bottom: 1px solid {t.line}; border-top-left-radius: 7px; }}
 QTableView {{ gridline-color: {t.line}; }}
 
 QTabBar::tab {{ background: transparent; color: {t.text_muted}; padding: 6px 12px;

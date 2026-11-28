@@ -481,7 +481,14 @@ class DataSection(QWidget):
         self.tree.setIndentation(14)
         self.tree.currentItemChanged.connect(self._selected)
         side_layout.addWidget(self.tree, 1)
-        sessions = Panel(self.panels, "sessions", tr("Sessions"), side, header=False)
+        sessions = Panel(
+            self.panels,
+            "sessions",
+            tr("Sessions"),
+            side,
+            header=False,
+            expandable=False,
+        )
         head.addWidget(sessions.controls)
         split.addWidget(sessions)
 

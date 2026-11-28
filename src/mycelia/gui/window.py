@@ -289,7 +289,7 @@ class MainWindow(QMainWindow):
         self.data.choose_csv_import()
 
     def _confirm_sheet(self) -> None:
-        if self.stack.currentWidget() is self.data and self.data.review.isEnabled():
+        if self.stack.currentWidget() is self.data and self.data.review.active():
             self.data.review.confirm.click()
 
     def panel_groups(self) -> list[PanelGroup]:

@@ -1,10 +1,11 @@
 """How each pin type looks: a shape and a colour, never a colour alone.
 
-The shape says the family of the type: signals and what holds them are
-circles, things computed from them diamonds, tables squares, numbers and
-verdicts triangles, figures and reports hexagons, types a node declares for
-itself rings. Within a family the colour tells types apart, and the type's
-name is always one hover away.
+The shape and the hue say the family of the type: signals and what holds them
+are slate circles, things computed from them rust diamonds, tables ochre
+squares, numbers and verdicts moss triangles, figures and reports plum
+hexagons, types a node declares for itself grey rings. Within a family a
+lighter or darker tone tells types apart, and the type's name is always one
+hover away.
 """
 
 from __future__ import annotations
@@ -14,7 +15,7 @@ import zlib
 from dataclasses import dataclass
 
 from PySide6.QtCore import QPointF, QRectF
-from PySide6.QtGui import QPainterPath, QPolygonF
+from PySide6.QtGui import QColor, QPainterPath, QPolygonF
 
 from mycelia.gui.theme import Theme
 
@@ -34,26 +35,25 @@ FAMILIES: dict[str, tuple[str, ...]] = {
     "hexagon": ("ReportSection", "Report", "Figure"),
 }
 
-LIGHT_HUES = (
-    "#2A78D6",
-    "#D9632E",
-    "#1C9C6E",
-    "#8A63D2",
-    "#C2417A",
-    "#A07E14",
-    "#2F8A9A",
-    "#6F6A60",
-)
-DARK_HUES = (
-    "#6AA4EC",
-    "#F08A5D",
-    "#4CCB98",
-    "#B29AF0",
-    "#E77AA6",
-    "#D8B44E",
-    "#63BDCC",
-    "#ABA597",
-)
+# One earthy hue per family, at the same quiet strength, beside the
+# program's warm paper and humus; violet stays for the accent and the
+# selection. (light theme, dark theme)
+FAMILY_HUES: dict[str, tuple[str, str]] = {
+    "circle": ("#3E6FA3", "#7FA6D6"),  # slate: signals and what holds them
+    "diamond": ("#B0582F", "#E08A5E"),  # rust: results computed from signals
+    "square": ("#9C7414", "#D6B054"),  # ochre: tables
+    "triangle": ("#4C8547", "#8CC184"),  # moss: numbers and verdicts
+    "hexagon": ("#A04D72", "#DB8DB0"),  # plum: figures and reports
+    "ring": ("#77705F", "#ADA697"),  # warm grey: a node's own types
+}
+
+# Within a family, each type takes a step lighter or darker than the hue,
+# alternately and a little further each time; the steps share out the room
+# between the hue and the edges of a band that keeps every tone readable on
+# the theme's surface, so seven siblings still look apart.
+TONE_STEPS = (0.0, -1 / 3, 1 / 3, -2 / 3, 2 / 3, -1.0, 1.0)
+LIGHT_BAND = (0.27, 0.66)
+DARK_BAND = (0.45, 0.82)
 
 
 @dataclass(frozen=True)
@@ -65,14 +65,37 @@ class PinStyle:
     family: str
 
 
+def tone(hue: str, step: int, dark: bool) -> str:
+    """The ``step``-th tone of a family's hue."""
+    colour = QColor(hue)
+    h, s, lightness = (
+        colour.hslHueF(),
+        colour.hslSaturationF(),
+        colour.lightnessF(),
+    )
+    low, high = DARK_BAND if dark else LIGHT_BAND
+    lightness = max(low, min(high, lightness))
+    share = TONE_STEPS[step % len(TONE_STEPS)]
+    room = (lightness - low) if share < 0 else (high - lightness)
+    return QColor.fromHslF(h, s, lightness + share * room).name()
+
+
 def style(type_name: str, theme: Theme) -> PinStyle:
-    """The shape and colour of a pin type in a theme."""
-    hues = DARK_HUES if theme.dark else LIGHT_HUES
+    """The shape and colour of a pin type in a theme.
+
+    The family gives both the shape and the hue; the type's place in its
+    family gives the tone. A type a node declares for itself is a ring in
+    the warm grey, its tone chosen from its name.
+    """
+    which = 1 if theme.dark else 0
     for shape, names in FAMILIES.items():
         if type_name in names:
-            return PinStyle(shape, hues[names.index(type_name) % len(hues)], shape)
-    index = zlib.crc32(type_name.encode("utf-8")) % len(hues)
-    return PinStyle("ring", hues[index], "custom")
+            hue = FAMILY_HUES[shape][which]
+            return PinStyle(shape, tone(hue, names.index(type_name), theme.dark), shape)
+    step = zlib.crc32(type_name.encode("utf-8")) % len(TONE_STEPS)
+    return PinStyle(
+        "ring", tone(FAMILY_HUES["ring"][which], step, theme.dark), "custom"
+    )
 
 
 def shape_path(shape: str, centre: QPointF, radius: float) -> QPainterPath:

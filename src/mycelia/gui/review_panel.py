@@ -127,22 +127,27 @@ class ReviewPanel(QWidget):
         self._loading = False
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        outer.addWidget(scroll)
-        inner = QWidget()
-        scroll.setWidget(inner)
-        layout = QVBoxLayout(inner)
-        layout.setContentsMargins(14, 12, 14, 12)
-        layout.setSpacing(10)
-
+        outer.setSpacing(0)
+        # the title row stays put and usable: the sheet below scrolls, and is
+        # what is switched off when there is nothing to review
         head = QHBoxLayout()
+        head.setContentsMargins(14, 12, 14, 6)
         self.head = head  # where the panel's buttons go
         head.addWidget(label(tr("Review sheet"), "heading"))
         head.addStretch(1)
         self.version = badge("")
         head.addWidget(self.version)
-        layout.addLayout(head)
+        outer.addLayout(head)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        self.sheet_area = scroll
+        outer.addWidget(scroll)
+        inner = QWidget()
+        scroll.setWidget(inner)
+        layout = QVBoxLayout(inner)
+        layout.setContentsMargins(14, 4, 14, 12)
+        layout.setSpacing(10)
+
         self.status = label("", "caption", wrap=True)
         layout.addWidget(self.status)
         self.banner = Banner()
@@ -223,15 +228,19 @@ class ReviewPanel(QWidget):
         self.history.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         layout.addWidget(self.history)
         layout.addStretch(1)
-        self.setEnabled(False)
+        self.sheet_area.setEnabled(False)
 
     # ------------------------------------------------------------- show --
+
+    def active(self) -> bool:
+        """Whether a sheet is shown and can be edited."""
+        return self.sheet_area.isEnabled()
 
     def show_sheet(self, sheet: ReviewSheet | None) -> None:
         """Show a sheet (or nothing)."""
         self.sheet = sheet
         self.banner.hide()
-        self.setEnabled(sheet is not None)
+        self.sheet_area.setEnabled(sheet is not None)
         if sheet is None:
             self.version.setText("")
             self.status.setText(tr("Select a recording to review it."))

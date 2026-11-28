@@ -16,8 +16,10 @@ from typing import Any
 
 import numpy as np
 from PySide6.QtCore import QCoreApplication
+from PySide6.QtGui import QColor
 
 from mycelia.engine.reports import shown
+from mycelia.gui.patch.pins import style
 from mycelia.gui.rich import Html, badge, esc
 from mycelia.gui.theme import Theme
 from mycelia.gui.widgets import duration, number
@@ -235,7 +237,7 @@ def tabular_page(theme: Theme, value: Tabular | Table) -> Html:
         "TimeSeries": tr("Time series"),
     }.get(kind, tr("Table"))
     rows = value.data.num_rows
-    note = f"{badge(theme, kind, 'info')} &nbsp; " + esc(
+    note = f"{type_badge(theme, kind)} &nbsp; " + esc(
         tr("{rows} row(s), {cols} column(s)").format(
             rows=f"{rows:,}".replace(",", " "), cols=value.data.num_columns
         )
@@ -309,7 +311,7 @@ def recording_set_page(theme: Theme, value: RecordingSet) -> Html:
     page.heading(
         tr("{n} recordings").format(n=len(value)),
         1,
-        badge(theme, "RecordingSet", "info"),
+        type_badge(theme, "RecordingSet"),
     )
     rows = []
     for r in value.recordings:
@@ -528,6 +530,22 @@ def _named(title: str, name: str) -> str:
     return f"<b>{esc(title)}</b><br><span class='mono faint'>{esc(name)}</span>"
 
 
+def type_badge(theme: Theme, type_name: str) -> str:
+    """A pin type in the colour its pins have on the canvas."""
+    colour = QColor(style(type_name, theme).colour)
+    ground = QColor(theme.surface)
+    k = 0.16 if not theme.dark else 0.22
+    tint = QColor(
+        round(ground.red() + (colour.red() - ground.red()) * k),
+        round(ground.green() + (colour.green() - ground.green()) * k),
+        round(ground.blue() + (colour.blue() - ground.blue()) * k),
+    )
+    return (
+        f'<span style="background-color:{tint.name()}; color:{colour.name()}; '
+        f'font-weight:600;">&nbsp;{esc(type_name)}&nbsp;</span>'
+    )
+
+
 def _pins(theme: Theme, pins: dict[str, Pin]) -> list[list[str]]:
     rows = []
     for name, pin in pins.items():
@@ -543,7 +561,7 @@ def _pins(theme: Theme, pins: dict[str, Pin]) -> list[list[str]]:
         rows.append(
             [
                 _named(pin.label or name, name),
-                badge(theme, pin.type, "info"),
+                type_badge(theme, pin.type),
                 esc("; ".join(notes)),
             ]
         )

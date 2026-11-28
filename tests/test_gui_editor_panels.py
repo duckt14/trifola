@@ -24,7 +24,7 @@ from pytestqt.qtbot import QtBot
 
 from mycelia.core import settings
 from mycelia.gui.app import create_application
-from mycelia.gui.panels import RAIL, PanelGroup
+from mycelia.gui.panels import RAIL, glyph
 from mycelia.gui.patch.prefs import (
     EditorPrefs,
     LinkShape,
@@ -208,7 +208,8 @@ def test_a_panel_closes_to_its_rail_and_opens_at_its_size(
     splitter = inspector.splitter()
     assert splitter is not None
     before = splitter.sizes()
-    inspector.controls.close_button.click()
+    assert inspector.edge() == "right"
+    inspector.controls.fold_button.click()
     assert inspector.closed and inspector.rail.isVisible()
     assert not inspector.body.isVisible()
     assert splitter.sizes()[1] <= RAIL
@@ -226,21 +227,35 @@ def test_expanding_gives_the_whole_section(window: MainWindow, qtbot: QtBot) -> 
     signals = group.panels["signals"]
     signals.controls.expand_button.click()
     assert group.expanded is signals
+    # the header says so, and offers the way back in words
+    assert signals.header.property("expanded") is True
+    assert "full view" in signals.header.title.text()
+    controls, back = signals.controls, signals.header.back_button
+    assert not back.isHidden() and controls.isHidden()
     for key in ("sessions", "details", "review"):
         assert group.panels[key].isHidden()
     assert not signals.isHidden()
     window.activateWindow()
-    signals.controls.expand_button.setFocus()
-    qtbot.keyClick(signals.controls.expand_button, Qt.Key.Key_Escape)  # type: ignore[no-untyped-call]
+    back.setFocus()
+    qtbot.keyClick(back, Qt.Key.Key_Escape)  # type: ignore[no-untyped-call]
     assert group.expanded is None
+    assert signals.header.property("expanded") is False
+    assert back.isHidden() and not controls.isHidden()
     for panel in group.panels.values():
         assert not panel.isHidden()
-    # the header's double-click does the same
-    assert signals.header is not None
+    # the header's double-click does the same; the button with words goes back
     qtbot.mouseDClick(signals.header, Qt.MouseButton.LeftButton)
     assert group.expanded is signals
-    signals.controls.expand_button.click()
+    back.click()
     assert group.expanded is None
+    # a panel with its own title row gets the same header while expanded
+    review = group.panels["review"]
+    assert review.header.isHidden()
+    review.controls.expand_button.click()
+    assert not review.header.isHidden() and review.controls.isHidden()
+    assert "full view" in review.header.title.text()
+    review.header.back_button.click()
+    assert review.header.isHidden() and not review.controls.isHidden()
 
 
 def test_an_area_keeps_its_last_open_panel(window: MainWindow) -> None:
@@ -249,7 +264,7 @@ def test_an_area_keeps_its_last_open_panel(window: MainWindow) -> None:
     details.close_panel()
     assert details.closed
     assert not signals.can_close()
-    assert not signals.controls.close_button.isEnabled()
+    assert not signals.controls.fold_button.isEnabled()
     signals.close_panel()
     assert not signals.closed
 
@@ -273,21 +288,50 @@ def test_the_layout_is_remembered(qtbot: QtBot) -> None:
     second.tasks.wait()
 
 
-def test_every_section_has_its_panels(window: MainWindow) -> None:
-    keys = {
-        "patch": {"preview", "inspector"},
-        "data": {"sessions", "signals", "details", "review"},
-        "library": {"nodes"},
-        "results": {"reports"},
-    }
-    for section, wanted in keys.items():
+# what each panel may do, and the edge it folds to (None: it does not fold)
+ALLOWED = {
+    "patch": {"preview": ("bottom", True), "inspector": ("right", True)},
+    "data": {
+        "sessions": ("left", False),
+        "signals": ("top", True),
+        "details": ("bottom", True),
+        "review": ("right", True),
+    },
+    "results": {"reports": ("left", False)},
+}
+
+
+def test_each_panel_offers_what_suits_it(window: MainWindow, tmp_path: Path) -> None:
+    window.project.create_folder(tmp_path / "project")
+    for section, panels in ALLOWED.items():
         window.show_section(section)
-        groups = window.panel_groups()
-        assert {k for g in groups for k in g.panels} >= wanted
+        [group] = window.panel_groups()
+        assert set(group.panels) == set(panels)
+        for key, (edge, expandable) in panels.items():
+            panel = group.panels[key]
+            assert panel.edge() == edge
+            assert panel.expandable is expandable
+            assert panel.controls.expand_button.isHidden() is not expandable
+            assert not panel.controls.fold_button.isHidden()
+            if not expandable:  # neither the button nor a gesture expands it
+                group.expand(panel)
+                assert group.expanded is None
+    # the Library keeps its list and its page side by side, always
     window.show_section("library")
-    names = {g.name for g in window.panel_groups()}
-    assert names == {"library", "structures"}
-    assert isinstance(window.library.structures.panels, PanelGroup)
+    assert window.panel_groups() == []
+
+
+def test_the_fold_arrow_points_to_the_edge_and_the_rail_back() -> None:
+    from mycelia.gui.panels import EDGE_ARROW, OPPOSITE
+
+    assert EDGE_ARROW == {
+        "left": "left",
+        "right": "right",
+        "top": "up",
+        "bottom": "down",
+    }
+    assert {OPPOSITE[a] for a in EDGE_ARROW.values()} == {"left", "right", "up", "down"}
+    assert not glyph("right", "#000000").isNull()
 
 
 def _left_click() -> QMouseEvent:
@@ -299,3 +343,30 @@ def _left_click() -> QMouseEvent:
         Qt.MouseButton.NoButton,
         Qt.KeyboardModifier.NoModifier,
     )
+
+
+# ------------------------------------------------------------ type colours --
+
+
+def test_types_of_different_families_never_share_a_colour() -> None:
+    from mycelia.gui.patch.pins import FAMILIES, FAMILY_HUES, style
+    from mycelia.gui.theme import DARK, LIGHT
+
+    for theme in (LIGHT, DARK):
+        # the outputs of Level changes, one of each family
+        seen = {
+            style(t, theme).colour
+            for t in ("Events", "Table", "Verdict", "ReportSection")
+        }
+        assert len(seen) == 4
+        for shape, names in FAMILIES.items():
+            colours = [style(n, theme).colour for n in names]
+            assert len(set(colours)) == len(colours)  # tones tell siblings apart
+            assert colours[0] == FAMILY_HUES[shape][1 if theme.dark else 0].lower()
+            for n in names:
+                assert style(n, theme).shape == shape
+        own = style("MyOwnType", theme)
+        assert own.shape == "ring" and own == style("MyOwnType", theme)
+        assert theme.accent not in {
+            style(n, theme).colour for ns in FAMILIES.values() for n in ns
+        }

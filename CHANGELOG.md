@@ -15,15 +15,29 @@ semantic versioning.
 - With the magnetic grid, nodes and comment frames snap while they are
   dragged; with the free grid they stay where they are let go. Holding
   Shift during a drag does the opposite for that one move.
-- Every panel beside a section's main content can be closed and expanded:
-  the Preview and the Inspector in Patch; the sessions, the signals, the
-  details and the review sheet in Data; the list of nodes and of input
-  structures in Library; the list of reports in Results. Closed, a panel
-  leaves a thin rail with its name, a click opens it again at its size.
-  Expanded, it takes the whole section; the same button, Esc or a
-  double-click on its header brings the rest back. *View → Show all panels*
+- The panels beside a section's main content fold away and expand, each as
+  suits it: in Patch the Preview (↧) and the Inspector (↦) do both; in Data
+  the list of sessions folds (↤) but does not expand, the signals (↥), the
+  details (↧) and the review sheet (↦) do both; in Results the list of
+  reports folds (↤) but does not expand; the Library keeps its list and its
+  page side by side, always. The fold button is an arrow towards the edge
+  the panel goes to; folded, it leaves a thin rail with its name and the
+  arrow back, and a click opens it again at its size. Expanded, a panel
+  takes the whole section under a header in the accent's tint (*Inspector ·
+  full view*) with a button in words, *Back to the layout*; Esc or a
+  double-click on the header do the same. *View → Show all panels*
   (Ctrl+Shift+A) reopens everything in the section on screen.
-- What is closed and how wide each area is are remembered between sessions.
+- What is folded and how wide each area is are remembered between sessions.
+- The review sheet's title row stays in view and usable while the sheet
+  scrolls, and while there is no recording to review.
+- Each family of pin types has its own earthy hue, at the same quiet
+  strength (slate for signals, rust for results computed from them, ochre
+  for tables, moss for numbers and verdicts, plum for figures and reports,
+  warm grey for a node's own types); within a family a lighter or darker
+  tone tells types apart. Violet stays for the accent and the selection.
+  The Library and the previews show each type in the colour of its pins.
+- Tables keep the rounded corners of their frame: the header no longer
+  paints square corners over it.
 
 ### Changed — interface polish R1, readability and Results
 

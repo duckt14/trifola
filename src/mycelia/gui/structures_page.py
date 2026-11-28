@@ -30,7 +30,6 @@ from PySide6.QtWidgets import (
 from mycelia.core import structure
 from mycelia.core.structure import Found, Place, StructureError
 from mycelia.gui import icons
-from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.rich import RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structure_dialog import PLACES, StructureDialog
@@ -157,7 +156,6 @@ class StructuresPage(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         split = QSplitter(Qt.Orientation.Horizontal)
         layout.addWidget(split)
-        self.panels = PanelGroup("structures", self, themes.theme)
 
         side = QWidget()
         side_layout = QVBoxLayout(side)
@@ -167,7 +165,6 @@ class StructuresPage(QWidget):
         head.addStretch(1)
         head.addWidget(button(tr("Reload"), clicked=self.refresh))
         side_layout.addLayout(head)
-        side_head = head
         side_layout.addWidget(
             label(
                 tr("How to read folders of CSV files from other instruments."),
@@ -187,9 +184,7 @@ class StructuresPage(QWidget):
         row.addWidget(button(tr("Import a file…"), clicked=self.choose_import))
         row.addStretch(1)
         side_layout.addLayout(row)
-        listing = Panel(self.panels, "structures", tr("Structures"), side, False)
-        side_head.addWidget(listing.controls)
-        split.addWidget(listing)
+        split.addWidget(side)
 
         page = QWidget()
         page_layout = QVBoxLayout(page)
@@ -217,15 +212,12 @@ class StructuresPage(QWidget):
         split.addWidget(page)
         split.setStretchFactor(1, 1)
         split.setSizes([320, 880])
-        self.panels.splitter("main", split)
-        self.panels.ready()
 
         state.project_changed.connect(self.refresh)
         themes.changed.connect(self._theme_changed)
         self.refresh()
 
     def _theme_changed(self, theme: object) -> None:
-        self.panels.set_theme(self.themes.theme)
         self.page.set_theme(self.themes.theme)
         self.refresh()
 

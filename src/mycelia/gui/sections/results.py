@@ -314,7 +314,9 @@ class ResultsSection(QWidget):
         )
         side_layout.addWidget(self.tidy_button)
         self.panels = PanelGroup("results", self, self.theme)
-        reports_panel = Panel(self.panels, "reports", tr("Reports"), side, False)
+        reports_panel = Panel(
+            self.panels, "reports", tr("Reports"), side, header=False, expandable=False
+        )
         head.addWidget(reports_panel.controls)
         split.addWidget(reports_panel)
 

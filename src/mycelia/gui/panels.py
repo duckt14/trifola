@@ -1,19 +1,22 @@
-"""Panels that can be closed, reopened and expanded, in every section.
+"""Panels that fold away, open again and expand, in the sections that need it.
 
 A *panel* is one of the areas beside a section's main content: the Preview
-and the Inspector beside the canvas, the list of sessions, the review sheet,
-the list of reports. Each has two small buttons, at the top right:
+and the Inspector beside the canvas, the list of sessions, the signals, the
+details and the review sheet, the list of reports. Each says, with small
+buttons at the top right, what can be done with it now:
 
-* **expand**: the panel takes the whole section (the other areas step
-  aside); the same button, Esc or a double-click on its header brings them
-  back;
-* **close**: the panel folds into a thin *rail* at its edge, with its name;
-  a click on the rail opens it again, at the size it had.
+* **fold** (an arrow towards its edge: ↤ ↥ ↦ ↧): the panel folds into a
+  thin *rail* at that edge, with its name and the arrow back; a click on
+  the rail opens it again, at the size it had;
+* **expand** (⤢): the panel takes the whole section, its header turns the
+  accent's tint, and a button with words, *Back to the layout*, Esc or a
+  double-click on its header bring the other areas back.
 
-Where a panel already has a row with its title (the Preview, the review
-sheet, the side lists), the buttons sit at the end of that row; otherwise
-the panel gets a slim header of its own. A splitter never loses its last
-open panel. What is closed and how wide each area is are remembered, per
+Which of the two a panel offers is decided where it is made (the list of
+sessions folds but does not expand, for instance). Where a panel already has
+a row with its title, the buttons sit at the end of that row; otherwise the
+panel gets a slim header of its own. A splitter never loses its last open
+panel. What is folded and how wide each area is are remembered, per
 section, in the general settings (``panels`` in settings.json).
 """
 
@@ -55,7 +58,7 @@ from PySide6.QtWidgets import (
 
 from mycelia.core import settings
 from mycelia.gui.theme import LIGHT, Theme
-from mycelia.gui.widgets import label
+from mycelia.gui.widgets import label, restyle
 
 KEY = "panels"
 RAIL = 26  # the width (or height) of a closed panel's rail
@@ -69,6 +72,36 @@ def tr(text: str) -> str:
 
 # ------------------------------------------------------------------ icons --
 
+# bar, tail, tip and the two strokes of the head of each arrow, in fractions
+ARROWS: dict[str, Any] = {
+    "right": (
+        (0.18, 0.3, 0.18, 0.7),
+        (0.18, 0.5),
+        (0.82, 0.5),
+        ((0.62, 0.32), (0.62, 0.68)),
+    ),
+    "left": (
+        (0.82, 0.3, 0.82, 0.7),
+        (0.82, 0.5),
+        (0.18, 0.5),
+        ((0.38, 0.32), (0.38, 0.68)),
+    ),
+    "down": (
+        (0.3, 0.18, 0.7, 0.18),
+        (0.5, 0.18),
+        (0.5, 0.82),
+        ((0.32, 0.62), (0.68, 0.62)),
+    ),
+    "up": (
+        (0.3, 0.82, 0.7, 0.82),
+        (0.5, 0.82),
+        (0.5, 0.18),
+        ((0.32, 0.38), (0.68, 0.38)),
+    ),
+}
+OPPOSITE = {"left": "right", "right": "left", "up": "down", "down": "up"}
+EDGE_ARROW = {"left": "left", "right": "right", "top": "up", "bottom": "down"}
+
 
 def glyph(shape: str, colour: str, size: int = 14, ratio: float = 2.0) -> QIcon:
     """The small line drawings of the panel buttons."""
@@ -77,7 +110,7 @@ def glyph(shape: str, colour: str, size: int = 14, ratio: float = 2.0) -> QIcon:
     image.fill(Qt.GlobalColor.transparent)
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    pen = QPen(QColor(colour), 1.4)
+    pen = QPen(QColor(colour), 1.6)
     pen.setCapStyle(Qt.PenCapStyle.RoundCap)
     pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
     painter.setPen(pen)
@@ -86,9 +119,13 @@ def glyph(shape: str, colour: str, size: int = 14, ratio: float = 2.0) -> QIcon:
     def line(x1: float, y1: float, x2: float, y2: float) -> None:
         painter.drawLine(QPointF(s * x1, s * y1), QPointF(s * x2, s * y2))
 
-    if shape == "close":
-        line(0.28, 0.28, 0.72, 0.72)
-        line(0.72, 0.28, 0.28, 0.72)
+    if shape in ARROWS:
+        # an arrow from a bar, as ↦: the bar is where it starts from
+        (bx1, by1, bx2, by2), (tx, ty), (hx, hy), head = ARROWS[shape]
+        line(bx1, by1, bx2, by2)
+        line(tx, ty, hx, hy)
+        for ex, ey in head:
+            line(hx, hy, ex, ey)
     elif shape == "expand":  # two corners pulled outwards
         line(0.2, 0.42, 0.2, 0.2)
         line(0.2, 0.2, 0.42, 0.2)
@@ -107,11 +144,21 @@ def glyph(shape: str, colour: str, size: int = 14, ratio: float = 2.0) -> QIcon:
     return QIcon(image)
 
 
+def edge_word(edge: str) -> str:
+    """The name of an edge, in the interface's language."""
+    return {
+        "left": tr("left"),
+        "right": tr("right"),
+        "top": tr("top"),
+        "bottom": tr("bottom"),
+    }[edge]
+
+
 # ----------------------------------------------------------------- pieces --
 
 
 class PanelControls(QWidget):
-    """The expand and close buttons of a panel."""
+    """The buttons of a panel, for what can be done with it now."""
 
     def __init__(self, panel: Panel) -> None:
         super().__init__()
@@ -119,11 +166,10 @@ class PanelControls(QWidget):
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
+        self.fold_button = self._button(panel.close_panel)
         self.expand_button = self._button(panel.toggle_expanded)
-        self.close_button = self._button(panel.close_panel)
+        layout.addWidget(self.fold_button)
         layout.addWidget(self.expand_button)
-        layout.addWidget(self.close_button)
-        self.close_button.setVisible(panel.closable)
         self.refresh()
 
     def _button(self, slot: Any) -> QToolButton:
@@ -137,40 +183,44 @@ class PanelControls(QWidget):
         return b
 
     def refresh(self) -> None:
-        """Icons, tips and availability for the panel's current state."""
-        t = self.panel.theme
-        expanded = self.panel.expanded
-        self.expand_button.setIcon(
-            glyph("restore" if expanded else "expand", t.text_muted)
-        )
-        name = self.panel.title
+        """Show the buttons that fit the panel's state, with their words."""
+        panel = self.panel
+        t = panel.theme
+        name = panel.title
+        expanded = panel.expanded
+        self.setVisible(not expanded)  # the header's button leads back
+        self.expand_button.setVisible(panel.expandable and not expanded)
+        self.expand_button.setIcon(glyph("expand", t.text_muted))
         self.expand_button.setToolTip(
-            tr("Bring the other areas back (Esc)")
-            if expanded
-            else tr("Expand {name} to the whole section").format(name=name)
+            tr("Expand {name} to the whole section").format(name=name)
         )
-        self.expand_button.setAccessibleName(
-            tr("Restore {name}").format(name=name)
-            if expanded
-            else tr("Expand {name}").format(name=name)
-        )
-        self.close_button.setIcon(glyph("close", t.text_muted))
-        can = self.panel.can_close()
-        self.close_button.setEnabled(can)
-        self.close_button.setToolTip(
-            tr("Close {name}: a click on its rail opens it again").format(name=name)
+        self.expand_button.setAccessibleName(tr("Expand {name}").format(name=name))
+        self.fold_button.setVisible(panel.closable and not expanded)
+        self.fold_button.setIcon(glyph(EDGE_ARROW[panel.edge()], t.text_muted))
+        can = panel.can_close()
+        self.fold_button.setEnabled(can)
+        side = edge_word(panel.edge())
+        self.fold_button.setToolTip(
+            tr("Fold {name} to the {side}: a click on its rail opens it again").format(
+                name=name, side=side
+            )
             if can
             else tr("The last open panel of this area stays open")
         )
-        self.close_button.setAccessibleName(tr("Close {name}").format(name=name))
+        self.fold_button.setAccessibleName(tr("Fold {name}").format(name=name))
 
 
 class PanelHeader(QFrame):
-    """A slim header for a panel that has no title row of its own."""
+    """A slim header: the panel's name, its buttons, and the way back.
 
-    def __init__(self, panel: Panel) -> None:
+    A panel with a title row of its own shows this header only while it is
+    expanded, so that every expanded panel looks and reads the same.
+    """
+
+    def __init__(self, panel: Panel, own: bool) -> None:
         super().__init__()
         self.panel = panel
+        self.own = own  # whether the header shows also when not expanded
         self.setObjectName("panelHeader")
         layout = QHBoxLayout(self)
         layout.setContentsMargins(12, 3, 6, 3)
@@ -178,10 +228,37 @@ class PanelHeader(QFrame):
         self.title = label(panel.title, "panelTitle")
         layout.addWidget(self.title)
         layout.addStretch(1)
-        layout.addWidget(panel.controls)
+        if own:
+            layout.addWidget(panel.controls)
+        self.back_button = QToolButton()
+        self.back_button.setObjectName("panelBack")
+        self.back_button.setText(tr("Back to the layout"))
+        self.back_button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.back_button.setIconSize(QSize(14, 14))
+        self.back_button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.back_button.setToolTip(tr("Bring the other areas back (Esc)"))
+        self.back_button.setAccessibleName(tr("Back to the layout"))
+        self.back_button.clicked.connect(lambda _c=False: panel.group.restore())
+        layout.addWidget(self.back_button)
+        self.refresh()
+
+    def refresh(self) -> None:
+        """The accent's tint and a word when the panel has the whole section."""
+        expanded = self.panel.expanded
+        self.title.setText(
+            tr("{name} · full view").format(name=self.panel.title)
+            if expanded
+            else self.panel.title
+        )
+        self.back_button.setVisible(expanded)
+        self.back_button.setIcon(glyph("restore", self.panel.theme.accent))
+        self.setVisible(self.own or expanded)
+        restyle(self, expanded=expanded)
 
     def mouseDoubleClickEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        self.panel.toggle_expanded()
+        """A double-click expands the panel, or brings the others back."""
+        if self.panel.expandable or self.panel.expanded:
+            self.panel.toggle_expanded()
         event.accept()
 
 
@@ -250,14 +327,19 @@ class Rail(QWidget):
         font.setPixelSize(12)
         font.setWeight(font.Weight.DemiBold)
         painter.setFont(font)
-        painter.setPen(QColor(t.accent if self.hovered else t.text_muted))
+        ink = t.accent if self.hovered else t.text_muted
+        painter.setPen(QColor(ink))
+        arrow = OPPOSITE[EDGE_ARROW[self.panel.edge()]]
+        icon = glyph(arrow, ink).pixmap(QSize(14, 14))
         text = self.panel.title
         if self.vertical:
-            painter.translate(self.width() / 2 - 4, 14)
+            painter.drawPixmap(QPointF(self.width() / 2 - 7, 8), icon)
+            painter.translate(self.width() / 2 - 4, 32)
             painter.rotate(90)
             painter.drawText(QPointF(0, 0), text)
         else:
-            painter.drawText(QPointF(12, self.height() / 2 + 4), text)
+            painter.drawPixmap(QPointF(8, self.height() / 2 - 7), icon)
+            painter.drawText(QPointF(30, self.height() / 2 + 4), text)
         painter.end()
 
 
@@ -272,6 +354,7 @@ class Panel(QWidget):
         content: QWidget,
         header: bool = True,
         closable: bool = True,
+        expandable: bool = True,
     ) -> None:
         super().__init__()
         self.group = group
@@ -279,6 +362,7 @@ class Panel(QWidget):
         self.title = title
         self.content = content
         self.closable = closable
+        self.expandable = expandable
         self.closed = False
         self.remembered: list[int] | None = None
         self.setObjectName(f"panel_{key}")
@@ -290,9 +374,8 @@ class Panel(QWidget):
         body = QVBoxLayout(self.body)
         body.setContentsMargins(0, 0, 0, 0)
         body.setSpacing(0)
-        self.header = PanelHeader(self) if header else None
-        if self.header is not None:
-            body.addWidget(self.header)
+        self.header = PanelHeader(self, own=header)
+        body.addWidget(self.header)
         body.addWidget(content, 1)
         self.rail = Rail(self)
         self.rail.hide()
@@ -317,6 +400,21 @@ class Panel(QWidget):
         parent = self.parentWidget()
         return parent if isinstance(parent, QSplitter) else None
 
+    def edge(self) -> str:
+        """The edge the panel folds to: left, right, top or bottom.
+
+        The first areas of a splitter fold towards its start, the last
+        towards its end.
+        """
+        splitter = self.splitter()
+        horizontal = (
+            splitter is None or splitter.orientation() is Qt.Orientation.Horizontal
+        )
+        first = splitter is not None and splitter.indexOf(self) < splitter.count() / 2
+        if horizontal:
+            return "left" if first else "right"
+        return "top" if first else "bottom"
+
     def siblings(self) -> list[QWidget]:
         """The other areas of the panel's splitter."""
         splitter = self.splitter()
@@ -337,7 +435,7 @@ class Panel(QWidget):
         """Expand, or bring the others back."""
         if self.expanded:
             self.group.restore()
-        else:
+        elif self.expandable:
             self.group.expand(self)
 
     def close_panel(self) -> None:
@@ -502,6 +600,8 @@ class PanelGroup(QObject):
 
     def expand(self, panel: Panel) -> None:
         """Give a panel the whole section: everything around it steps aside."""
+        if not panel.expandable:
+            return
         if self.expanded is not None:
             self.restore()
         if panel.closed:
@@ -576,8 +676,9 @@ class PanelGroup(QObject):
     def _refresh(self) -> None:
         for panel in self.panels.values():
             panel.controls.refresh()
+            panel.header.refresh()
             panel.rail.update()
         self.changed.emit()
 
 
-__all__ = ["RAIL", "Panel", "PanelControls", "PanelGroup", "Rail", "glyph"]
+__all__ = ["ARROWS", "RAIL", "Panel", "PanelControls", "PanelGroup", "Rail", "glyph"]
