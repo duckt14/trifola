@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from mycelia.engine import editing
+from mycelia.engine import editing, passive
 from mycelia.engine.editing import EditError
 from mycelia.engine.patch import Link, Patch, PatchError
 from mycelia.engine.reports import Exported
@@ -203,9 +203,7 @@ class PatchSection(QWidget):
         self.scene.refused.connect(lambda why: self.banner.show_message(why, "caution"))
         self.scene.search_requested.connect(self._search_from_pin)
         self.scene.frame_rename_requested.connect(self._rename_frame)
-        self.scene.node_opened.connect(
-            lambda _key: self.inspector.tabs.setCurrentIndex(0)
-        )
+        self.scene.node_opened.connect(self._node_opened)
         self.scene.warnings_requested.connect(self._show_warnings)
         self.view.search_wanted.connect(self.open_search)
         self.view.note_wanted.connect(lambda at: self.add_note(at))
@@ -731,8 +729,29 @@ class PatchSection(QWidget):
         self.here_button.setEnabled(not busy)
         self.stop_button.setEnabled(busy)
 
+    def _result_of(self, key: str) -> tuple[Path | None, bool]:
+        """A node's result folder, and whether it is that of the patch as it is."""
+        fresh = self.runs.fresh_folder(key)
+        if fresh is not None:
+            return fresh, True
+        return self.runs.output_folder(key), False
+
+    def _refresh_viewers(self, stale: bool = False) -> None:
+        if stale:  # the patch cannot be planned: whatever is shown is old
+            self.scene.refresh_viewers(lambda k: (self.runs.output_folder(k), False))
+        else:
+            self.scene.refresh_viewers(self._result_of)
+
+    def _node_opened(self, key: str) -> None:
+        entry = self.document.patch.node(key)
+        if passive.is_viewer(entry):
+            self.panels.expand(self.panels.panels["preview"])
+            return
+        self.inspector.tabs.setCurrentIndex(0)
+
     def _planned(self, plan: Any, problems: list[str]) -> None:
         if problems:
+            self._refresh_viewers(stale=True)
             shown = problems[:6]
             more = len(problems) - len(shown)
             text = tr("The patch cannot run yet:") + "\n• " + "\n• ".join(shown)
@@ -764,6 +783,7 @@ class PatchSection(QWidget):
             )
             shown[key] = self.scene.statuses[key] if same else NodeStatus(state)
         self.scene.set_statuses(shown)
+        self._refresh_viewers()
         self._selection_changed()
 
     def _started(self, plan: Any) -> None:
@@ -781,12 +801,15 @@ class PatchSection(QWidget):
             event.key,
             NodeStatus(event.state, event.fraction, event.phase, warnings),
         )
+        if event.state in (State.DONE, State.CACHED, State.WARNING):
+            self._refresh_viewers()
 
     def _finished(self, result: RunResult, reports: list[Exported]) -> None:
         for key, outcome in result.outcomes.items():
             self.scene.set_status(
                 key, NodeStatus(outcome.state, None, "", len(outcome.warnings))
             )
+        self._refresh_viewers()
         failed = [
             o
             for o in result.outcomes.values()
@@ -838,11 +861,24 @@ class PatchSection(QWidget):
             keys, self.scene.selected_frames(), self.scene.selected_notes()
         )
         if len(keys) == 1:
-            entry = self.document.patch.node(keys[0])
+            key, pin = keys[0], ""
+            entry = self.document.patch.node(key)
+            if passive.is_passive(entry):
+                # a router or a viewer shows what passes through it
+                patch = self.document.patch
+                link = passive.feeding(patch, key)
+                start = (
+                    passive.origin(patch, link.source, link.source_pin)
+                    if link
+                    else None
+                )
+                if start is not None:
+                    key, pin = start
+                    entry = patch.node(key)
             declaration = self.catalogue.lookup(entry) if entry is not None else None
             self.preview.show_folder(
-                self.runs.output_folder(keys[0]),
-                keys[0],
+                self.runs.output_folder(key) if entry is not None else None,
+                key,
                 declaration.name if declaration is not None else "",
                 {
                     pin: spec.label or pin
@@ -851,6 +887,8 @@ class PatchSection(QWidget):
                     )
                 },
             )
+            if pin:
+                self.preview.choose_pin(pin)
         else:
             self.preview.show_folder(None, "")
         self.inspector.show_receipt(self._receipt)

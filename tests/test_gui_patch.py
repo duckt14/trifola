@@ -39,7 +39,7 @@ from pytestqt.qtbot import QtBot
 from mycelia.cli.commands import LIBRARY, registry_for
 from mycelia.core import structure
 from mycelia.core.project import Project
-from mycelia.engine import editing
+from mycelia.engine import editing, passive
 from mycelia.engine.patch import Link, Patch
 from mycelia.engine.runner import Engine, State
 from mycelia.gui.app import create_application
@@ -344,14 +344,16 @@ def test_link_from_a_pin_to_empty_space_offers_matching_nodes(
         section.search.list.item(i).data(0x0100).id
         for i in range(section.search.list.count())
     ]
-    # only nodes with a Table input are offered: no test node takes one
+    # only nodes with a Table input are offered (no test node takes one),
+    # with the router and the viewer, which take anything
     assert shown and not any(node_id.startswith("tests.") for node_id in shown)
     takes_table = {
         d.id
         for d in window.catalogue.latest()
         if any(p.type == "Table" for p in d.inputs.values())
     }
-    assert set(shown) <= takes_table
+    assert set(shown) <= takes_table | {passive.ROUTER, passive.VIEWER}
+    assert {passive.ROUTER, passive.VIEWER} <= set(shown)
     section.search.hide()
     start = pin(scene, "collect", "values", False)
     section._search_from_pin(QPointF(-400, 0), start)

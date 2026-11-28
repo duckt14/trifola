@@ -31,12 +31,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from mycelia.engine import passive
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.prefs import GRID, EditorPrefs
 from mycelia.gui.patch.scene import PatchScene
 from mycelia.gui.theme import Theme
 from mycelia_sdk.declaration import Declaration
-from mycelia_sdk.types import compatible
 
 ZOOM_MIN = 0.2
 ZOOM_MAX = 3.0
@@ -89,7 +89,9 @@ class NodeSearch(QFrame):
         type_name, as_input = self.wanted
         pins = declaration.inputs if as_input else declaration.outputs
         return any(
-            compatible(type_name, p.type) if as_input else compatible(p.type, type_name)
+            passive.accepts(type_name, p.type)
+            if as_input
+            else passive.accepts(p.type, type_name)
             for p in pins.values()
         )
 

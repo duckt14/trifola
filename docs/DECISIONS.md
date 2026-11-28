@@ -6,6 +6,10 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-28 | Routers and viewers are nodes of the patch (so links, selection, undo, copy and paste treat them as nodes) that the engine never sees: a patch is flattened before planning, links through routers made direct, routers and viewers removed. Fingerprints and cached results are those of the same patch without them. | `engine/passive.py` (`flatten`); `build_plan` and `same_computation` flatten; `mycelia-patch` 1.2. |
+| 2026-11-28 | A router's pins depend on the patch: one input of any type, as many outputs as links leaving it plus one free, all carrying the type that reaches the input. Its declaration is made on demand; a router refuses a new source whose type an input it already feeds would refuse. | `passive.lookup_in`, `passive.declaration`, `editing.link_problem`. |
+| 2026-11-28 | Deleting a router keeps its links joined (source to targets), since it never changed what the patch computes. | `passive.dissolve`, used by `editing.remove_nodes`. |
+| 2026-11-28 | A viewer has one input and keeps its size in its parameters (width, height), which no fingerprint sees. It shows the latest result of what reaches it, faded with *out of date* when that result is not the patch's as it is now. | `gui/patch/passive_items.py`; `RunController.fresh_folder`. |
 | 2026-11-28 | R3 is split: R3.1 the words on the canvas (notes, comments above nodes), R3.2 the router and the viewer, which touch the engine. | One delivery each. |
 | 2026-11-28 | A node's comment is a field of the node in the patch file, so that it follows renames, copies and pastes; notes live in the patch's `view`, like frames. Neither enters a fingerprint. | `mycelia-patch` 1.1; `PatchNode.comment`, `view["notes"]`; `same_computation` unchanged. |
 | 2026-11-28 | Notes are written in light Markdown, drawn by Qt's own Markdown reader in the theme's colours; the raw text shows only while writing. A comment is one line of at most 160 characters. | `gui/patch/notes.py`; `editing.COMMENT_LIMIT`, `editing.NOTE_LIMIT`. |

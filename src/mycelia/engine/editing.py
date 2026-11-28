@@ -19,6 +19,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 from typing import Any
 
+from mycelia.engine import passive
 from mycelia.engine.patch import Link, Override, Patch, PatchError, PatchNode
 from mycelia_sdk.declaration import Declaration
 from mycelia_sdk.types import compatible
@@ -115,16 +116,27 @@ def add_node(
 
 
 def remove_nodes(patch: Patch, keys: Iterable[str]) -> Patch:
-    """A copy without some nodes and every link that touches them."""
+    """A copy without some nodes and every link that touches them.
+
+    A router that goes leaves its links joined: what it fed is fed again
+    from where its input came, so that removing it changes nothing in what
+    the patch computes.
+    """
     gone = set(keys)
     return replace(
         patch,
         nodes=tuple(n for n in patch.nodes if n.key not in gone),
-        links=tuple(
-            k for k in patch.links if k.source not in gone and k.target not in gone
-        ),
+        links=passive.dissolve(patch, gone),
         overrides=tuple(o for o in patch.overrides if o.node not in gone),
     )
+
+
+def insert_router(
+    patch: Patch, link: Link, position: tuple[float, float], lookup: Lookup
+) -> tuple[Patch, str]:
+    """A copy where a router cuts ``link`` in two at ``position``."""
+    changed, key = add_node(patch, passive.ROUTER_DECLARATION, position)
+    return insert_on_link(changed, link, key, lookup), key
 
 
 def move_nodes(patch: Patch, positions: dict[str, tuple[float, float]]) -> Patch:
@@ -293,12 +305,18 @@ def ancestors(patch: Patch, key: str) -> set[str]:
 
 
 def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
-    """Why a link cannot be made, or ``None`` if it can."""
+    """Why a link cannot be made, or ``None`` if it can.
+
+    Routers and viewers take any type; a router then carries the type that
+    reaches it, and cannot be given another one that an input it already
+    feeds would refuse.
+    """
     source, target = patch.node(link.source), patch.node(link.target)
     if source is None or target is None:
         return "one of the two nodes is not in the patch"
     if link.source == link.target:
         return "a node cannot feed itself"
+    lookup = passive.lookup_in(patch, lookup)
     out_decl, in_decl = lookup(source), lookup(target)
     if out_decl is None or in_decl is None:
         return "one of the two nodes is not installed"
@@ -308,8 +326,18 @@ def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
         return f"'{link.source}' has no output '{link.source_pin}'"
     if into is None:
         return f"'{link.target}' has no input '{link.target_pin}'"
-    if not compatible(out.type, into.type):
+    if not passive.accepts(out.type, into.type) and not passive.is_passive(target):
         return f"a {out.type} cannot feed a {into.type}"
+    if passive.is_router(target) and out.type != passive.ANY:
+        for key, pin in passive.ends(patch, link.target):
+            end = patch.node(key)
+            end_decl = lookup(end) if end is not None else None
+            wanted = end_decl.inputs.get(pin) if end_decl is not None else None
+            if wanted is not None and not passive.accepts(out.type, wanted.type):
+                return (
+                    f"the router already feeds '{key}', whose input '{pin}' takes "
+                    f"a {wanted.type}, not a {out.type}"
+                )
     if link.source in downstream(patch, link.target):
         return "the link would close a loop: results would depend on themselves"
     if link in patch.links:
@@ -331,7 +359,7 @@ def add_link(patch: Patch, link: Link, lookup: Lookup) -> Patch:
         raise EditError(problem)
     target = patch.node(link.target)
     assert target is not None
-    declaration = lookup(target)
+    declaration = passive.lookup_in(patch, lookup)(target)
     assert declaration is not None
     links = patch.links
     if not declaration.inputs[link.target_pin].multiple:
@@ -365,6 +393,14 @@ def insert_on_link(patch: Patch, link: Link, key: str, lookup: Lookup) -> Patch:
     )
     if node is None or source is None or target is None:
         raise EditError("the node or the link is no longer in the patch")
+    if passive.is_router(node):
+        changed = remove_links(patch, [link])
+        changed = add_link(
+            changed, Link(link.source, link.source_pin, key, passive.INPUT), lookup
+        )
+        free = passive.output_names(changed, key)[-1]
+        return add_link(changed, Link(key, free, link.target, link.target_pin), lookup)
+    lookup = passive.lookup_in(patch, lookup)
     declaration, out_decl, in_decl = lookup(node), lookup(source), lookup(target)
     if declaration is None or out_decl is None or in_decl is None:
         raise EditError("one of the nodes is not installed")
@@ -676,9 +712,13 @@ def arrange(
 
 
 def same_computation(a: Patch, b: Patch) -> bool:
-    """Whether two patches compute the same thing (positions and frames aside)."""
+    """Whether two patches compute the same thing.
+
+    Positions, frames, notes, comments, routers and viewers aside.
+    """
 
     def essence(patch: Patch) -> tuple[Any, ...]:
+        patch = passive.flatten(patch)  # routers and viewers compute nothing
         return (
             patch.seed,
             sorted(

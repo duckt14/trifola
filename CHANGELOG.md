@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — interface polish R3.2, the router and the viewer
+
+- The **router** tidies links: a small pill in the colour of the type it
+  carries (grey until something reaches it), its input on the left, its
+  outputs stacked on the right — one for each link leaving it, plus one
+  free, drawn hollow. A double-click on a link cuts it with a router there;
+  it is also in the search (Tab → *Router*) and in the Library, under
+  *Patch*. Selected, the Preview shows what passes through it; deleted, the
+  links it carried stay joined.
+- The **viewer** shows a result on the canvas: a figure as an image; a
+  recording, a spectrum, events or an Allan curve as a small plot; a
+  number, a verdict, a table or a section of the report as the page the
+  Preview shows. It resizes from its corner and keeps its size; a
+  double-click opens the full Preview. When the patch changes after a run,
+  the picture stays, faded, under *out of date · run to refresh*.
+- Neither computes anything. Before a patch is planned, links through
+  routers become direct links and routers and viewers go: a patch with them
+  plans, runs and fingerprints exactly as without them, and finds the same
+  results in the cache; `mycelia run` works the same.
+- Patch files are revision 1.2 of `mycelia-patch` (nodes
+  `mycelia.patch.router` and `mycelia.patch.viewer`).
+
 ### Added — interface polish R3.1, words on the canvas
 
 - Notes: sheets of paper on the canvas, a shade warmer than the nodes,

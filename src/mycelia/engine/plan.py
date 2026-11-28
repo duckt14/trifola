@@ -30,6 +30,7 @@ from typing import Any
 
 from mycelia.core import fingerprint
 from mycelia.core.usnea import READER_VERSION
+from mycelia.engine import passive
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.registry import Registry, RegistryError
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
@@ -185,6 +186,7 @@ def build_plan(
     Raises:
         PlanError: With every problem found.
     """
+    patch = passive.flatten(patch)  # routers and viewers compute nothing
     problems: list[str] = []
     notes: list[str] = []
     nodes: dict[str, PlannedNode] = {}

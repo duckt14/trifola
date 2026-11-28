@@ -42,7 +42,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from mycelia.engine import editing
+from mycelia.engine import editing, passive
 from mycelia.engine.editing import EditError, Frame
 from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia.engine.runner import State
@@ -59,7 +59,6 @@ from mycelia.gui.patch.pins import SHAPE_WORDS, shape_path, style
 from mycelia.gui.patch.prefs import GRID, EditorPrefs, link_path, snap
 from mycelia.gui.theme import Theme
 from mycelia_sdk.declaration import Declaration, Pin
-from mycelia_sdk.types import compatible
 
 NODE_WIDTH = 216.0
 HEADER = 40.0
@@ -130,6 +129,7 @@ class PinItem(QGraphicsItem):
         self.pin = pin
         self.output = output
         self.halo = False
+        self.hollow_when_free = False  # a router's free output
         x = NODE_WIDTH if output else 0.0
         self.setPos(x, HEADER + ROW * row + ROW / 2)
         self.setAcceptHoverEvents(True)
@@ -142,6 +142,9 @@ class PinItem(QGraphicsItem):
         if pin.multiple:
             extra.append(tr("takes several links"))
         tail = f" ({', '.join(extra)})" if extra else ""
+        if pin.type == passive.ANY:
+            self.setToolTip(f"{pin.label or name}: {direction}, " + tr("any type"))
+            return
         self.setToolTip(f"{pin.label or name}: {direction}, {pin.type} — {kind}{tail}")
 
     @property
@@ -176,7 +179,7 @@ class PinItem(QGraphicsItem):
         path = shape_path(look.shape, QPointF(0, 0), PIN_RADIUS)
         linked = self.node.scene_links_at(self)
         painter.setPen(QPen(QColor(look.colour), 1.6))
-        filled = linked or look.shape != "ring"
+        filled = linked or (look.shape != "ring" and not self.hollow_when_free)
         painter.setBrush(QColor(look.colour) if filled else QColor(theme.surface))
         if look.shape == "ring" and linked:
             painter.setBrush(QColor(theme.surface))
@@ -506,6 +509,26 @@ class LinkItem(QGraphicsPathItem):
             self.restyle()
         return super().itemChange(change, value)
 
+    def mouseDoubleClickEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
+        """A double-click cuts the link with a router, there."""
+        self._scene.router_on_link(self.link, event.scenePos())
+        event.accept()
+
+
+def make_node_item(
+    scene: PatchScene, entry: PatchNode, declaration: Declaration | None
+) -> NodeItem:
+    """The item that draws a node: a node, a router or a viewer."""
+    if passive.is_router(entry):
+        from mycelia.gui.patch.passive_items import RouterItem
+
+        return RouterItem(scene, entry, declaration)
+    if passive.is_viewer(entry):
+        from mycelia.gui.patch.passive_items import ViewerItem
+
+        return ViewerItem(scene, entry, declaration)
+    return NodeItem(scene, entry, declaration)
+
 
 # ----------------------------------------------------------------- frames --
 
@@ -678,6 +701,8 @@ class PatchScene(QGraphicsScene):
             link.restyle()
         for note in self.note_items.values():
             note.refresh()
+        for viewer in self.viewers():
+            viewer.refresh_theme()  # type: ignore[attr-defined]
         self.update()
 
     def set_prefs(self, prefs: EditorPrefs) -> None:
@@ -704,14 +729,18 @@ class PatchScene(QGraphicsScene):
         for key in list(self.node_items):
             if patch.node(key) is None:
                 self.removeItem(self.node_items.pop(key))
+        lookup = passive.lookup_in(patch, self.catalogue.lookup)
         for entry in patch.nodes:
-            declaration = self.catalogue.lookup(entry)
+            declaration = lookup(entry)
             item = self.node_items.get(entry.key)
             if item is None:
-                item = NodeItem(self, entry, declaration)
+                item = make_node_item(self, entry, declaration)
                 self.addItem(item)
                 self.node_items[entry.key] = item
-            elif item.entry != entry or item.declaration is not declaration:
+            elif item.entry != entry or (
+                item.declaration is not declaration
+                and not (passive.is_passive(entry) and item.declaration == declaration)
+            ):
                 item.rebuild(entry, declaration)
             item.set_status(self.statuses.get(entry.key, NodeStatus()))
             item.setSelected(entry.key in selected)
@@ -720,7 +749,7 @@ class PatchScene(QGraphicsScene):
         self.link_items = []
         for link in patch.links:
             source = patch.node(link.source)
-            declaration = self.catalogue.lookup(source) if source else None
+            declaration = lookup(source) if source else None
             out = declaration.outputs.get(link.source_pin) if declaration else None
             link_item = LinkItem(self, link, out.type if out else "?")
             self.addItem(link_item)
@@ -857,6 +886,8 @@ class PatchScene(QGraphicsScene):
     def _link_under(self, item: NodeItem) -> Link | None:
         if editing.links_of(self.document.patch, item.key):
             return None
+        if passive.is_viewer(item.entry):
+            return None  # a viewer has no output: it cannot sit on a link
         centre = item.sceneBoundingRect().center()
         for link in self.link_items:
             if link.shape().contains(centre):
@@ -893,6 +924,58 @@ class PatchScene(QGraphicsScene):
         self.edit(change, tr("Delete"))
 
     # ------------------------------------------------- notes, comments --
+
+    # --------------------------------------------------- routers, viewers --
+
+    def router_on_link(self, link: Link, at: QPointF) -> str | None:
+        """Cut a link with a router where it was double-clicked."""
+        lookup = self.catalogue.lookup
+        position = (self.prefs.place(at.x() - 15), self.prefs.place(at.y() - 15))
+        made: list[str] = []
+
+        def change(patch: Patch) -> Patch:
+            changed, key = editing.insert_router(patch, link, position, lookup)
+            made.append(key)
+            return changed
+
+        if self.edit(change, tr("Put a router on a link")):
+            self.clearSelection()
+            self.select_keys(made)
+            return made[0]
+        return None
+
+    def viewer_resized(self, item: NodeItem) -> None:
+        """Save the size a viewer was given."""
+        width, height = (float(v) for v in getattr(item, "size", (300.0, 220.0)))
+        key = item.key
+
+        def change(patch: Patch) -> Patch:
+            changed = editing.set_param(patch, key, "width", width)
+            return editing.set_param(changed, key, "height", height)
+
+        self.edit(change, tr("Resize viewer"))
+
+    def viewers(self) -> list[NodeItem]:
+        """The viewers on the canvas."""
+        return [i for i in self.node_items.values() if passive.is_viewer(i.entry)]
+
+    def refresh_viewers(self, resolve: Any) -> None:
+        """Show in each viewer the latest result of what reaches it.
+
+        ``resolve(key)`` gives a node's result folder and whether it is the
+        result of the patch as it is now.
+        """
+        patch = self.document.patch
+        for item in self.viewers():
+            link = passive.feeding(patch, item.key)
+            start = (
+                passive.origin(patch, link.source, link.source_pin) if link else None
+            )
+            if start is None:
+                item.forget()  # type: ignore[attr-defined]
+                continue
+            folder, fresh = resolve(start[0])
+            item.show_result(folder, start[1], fresh)  # type: ignore[attr-defined]
 
     def note_moved(self, item: NoteItem) -> None:
         """A note moved or was resized: save its place."""
@@ -1048,9 +1131,9 @@ def first_compatible(
     pins = declaration.inputs if want_input else declaration.outputs
     for name, pin in pins.items():
         ok = (
-            compatible(type_name, pin.type)
+            passive.accepts(type_name, pin.type)
             if want_input
-            else compatible(pin.type, type_name)
+            else passive.accepts(pin.type, type_name)
         )
         if ok:
             return name

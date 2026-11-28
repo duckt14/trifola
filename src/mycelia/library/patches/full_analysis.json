@@ -1,6 +1,6 @@
 {
   "format": "mycelia-patch",
-  "revision": "1.1",
+  "revision": "1.2",
   "name": "full_analysis",
   "seed": 0,
   "nodes": [

@@ -11,6 +11,7 @@ from pathlib import Path
 from PySide6.QtCore import QObject, Signal
 
 from mycelia.cli.commands import LIBRARY, bundled_patches
+from mycelia.engine import passive
 from mycelia.engine.patch import PatchNode
 from mycelia.engine.registry import Registry, RegistryError
 from mycelia_sdk.declaration import Declaration, DeclarationError
@@ -50,7 +51,11 @@ class NodeCatalogue(QObject):
         return list(self.registry.problems)
 
     def latest(self) -> list[Declaration]:
-        """The newest version of every node, by category and name."""
+        """The newest version of every node, by category and name.
+
+        The router and the viewer, which compute nothing, are among them, in
+        the category *Patch*.
+        """
         newest = [
             max(
                 versions.values(),
@@ -58,6 +63,7 @@ class NodeCatalogue(QObject):
             )
             for versions in self.registry.nodes.values()
         ]
+        newest += list(passive.DECLARATIONS.values())
         return sorted(newest, key=lambda d: (d.category.lower(), d.name.lower()))
 
     def is_own(self, declaration: Declaration) -> bool:
@@ -70,7 +76,13 @@ class NodeCatalogue(QObject):
         )
 
     def lookup(self, node: PatchNode) -> Declaration | None:
-        """The declaration a patch node runs with, or ``None`` if not installed."""
+        """The declaration a patch node runs with, or ``None`` if not installed.
+
+        A router or a viewer gets its general declaration; its pins in a
+        given patch come from :func:`mycelia.engine.passive.lookup_in`.
+        """
+        if passive.is_passive(node):
+            return passive.DECLARATIONS[node.node]
         try:
             return self.registry.resolve(node.node, node.version).declaration
         except RegistryError:
@@ -78,6 +90,8 @@ class NodeCatalogue(QObject):
 
     def note(self, node: PatchNode) -> str:
         """Why a patch node runs another version, or why it cannot run."""
+        if passive.is_passive(node):
+            return ""
         try:
             return self.registry.resolve(node.node, node.version).note
         except RegistryError as problem:

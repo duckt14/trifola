@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from mycelia.engine import editing
+from mycelia.engine import editing, passive
 from mycelia.engine.editing import COMMENT_LIMIT, EditError
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.gui import pages
@@ -428,6 +428,9 @@ class Inspector(QWidget):
         note = self.catalogue.note(entry)
         if note:
             self.banner.show_message(note, "info")
+        self.environment.setEnabled(not passive.is_passive(entry))
+        if passive.is_passive(entry):
+            self.banner.show_message(self._passive_words(entry), "info")
         for name, param in declaration.params.items():
             value = entry.params.get(name, param.default)
             field = ParamField(param, value, name not in entry.params, self._sessions())
@@ -628,6 +631,34 @@ class Inspector(QWidget):
             self.renamed.emit(old, new)
         else:
             self.key_field.setText(old)
+
+    def _passive_words(self, entry: PatchNode) -> str:
+        """What a router or a viewer is doing in the patch, in words."""
+        patch = self.document.patch
+        link = passive.feeding(patch, entry.key)
+        start = passive.origin(patch, link.source, link.source_pin) if link else None
+        kind = passive.carried(patch, entry.key, "out_1", self.catalogue.lookup)
+        if link is not None and passive.is_viewer(entry):
+            kind = passive.carried(
+                patch, link.source, link.source_pin, self.catalogue.lookup
+            )
+        if passive.is_router(entry):
+            if start is None:
+                return tr(
+                    "Computes nothing. Link an output to its input: each of its "
+                    "outputs then carries it."
+                )
+            ends = passive.ends(patch, entry.key)
+            return tr(
+                "Computes nothing: carries the {kind} of {node}.{pin} to {n} "
+                "input(s). Deleting it keeps those links, joined."
+            ).format(kind=kind, node=start[0], pin=start[1], n=len(ends))
+        if start is None:
+            return tr("Computes nothing. Link a result to its input to see it here.")
+        return tr(
+            "Computes nothing: shows the {kind} of {node}.{pin} after each run. "
+            "Double-click it to open the full Preview."
+        ).format(kind=kind, node=start[0], pin=start[1])
 
     def _set_comment(self) -> None:
         entry = self.node()

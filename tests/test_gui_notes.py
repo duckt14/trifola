@@ -20,6 +20,7 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
 from pytestqt.qtbot import QtBot
 
+from mycelia.core.revisions import PATCH
 from mycelia.engine import editing
 from mycelia.gui.app import create_application
 from mycelia.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NoteItem
@@ -217,7 +218,7 @@ def test_comments_and_notes_survive_saving_and_themes(
     path = patch.document.path
     assert path is not None
     text = path.read_text()
-    assert '"revision": "1.1"' in text and '"comment": "the session"' in text
+    assert f'"revision": "{PATCH}"' in text and '"comment": "the session"' in text
     assert '"notes"' in text
     window.themes.apply(Mode.DARK)
     assert patch.scene.theme == DARK

@@ -207,6 +207,17 @@ class RunController(QObject):
                 return cache.folder(fingerprint)
         return None
 
+    def fresh_folder(self, key: str) -> Path | None:
+        """The result of a node for the patch as it is now, if it is cached."""
+        plan = self.last_plan
+        if plan is None or key not in plan.nodes or self.project is None:
+            return None
+        from mycelia.engine.results import ResultCache
+
+        cache = ResultCache(self.project / "cache")
+        fingerprint = plan.nodes[key].fingerprint
+        return cache.folder(fingerprint) if cache.has(fingerprint) else None
+
     def outcome(self, key: str) -> Any:
         """The latest outcome of a node, if it ran."""
         result = self.last_result

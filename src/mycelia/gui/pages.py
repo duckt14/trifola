@@ -18,6 +18,7 @@ import numpy as np
 from PySide6.QtCore import QCoreApplication
 from PySide6.QtGui import QColor
 
+from mycelia.engine import passive
 from mycelia.engine.reports import shown
 from mycelia.gui.patch.pins import style
 from mycelia.gui.rich import Html, badge, esc
@@ -532,6 +533,8 @@ def _named(title: str, name: str) -> str:
 
 def type_badge(theme: Theme, type_name: str) -> str:
     """A pin type in the colour its pins have on the canvas."""
+    if type_name == passive.ANY:
+        return badge(theme, tr("any type"), "muted")
     colour = QColor(style(type_name, theme).colour)
     ground = QColor(theme.surface)
     k = 0.16 if not theme.dark else 0.22
@@ -644,6 +647,16 @@ def node_page(theme: Theme, d: Declaration) -> Html:
                 continue
             kind = "problem" if rule.grade == "block" else "caution"
             page.callout(kind, f"{rule.title} · {rule.grade}", rule.why)
+    if d.id in passive.DECLARATIONS:
+        page.callout(
+            "info",
+            tr("Computes nothing"),
+            tr(
+                "It never runs and never enters a fingerprint: a patch with it "
+                "computes exactly what the same patch computes without it."
+            ),
+        )
+        return page
     facts = []
     if d.band is not None:
         facts.append((tr("Declared band"), shown(d.band)))

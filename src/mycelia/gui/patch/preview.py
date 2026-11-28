@@ -268,6 +268,13 @@ class Preview(QWidget):
             return
         self._show_pin()
 
+    def choose_pin(self, pin: str) -> None:
+        """Show one output among those of the node."""
+        index = self.pins.findData(pin)
+        if index >= 0 and index != self.pins.currentIndex():
+            self.pins.setCurrentIndex(index)
+            self._show_pin()
+
     def _show_pin(self) -> None:
         pin = self.pins.currentData()
         if pin is None or self.folder is None:
