@@ -240,6 +240,10 @@ class MainWindow(QMainWindow):
                 patch_menu, tr("Add node…"), "Ctrl+K", lambda: p.open_search(None)
             ),
             self._action(patch_menu, tr("Add comment frame"), "Ctrl+G", p.add_frame),
+            self._action(patch_menu, tr("Add note"), "Ctrl+Shift+N", p.add_note),
+            self._action(
+                patch_menu, tr("Comment the node"), "Ctrl+Shift+M", p.comment_selected
+            ),
             self._action(patch_menu, tr("Arrange nodes"), "Ctrl+L", p.arrange),
             self._action(
                 patch_menu, tr("Save patch"), QKeySequence.StandardKey.Save, p.save
@@ -254,6 +258,8 @@ class MainWindow(QMainWindow):
         ]
         self.shortcuts += [
             (tr("Tab (on the canvas)"), tr("Search and add a node")),
+            (tr("N (on the canvas)"), tr("Add a note where the pointer is")),
+            (tr("Double-click a note or a comment"), tr("Write in it")),
             (tr("Delete (on the canvas)"), tr("Delete the selection")),
             (tr("F (on the canvas)"), tr("Fit the whole patch")),
             (tr("Ctrl+wheel, pinch"), tr("Zoom")),

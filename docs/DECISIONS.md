@@ -6,6 +6,10 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-28 | R3 is split: R3.1 the words on the canvas (notes, comments above nodes), R3.2 the router and the viewer, which touch the engine. | One delivery each. |
+| 2026-11-28 | A node's comment is a field of the node in the patch file, so that it follows renames, copies and pastes; notes live in the patch's `view`, like frames. Neither enters a fingerprint. | `mycelia-patch` 1.1; `PatchNode.comment`, `view["notes"]`; `same_computation` unchanged. |
+| 2026-11-28 | Notes are written in light Markdown, drawn by Qt's own Markdown reader in the theme's colours; the raw text shows only while writing. A comment is one line of at most 160 characters. | `gui/patch/notes.py`; `editing.COMMENT_LIMIT`, `editing.NOTE_LIMIT`. |
+| 2026-11-28 | While text is being typed on the canvas, the canvas gives up every key it uses for itself, and the text claims Return, Ctrl+Return and Esc before the window's shortcuts. | `PatchScene.writing`, `InlineEditor.sceneEvent`. |
 | 2026-11-28 | The shape of links (curved, straight, angled) and the grid (magnetic or free, shown or hidden) are a person's preferences, kept in the general settings, never in the patch. | `gui/patch/prefs.py`, `editor` in settings.json; patches and fingerprints unchanged. |
 | 2026-11-28 | Shift held during a drag does the opposite of the grid setting for that move; Alt was set aside because many Linux desktops keep Alt-drag for moving windows. | `scene.free_gesture`. |
 | 2026-11-28 | A magnetic grid snaps while dragging, not only on release; positions drawn from the patch are never moved by the grid. Free placement keeps whole pixels. | `EditorPrefs.place`, `PatchScene.hand_moving`. |

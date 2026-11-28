@@ -232,6 +232,86 @@ def test_arrange_puts_nodes_in_columns(registry: Registry) -> None:
     assert len(xs) == 2  # the column went on in a second one
 
 
+def test_a_node_carries_its_comment_everywhere(registry: Registry) -> None:
+    lookup = lookup_in(registry)
+    patch = two_constants_and_add(registry)
+    patch = editing.add_link(patch, Link("constant", "value", "add", "a"), lookup)
+    commented = editing.set_comment(
+        patch, "constant", "  windows of 5 s,\n as in  October "
+    )
+    node = commented.node("constant")
+    assert node is not None and node.comment == "windows of 5 s, as in October"
+    # what the patch computes is the same, and the comment goes to disk and back
+    assert editing.same_computation(patch, commented)
+    document = commented.to_json()
+    assert document["nodes"][0]["comment"] == "windows of 5 s, as in October"
+    assert "comment" not in document["nodes"][1]  # none: nothing written
+    assert Patch.from_json(document) == commented
+    # renamed, copied and pasted, the comment follows the node
+    renamed = editing.rename_node(commented, "constant", "source")
+    source = renamed.node("source")
+    assert source is not None and source.comment == node.comment
+    fragment = editing.copy_fragment(commented, ["constant"])
+    pasted, keys = editing.paste_fragment(commented, fragment)
+    copy = pasted.node(keys[0])
+    assert copy is not None and copy.comment == node.comment
+    # emptied, it is gone; too long, it is refused with the reason
+    cleared = editing.set_comment(commented, "constant", "   ")
+    assert cleared.node("constant").comment == ""  # type: ignore[union-attr]
+    with pytest.raises(EditError, match="at most 160 characters"):
+        editing.set_comment(patch, "constant", "x" * 161)
+    with pytest.raises(EditError, match="no node"):
+        editing.set_comment(patch, "nothing", "hello")
+
+
+def test_notes_live_in_the_view(registry: Registry) -> None:
+    patch = two_constants_and_add(registry)
+    patch, first = editing.add_note(patch, "**Sources**", (0, 0, 240, 120))
+    patch, second = editing.add_note(patch, "", (300, 0, 240, 120))
+    assert (first, second) == ("note_1", "note_2")
+    patch = editing.change_note(
+        patch, second, text="- one\n- two", rect=(8, 8, 260, 140)
+    )
+    found = editing.notes(patch)
+    assert found[1].text == "- one\n- two" and found[1].rect == (8.0, 8.0, 260.0, 140.0)
+    assert editing.notes(Patch.from_json(patch.to_json())) == found
+    patch = editing.remove_notes(patch, [first])
+    assert [n.id for n in editing.notes(patch)] == [second]
+    assert editing.same_computation(patch, two_constants_and_add(registry))
+    with pytest.raises(EditError, match="no note"):
+        editing.change_note(patch, "note_9", text="x")
+    with pytest.raises(EditError, match="at most"):
+        editing.add_note(patch, "x" * (editing.NOTE_LIMIT + 1), (0, 0, 1, 1))
+    damaged = Patch(
+        "d", (), view={"notes": [{"id": "x"}, {"id": "y", "rect": [1, 2, 3, 4]}]}
+    )
+    assert [n.id for n in editing.notes(damaged)] == ["y"]
+    # a patch of revision 1.0 has neither, and reads as before
+    old = Patch.from_json({**patch.to_json(), "revision": "1.0", "view": {}})
+    assert editing.notes(old) == [] and all(n.comment == "" for n in old.nodes)
+
+
+def test_arrange_leaves_room_for_comments(registry: Registry) -> None:
+    lookup = lookup_in(registry)
+    patch = two_constants_and_add(registry)
+    patch = editing.add_link(patch, Link("constant", "value", "add", "a"), lookup)
+    patch = editing.set_comment(patch, "constant_2", "the second source")
+
+    def above(node: PatchNode) -> float:
+        return 24.0 if node.comment else 0.0
+
+    laid = editing.arrange(patch, lambda node: 100.0, gap_y=20, above=above)
+    first, second = laid.node("constant"), laid.node("constant_2")
+    assert first is not None and second is not None
+    # the second node sits lower by its height, the gap and its comment's room
+    assert second.position[1] - first.position[1] == 100.0 + 20.0 + 24.0
+    # arranging again does not creep upwards or downwards
+    again = editing.arrange(laid, lambda node: 100.0, gap_y=20, above=above)
+    assert {n.key: n.position for n in again.nodes} == {
+        n.key: n.position for n in laid.nodes
+    }
+
+
 def test_node_reference_and_new_node_template(tmp_path: Path) -> None:
     figure = read_declaration(LIBRARY / "figures" / "noise_figure.py")
     page = node_reference(figure)

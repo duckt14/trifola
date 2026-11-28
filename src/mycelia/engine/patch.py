@@ -35,6 +35,8 @@ class PatchNode:
         params: Parameter values; missing ones take the node's default.
         position: Where the node sits in the editor.
         environment: A Python interpreter for this node only, if any.
+        comment: A short line shown above the node; never part of what it
+            computes (revision 1.1).
     """
 
     key: str
@@ -43,6 +45,7 @@ class PatchNode:
     params: dict[str, Any] = field(default_factory=dict)
     position: tuple[float, float] = (0.0, 0.0)
     environment: str | None = None
+    comment: str = ""
 
 
 @dataclass(frozen=True)
@@ -110,6 +113,7 @@ class Patch:
                     "params": n.params,
                     "position": list(n.position),
                     **({"environment": n.environment} if n.environment else {}),
+                    **({"comment": n.comment} if n.comment else {}),
                 }
                 for n in self.nodes
             ],
@@ -147,6 +151,7 @@ class Patch:
                     params=dict(n.get("params", {})),
                     position=tuple(n.get("position", (0.0, 0.0)))[:2],
                     environment=n.get("environment"),
+                    comment=str(n.get("comment") or ""),
                 )
                 for n in document["nodes"]
             )

@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
+from PySide6.QtGui import QFocusEvent
 from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -20,6 +21,7 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLineEdit,
+    QPlainTextEdit,
     QScrollArea,
     QSpinBox,
     QStackedWidget,
@@ -30,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.engine import editing
-from mycelia.engine.editing import EditError
+from mycelia.engine.editing import COMMENT_LIMIT, EditError
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.gui import pages
 from mycelia.gui.catalogue import NodeCatalogue
@@ -216,7 +218,7 @@ class Inspector(QWidget):
             label(
                 tr(
                     "Select a node to see its parameters. Tab adds a node where the "
-                    "pointer is; drag from a pin to another to link them."
+                    "pointer is, N a note; drag from a pin to another to link them."
                 ),
                 "muted",
                 wrap=True,
@@ -258,6 +260,30 @@ class Inspector(QWidget):
         frame_layout.addStretch(1)
         self.pages.addWidget(self.frame_page)
 
+        # a note
+        self.note: str | None = None
+        self.note_page = QWidget()
+        note_layout = QVBoxLayout(self.note_page)
+        note_layout.setContentsMargins(14, 12, 14, 12)
+        note_layout.addWidget(label(tr("Note"), "heading"))
+        self.note_text = NoteText()
+        self.note_text.setPlaceholderText(tr("What a reader of this patch should know"))
+        self.note_text.finished.connect(self._write_note)
+        note_layout.addWidget(self.note_text, 1)
+        note_layout.addWidget(
+            label(
+                tr(
+                    "Light Markdown: **bold**, *italic*, lists with - or 1., "
+                    "[links](https://…). Double-click the note to write in it on "
+                    "the canvas; Ctrl+Return or a click elsewhere keeps the text, "
+                    "Esc gives up."
+                ),
+                "caption",
+                wrap=True,
+            )
+        )
+        self.pages.addWidget(self.note_page)
+
         # one node
         self.node_page = QWidget()
         node_layout = QVBoxLayout(self.node_page)
@@ -280,6 +306,14 @@ class Inspector(QWidget):
         self.params_layout = QVBoxLayout(params_holder)
         self.params_layout.setContentsMargins(2, 10, 2, 10)
         key_form = QFormLayout()
+        self.comment = QLineEdit()
+        self.comment.setMaxLength(COMMENT_LIMIT)
+        self.comment.setPlaceholderText(tr("A short line shown above the node"))
+        self.comment.setToolTip(
+            tr("Also with a double-click on the line above the node, or Ctrl+Shift+M")
+        )
+        self.comment.editingFinished.connect(self._set_comment)
+        key_form.addRow(tr("Comment"), self.comment)
         self.key_field = QLineEdit()
         self.key_field.setToolTip(
             tr("The node's name in this patch; it also sets the node's random seed")
@@ -310,10 +344,14 @@ class Inspector(QWidget):
 
     # ------------------------------------------------------------ show --
 
-    def show_selection(self, keys: list[str], frames: list[str]) -> None:
+    def show_selection(
+        self, keys: list[str], frames: list[str], notes: list[str] | None = None
+    ) -> None:
         """Follow the canvas's selection."""
         self.keys = keys
         self.frame = frames[0] if frames and not keys else None
+        notes = notes or []
+        self.note = notes[0] if notes and not keys and not frames else None
         self.refresh()
 
     def node(self) -> PatchNode | None:
@@ -334,6 +372,14 @@ class Inspector(QWidget):
                 self.pages.setCurrentWidget(self.frame_page)
                 return
             self.frame = None
+        if self.note is not None:
+            note = next((n for n in editing.notes(patch) if n.id == self.note), None)
+            if note is not None:
+                if not self.note_text.hasFocus():
+                    self.note_text.setPlainText(note.text)
+                self.pages.setCurrentWidget(self.note_page)
+                return
+            self.note = None
         if not self.keys:
             self._show_patch(patch)
             return
@@ -363,6 +409,8 @@ class Inspector(QWidget):
             self.key_field.setText(entry.key)
         if not self.environment.hasFocus():
             self.environment.setText(entry.environment or "")
+        if not self.comment.hasFocus():
+            self.comment.setText(entry.comment)
         focused = self._focused_param()
         self._clear_form()
         if declaration is None:
@@ -581,6 +629,31 @@ class Inspector(QWidget):
         else:
             self.key_field.setText(old)
 
+    def _set_comment(self) -> None:
+        entry = self.node()
+        if entry is None:
+            return
+        key, text = entry.key, self.comment.text()
+        if " ".join(text.split()) != entry.comment:
+            self._apply(
+                lambda p: editing.set_comment(p, key, text),
+                tr("Comment {key}").format(key=key),
+            )
+
+    def _write_note(self) -> None:
+        note_id = self.note
+        if note_id is None:
+            return
+        text = self.note_text.toPlainText()
+        current = next(
+            (n for n in editing.notes(self.document.patch) if n.id == note_id), None
+        )
+        if current is not None and current.text != text:
+            self._apply(
+                lambda p: editing.change_note(p, note_id, text=text),
+                tr("Write in a note"),
+            )
+
     def _set_environment(self) -> None:
         entry = self.node()
         if entry is not None:
@@ -609,6 +682,17 @@ class Inspector(QWidget):
                 lambda p: editing.change_frame(p, frame_id, title=title),
                 tr("Rename frame"),
             )
+
+
+class NoteText(QPlainTextEdit):
+    """The text of a note in the Inspector; kept when the focus leaves it."""
+
+    finished = Signal()
+
+    def focusOutEvent(self, event: QFocusEvent) -> None:  # noqa: N802 - Qt's name
+        """Leaving the field keeps what was written."""
+        super().focusOutEvent(event)
+        self.finished.emit()
 
 
 def entry_reason(patch: Patch, key: str, rule_id: str) -> str:

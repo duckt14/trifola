@@ -176,6 +176,7 @@ class PatchView(QGraphicsView):
 
     zoom_changed = Signal(float)
     search_wanted = Signal(QPointF)  # scene point where a new node should go
+    note_wanted = Signal(QPointF)  # scene point where a new note should go
     delete_wanted = Signal()
 
     def __init__(
@@ -331,7 +332,8 @@ class PatchView(QGraphicsView):
     def event(self, event: QEvent) -> bool:
         """Tab opens the search instead of moving the focus."""
         if (
-            event.type() == QEvent.Type.KeyPress
+            not self._writing()
+            and event.type() == QEvent.Type.KeyPress
             and isinstance(event, QKeyEvent)
             and event.key() == Qt.Key.Key_Tab
             and not event.modifiers()
@@ -349,8 +351,18 @@ class PatchView(QGraphicsView):
             local = self.viewport().rect().center()
         return self.mapToScene(local)
 
+    def _writing(self) -> bool:
+        scene = self.scene()
+        return isinstance(scene, PatchScene) and scene.writing()
+
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802 - Qt's name
+        if self._writing():  # every key belongs to the text being typed
+            super().keyPressEvent(event)
+            return
         key = event.key()
+        if key == Qt.Key.Key_N and not event.modifiers():
+            self.note_wanted.emit(self.pointer_scene_position())
+            return
         if key in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace):
             self.delete_wanted.emit()
             return
@@ -376,6 +388,9 @@ class PatchView(QGraphicsView):
         super().keyPressEvent(event)
 
     def keyReleaseEvent(self, event: QKeyEvent) -> None:  # noqa: N802 - Qt's name
+        if self._writing():
+            super().keyReleaseEvent(event)
+            return
         if event.key() == Qt.Key.Key_Space and not event.isAutoRepeat():
             self.space = False
             self.viewport().setCursor(Qt.CursorShape.ArrowCursor)

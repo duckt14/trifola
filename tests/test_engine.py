@@ -58,7 +58,7 @@ def test_a_patch_survives_the_disk(tmp_path: Path) -> None:
     path = tmp_path / "p.json"
     SUM.save(path)
     document = json.loads(path.read_text())
-    assert (document["format"], document["revision"]) == ("mycelia-patch", "1.0")
+    assert (document["format"], document["revision"]) == ("mycelia-patch", "1.1")
     assert Patch.load(path) == SUM
 
 

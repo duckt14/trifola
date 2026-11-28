@@ -121,8 +121,11 @@ USNEA_SESSION = Revision(1, 2)
 PROJECT = Revision(1, 0)
 """MYCELIA's ``project.json``."""
 
-PATCH = Revision(1, 0)
-"""A MYCELIA patch file."""
+PATCH = Revision(1, 1)
+"""A MYCELIA patch file.
+
+1.1 adds a node's ``comment`` (a short line shown above it) and notes in
+the ``view`` (``view["notes"]``); neither changes what the patch computes."""
 
 PRESET = Revision(1, 0)
 """A MYCELIA preset file."""

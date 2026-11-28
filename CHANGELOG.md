@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — interface polish R3.1, words on the canvas
+
+- Notes: sheets of paper on the canvas, a shade warmer than the nodes,
+  written in light Markdown (**bold**, *italic*, lists, links) and drawn in
+  the theme's colours. *Patch → Add note* (Ctrl+Shift+N) or N on the canvas
+  puts one where the pointer is, ready for typing; a double-click writes in
+  it again. While writing, every key belongs to the text (Delete, F, Space,
+  + and − no longer reach the canvas); Ctrl+Return or a click elsewhere
+  keeps the text, Esc gives up. A note moves and resizes like a frame, grows
+  to show what is written, opens its links with a click, and can also be
+  written in the Inspector.
+- A short comment above a node, in italics: a double-click on it, *Patch →
+  Comment the node* (Ctrl+Shift+M) with the node selected, or the
+  Inspector's *Comment* field writes it (up to 160 characters, one line).
+  It follows the node when renamed, copied, pasted or duplicated; frames
+  around nodes include it, and *Arrange* leaves room for it.
+- Patch files are revision 1.1 of `mycelia-patch`: a node's `comment` and
+  the `view`'s `notes`. Neither changes what the patch computes, its
+  fingerprints or its cached results; files of revision 1.0 read as before.
+
 ### Changed — interface polish R2, the editor and the panels
 
 - Settings has a *Patch editor* card: links drawn curved, straight, or at

@@ -78,6 +78,9 @@ class Theme:
     transient_tint: str
     excluded_tint: str
     saturation_tint: str
+    # notes on the canvas: a sheet of paper a shade warmer than the surface
+    note: str
+    note_line: str
 
 
 LIGHT = Theme(
@@ -109,6 +112,8 @@ LIGHT = Theme(
     transient_tint="#F5E6C8",
     excluded_tint="#E4E1EC",
     saturation_tint="#F6D9D6",
+    note="#FBF6E6",
+    note_line="#E3D8B8",
 )
 
 DARK = Theme(
@@ -140,6 +145,8 @@ DARK = Theme(
     transient_tint="#3A3121",
     excluded_tint="#2B2838",
     saturation_tint="#41262A",
+    note="#28251E",
+    note_line="#4A4434",
 )
 
 

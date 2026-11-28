@@ -6,8 +6,9 @@ tests can drive every edit without a window. Links are checked here the way
 the plan checks them, so a link the editor accepts is one the engine will
 run, and a link it refuses comes with the reason, in words.
 
-Comment frames live in ``patch.view["frames"]``: they are part of how a patch
-looks, never of what it computes.
+Comment frames live in ``patch.view["frames"]`` and notes in
+``patch.view["notes"]``; a node's short comment is the node's ``comment``.
+All three are part of how a patch reads, never of what it computes.
 """
 
 from __future__ import annotations
@@ -35,12 +36,28 @@ class EditError(ValueError):
     """An edit that cannot be made, with the reason for people."""
 
 
+COMMENT_LIMIT = 160
+"""The longest comment above a node: one short line."""
+
+NOTE_LIMIT = 10_000
+"""The longest note: a few paragraphs, not a document."""
+
+
 @dataclass(frozen=True)
 class Frame:
     """A comment frame on the canvas."""
 
     id: str
     title: str
+    rect: tuple[float, float, float, float]
+
+
+@dataclass(frozen=True)
+class Note:
+    """A free note on the canvas, written in light Markdown."""
+
+    id: str
+    text: str
     rect: tuple[float, float, float, float]
 
 
@@ -149,6 +166,30 @@ def rename_node(patch: Patch, old: str, new: str) -> Patch:
         ),
         overrides=tuple(
             replace(o, node=new) if o.node == old else o for o in patch.overrides
+        ),
+    )
+
+
+def set_comment(patch: Patch, key: str, text: str) -> Patch:
+    """A copy where a node has another short comment (empty: none).
+
+    Line breaks become spaces: the comment is one line above the node.
+
+    Raises:
+        EditError: If the node is missing or the comment too long.
+    """
+    if patch.node(key) is None:
+        raise EditError(f"the patch has no node '{key}'")
+    line = " ".join(text.split())
+    if len(line) > COMMENT_LIMIT:
+        raise EditError(
+            f"a comment above a node holds at most {COMMENT_LIMIT} characters; "
+            "a longer text belongs in a note"
+        )
+    return replace(
+        patch,
+        nodes=tuple(
+            replace(n, comment=line) if n.key == key else n for n in patch.nodes
         ),
     )
 
@@ -485,6 +526,82 @@ def remove_frames(patch: Patch, ids: Iterable[str]) -> Patch:
     return _with_frames(patch, [f for f in frames(patch) if f.id not in gone])
 
 
+# ------------------------------------------------------------------ notes --
+
+
+def notes(patch: Patch) -> list[Note]:
+    """The notes of a patch."""
+    found = []
+    for raw in patch.view.get("notes", []):
+        try:
+            x, y, w, h = (float(v) for v in raw["rect"])
+            found.append(Note(str(raw["id"]), str(raw.get("text", "")), (x, y, w, h)))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return found
+
+
+def _with_notes(patch: Patch, items: list[Note]) -> Patch:
+    view = {
+        **patch.view,
+        "notes": [{"id": n.id, "text": n.text, "rect": list(n.rect)} for n in items],
+    }
+    return replace(patch, view=view)
+
+
+def _check_note(text: str) -> None:
+    if len(text) > NOTE_LIMIT:
+        raise EditError(
+            f"a note holds at most {NOTE_LIMIT} characters; "
+            "a longer text belongs in the project's description or a document"
+        )
+
+
+def add_note(
+    patch: Patch, text: str, rect: tuple[float, float, float, float]
+) -> tuple[Patch, str]:
+    """A copy with a new note; returns it with the note's id."""
+    _check_note(text)
+    existing = {n.id for n in notes(patch)}
+    number = 1
+    while f"note_{number}" in existing:
+        number += 1
+    note = Note(f"note_{number}", text, rect)
+    return _with_notes(patch, [*notes(patch), note]), note.id
+
+
+def change_note(
+    patch: Patch,
+    note_id: str,
+    text: str | None = None,
+    rect: tuple[float, float, float, float] | None = None,
+) -> Patch:
+    """A copy where a note has another text or place."""
+    if text is not None:
+        _check_note(text)
+    if all(n.id != note_id for n in notes(patch)):
+        raise EditError(f"the patch has no note '{note_id}'")
+    return _with_notes(
+        patch,
+        [
+            replace(
+                n,
+                text=n.text if text is None else text,
+                rect=n.rect if rect is None else rect,
+            )
+            if n.id == note_id
+            else n
+            for n in notes(patch)
+        ],
+    )
+
+
+def remove_notes(patch: Patch, ids: Iterable[str]) -> Patch:
+    """A copy without some notes."""
+    gone = set(ids)
+    return _with_notes(patch, [n for n in notes(patch) if n.id not in gone])
+
+
 def arrange(
     patch: Patch,
     height: Callable[[PatchNode], float],
@@ -493,14 +610,20 @@ def arrange(
     gap_y: float = 24.0,
     grid: float = 8.0,
     tallest: float = 960.0,
+    above: Callable[[PatchNode], float] | None = None,
 ) -> Patch:
     """A copy with the nodes laid out in columns, left to right along the links.
 
     Each node goes in the column after the deepest node feeding it; within a
     column, nodes follow the average height of what feeds them, which keeps
     links short and crossings few. A column taller than ``tallest`` goes on
-    in a second one beside it. Frames are left where they are.
+    in a second one beside it. ``above`` is the room a node needs over
+    itself (its comment). Frames and notes are left where they are.
     """
+
+    def room(node: PatchNode) -> float:
+        return above(node) if above is not None else 0.0
+
     depth: dict[str, int] = {}
 
     def level(key: str, seen: frozenset[str] = frozenset()) -> int:
@@ -520,7 +643,7 @@ def arrange(
         columns.setdefault(depth[node.key], []).append(node)
     placed: dict[str, tuple[float, float]] = {}
     left = min((n.position[0] for n in patch.nodes), default=0.0)
-    top = min((n.position[1] for n in patch.nodes), default=0.0)
+    top = min((n.position[1] - room(n) for n in patch.nodes), default=0.0)
 
     def snapped(value: float) -> float:
         return round(value / grid) * grid
@@ -541,11 +664,12 @@ def arrange(
             nodes = sorted(nodes, key=centre)
         y = top
         for node in nodes:
-            tall = height(node)
+            over = room(node)
+            tall = over + height(node)
             if y > top and y + tall - top > tallest:
                 x += width + gap_x / 2
                 y = top
-            placed[node.key] = (snapped(x), snapped(y))
+            placed[node.key] = (snapped(x), snapped(y + over))
             y += tall + gap_y
         x += width + gap_x
     return move_nodes(patch, placed)

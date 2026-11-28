@@ -41,6 +41,7 @@ from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.patch.inspector import Inspector
+from mycelia.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NOTE_SIZE
 from mycelia.gui.patch.prefs import EditorPrefs, EditorSettings
 from mycelia.gui.patch.preview import Preview
 from mycelia.gui.patch.runs import RunController
@@ -207,6 +208,7 @@ class PatchSection(QWidget):
         )
         self.scene.warnings_requested.connect(self._show_warnings)
         self.view.search_wanted.connect(self.open_search)
+        self.view.note_wanted.connect(lambda at: self.add_note(at))
         self.view.delete_wanted.connect(self.scene.delete_selection)
         self.view.zoom_changed.connect(
             lambda z: self.zoom_label.setText(f"{z * 100:.0f}%")
@@ -571,17 +573,50 @@ class PatchSection(QWidget):
             item = self.scene.node_items.get(node.key)
             return item.height if item is not None else 120.0
 
+        def above(node: Any) -> float:
+            return COMMENT_HEIGHT + COMMENT_GAP if node.comment else 0.0
+
         self.document.apply(
-            editing.arrange(self.document.patch, height, NODE_WIDTH),
+            editing.arrange(self.document.patch, height, NODE_WIDTH, above=above),
             tr("Arrange nodes"),
         )
         QTimer.singleShot(0, self.view, self.view.fit)
+
+    def add_note(self, at: QPointF | None = None) -> str | None:
+        """Put a note on the canvas and start writing in it.
+
+        The note goes at ``at``, or in the middle of the view.
+        """
+        if self.state.project is None:
+            return None
+        if at is None:
+            at = self.view.mapToScene(self.view.viewport().rect().center())
+        place = self.scene.prefs.place
+        rect = (place(at.x()), place(at.y()), *NOTE_SIZE)
+        patch, note_id = editing.add_note(self.document.patch, "", rect)
+        self.document.apply(patch, tr("Add note"))
+        self.scene.clearSelection()
+        item = self.scene.note_items.get(note_id)
+        if item is not None:
+            item.setSelected(True)
+            self.view.setFocus()
+            item.start_editing()
+        return note_id
+
+    def comment_selected(self) -> bool:
+        """Write the comment of the one selected node, in place."""
+        keys = self.scene.selected_keys()
+        if len(keys) != 1:
+            self.banner.show_message(tr("Select one node to comment on it."), "info")
+            return False
+        self.view.setFocus()
+        return self.scene.start_comment(keys[0]) is not None
 
     def add_frame(self) -> str | None:
         """Put a comment frame around the selected nodes (or in the view)."""
         keys = self.scene.selected_keys()
         if keys:
-            rects = [self.scene.node_items[k].sceneBoundingRect() for k in keys]
+            rects = [self.scene.node_items[k].outline() for k in keys]
             left = min(r.left() for r in rects) - 24
             top = min(r.top() for r in rects) - 40
             right = max(r.right() for r in rects) + 24
@@ -799,7 +834,9 @@ class PatchSection(QWidget):
 
     def _selection_changed(self) -> None:
         keys = self.scene.selected_keys()
-        self.inspector.show_selection(keys, self.scene.selected_frames())
+        self.inspector.show_selection(
+            keys, self.scene.selected_frames(), self.scene.selected_notes()
+        )
         if len(keys) == 1:
             entry = self.document.patch.node(keys[0])
             declaration = self.catalogue.lookup(entry) if entry is not None else None

@@ -48,6 +48,13 @@ from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia.engine.runner import State
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
+from mycelia.gui.patch.notes import (
+    COMMENT_GAP,
+    COMMENT_HEIGHT,
+    CommentItem,
+    InlineEditor,
+    NoteItem,
+)
 from mycelia.gui.patch.pins import SHAPE_WORDS, shape_path, style
 from mycelia.gui.patch.prefs import GRID, EditorPrefs, link_path, snap
 from mycelia.gui.theme import Theme
@@ -223,7 +230,12 @@ class NodeItem(QGraphicsObject):
         )
         self.setAcceptHoverEvents(True)
         self.setZValue(1)
+        self.comment = CommentItem(self)
         self.rebuild(entry, declaration)
+
+    def scene_object(self) -> PatchScene:
+        """The canvas the node is on."""
+        return self._scene
 
     def scene_theme(self) -> Theme:
         """The theme of the canvas."""
@@ -270,7 +282,15 @@ class NodeItem(QGraphicsObject):
         self.setPos(QPointF(*entry.position))
         name = declaration.name if declaration else entry.node
         self.setToolTip(f"{name}\n{entry.node} {entry.version}")
+        self.comment.set_text(entry.comment)
         self.update()
+
+    def outline(self) -> QRectF:
+        """The node and its comment, in scene units (for frames around it)."""
+        rect = self.sceneBoundingRect()
+        if self.entry.comment:
+            rect.setTop(rect.top() - COMMENT_HEIGHT - COMMENT_GAP)
+        return rect
 
     def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
         return QRectF(-2, -2, NODE_WIDTH + 4, self.height + 4)
@@ -640,6 +660,7 @@ class PatchScene(QGraphicsScene):
         self.node_items: dict[str, NodeItem] = {}
         self.link_items: list[LinkItem] = []
         self.frame_items: dict[str, FrameItem] = {}
+        self.note_items: dict[str, NoteItem] = {}
         self.statuses: dict[str, NodeStatus] = {}
         self.dragging: QGraphicsPathItem | None = None
         self.drag_from: PinItem | None = None
@@ -655,6 +676,8 @@ class PatchScene(QGraphicsScene):
         self.theme = theme
         for link in self.link_items:
             link.restyle()
+        for note in self.note_items.values():
+            note.refresh()
         self.update()
 
     def set_prefs(self, prefs: EditorPrefs) -> None:
@@ -714,6 +737,16 @@ class PatchScene(QGraphicsScene):
             self.addItem(frame_item)
             frame_item.setSelected(fid in selected_frames)
             self.frame_items[fid] = frame_item
+        selected_notes = set(self.selected_notes())
+        wanted_notes = {n.id: n for n in editing.notes(patch)}
+        for nid in list(self.note_items):
+            existing_note = self.note_items.pop(nid)
+            self.removeItem(existing_note)
+        for nid, note in wanted_notes.items():
+            note_item = NoteItem(self, note)
+            self.addItem(note_item)
+            note_item.setSelected(nid in selected_notes)
+            self.note_items[nid] = note_item
         for node_item in self.node_items.values():
             for pin in node_item.pins.values():
                 pin.update()
@@ -764,6 +797,14 @@ class PatchScene(QGraphicsScene):
     def selected_frames(self) -> list[str]:
         """The ids of the selected frames."""
         return [fid for fid, i in self.frame_items.items() if i.isSelected()]
+
+    def selected_notes(self) -> list[str]:
+        """The ids of the selected notes."""
+        return [nid for nid, i in self.note_items.items() if i.isSelected()]
+
+    def writing(self) -> bool:
+        """Whether text is being typed on the canvas (keys belong to it)."""
+        return isinstance(self.focusItem(), InlineEditor)
 
     def select_keys(self, keys: list[str]) -> None:
         """Select exactly these nodes."""
@@ -835,19 +876,58 @@ class PatchScene(QGraphicsScene):
         self.edit(change, tr("Move frame"))
 
     def delete_selection(self) -> None:
-        """Remove the selected nodes, links and frames, as one step."""
+        """Remove the selected nodes, links, frames and notes, as one step."""
         keys = self.selected_keys()
         links = self.selected_links()
         frames = self.selected_frames()
-        if not (keys or links or frames):
+        notes = self.selected_notes()
+        if not (keys or links or frames or notes):
             return
 
         def change(patch: Patch) -> Patch:
             changed = editing.remove_links(patch, links)
             changed = editing.remove_nodes(changed, keys)
+            changed = editing.remove_notes(changed, notes)
             return editing.remove_frames(changed, frames)
 
         self.edit(change, tr("Delete"))
+
+    # ------------------------------------------------- notes, comments --
+
+    def note_moved(self, item: NoteItem) -> None:
+        """A note moved or was resized: save its place."""
+        rect = item.rect()
+        self.edit(
+            lambda p: editing.change_note(p, item.note.id, rect=rect), tr("Move note")
+        )
+
+    def note_written(self, item: NoteItem, text: str) -> None:
+        """Save what was written in a note; the note grows to show it whole."""
+        x, y, w, h = item.rect()
+        needed = item.height_for(text, w)
+        if needed > h:
+            h = self.prefs.place(needed + 4)
+            h = max(h, needed)
+        self.edit(
+            lambda p: editing.change_note(
+                p, item.note.id, text=text, rect=(x, y, w, h)
+            ),
+            tr("Write in a note"),
+        )
+
+    def comment_written(self, key: str, text: str) -> None:
+        """Save a node's comment."""
+        self.edit(lambda p: editing.set_comment(p, key, text), tr("Comment a node"))
+
+    def start_comment(self, key: str) -> InlineEditor | None:
+        """Write the comment of a node, in place."""
+        item = self.node_items.get(key)
+        return item.comment.start_editing() if item is not None else None
+
+    def start_note(self, note_id: str) -> InlineEditor | None:
+        """Write in a note, in place."""
+        item = self.note_items.get(note_id)
+        return item.start_editing() if item is not None else None
 
     # ----------------------------------------------------- link drawing --
 
@@ -983,6 +1063,7 @@ __all__ = [
     "LinkItem",
     "NodeItem",
     "NodeStatus",
+    "NoteItem",
     "PatchScene",
     "PinItem",
     "first_compatible",
