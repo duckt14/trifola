@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 from mycelia.engine.patch import Link, Patch, PatchError, PatchNode
@@ -269,8 +269,10 @@ values = st.dictionaries(
 )
 
 
+# A pause of the whole process (the collector clearing what earlier tests left)
+# can land while examples are drawn: that says nothing about the property.
 @given(values)
-@settings(max_examples=60)
+@settings(max_examples=60, suppress_health_check=[HealthCheck.too_slow])
 def test_parameter_order_never_changes_the_fingerprint(params: dict[str, Any]) -> None:
     reversed_params = dict(reversed(list(params.items())))
     assert canonical_params(params) == canonical_params(reversed_params)

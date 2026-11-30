@@ -18,7 +18,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import pyqtgraph as pg
 from pandas.api.types import is_bool_dtype, is_numeric_dtype
 from PySide6.QtCore import (
     QAbstractTableModel,
@@ -38,9 +37,11 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.gui import pages
+from mycelia.gui.charts import ChartView
 from mycelia.gui.rich import RichView
 from mycelia.gui.theme import Theme
 from mycelia.gui.widgets import EmptyState, label
+from mycelia_sdk import charts
 from mycelia_sdk.series import (
     AllanCurve,
     Events,
@@ -197,12 +198,12 @@ class Preview(QWidget):
         choose.addWidget(self.column)
         choose.addStretch(1)
         plot_layout.addLayout(choose)
-        self.plot = pg.PlotWidget()
-        self.plot.setMenuEnabled(False)
-        self.plot.showGrid(x=True, y=True, alpha=0.25)
+        self.plot = ChartView(theme)  # zoom, values under the pointer, saving
         plot_layout.addWidget(self.plot, 1)
         self.table_tabs.addTab(plot_page, tr("Plot"))
-        for page in (self.empty, self.text, self.table_tabs):
+        # a figure that comes with its chart opens live, its image one click away
+        self.figure_chart = ChartView(theme)
+        for page in (self.empty, self.text, self.table_tabs, self.figure_chart):
             self.pages.addWidget(page)
         layout.addWidget(self.pages, 1)
         self.frame: Any = None
@@ -215,11 +216,8 @@ class Preview(QWidget):
         self.theme = theme
         self.text.set_theme(theme)
         self.overview.set_theme(theme)
-        self.plot.setBackground(theme.plot_background)
-        for name in ("left", "bottom"):
-            axis = self.plot.getAxis(name)
-            axis.setPen(pg.mkPen(theme.line_strong))
-            axis.setTextPen(pg.mkPen(theme.text_muted))
+        self.plot.set_theme(theme)
+        self.figure_chart.set_theme(theme)
         if self.value is not None:
             self.show_value(self.value)
 
@@ -310,8 +308,9 @@ class Preview(QWidget):
             self._show_tabular(value)
             self.pages.setCurrentWidget(self.table_tabs)
         elif isinstance(value, Figure):
-            self.text.show_page(pages.figure_page(self.theme, value))
-            self.pages.setCurrentWidget(self.text)
+            if not self._show_figure_chart(value):
+                self.text.show_page(pages.figure_page(self.theme, value))
+                self.pages.setCurrentWidget(self.text)
         elif isinstance(value, ReportSection):
             self.text.show_page(pages.section_page(self.theme, value, base), base)
             self.pages.setCurrentWidget(self.text)
@@ -337,6 +336,21 @@ class Preview(QWidget):
                 )
             )
             self.pages.setCurrentWidget(self.text)
+
+    def _show_figure_chart(self, value: Figure) -> bool:
+        """Open a figure live, if it comes with its chart."""
+        path = charts.chart_of(value.alternates)
+        if path is None:
+            return False
+        try:
+            chart = charts.read(path)
+        except (OSError, ValueError, KeyError, TypeError):
+            return False
+        image = RichView(self.theme)
+        image.show_page(pages.figure_page(self.theme, value))
+        self.figure_chart.show_chart(chart, image)
+        self.pages.setCurrentWidget(self.figure_chart)
+        return True
 
     def _show_member(self) -> None:
         if isinstance(self.value, RecordingSet):
@@ -402,10 +416,10 @@ class Preview(QWidget):
     def _plot(self) -> None:
         if not hasattr(self, "plot"):
             return
-        self.plot.clear()
         frame = self.frame
         name = self.column.currentText()
         if frame is None or not name:
+            self.plot.clear()
             return
         numeric = [
             str(c)
@@ -439,21 +453,22 @@ class Preview(QWidget):
         if logarithmic:
             keep = (x > 0) & (y > 0)
             x, y = x[keep], y[keep]
-        self.plot.setLogMode(x=logarithmic, y=logarithmic)
-        colour = self.theme.series[0]
-        if points:
-            self.plot.plot(
-                x,
-                y,
-                pen=None,
-                symbol="o",
-                symbolSize=5,
-                symbolBrush=pg.mkBrush(colour),
-                symbolPen=None,
-            )
-        else:
-            curve = self.plot.plot(x, y, pen=pg.mkPen(colour, width=1.2))
-            curve.setDownsampling(auto=True, method="peak")
-            curve.setClipToView(True)
-        self.plot.setLabel("bottom", x_label)
-        self.plot.setLabel("left", name)
+        series = charts.Series(
+            "points" if points else "line",
+            x,
+            y,
+            label=name,
+            colour="series0",
+            size=4.0,
+            marker="o" if points else "",
+        )
+        panel = charts.Panel(
+            0,
+            0,
+            x_label=x_label,
+            y_label=name,
+            x_log=logarithmic,
+            y_log=logarithmic,
+            series=(series,),
+        )
+        self.plot.show_chart(charts.Chart(panels=(panel,)))

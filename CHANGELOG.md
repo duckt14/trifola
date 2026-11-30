@@ -6,6 +6,29 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 5a, figures as live charts
+
+- Every figure node now writes, beside its PNG and SVG, the same figure as
+  a **chart** (`{name}.chart.npz`): its panels, and in each the curves,
+  areas, points, colour maps, reference lines, labels, axes and scales,
+  with the numbers themselves. It is read from the figure as drawn, so the
+  live chart says what the paper says.
+- The **Preview** opens a figure live, in the theme's colours: zoom with
+  the wheel, move by dragging, a double-click or *Reset view* to come back
+  (panels sharing a time axis move together); the values under the pointer,
+  beside it; a click on a name in the legend hides that curve and a second
+  shows it; *Save view…* writes what is in sight as PNG or SVG; *Image*
+  shows the figure as written, one click away. The recording plot of the Preview is
+  the same live chart.
+- In a narrow Preview words keep off the data: legends sit under the panel
+  title, long titles wrap, colour scales keep their width and shorten their
+  name (whole in the tooltip).
+- Any node can write a chart beside its figure with `mycelia_sdk.charts`
+  (see the kit's README).
+- A figure without a chart (made before this version, or one that could not
+  be read) shows its image as before. Figure results computed by earlier
+  versions are computed again once; nothing else in the cache changes.
+
 ### Added — interface polish R3.2, the router and the viewer
 
 - The **router** tidies links: a small pill in the colour of the type it

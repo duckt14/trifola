@@ -750,7 +750,7 @@ def test_the_preview_shows_every_kind_of_value(tmp_path: Path, qtbot: QtBot) -> 
     assert "Fruiting body" in overview and "living specimen" in overview
     assert "Discarded at the start" in overview and "1 min 00 s" in overview
     assert preview.column.currentText() == "value_uv"
-    assert len(preview.plot.listDataItems()) == 1
+    assert len(preview.plot.panels[0].plot.listDataItems()) == 1
     # several recordings, one at a time
     other = recording.with_meta(label="Electrodes", role="inert substrate")
     preview.show_value(RecordingSet((recording, other)))

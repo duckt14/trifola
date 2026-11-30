@@ -46,3 +46,36 @@ template, same placeholders); a template without a translation stays in
 English and the report says how many did. Numbers are formatted by the
 template, the same in every language. Names and a person's own words go in
 as values, or as `literal(text)`, and are never translated.
+
+## Live charts
+
+A node that returns a `Figure` can add, among its alternates, the same
+figure as a chart that MYCELIA draws live (zoom, values under the pointer,
+legend that hides curves). Build it with `mycelia_sdk.charts` and write it
+beside the image; the program finds it by its `.npz` suffix:
+
+```python
+import numpy as np
+from mycelia_sdk.charts import Chart, Panel, Series, write
+
+t = np.linspace(0, 60, 600)
+chart = Chart(
+    title="Potential",
+    panels=(
+        Panel(
+            0,
+            0,
+            x_label="time (s)",
+            y_label="µV",
+            series=(Series("line", t, np.sin(t), label="specimen"),),
+        ),
+    ),
+)
+path = write(chart, ctx.workdir / "potential.chart.npz")
+figure = Figure(png, "Potential", alternates=(svg, path))
+```
+
+Colours given as roles (`series0`, `series1`, …, `critical`, `ink`) take
+the theme's tones; any other colour (`#rrggbb`) is drawn as written. The
+library's own figure nodes do not build charts by hand: they read them from
+the matplotlib figure they have just drawn.

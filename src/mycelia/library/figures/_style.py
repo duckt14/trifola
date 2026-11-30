@@ -91,10 +91,12 @@ def drawing(width_in: float, height_in: float) -> Iterator[tuple[Any, str]]:
 
 
 def save(figure: Any, ctx: Context, stem: str, title: str, dpi: int) -> Figure:
-    """Write the figure as PNG and SVG in the node's work folder.
+    """Write the figure as PNG and SVG in the node's work folder, and as a chart.
 
     Nothing that changes from run to run is written: no software version,
-    no date, identifiers from a fixed salt.
+    no date, identifiers from a fixed salt. The chart (Stage 5) is the same
+    figure as data, for the program to draw it again, live; if it cannot be
+    made, the figure is still saved, as before.
     """
     png = ctx.workdir / f"{stem}.png"
     svg = ctx.workdir / f"{stem}.svg"
@@ -102,7 +104,17 @@ def save(figure: Any, ctx: Context, stem: str, title: str, dpi: int) -> Figure:
     figure.savefig(png, dpi=dpi, metadata={"Software": None}, **options)
     figure.savefig(svg, metadata={"Date": None, "Creator": None}, **options)
     width, height = figure.get_size_inches()
-    return Figure(png, title, float(width), float(height), dpi, (svg,))
+    alternates: tuple[Path, ...] = (svg,)
+    try:
+        from mycelia.library.figures._chart import describe
+        from mycelia_sdk import charts
+
+        alternates += (
+            charts.write(describe(figure), ctx.workdir / f"{stem}.chart.npz"),
+        )
+    except Exception as problem:
+        ctx.log(f"no interactive chart for {stem}: {problem}", "warning")
+    return Figure(png, title, float(width), float(height), dpi, alternates)
 
 
 # -------------------------------------------------------------- frames --

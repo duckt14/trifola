@@ -85,9 +85,10 @@ def test_the_same_data_give_the_same_bytes(name: str, tmp_path: Path) -> None:
         outputs, ctx = run_node(f"figures/{name}.py", inputs, params, workdir=folder)
         figure: Figure = outputs["figure"]
         assert figure.path.suffix == ".png" and figure.path.parent == folder
-        assert [p.suffix for p in figure.alternates] == [".svg"]
+        # the SVG for the web, the chart for the live view (Stage 5a)
+        assert [p.suffix for p in figure.alternates] == [".svg", ".npz"]
         assert figure.dpi == params["dpi"] and figure.width_in and figure.height_in
-        files.append((figure.path.read_bytes(), figure.alternates[0].read_bytes()))
+        files.append(tuple(p.read_bytes() for p in (figure.path, *figure.alternates)))
         assert ctx.warnings == []
     assert files[0] == files[1]
     assert b"Matplotlib" not in files[0][1] and b"<dc:date>" not in files[0][1]
