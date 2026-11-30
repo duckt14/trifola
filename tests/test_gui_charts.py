@@ -127,11 +127,14 @@ def test_the_view_in_sight_is_saved(view: ChartView, tmp_path: Path) -> None:
 
 def test_the_image_is_one_click_away_and_themes_follow(view: ChartView) -> None:
     assert not view.image_button.isHidden()
+    assert view.image_button.text() == "Image"
     view.image_button.click()
     assert view.stack.currentWidget() is view.image
     assert not view.save_button.isEnabled()
+    assert view.image_button.text() == "Live chart"  # says the way back
     view.image_button.click()
     assert view.stack.currentWidget() is view.canvas
+    assert view.image_button.text() == "Image"
     view.set_theme(DARK)
     assert len(view.panels) == 3 and view.theme is DARK
     view.clear()

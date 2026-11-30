@@ -1,11 +1,12 @@
 """Results: the reports runs have fixed in ``results/``, read, compared, exported.
 
 Each report is shown in the program's style (:mod:`mycelia.gui.rich`), its
-figures fitted to the width of the view, with a card on top saying which
-run made it: the patch, when, the sessions, what changed since the previous
-run of the same patch, and every setting not at its default. The list says
-the same in a line under each report, so two runs of one patch are told
-apart at a glance.
+figures drawn live where they have a chart beside them (Stage 5b, see
+:mod:`mycelia.gui.report_view`) and as pictures otherwise, with a card on
+top saying which run made it: the patch, when, the sessions, what changed
+since the previous run of the same patch, and every setting not at its
+default. The list says the same in a line under each report, so two runs
+of one patch are told apart at a glance.
 
 Pages already shown are kept, so going back and forth between reports is
 immediate; the figures' screen copies are prepared in the background.
@@ -51,6 +52,7 @@ from mycelia.engine import reports
 from mycelia.engine.reports import Entry
 from mycelia.gui import rich
 from mycelia.gui.panels import Panel, PanelGroup
+from mycelia.gui.report_view import ReportView
 from mycelia.gui.state import AppState
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import LIGHT, Theme, ThemeManager
@@ -258,7 +260,7 @@ class ResultsSection(QWidget):
         self.theme = themes.theme if themes is not None else LIGHT
         self.root: Path | None = None
         self.entries: list[Entry] = []
-        self.pages_cache: dict[tuple[str, int, str], str] = {}
+        self.pages_cache: dict[tuple[str, int, str], list[str | Path]] = {}
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -338,8 +340,8 @@ class ResultsSection(QWidget):
             tr("No project open"), tr("Open a project to read its results.")
         )
         views = QSplitter(Qt.Orientation.Horizontal)
-        self.left = rich.RichView(self.theme)
-        self.right = rich.RichView(self.theme)
+        self.left = ReportView(self.theme)
+        self.right = ReportView(self.theme)
         self.right.hide()
         views.addWidget(self.left)
         views.addWidget(self.right)
@@ -465,8 +467,11 @@ class ResultsSection(QWidget):
                 return other
         return None
 
-    def page_of(self, entry: Entry) -> str:
-        """The page of a report: the run's card and the report (kept once made)."""
+    def page_of(self, entry: Entry) -> list[str | Path]:
+        """The page of a report: the run's card and the report (kept once made).
+
+        HTML, cut where a figure is drawn live (see :func:`rich.markdown_parts`).
+        """
         try:
             stamp = entry.path.stat().st_mtime_ns
         except OSError:
@@ -477,19 +482,25 @@ class ResultsSection(QWidget):
                 text = entry.path.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 # replaced by an identical run since the list was made
-                return rich.callout(
-                    self.theme,
-                    "info",
-                    tr("This result is no longer here"),
-                    tr("A newer identical run has taken its place."),
-                )
-            self.pages_cache[key] = run_card(
-                self.theme, entry, self.previous(entry)
-            ) + rich.markdown_html(text, self.theme, entry.folder)
+                return [
+                    rich.callout(
+                        self.theme,
+                        "info",
+                        tr("This result is no longer here"),
+                        tr("A newer identical run has taken its place."),
+                    )
+                ]
+            card = run_card(self.theme, entry, self.previous(entry))
+            parts = rich.markdown_parts(text, self.theme, entry.folder)
+            if parts and isinstance(parts[0], str):
+                parts[0] = card + parts[0]
+            else:
+                parts.insert(0, card)
+            self.pages_cache[key] = parts
         return self.pages_cache[key]
 
-    def _show(self, view: rich.RichView, entry: Entry) -> None:
-        view.show_html(self.page_of(entry), entry.folder)
+    def _show(self, view: ReportView, entry: Entry) -> None:
+        view.show_parts(self.page_of(entry), entry.folder)
 
     def _selected(self, item: QListWidgetItem | None, *_: object) -> None:
         for widget in (self.open_folder, self.export_button):

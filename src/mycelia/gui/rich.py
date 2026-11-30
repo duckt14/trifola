@@ -27,6 +27,7 @@ from PySide6.QtWidgets import QTextBrowser, QWidget
 
 from mycelia.core import settings
 from mycelia.gui.theme import Theme
+from mycelia_sdk import charts
 
 MAX_IMAGE = 1800
 """Widest copy of a figure made for the screen (the original stays on disk)."""
@@ -43,6 +44,7 @@ _DETAILS_START = re.compile(r"^\s*<details>\s*<summary>(.*?)</summary>\s*$", re.
 _DETAILS_END = re.compile(r"^\s*</details>\s*$", re.M)
 _IMAGE_TAG = re.compile(r'(?:<p>)?<img src="([^"]+)" alt="([^"]*)"\s*/?>(?:</p>)?')
 _WIDTH_TOKEN = re.compile(r'width="\{\{W:(\d+):(\d+)\}\}"')
+_LIVE = re.compile(r"<!--LIVE:(.*?)-->")
 
 
 def esc(text: object) -> str:
@@ -319,12 +321,40 @@ def figure_html(path: Path, title: str = "") -> str:
 # ------------------------------------------------------------- markdown --
 
 
-def markdown_html(text: str, theme: Theme, base: Path | None = None) -> str:
+def chart_beside(path: Path) -> Path | None:
+    """The live chart written beside a figure (``{stem}.npz``), if there is one."""
+    return charts.chart_of([path.with_suffix(charts.SUFFIX)])
+
+
+def markdown_parts(
+    text: str, theme: Theme, base: Path | None = None
+) -> list[str | Path]:
+    """Markdown in the program's style, cut where a figure can be drawn live.
+
+    The pieces are HTML, and between them the image of every figure that
+    stands in a paragraph of its own and has its chart beside it: the
+    caller draws those live. Every other figure stays in the HTML.
+    """
+    rendered = markdown_html(text, theme, base, live=True)
+    pieces: list[str | Path] = []
+    for i, piece in enumerate(_LIVE.split(rendered)):
+        if i % 2:
+            pieces.append(Path(html.unescape(piece)))
+        elif piece.strip():
+            pieces.append(piece)
+    return pieces
+
+
+def markdown_html(
+    text: str, theme: Theme, base: Path | None = None, live: bool = False
+) -> str:
     """Markdown turned into HTML in the program's style.
 
     Tables get the header line and alternate rows, quotes become boxes,
     ``<details>`` blocks a titled box (Qt cannot fold them), and images the
-    fitted figures of :func:`figure_html`, relative to ``base``.
+    fitted figures of :func:`figure_html`, relative to ``base``. With
+    ``live``, a figure alone in its paragraph with a chart beside it becomes
+    a marker that :func:`markdown_parts` cuts at.
     """
     marked = _DETAILS_START.sub(lambda m: f"\n\nDETAILSSTART{m.group(1)}\n\n", text)
     marked = _DETAILS_END.sub("\n\nDETAILSEND\n\n", marked)
@@ -357,6 +387,10 @@ def markdown_html(text: str, theme: Theme, base: Path | None = None) -> str:
         path = Path(source) if base is None else (base / source)
         if not path.is_file():
             return f'<p class="muted">[{esc(title or source)}]</p>'
+        whole = match.group(0)
+        alone = whole.startswith("<p>") and whole.endswith("</p>")
+        if live and alone and chart_beside(path) is not None:
+            return f"<!--LIVE:{esc(str(path))}-->"
         return figure_html(path, "")
 
     rendered = _IMAGE_TAG.sub(image, rendered)

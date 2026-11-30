@@ -9,7 +9,10 @@ pyqtgraph, the library the Data section already uses:
   value there;
 * a click on a name in the legend hides that curve, a second click shows it;
 * *Save view…* writes the view in sight, as it is, as PNG or SVG;
-* *Image* shows the figure's own picture, the one exports and print use.
+* inside a page that scrolls (a report), the wheel scrolls the page and
+  Ctrl (⌘ on the Mac) with the wheel zooms;
+* *Image* shows the figure's own picture, the one exports and print use;
+  the button then reads *Live chart*, the way back.
 
 The figure's palette is drawn in the theme's tones: its three series
 colours become the theme's, its inks the theme's text colours, its warning
@@ -18,15 +21,24 @@ red the theme's. Panels sharing a time axis zoom together.
 
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pyqtgraph as pg
-from PySide6.QtCore import QCoreApplication, QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainterPath
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPointF, Qt, Signal
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetrics,
+    QPainterPath,
+    QResizeEvent,
+    QWheelEvent,
+)
 from PySide6.QtWidgets import (
+    QAbstractScrollArea,
     QFileDialog,
     QGraphicsPathItem,
     QHBoxLayout,
@@ -40,6 +52,8 @@ from PySide6.QtWidgets import (
 from mycelia.gui.theme import Theme
 from mycelia.gui.widgets import label
 from mycelia_sdk.charts import Chart, Heatmap, Label, Panel, Series
+
+_ZOOM_KEY = "\u2318" if sys.platform == "darwin" else "Ctrl"
 
 
 def tr(text: str) -> str:
@@ -90,9 +104,23 @@ class ChartView(QWidget):
 
     saved = Signal(Path)
 
-    def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        theme: Theme,
+        parent: QWidget | None = None,
+        wheel_zooms: bool = True,
+    ) -> None:
+        """Make the view.
+
+        Args:
+            theme: The colours to draw in.
+            parent: The owning widget.
+            wheel_zooms: False inside a page that scrolls: the wheel then
+                scrolls the page, and zooms only with Ctrl (⌘ on the Mac).
+        """
         super().__init__(parent)
         self.theme = theme
+        self.wheel_zooms = wheel_zooms
         self.chart: Chart | None = None
         self.image: QWidget | None = None
         self.panels: list[PanelView] = []
@@ -115,9 +143,9 @@ class ChartView(QWidget):
         self.save_button.setToolTip(tr("The view in sight, as PNG or SVG"))
         self.image_button = self._button(tr("Image"), self._image_toggled)
         self.image_button.setCheckable(True)
-        self.image_button.setToolTip(
-            tr("The figure's own image, the one exports and print use")
-        )
+        self.hint = label(tr("{key} + wheel: zoom").format(key=_ZOOM_KEY), "caption")
+        self.hint.setVisible(not wheel_zooms)
+        head.addWidget(self.hint, 0, Qt.AlignmentFlag.AlignTop)
         for b in (self.reset_button, self.save_button, self.image_button):
             head.addWidget(b, 0, Qt.AlignmentFlag.AlignTop)
         layout.addLayout(head)
@@ -127,9 +155,27 @@ class ChartView(QWidget):
         self.canvas.scene().sigMouseMoved.connect(self._pointer)
         self.canvas.scene().sigMouseClicked.connect(self._clicked)
         self.stack.addWidget(self.canvas)
+        if not wheel_zooms:
+            self.canvas.viewport().installEventFilter(self)
         layout.addWidget(self.stack, 1)
         self.footer = label("", "caption", wrap=True)
         layout.addWidget(self.footer)
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+        """In a page, the wheel without Ctrl scrolls the page, not the chart."""
+        if (
+            event.type() == QEvent.Type.Wheel
+            and not self.wheel_zooms
+            and isinstance(event, QWheelEvent)
+            and not event.modifiers() & Qt.KeyboardModifier.ControlModifier
+        ):
+            page = self.parentWidget()
+            while page is not None and not isinstance(page, QAbstractScrollArea):
+                page = page.parentWidget()
+            if page is not None:
+                QCoreApplication.sendEvent(page.viewport(), event)
+            return True
+        return super().eventFilter(watched, event)
 
     def _button(self, text: str, slot: Any) -> QToolButton:
         b = QToolButton()
@@ -152,7 +198,7 @@ class ChartView(QWidget):
             self.stack.addWidget(image)
         self.image_button.setVisible(image is not None)
         self.image_button.setChecked(False)
-        self.stack.setCurrentWidget(self.canvas)
+        self._image_toggled()
         self._draw()
 
     def clear(self) -> None:
@@ -175,6 +221,16 @@ class ChartView(QWidget):
         self.stack.setCurrentWidget(self.image if showing else self.canvas)  # type: ignore[arg-type]
         self.reset_button.setEnabled(not showing)
         self.save_button.setEnabled(not showing)
+        self.hint.setVisible(not self.wheel_zooms and not showing)
+        # the button says where it leads, not where one is
+        if showing:
+            self.image_button.setText(tr("Live chart"))
+            self.image_button.setToolTip(tr("Back to the chart you can zoom and read"))
+        else:
+            self.image_button.setText(tr("Image"))
+            self.image_button.setToolTip(
+                tr("The figure's own image, the one exports and print use")
+            )
 
     # ------------------------------------------------------------- drawing --
 
@@ -211,7 +267,37 @@ class ChartView(QWidget):
             layout.setRowStretchFactor(row, max(1, round(float(height) * 1000)))
         for column in range(chart.columns):
             layout.setColumnStretchFactor(column, 1)
+        self._flow_legends()
         self.reset_view()
+
+    def _flow_legends(self) -> None:
+        """As many names in a legend's row as its panel has room for.
+
+        A legend's names in one row would make a narrow panel wider than the
+        view (and push the panels on its right out of sight): they go on as
+        many rows as needed instead.
+        """
+        chart = self.chart
+        if chart is None:
+            return
+        width = self.canvas.width()
+        for view in self.panels:
+            legend = view.plot.legend
+            if legend is None or not legend.items:
+                continue
+            room = width * view.panel.columns / max(chart.columns, 1) - 90
+            widest = max(
+                sample.boundingRect().width() + words.boundingRect().width() + 18
+                for sample, words in legend.items
+            )
+            fits = max(1, min(len(legend.items), 4, int(room // max(widest, 1))))
+            if fits != legend.columnCount:
+                legend.setColumnCount(fits)
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt's name
+        """Let the legends take the room the new width gives them."""
+        super().resizeEvent(event)
+        self._flow_legends()
 
     def _panel(self, panel: Panel, plot: pg.PlotItem) -> PanelView:
         t = self.theme
@@ -264,7 +350,7 @@ class ChartView(QWidget):
             legend = pg.LegendItem(offset=None, labelTextColor=t.text)
             legend.setZValue(30)
             names = sum(1 for s in panel.series if s.label)
-            legend.setColumnCount(max(1, min(names, 4)))
+            legend.setColumnCount(max(1, min(names, 4)))  # _flow_legends adjusts
             plot.layout.removeItem(plot.getAxis("top"))  # hidden: its row is free
             plot.layout.addItem(legend, 1, 1)
             plot.layout.setAlignment(legend, Qt.AlignmentFlag.AlignLeft)

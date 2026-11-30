@@ -6,6 +6,11 @@ keeps the outcome next to the code it governs.
 
 | Date | Decision | Consequence in the code |
 | --- | --- | --- |
+| 2026-11-30 | A report in Results is one page that scrolls, made of pieces: text in the program's style, and the figures that have a chart drawn live between them (Qt's text view cannot hold widgets). The Markdown is cut only at figures standing in a paragraph of their own. | `rich.markdown_parts`; `gui/report_view.py` (`ReportView`, `PageText`, `FigureBlock`). |
+| 2026-11-30 | In a page the wheel scrolls the page, even over a chart; Ctrl (⌘) and the wheel zoom the chart, as on the canvas. In the Preview, where nothing scrolls, the wheel zooms. | `ChartView(wheel_zooms=False)`, its event filter and hint. |
+| 2026-11-30 | A legend wraps onto more rows when its panel is narrow, so that no panel pushes another out of sight. | `ChartView._flow_legends`. |
+| 2026-11-30 | The last six report pages stay built, known by the list of parts Results keeps for each report. | `report_view.KEPT`. |
+| 2026-11-30 | A toggle button names where it leads: *Image* while the chart shows, *Live chart* while the image shows. | `ChartView._image_toggled`. |
 | 2026-11-30 | Figures are drawn live with pyqtgraph, already a dependency for the Preview's plots: native, fast on long recordings, themed like the rest of the program. No web view, no new dependency. | `gui/charts.py` (`ChartView`). |
 | 2026-11-30 | The live chart is read from the figure matplotlib has just drawn, in the one function every figure node saves through, not written again node by node: what is live is what is on paper. A figure that cannot be read keeps its image and a warning in the log. | `library/figures/_chart.py` (`describe`), called by `_style.save`. |
 | 2026-11-30 | A chart is one `.npz` file (`mycelia-chart` 1.0: the arrays, and the description as JSON), written byte for byte the same every time, travelling as one more alternate of the Figure beside the SVG. The format lives in the node kit, since library nodes may not import `mycelia.core` and any node may want to draw live; the kit stays 0.1.0.dev0, never published, so the cache keeps everything but the figure nodes' results. | `mycelia_sdk/charts.py`; `{stem}.chart.npz` among `Figure.alternates`. |

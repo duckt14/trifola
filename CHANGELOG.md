@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 5b, live figures in Results
+
+- **Results** draws a report's figures live, as the Preview does, inside
+  the page: text, figure, text, scrolling as one. Each figure keeps the
+  shape of its image at the width of the view, with every gesture of the
+  Preview: values under the pointer, legend, *Reset view*, *Save view…*,
+  *Image*.
+- On the page the wheel scrolls the page, also over a figure; Ctrl (⌘ on
+  the Mac) with the wheel zooms the figure under the pointer, as a small
+  note beside its buttons says.
+- Figures fixed before Stage 5 (or by a node that writes no chart) stay
+  pictures; a chart that cannot be read leaves the picture too. *Compare
+  with…* shows both reports live, side by side.
+- The last six reports read stay built: going back to one is immediate.
+- *Export .md…* writes the figures as images, as before.
+
+### Changed
+
+- The *Image* button of a live figure reads *Live chart* while the image is
+  shown: it says the way back.
+
 ### Added — Stage 5a, figures as live charts
 
 - Every figure node now writes, beside its PNG and SVG, the same figure as
