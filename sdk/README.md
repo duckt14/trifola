@@ -79,3 +79,28 @@ Colours given as roles (`series0`, `series1`, …, `critical`, `ink`) take
 the theme's tones; any other colour (`#rrggbb`) is drawn as written. The
 library's own figure nodes do not build charts by hand: they read them from
 the matplotlib figure they have just drawn.
+
+## Presets
+
+A parameter of type `choice` can fill other parameters of the node when a
+value is chosen in the interface:
+
+```python
+"preset": {
+    "type": "choice",
+    "default": "custom",
+    "choices": ["custom", "my organism (Author 2024)"],
+    "fills": {"my organism (Author 2024)": {"f_low_hz": 0.001, "f_high_hz": 0.05}},
+    "label": "Band preset",
+},
+```
+
+The filled parameters stay editable; the node runs with the values they
+hold. Name the source of a preset in its name.
+
+## Filters
+
+`mycelia_sdk.filters` holds band-pass filtering, the rate of evenly spaced
+samples, a robust sigma and the segments of a recording, all working
+segment by segment, never across a gap. The band-pass needs SciPy in the
+node's environment.

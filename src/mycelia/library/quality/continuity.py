@@ -13,7 +13,7 @@ length, and day by day the share of the day that holds samples. Linked to
 the blocks of *Block quality*, it adds the second: the hours discarded,
 and why (only noisy, artefact, flat), so that the two are never confused.
 
-Days are calendar days in ``zone`` (the station's were in Rome).
+Days are calendar days in ``zone`` (by default the computer's time zone).
 
 Review of the station's ``continuity_audit.py``: each file is no longer
 anchored on its own name (the importer sets the clock from the sensors);
@@ -21,7 +21,6 @@ gaps are measured on the samples, not inferred from blocks.
 """
 
 from typing import Any
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
 import pandas as pd
@@ -30,6 +29,8 @@ from mycelia_sdk import Context, Recording, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
+
+from ._differences import zone_of
 
 NODE = {
     "id": "mycelia.quality.continuity",
@@ -63,8 +64,8 @@ NODE = {
         },
         "zone": {
             "type": "str",
-            "default": "Europe/Rome",
-            "label": "Time zone of the days",
+            "default": "",
+            "label": "Time zone of the days (empty: the computer's)",
         },
     },
     "example": "example",
@@ -83,10 +84,7 @@ def wall_clock(recording: Recording) -> np.ndarray:
 def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
     """Measure coverage and gaps; add what was discarded when blocks are given."""
     recording: Recording = inputs["recording"]
-    try:
-        zone = ZoneInfo(params["zone"])
-    except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"unknown time zone '{params['zone']}'") from None
+    zone = zone_of(params["zone"])
     t = wall_clock(recording)
     if len(t) < 2:
         raise ValueError(f"{recording.label}: too few samples")

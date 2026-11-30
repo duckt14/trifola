@@ -1,9 +1,12 @@
-"""Judge a recording half an hour at a time: steps, noise, saturation.
+"""Judge a recording block by block: steps, noise, saturation.
 
-Judging whole days threw away whole days: of 273 days of the station, 53
-passed, though a day with thousands of steps may hold six clean hours. This
-node judges fixed blocks of the wall clock (30 minutes by default) instead,
-and says for each why it passes or not. *Good stretches* then joins them.
+A long recording is rarely good or bad as a whole: an hour of a broken
+contact or of interference sits among clean hours. Judging whole days
+throws the clean hours away with the bad (on the monitoring station, of 273
+days 53 passed). This node judges fixed blocks of the wall clock (30
+minutes by default) and says for each why it passes or not; *Good
+stretches* then joins the good ones. It works on any recording, from any
+instrument.
 
 Three criteria, each local to its block:
 
@@ -19,13 +22,17 @@ Three criteria, each local to its block:
   out (over ``max_sigma_ratio``) fails, and so does suspiciously flat (under
   ``min_sigma_ratio``: a frozen signal, a detached sensor).
 * **saturation** — samples beyond ``saturation_margin`` of the converter's
-  full scale. This needs the values as recorded: connect the node *before*
-  *Remove baseline* (it says so when it is not).
+  full scale: ``full_scale_uv`` when set, otherwise what the instrument
+  declares (an ADS1262, as in HAUSTORIUM32 and the station: 2.5 V over its
+  gain). When the full scale is not known, saturation is not judged, and
+  the node says so rather than guess. This needs the values as recorded:
+  connect the node *before* *Remove baseline* (it says so when it is not).
 
-The thresholds are those the station used on its signal resampled to one
-sample a second (connect *Resample* first). On denser samples the
-differences carry the fast noise and many more jumps pass for steps: the
-node says so above 1.5 samples a second.
+The steps and the spread depend on the sampling: the default thresholds
+were set on signals at about one sample a second, where fast noise has been
+filtered out (*Resample* first). On much denser samples the differences
+carry the fast noise and many more jumps pass for steps: above 1.5 samples
+a second the node says so, and the thresholds should be revised.
 
 Blocks with less than ``min_coverage`` of their samples are not judged
 (they are listed, as *incomplete*). A failing block says whether it is only
@@ -39,12 +46,10 @@ Review of the station's ``segment_harvest.py`` and ``continuity_audit.py``:
 * a step is measured against the noise of its own block: with the station's
   threshold, set on the whole day, a half hour that was only noisier counted
   thousands of steps and was taken for a broken contact;
-* the reference spread is common to the whole recording given;
 * the continuity audit's drift criterion divided volts by a thousand as if
   they were microvolts and could never fire; it is not carried over: a drift
   is the baseline's business, not a reason to reject a block;
-* the full scale comes from the instrument's gain when known (2.5 V over
-  the gain), not from a constant in a script.
+* the full scale is a parameter or the instrument's, never a constant.
 """
 
 from typing import Any
@@ -57,7 +62,7 @@ from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
-from ._station import (
+from ._differences import (
     blocks_of,
     expected_samples,
     robust_sigma,
@@ -114,6 +119,13 @@ NODE = {
             "max": 1.0,
             "label": "Least spread, against the reference",
         },
+        "full_scale_uv": {
+            "type": "float",
+            "default": 0.0,
+            "min": 0.0,
+            "unit": "µV",
+            "label": "Converter's full scale (0: from the instrument)",
+        },
         "saturation_margin": {
             "type": "float",
             "default": 0.98,
@@ -147,20 +159,34 @@ NODE = {
 }
 
 TUNED_RATE_LIMIT = 1.5
-"""Above this many samples a second the station's thresholds no longer apply."""
+"""Above this many samples a second the default thresholds no longer apply."""
 
 REFERENCE_VOLTS = 2.5
-"""The converter's reference: full scale is this over the gain."""
+"""An ADS1262's reference: its full scale is this over the gain."""
 
 
-def full_scale_uv(recording: Recording) -> float:
-    """The converter's full scale in µV, from the instrument's gain (1 if unknown)."""
+def full_scale_uv(recording: Recording, given: float = 0.0) -> float | None:
+    """The converter's full scale in µV: given, declared, or ``None`` if unknown.
+
+    An instrument may declare ``full_scale_uv``; an ADS1262 (HAUSTORIUM32's
+    and the station's converter, which USNEA sessions describe by their
+    configurations) has a 2.5 V reference divided by its gain.
+    """
+    if given > 0:
+        return given
     instrument = recording.meta.get("instrument") or {}
-    gain = instrument.get("gain") or 1.0
+    declared = instrument.get("full_scale_uv")
+    if declared:
+        return float(declared)
+    ads1262 = instrument.get("converter") == "ADS1262" or bool(
+        instrument.get("configurations")
+    )
+    if not ads1262:
+        return None
     try:
-        return REFERENCE_VOLTS / float(gain) * 1e6
+        return REFERENCE_VOLTS / float(instrument.get("gain") or 1.0) * 1e6
     except (TypeError, ValueError, ZeroDivisionError):
-        return REFERENCE_VOLTS * 1e6
+        return None
 
 
 def measure(recording: Recording, params: dict[str, Any]) -> tuple[pd.DataFrame, float]:
@@ -171,7 +197,8 @@ def measure(recording: Recording, params: dict[str, Any]) -> tuple[pd.DataFrame,
     seconds = params["block_min"] * 60.0
     blocks = blocks_of(t, seconds)
     full = expected_samples(t, seconds)
-    limit = params["saturation_margin"] * full_scale_uv(recording)
+    scale = full_scale_uv(recording, params["full_scale_uv"])
+    limit = params["saturation_margin"] * scale if scale is not None else np.inf
     step_block = np.floor((at - blocks.starts[0]) / seconds).astype(np.int64)
     rows = []
     for number_, start in enumerate(blocks.starts):
@@ -276,9 +303,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     if rate > TUNED_RATE_LIMIT:
         ctx.warn(
             "blocks.rate",
-            f"{recording.label} has {rate:.3g} samples/s: the thresholds were set "
-            "on one sample a second, and on denser samples the fast noise passes "
-            "for steps; resample it first",
+            f"{recording.label} has {rate:.3g} samples/s: the default thresholds "
+            "suit about one sample a second; on denser samples fast noise passes "
+            "for steps. Resample first, or revise the thresholds",
+        )
+    if full_scale_uv(recording, params["full_scale_uv"]) is None:
+        ctx.log(
+            f"{recording.label}: the converter's full scale is not known (set it on "
+            "the node to judge saturation); saturation is not judged"
         )
     measured, threshold = measure(recording, params)
     if measured.empty:

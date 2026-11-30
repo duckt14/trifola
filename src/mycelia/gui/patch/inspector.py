@@ -601,6 +601,16 @@ class Inspector(QWidget):
                 self.banner.show_message(str(problem).capitalize() + ".", "caution")
                 return
         key = entry.key
+        param = declaration.params.get(name) if declaration is not None else None
+        filled = dict(param.fills.get(value, {})) if param is not None else {}
+        if filled:
+            # a preset: the parameters it names are set with it, in one step
+            changes = {name: value, **filled}
+            self._apply(
+                lambda p: editing.set_params(p, key, changes),
+                tr("Preset {value} on {key}").format(value=value, key=key),
+            )
+            return
         self._apply(
             lambda p: editing.set_param(p, key, name, value),
             tr("Set {key}.{name}").format(key=key, name=name),

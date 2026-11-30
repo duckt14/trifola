@@ -1,12 +1,13 @@
 """Join several sessions of one campaign into one, recording by recording.
 
-The station recorded for 39 weeks, one folder a week; a question about the
-whole campaign (a rhythm, a drift of phase, the environment over months)
-needs the weeks as one recording per electrode. Link here the recordings
-of every session (*Load session*, one per week), and their environments if
-wanted.
+Long campaigns come in several sessions (a session a day, a week, a
+restart of the recorder), and a question about the whole campaign (a
+rhythm, a drift of phase, the environment over months) needs them as one
+recording per electrode. Link here the recordings of every session (one
+*Load session* each), and their environments if wanted.
 
-Recordings are matched by their name (the station's ``channel_0`` …): each
+Recordings are matched by their name (the point on the organism, or a
+channel's name such as ``channel_0``): each
 name becomes one recording, its sessions in time order. Between sessions
 nothing is ever treated as continuous: every session begins a new segment
 that says so (``session``). What each review sheet says is kept: the hours

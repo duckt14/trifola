@@ -6,6 +6,46 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6b, events by band, common mode, shapes, coincidence, propagation
+
+- *Band events* (Events): events in a frequency band of your choice, beyond
+  a threshold in robust sigmas of the band, judged against surrogates of
+  each channel with the same spectrum and random phases (empirical p,
+  Benjamini-Hochberg over channels). A band the recording cannot hold is
+  raised or set aside; the amplitudes say whether the events are the tail
+  of the noise or a population of their own. With a power check.
+- *Remove common mode* (Quality): removes what several channels share at
+  the same instant, and says whether it was a common mode (concordant
+  loadings) or crosstalk (alternating ones).
+- *Event shapes* (Events): peak, rise, decay, slopes, areas, energy,
+  symmetry, width at half peak and intervals of every event, measured on
+  the signal it was found in against the line between its ends; intervals
+  across gaps or unmeasured events are flagged.
+- *Coincidence* (Events): events coming together on pairs of channels more
+  often than chance, with their median delay.
+- *Propagation* (Events): delays between channels from the
+  cross-correlation, against phase-randomised surrogates; asymmetry, order
+  of the channels day after day, speed from the electrodes' positions.
+- **Presets**: a *choice* parameter may fill other parameters
+  (`"fills"` in the declaration); the inspector sets them in one step,
+  they stay editable. Band presets name their source (for now the three
+  families of *S. commune*, Adamatzky and others 2023).
+- `mycelia_sdk.filters`: band-pass, even rate, robust sigma and segments,
+  every one working segment by segment, for any node.
+- Guardrails *band.underdetermined* (warning) and *fdr.default* (block).
+
+### Changed — the station's nodes are for every recording
+
+- *Block quality*: the converter's full scale is a parameter, or the
+  instrument's; when unknown, saturation is not judged (it was assumed to
+  be an ADS1262 at 2.5 V).
+- *Remove baseline*: the slowest activity to keep is a parameter (it was
+  the slowest family of *S. commune*, 2 hours).
+- *Continuity*, *Contact steps*: days in the computer's time zone by
+  default (it was Rome).
+- Every node page starts from what the node does for anyone; the station's
+  history stays as the reason for its rules.
+
 ### Added — Stage 6a, the station's library: quality and campaigns
 
 - **The monitoring station's weeks can be imported** (*Import session…* in

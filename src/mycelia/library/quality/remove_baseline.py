@@ -1,13 +1,19 @@
 """Remove the slow drift of the electrodes with a moving median.
 
-Electrodes polarise and drift, over hours and days, and the drift is not a
-straight line: removing a line leaves a remainder larger than the events
-looked for. A moving median follows the drift and ignores short events.
+Electrodes polarise and drift, over hours and days, on any organism and
+with any instrument, and the drift is not a straight line: removing a line
+leaves a remainder larger than the events looked for. A moving median
+follows the drift and ignores short events.
 
-Its window decides what counts as drift. In *S. commune* the slowest family
-of activity lasts hours (Adamatzky and others, 2023): a median over two
-hours or less removes it as if it were drift (guardrail
-``baseline.slow_family``). The default, 12 hours, keeps every family.
+Its window decides what counts as drift: whatever is slower than the window
+is removed with it. The window must therefore be longer than the slowest
+activity to be kept, which depends on the organism and the question: the
+variation potentials of plants last minutes, the slowest family of activity
+of *S. commune* lasts hours (Adamatzky and others, 2023). Set
+``slowest_activity_h`` to the slowest activity you want to keep: a window
+not longer than it is said (guardrail ``baseline.slow_family``). The
+defaults (window 12 h, slowest activity 2 h) keep every family known in
+fungi.
 
 A median follows a drift that bends slowly compared with its window. A
 drift that turns within the window (a swing of hours, as the window) is
@@ -51,6 +57,13 @@ NODE = {
         },
     },
     "params": {
+        "slowest_activity_h": {
+            "type": "float",
+            "default": 2.0,
+            "min": 0.0,
+            "unit": "h",
+            "label": "Slowest activity to keep",
+        },
         "window_h": {
             "type": "float",
             "default": 12.0,
@@ -62,9 +75,6 @@ NODE = {
     "guardrails": ["baseline.slow_family", "segments.declared"],
     "example": "example",
 }
-
-SLOWEST_FAMILY_H = 2.0
-"""Below this window the slowest family of activity is removed with the drift."""
 
 
 def moving_median(values: np.ndarray, window: int) -> np.ndarray:
@@ -80,9 +90,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     window_h = float(params["window_h"])
     ctx.guard(
         "baseline.slow_family",
-        window_h > SLOWEST_FAMILY_H,
+        window_h > params["slowest_activity_h"],
         f"a {window_h:g} h window removes activity slower than about {window_h:g} h "
-        "together with the drift",
+        f"together with the drift, and the activity to keep lasts up to "
+        f"{params['slowest_activity_h']:g} h",
     )
     t, values = recording.arrays()
     index = recording.column("segment")

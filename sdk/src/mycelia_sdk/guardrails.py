@@ -116,9 +116,26 @@ RULES: dict[str, Rule] = {
             "baseline.slow_family",
             "warning",
             "A baseline slower than the slowest activity",
-            "A moving median shorter than the slowest family of activity (hours, "
-            "in S. commune) removes it as if it were drift. Below 2 hours the "
-            "node says so.",
+            "A moving median not longer than the slowest activity to keep removes "
+            "it as if it were drift (the slowest family of S. commune lasts "
+            "hours). The node compares its window with the activity to keep.",
+        ),
+        Rule(
+            "band.underdetermined",
+            "warning",
+            "A band the recording cannot hold",
+            "A band whose slowest period does not fit three times in the longest "
+            "stretch cannot be estimated: the station's detector found exactly one "
+            "very slow event a day, the day's own oscillation. The low edge is "
+            "raised, and a band left too narrow is set aside.",
+        ),
+        Rule(
+            "fdr.default",
+            "block",
+            "Many tests, corrected",
+            "Counts on many channels, bands or days were once judged one by one, "
+            "and the best of them passed by chance. Nodes that test many cells "
+            "correct for it (Benjamini-Hochberg); turning it off needs a reason.",
         ),
         Rule(
             "environment.overlap",

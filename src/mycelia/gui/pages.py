@@ -582,6 +582,18 @@ def _default(param: Param) -> str:
 
 
 def _range(param: Param) -> str:
+    if param.fills:
+        # a preset: say what each choice sets
+        return "; ".join(
+            f"{choice}"
+            + (
+                " → "
+                + ", ".join(f"{k} {shown(v)}" for k, v in param.fills[choice].items())
+                if choice in param.fills
+                else ""
+            )
+            for choice in param.choices
+        )
     if param.choices:
         return ", ".join(str(c) for c in param.choices)
     if param.minimum is None and param.maximum is None:

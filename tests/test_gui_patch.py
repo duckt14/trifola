@@ -891,3 +891,25 @@ def test_session_parameters_and_guardrail_overrides(
     }
     inspector._set_override("units.microvolts", "")
     assert section.document.patch.overrides == ()
+
+
+def test_a_preset_fills_its_fields_in_one_step(
+    window: MainWindow, project: Path
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "mycelia.events.band_events"), QPointF(0, 0))
+    section.scene.select_keys(["band_events"])
+    inspector = section.inspector
+    preset = "S. commune, fast (Adamatzky 2023)"
+    inspector._set_param("preset", preset)
+    params = section.document.patch.node("band_events").params  # type: ignore[union-attr]
+    assert params["preset"] == preset
+    assert params["f_low_hz"] == pytest.approx(1 / 300) and params["f_high_hz"] == 0.1
+    assert params["refractory_s"] == 5.0
+    # the filled fields stay editable, and one undo takes the whole preset back
+    inspector._set_param("f_high_hz", 0.05)
+    assert section.document.patch.node("band_events").params["f_high_hz"] == 0.05  # type: ignore[union-attr]
+    section.document.undo.undo()
+    section.document.undo.undo()
+    assert "f_low_hz" not in section.document.patch.node("band_events").params  # type: ignore[union-attr]
+    assert field(inspector, "preset").param.fills

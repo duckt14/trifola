@@ -4,8 +4,10 @@ When blocks are kept or discarded for their quality, a later result about
 the environment can be an effect of the choice: if humid hours were
 discarded more often, the hours that remain are not a fair sample, and a
 coupling found on them may measure which hours survive the filter, not how
-the fungus answers the weather. The station's multi-week analysis found a
-coupling with humidity; this was the check that decided whether it stood.
+the organism answers the weather. Run it before trusting any environmental
+result built on selected blocks. (The monitoring station's multi-week
+analysis found a coupling with humidity; this was the check that decided
+whether it stood.)
 
 Link the blocks of *Block quality* after *Environment at times* (so each
 block has its readings). For each reading the node compares good blocks
@@ -19,7 +21,7 @@ away from 0.5. When nothing is found, it says how large a difference the
 blocks could have shown (80% power), so that "no bias" is never claimed
 beyond what the data can tell.
 
-It also asks the station's two other questions: do the quality measures
+It also asks two further questions: do the quality measures
 (steps, spread) follow the weather (Spearman), and when did quality change
 (the split of the series of log steps that best separates before from
 after, with a permutation p)?

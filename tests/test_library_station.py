@@ -188,7 +188,7 @@ def test_continuity_separates_absent_from_discarded() -> None:
     from mycelia_sdk import Context
 
     inputs, _ = continuity.example(Context(Path(), 0))
-    out, _ = run_node("quality/continuity.py", inputs)
+    out, _ = run_node("quality/continuity.py", inputs, {"zone": "Europe/Rome"})
     days = out["days"].data.to_pandas()
     assert days["day"].tolist() == ["2025-12-01", "2025-12-02"]
     assert days["coverage"].iloc[0] == pytest.approx(22 / 24, abs=1e-3)
@@ -211,7 +211,9 @@ def test_contact_steps_are_counted_and_a_threshold_proposed() -> None:
     from mycelia_sdk import Context
 
     inputs, params = contact_steps.example(Context(Path(), 0))
-    out, _ = run_node("quality/contact_steps.py", inputs, params)
+    out, _ = run_node(
+        "quality/contact_steps.py", inputs, {**params, "zone": "Europe/Rome"}
+    )
     data = out["section"].data
     assert 180 <= data["steps"] <= 192
     assert data["median_size_uv"] == pytest.approx(2000, rel=0.1)

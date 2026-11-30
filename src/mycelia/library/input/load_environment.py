@@ -1,8 +1,9 @@
 """Load the environmental readings of a session: temperature, humidity, pressure, light.
 
-The readings come as MYCELIA read them at import: a USNEA session's
-``ambiente.csv``, the columns an input structure names, the station's
-``ENV_*.jsonl`` set on the same clock as its samples. They are handed on as
+The readings come as MYCELIA read them at import, whatever wrote the
+session: a USNEA session's ``ambiente.csv``, the columns an input
+structure names, the monitoring station's sensors set on the same clock as
+its samples. They are handed on as
 a table on the wall clock (``t``, seconds since 1970), one row per reading,
 with a ``node`` column when the session has several environmental nodes.
 

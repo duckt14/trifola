@@ -1,14 +1,16 @@
-"""What the station's quality nodes share: differences, steps, blocks.
+"""What the quality nodes share: differences, steps, blocks, days.
 
 Every measure here is taken inside a segment and never across a gap: the
 difference between the last sample before a gap and the first after it is
-not a step of the signal (the station's scripts counted it as one, because
-they took differences on the gap-filled series).
+not a step of the signal. (The monitoring station's scripts counted it as
+one, because they took differences on a gap-filled series.)
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
 
@@ -66,3 +68,19 @@ def expected_samples(t: np.ndarray, seconds: float) -> float:
     steps = np.diff(t)
     steps = steps[steps > 0]
     return seconds / float(np.median(steps)) if len(steps) else 0.0
+
+
+def zone_of(name: str) -> Any:
+    """A time zone by name; the computer's own when the name is empty.
+
+    Raises:
+        ValueError: If no zone has that name.
+    """
+    if not name:
+        from dateutil import tz  # type: ignore[import-untyped]
+
+        return tz.tzlocal()
+    try:
+        return ZoneInfo(name)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise ValueError(f"unknown time zone '{name}'") from None

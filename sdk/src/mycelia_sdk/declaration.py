@@ -83,6 +83,10 @@ class Param:
         label: What the interface shows.
         source: For ``path``: the node reads this file or folder, so its
             content enters the node's fingerprint.
+        fills: For ``choice``: a preset. Choosing a value in the interface
+            sets the other parameters it names (``{choice: {param: value}}``);
+            they stay editable afterwards, and the node runs with the values
+            the parameters hold.
     """
 
     name: str
@@ -95,6 +99,7 @@ class Param:
     unit: str = ""
     label: str = ""
     source: bool = False
+    fills: dict[Any, dict[str, Any]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -331,7 +336,18 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
 
 
 _PARAM_KEYS = frozenset(
-    {"type", "default", "required", "min", "max", "choices", "unit", "label", "source"}
+    {
+        "type",
+        "default",
+        "required",
+        "min",
+        "max",
+        "choices",
+        "unit",
+        "label",
+        "source",
+        "fills",
+    }
 )
 
 
@@ -358,6 +374,17 @@ def _params(raw: Any, problems: list[str]) -> dict[str, Param]:
             problems.append(f"{where}: a choice needs 'choices'")
         if spec.get("source") and spec["type"] != "path":
             problems.append(f"{where}: only a path can be a 'source'")
+        fills = spec.get("fills") or {}
+        if fills and spec["type"] != "choice":
+            problems.append(f"{where}: only a choice can 'fill' other parameters")
+        if not isinstance(fills, dict) or not all(
+            isinstance(v, dict) for v in fills.values()
+        ):
+            problems.append(f"{where}: 'fills' maps a choice to {{parameter: value}}")
+            fills = {}
+        for choice in fills:
+            if choice not in spec.get("choices", ()):
+                problems.append(f"{where}: 'fills' names {choice!r}, not a choice")
         param = Param(
             name=name,
             type=spec["type"],
@@ -369,6 +396,7 @@ def _params(raw: Any, problems: list[str]) -> dict[str, Param]:
             unit=str(spec.get("unit", "")),
             label=str(spec.get("label", "")),
             source=bool(spec.get("source", False)),
+            fills={k: dict(v) for k, v in fills.items()},
         )
         if "default" in spec:
             try:
@@ -376,4 +404,20 @@ def _params(raw: Any, problems: list[str]) -> dict[str, Param]:
             except ValueError as problem:
                 problems.append(f"{where}: default {problem}")
         params[name] = param
+    for name, param in params.items():
+        for choice, values in param.fills.items():
+            for other, value in values.items():
+                target = params.get(other)
+                if target is None or other == name:
+                    problems.append(
+                        f"params.{name}: the preset {choice!r} fills '{other}', "
+                        "not another parameter of the node"
+                    )
+                    continue
+                try:
+                    coerce(target, value)
+                except ValueError as problem:
+                    problems.append(
+                        f"params.{name}: the preset {choice!r} gives {other} {problem}"
+                    )
     return params

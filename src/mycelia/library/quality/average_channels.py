@@ -1,11 +1,14 @@
 """The mean of several channels recorded together, sample by sample.
 
-The station recorded four electrodes through one multiplexed converter: the
-channels share every sample time, and part of what each shows is crosstalk
-from the others (on the reference day channels 0 and 2, and 1 and 3, move
-together with a correlation of 0.97). The station judged quality on the
-mean of the four, where crosstalk cancels and independent noise falls by
-the square root of their number; this node makes that mean.
+Several electrodes on one organism, recorded together by one converter,
+share every sample time. Their mean has the noise that is independent from
+channel to channel reduced by the square root of their number, and the
+crosstalk of a multiplexed converter cancelled. It suits judging the
+quality of a recording as a whole, or following what the electrodes have
+in common; for what differs between them (where an event starts, how it
+travels) use the channels themselves, or *Remove common mode*. (The
+monitoring station judged its quality on the mean of its four channels,
+which there moved together with correlations up to 0.97.)
 
 The channels must share their sample times exactly: averaging channels
 recorded at different instants would need interpolation, which is not

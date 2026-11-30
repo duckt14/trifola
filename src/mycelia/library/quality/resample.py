@@ -1,10 +1,11 @@
 """Resample a recording onto an even grid, segment by segment.
 
-Many analyses (spectra, filters by band, the station's three families of
-activity) want samples evenly spaced, and few need more than one a second:
-at 1 Hz the fastest family expected in *S. commune* (about half a minute)
-still has some thirty samples per period, and every later step costs five
-to twenty times less.
+Many analyses (spectra, filters by band, events by band) want samples
+evenly spaced, and slow electrophysiology rarely needs as many samples as
+it was recorded with. Choose the new rate from the fastest activity to
+keep: a few samples per period of it are needed (at one sample a second,
+an activity of half a minute, as the fastest family of *S. commune*, has
+thirty). Every later step costs as much less as the rate is lower.
 
 Each continuous segment is handled on its own: a zero-phase low-pass filter
 first (Butterworth, fourth order, at ``cutoff_fraction`` of the new Nyquist
@@ -13,9 +14,10 @@ ever interpolated across a gap: a gap stays a gap, and the segments of the
 result are those of the recording.
 
 The filter is set from the rate *measured* from the samples' times, never
-from a declared one. This is the station's lesson: its scripts declared 20
-samples a second, its files held about 5, and the filter meant for 0.4 Hz
-cut at 0.1 Hz, softening the upper edge of the fast family.
+from a declared one: a declared rate that differs is said (guardrail
+``rate.measured``). The monitoring station's scripts declared 20 samples a
+second, its files held about 5, and their filter meant for 0.4 Hz cut at
+0.1 Hz.
 
 Review of ``core/fungal_preprocessing.py`` (station), what changed:
 

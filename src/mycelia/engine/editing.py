@@ -250,6 +250,14 @@ def set_param(patch: Patch, key: str, name: str, value: Any) -> Patch:
         raise EditError(str(problem)) from None
 
 
+def set_params(patch: Patch, key: str, values: dict[str, Any]) -> Patch:
+    """A copy with several parameters of one node set at once (a preset)."""
+    try:
+        return patch.with_params(key, **values)
+    except PatchError as problem:
+        raise EditError(str(problem)) from None
+
+
 def reset_param(patch: Patch, key: str, name: str) -> Patch:
     """A copy where a parameter goes back to the node's default."""
     node = patch.node(key)

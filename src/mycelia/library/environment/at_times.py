@@ -9,10 +9,11 @@ from any reading gets none.
 
 Before anything is joined, the node checks that the instants and the
 readings share a clock: if fewer than ``min_overlap`` of the instants have
-a reading, it stops (guardrail ``environment.overlap``). This is the
-station's lesson: its merged tables held 5989 events and not one
-environmental value, because the events' times were on the logger's clock
-and the sensors' on the wall clock, and nothing warned.
+a reading, it stops (guardrail ``environment.overlap``). Instants on an
+instrument's own clock and readings on the wall clock overlap nowhere, and
+a join would silently give no value at all: the monitoring station's
+merged tables held 5989 events and not one environmental value, and
+nothing warned.
 
 Review of the station's ``build_daily_master.py``: interpolation now needs
 the two readings around an instant to be within ``max_gap_s`` of each other

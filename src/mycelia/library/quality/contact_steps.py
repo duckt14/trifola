@@ -1,12 +1,14 @@
 """Contact steps: abrupt jumps of the electrode-tissue contact, one by one.
 
-A step is a jump from one sample to the next larger than ``step_k`` robust
-sigmas of the differences around it (in its block of ``block_min``
-minutes, inside its segment, never across a gap). On the station the steps
-had a median size of about 2 mV, against the 0.03 mV that Adamatzky reports
-for the spikes of *S. commune*: two orders of magnitude apart. They are
-not the fungus's impulses; they are the contact moving, and the contact
-moves because the fruiting body moves.
+Electrodes in living tissue move with it, and the contact between metal
+and tissue jumps: abrupt steps, from one sample to the next, much larger
+than the noise around them. A step is here a jump larger than ``step_k``
+robust sigmas of the differences around it (in its block of ``block_min``
+minutes, inside its segment, never across a gap). Steps are rarely the
+organism's impulses: on the monitoring station they had a median size of
+about 2 mV, against the 0.03 mV reported for the spikes of *S. commune*.
+They say how the contact behaves, and the contact moves because the
+organism does.
 
 The node finds them as events (``t_start`` = ``t_end``, the signed jump as
 ``amplitude_uv``) and measures:
@@ -26,7 +28,6 @@ the contact gets worse, not only on average).
 """
 
 from typing import Any
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
 import pandas as pd
@@ -36,7 +37,7 @@ from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
 
-from ._station import blocks_of, step_threshold, within_segments
+from ._differences import blocks_of, step_threshold, within_segments, zone_of
 
 NODE = {
     "id": "mycelia.quality.contact_steps",
@@ -83,8 +84,8 @@ NODE = {
         },
         "zone": {
             "type": "str",
-            "default": "Europe/Rome",
-            "label": "Time zone of the days",
+            "default": "",
+            "label": "Time zone of the days (empty: the computer's)",
         },
     },
     "guardrails": ["segments.declared"],
@@ -114,10 +115,7 @@ def find_steps(recording: Recording, k: float, block_min: float) -> pd.DataFrame
 def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
     """Find the steps and say how they come."""
     recording: Recording = inputs["recording"]
-    try:
-        zone = ZoneInfo(params["zone"])
-    except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"unknown time zone '{params['zone']}'") from None
+    zone = zone_of(params["zone"])
     found = find_steps(recording, params["step_k"], params["block_min"])
     t = recording.column("t")
     hours = float(t[-1] - t[0]) / 3600.0 if len(t) > 1 else 0.0
