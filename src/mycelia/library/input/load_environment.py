@@ -1,0 +1,48 @@
+"""Load the environmental readings of a session: temperature, humidity, pressure, light.
+
+The readings come as MYCELIA read them at import: a USNEA session's
+``ambiente.csv``, the columns an input structure names, the station's
+``ENV_*.jsonl`` set on the same clock as its samples. They are handed on as
+a table on the wall clock (``t``, seconds since 1970), one row per reading,
+with a ``node`` column when the session has several environmental nodes.
+
+A session without environmental readings stops the node, and says so.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Table
+from mycelia_sdk.series import load_environment
+
+NODE = {
+    "id": "mycelia.input.load_environment",
+    "name": "Load environment",
+    "category": "Input",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {},
+    "outputs": {"environment": {"type": "Table", "label": "Environment"}},
+    "params": {
+        "session": {"type": "session", "required": True, "label": "Session"},
+    },
+}
+
+READINGS = ("temperature_c", "humidity_pct", "pressure_hpa", "light_lux")
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Hand on the session's environmental readings."""
+    table = load_environment(params["session"])
+    name = params["session"].get("name", "the session")
+    if table is None:
+        raise ValueError(f"{name} has no environmental readings")
+    frame: pd.DataFrame = table.data.to_pandas()
+    present = [c for c in READINGS if c in frame and np.isfinite(frame[c]).any()]
+    hours = (
+        float(frame["t"].iloc[-1] - frame["t"].iloc[0]) / 3600 if len(frame) else 0.0
+    )
+    ctx.log(f"{name}: {len(frame)} readings over {hours:.1f} h ({', '.join(present)})")
+    return {"environment": Table.of(frame, table.units, **table.meta)}

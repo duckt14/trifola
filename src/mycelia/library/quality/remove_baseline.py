@@ -1,0 +1,168 @@
+"""Remove the slow drift of the electrodes with a moving median.
+
+Electrodes polarise and drift, over hours and days, and the drift is not a
+straight line: removing a line leaves a remainder larger than the events
+looked for. A moving median follows the drift and ignores short events.
+
+Its window decides what counts as drift. In *S. commune* the slowest family
+of activity lasts hours (Adamatzky and others, 2023): a median over two
+hours or less removes it as if it were drift (guardrail
+``baseline.slow_family``). The default, 12 hours, keeps every family.
+
+A median follows a drift that bends slowly compared with its window. A
+drift that turns within the window (a swing of hours, as the window) is
+followed late near its turns, by part of its height: there the window must
+be shorter, at the price said above.
+
+The median is computed inside each segment, never across a gap. Near the
+ends of a segment, and in a segment shorter than the window, it uses the
+samples there are (the window shrinks); the meta says how many segments
+were shorter than the window.
+
+Review of ``core/fungal_preprocessing.py`` (station), what changed: there
+the gaps were filled by interpolation before the median, so the window ran
+across gaps on invented values; here every segment has its own baseline.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Recording, TimeSeries
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
+from mycelia_sdk.series import Segment, recording_from_arrays
+
+NODE = {
+    "id": "mycelia.quality.remove_baseline",
+    "name": "Remove baseline",
+    "category": "Quality",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
+    "outputs": {
+        "recording": {"type": "Recording", "label": "Without the baseline"},
+        "baseline": {"type": "TimeSeries", "label": "The baseline removed"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
+    "params": {
+        "window_h": {
+            "type": "float",
+            "default": 12.0,
+            "min": 0.01,
+            "unit": "h",
+            "label": "Moving median window",
+        },
+    },
+    "guardrails": ["baseline.slow_family", "segments.declared"],
+    "example": "example",
+}
+
+SLOWEST_FAMILY_H = 2.0
+"""Below this window the slowest family of activity is removed with the drift."""
+
+
+def moving_median(values: np.ndarray, window: int) -> np.ndarray:
+    """A centred moving median of ``window`` samples (odd), shrinking at the ends."""
+    window = max(3, int(window) | 1)
+    series = pd.Series(values)
+    return series.rolling(window, center=True, min_periods=1).median().to_numpy()
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Subtract each segment's moving median."""
+    recording: Recording = inputs["recording"]
+    window_h = float(params["window_h"])
+    ctx.guard(
+        "baseline.slow_family",
+        window_h > SLOWEST_FAMILY_H,
+        f"a {window_h:g} h window removes activity slower than about {window_h:g} h "
+        "together with the drift",
+    )
+    t, values = recording.arrays()
+    index = recording.column("segment")
+    baseline = np.empty_like(values)
+    shorter = 0
+    for number_, segment in enumerate(recording.segments):
+        inside = index == number_
+        seg_t = t[inside]
+        if len(seg_t) < 2:
+            baseline[inside] = values[inside]
+            continue
+        step = float(np.median(np.diff(seg_t)))
+        window = round(window_h * 3600 / step) if step > 0 else len(seg_t)
+        if segment.end_t - segment.start_t < window_h * 3600:
+            shorter += 1
+        baseline[inside] = moving_median(values[inside], window)
+    corrected = values - baseline
+    if shorter:
+        ctx.log(
+            f"{recording.label}: {shorter} of {len(recording.segments)} segment(s) "
+            f"shorter than {window_h:g} h; their median uses the samples there are"
+        )
+    segments = [
+        Segment(s.start_t, s.end_t, s.rows, s.after) for s in recording.segments
+    ]
+    result = recording_from_arrays(
+        t,
+        corrected,
+        segments,
+        recording.column("quality"),
+        **{
+            **{k: v for k, v in recording.meta.items() if k != "segments"},
+            "baseline": {"method": "moving median", "window_h": window_h},
+        },
+    )
+    drift = TimeSeries.of(
+        {"t": t, "value": baseline},
+        label=f"{recording.label}: baseline",
+        unit="uV",
+        band=[None, 1 / (window_h * 3600)],
+        source=recording.label,
+    )
+    spread = float(np.percentile(baseline, 99) - np.percentile(baseline, 1))
+    ctx.log(
+        f"{recording.label}: moving median over {window_h:g} h removed; the "
+        f"baseline spans {spread:.4g} µV (1st to 99th percentile)"
+    )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Baseline removed: {label}", label=recording.label),
+        subject=recording.label,
+        paragraphs=[
+            say(
+                "A moving median over {window:g} h was subtracted, segment by "
+                "segment; the drift it removed spans {spread:.4g} µV between its "
+                "1st and 99th percentiles.",
+                window=window_h,
+                spread=spread,
+            )
+        ],
+        numbers=[
+            number(
+                say(
+                    "{label}: drift removed (1st-99th percentile)",
+                    label=recording.label,
+                ),
+                say("{spread:.4g} µV", spread=spread),
+            )
+        ],
+        data={"window_h": window_h, "drift_span_uv": spread, "shorter": shorter},
+    )
+    return {"recording": result, "baseline": drift, "section": section}
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A day at one sample a second: a drift over days and a ten-minute rhythm."""
+    t = np.arange(86400.0)
+    drift = 2000 * np.sin(2 * np.pi * t / (10 * 86400)) + 0.01 * t
+    rhythm = 30 * np.sin(2 * np.pi * t / 600)
+    recording = recording_from_arrays(t, drift + rhythm, label="example")
+    return {"recording": recording}, {"window_h": 12.0}

@@ -1,0 +1,118 @@
+"""The mean of several channels recorded together, sample by sample.
+
+The station recorded four electrodes through one multiplexed converter: the
+channels share every sample time, and part of what each shows is crosstalk
+from the others (on the reference day channels 0 and 2, and 1 and 3, move
+together with a correlation of 0.97). The station judged quality on the
+mean of the four, where crosstalk cancels and independent noise falls by
+the square root of their number; this node makes that mean.
+
+The channels must share their sample times exactly: averaging channels
+recorded at different instants would need interpolation, which is not
+what this node does. Segments are those of the first channel (they are the
+same for all when the times are).
+"""
+
+from typing import Any
+
+import numpy as np
+
+from mycelia_sdk import Context, RecordingSet
+from mycelia_sdk.report import say
+from mycelia_sdk.report import section as report_section
+from mycelia_sdk.series import recording_from_arrays
+
+NODE = {
+    "id": "mycelia.quality.average_channels",
+    "name": "Average channels",
+    "category": "Quality",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
+    "outputs": {
+        "recording": {"type": "Recording", "label": "Their mean"},
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
+    "params": {
+        "label": {"type": "str", "default": "", "label": "Name of the mean"},
+    },
+    "example": "example",
+}
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Average the channels sample by sample."""
+    channels: RecordingSet = inputs["recordings"]
+    recordings = list(channels.recordings)
+    if len(recordings) < 2:
+        raise ValueError("at least two channels are needed for a mean")
+    first = recordings[0]
+    t = first.column("t")
+    for other in recordings[1:]:
+        times = other.column("t")
+        if len(times) != len(t) or not np.array_equal(times, t):
+            raise ValueError(
+                f"{other.label} and {first.label} do not share their sample times: "
+                "only channels recorded together can be averaged"
+            )
+    stack = np.vstack([r.column("value_uv") for r in recordings])
+    mean = stack.mean(axis=0)
+    names = [r.label for r in recordings]
+    label = params["label"] or f"mean of {len(recordings)} channels"
+    quality = np.bitwise_or.reduce(np.vstack([r.column("quality") for r in recordings]))
+    result = recording_from_arrays(
+        t,
+        mean,
+        list(first.segments),
+        quality,
+        **{
+            **{k: v for k, v in first.meta.items() if k != "segments"},
+            "label": label,
+            "point": label,
+            "averaged": names,
+        },
+    )
+    correlation = np.corrcoef(stack[:, :: max(1, len(t) // 20000)])
+    upper = correlation[np.triu_indices(len(recordings), 1)]
+    ctx.log(
+        f"{label}: {', '.join(names)}; correlation between channels from "
+        f"{upper.min():.2f} to {upper.max():.2f}"
+    )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Channels averaged: {label}", label=label),
+        subject=label,
+        paragraphs=[
+            say(
+                "{count} channels recorded together were averaged sample by sample "
+                "({names}); the correlation between pairs of them goes from "
+                "{low:.2f} to {high:.2f}.",
+                count=len(recordings),
+                names=", ".join(names),
+                low=float(upper.min()),
+                high=float(upper.max()),
+            )
+        ],
+        data={"channels": names, "correlation": correlation.round(4).tolist()},
+    )
+    return {"recording": result, "section": section}
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Four channels sharing a common signal, each with its own noise."""
+    rng = np.random.default_rng(3)
+    t = np.arange(3600) * 0.2
+    common = 50 * np.sin(2 * np.pi * t / 120)
+    channels = tuple(
+        recording_from_arrays(
+            t, common + rng.normal(0, 10, len(t)), label=f"channel_{k}"
+        )
+        for k in range(4)
+    )
+    return {"recordings": RecordingSet(channels)}, {}

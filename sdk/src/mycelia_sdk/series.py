@@ -306,6 +306,19 @@ def recording_from_arrays(
 PREPARED = "session.json"
 """The file that describes a session made ready by the engine."""
 
+ENVIRONMENT_PREPARED = "environment.json"
+"""The file that describes a prepared session's environmental readings."""
+
+ENVIRONMENT_COLUMNS: tuple[str, ...] = (
+    "t",
+    "temperature_c",
+    "humidity_pct",
+    "pressure_hpa",
+    "light_lux",
+)
+"""Columns of a session's environment as the nodes receive it: wall-clock
+seconds since 1970, then the readings (empty where a sensor is missing)."""
+
 
 def load_session(value: Any) -> RecordingSet:
     """The recordings a ``session`` parameter stands for.
@@ -325,4 +338,32 @@ def load_session(value: Any) -> RecordingSet:
     found = decode(descriptor, folder)
     if not isinstance(found, RecordingSet):
         raise ValueError(f"{folder} does not hold a session")
+    return found
+
+
+def load_environment(value: Any) -> Any:
+    """The environmental readings of the session a ``session`` parameter names.
+
+    Returns a :class:`~mycelia_sdk.values.Table` with
+    :data:`ENVIRONMENT_COLUMNS` (and ``node`` when the session has several
+    environmental nodes), or ``None`` when the session has none.
+    """
+    import json
+    from pathlib import Path
+
+    from mycelia_sdk.values import Table, decode
+
+    if not isinstance(value, dict) or "folder" not in value:
+        raise ValueError("this parameter was not prepared by the engine: run the patch")
+    path = Path(value["folder"]) / ENVIRONMENT_PREPARED
+    if not path.is_file():
+        raise ValueError(
+            f"{path.parent} was prepared without its environment: run again"
+        )
+    descriptor = json.loads(path.read_text(encoding="utf-8"))
+    if descriptor.get("none"):
+        return None
+    found = decode(descriptor, path.parent)
+    if not isinstance(found, Table):
+        raise ValueError(f"{path} does not hold a table")
     return found

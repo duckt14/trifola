@@ -1,8 +1,10 @@
 """Data: import a session, look at every recording, review its sheet.
 
-Two ways in: a USNEA session, which describes itself, and a folder of CSV
-files, read with an input structure in the guided import (one window, with
-a preview of what the import would give).
+Three ways in: a USNEA session, which describes itself; a week (or a day)
+of the monitoring station that came before USNEA, recognised by its day
+folders (:mod:`mycelia.core.station`); and a folder of CSV files, read with
+an input structure in the guided import (one window, with a preview of what
+the import would give).
 
 On the left, the project's sessions with their recordings, and the
 campaigns. In the middle, the whole recording on one time axis, with what
@@ -453,9 +455,11 @@ class DataSection(QWidget):
         head.addWidget(label(tr("Data"), "title"))
         head.addStretch(1)
         self.import_button = button(
-            tr("Import USNEA session…"), primary=True, clicked=self.choose_import
+            tr("Import session…"), primary=True, clicked=self.choose_import
         )
-        self.import_button.setToolTip(tr("Read a USNEA session folder (Ctrl+I)"))
+        self.import_button.setToolTip(
+            tr("A USNEA session, or a week of the monitoring station (Ctrl+I)")
+        )
         self.csv_button = button(
             tr("Import CSV files…"), clicked=self.choose_csv_import
         )
@@ -504,8 +508,9 @@ class DataSection(QWidget):
         self.empty = EmptyState(
             tr("Nothing selected"),
             tr(
-                "Import a USNEA session or a folder of CSV files, then choose one "
-                "of its recordings on the left."
+                "Import a session (USNEA, or a week of the monitoring station) or "
+                "a folder of CSV files, then choose one of its recordings on the "
+                "left."
             ),
         )
         self.no_project = EmptyState(
@@ -664,7 +669,7 @@ class DataSection(QWidget):
         if self.state.project is None or self.importing:
             return
         folder = QFileDialog.getExistingDirectory(
-            self, tr("Choose a USNEA session folder")
+            self, tr("Choose a USNEA session, or a week of the station")
         )
         if folder:
             self.import_folder(Path(folder))

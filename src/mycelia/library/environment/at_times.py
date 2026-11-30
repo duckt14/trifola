@@ -1,0 +1,227 @@
+"""The environment at given instants: beside each event, or each row of a table.
+
+For every instant (an event's start, a block's middle), the temperature,
+humidity, pressure and light there, interpolated between the two readings
+around it, and the distance to the nearest real reading (``env_gap_s``).
+Interpolation never crosses a gap: between two readings more than
+``max_gap_s`` apart there is no value, and an instant farther than that
+from any reading gets none.
+
+Before anything is joined, the node checks that the instants and the
+readings share a clock: if fewer than ``min_overlap`` of the instants have
+a reading, it stops (guardrail ``environment.overlap``). This is the
+station's lesson: its merged tables held 5989 events and not one
+environmental value, because the events' times were on the logger's clock
+and the sensors' on the wall clock, and nothing warned.
+
+Review of the station's ``build_daily_master.py``: interpolation now needs
+the two readings around an instant to be within ``max_gap_s`` of each other
+(the builder only required the nearest one to be, and interpolated across
+gaps of hours); spectral sensors are not read.
+"""
+
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+from mycelia_sdk import Context, Events, Table
+from mycelia_sdk.report import say
+from mycelia_sdk.report import section as report_section
+
+NODE = {
+    "id": "mycelia.environment.at_times",
+    "name": "Environment at times",
+    "category": "Environment",
+    "version": "1.0.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {
+        "environment": {"type": "Table", "label": "Environment"},
+        "events": {"type": "Events", "label": "Events", "optional": True},
+        "table": {"type": "Table", "label": "Table with times", "optional": True},
+    },
+    "outputs": {
+        "events": {
+            "type": "Events",
+            "label": "Events with the environment",
+            "optional": True,
+        },
+        "table": {
+            "type": "Table",
+            "label": "Table with the environment",
+            "optional": True,
+        },
+        "section": {
+            "type": "ReportSection",
+            "optional": True,
+            "label": "Report section",
+        },
+    },
+    "params": {
+        "max_gap_s": {
+            "type": "float",
+            "default": 900.0,
+            "min": 1.0,
+            "unit": "s",
+            "label": "Never interpolate across more than",
+        },
+        "min_overlap": {
+            "type": "float",
+            "default": 0.5,
+            "min": 0.0,
+            "max": 1.0,
+            "label": "Least share of instants with a reading",
+        },
+    },
+    "guardrails": ["environment.overlap"],
+    "example": "example",
+}
+
+READINGS = ("temperature_c", "humidity_pct", "pressure_hpa", "light_lux")
+
+
+def at(
+    environment: pd.DataFrame, instants: np.ndarray, max_gap_s: float
+) -> pd.DataFrame:
+    """Readings interpolated at ``instants``, never across a gap."""
+    environment = environment.sort_values("t", kind="stable")
+    times = environment["t"].to_numpy(dtype=np.float64)
+    out: dict[str, np.ndarray] = {}
+    position = np.searchsorted(times, instants)
+    left = np.clip(position - 1, 0, len(times) - 1)
+    right = np.clip(position, 0, len(times) - 1)
+    nearest = np.minimum(
+        np.abs(instants - times[left]), np.abs(times[right] - instants)
+    )
+    for column in READINGS:
+        if column not in environment:
+            out[column] = np.full(len(instants), np.nan)
+            continue
+        values = environment[column].to_numpy(dtype=np.float64)
+        known = np.isfinite(values)
+        if known.sum() < 2:
+            out[column] = np.full(len(instants), np.nan)
+            continue
+        t_known, v_known = times[known], values[known]
+        spot = np.searchsorted(t_known, instants)
+        before = np.clip(spot - 1, 0, len(t_known) - 1)
+        after = np.clip(spot, 0, len(t_known) - 1)
+        span = t_known[after] - t_known[before]
+        result = np.interp(instants, t_known, v_known, left=np.nan, right=np.nan)
+        exact = np.isclose(instants, t_known[after]) | np.isclose(
+            instants, t_known[before]
+        )
+        bad = (span > max_gap_s) & ~exact
+        bad |= (
+            np.minimum(
+                np.abs(instants - t_known[before]), np.abs(t_known[after] - instants)
+            )
+            > max_gap_s
+        )
+        result[bad] = np.nan
+        out[column] = result
+    frame = pd.DataFrame(out)
+    frame["env_gap_s"] = nearest
+    return frame
+
+
+def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
+    """Join the environment to the events or the table given."""
+    environment: Table = inputs["environment"]
+    events: Events | None = inputs.get("events")
+    table: Table | None = inputs.get("table")
+    if events is None and table is None:
+        raise ValueError("link events or a table: there are no instants to join to")
+    readings = environment.data.to_pandas()
+    if "t" not in readings:
+        raise ValueError("this table is not an environment (no column 't')")
+    out: dict[str, Any] = {}
+    shares: list[float] = []
+    targets: list[tuple[str, str, np.ndarray, pd.DataFrame, Any]] = []
+    if events is not None:
+        frame = events.data.to_pandas()
+        targets.append(
+            ("events", events.label, frame["t_start"].to_numpy(float), frame, events)
+        )
+    if table is not None:
+        frame = table.data.to_pandas()
+        if "t_start" in frame and "t_end" in frame:
+            instants = (
+                frame["t_start"].to_numpy(float) + frame["t_end"].to_numpy(float)
+            ) / 2
+        elif "t" in frame:
+            instants = frame["t"].to_numpy(float)
+        elif "t_start" in frame:
+            instants = frame["t_start"].to_numpy(float)
+        else:
+            raise ValueError("the table has no time column (t, or t_start and t_end)")
+        targets.append(("table", table.label, instants, frame, table))
+    for pin, label, instants, frame, value in targets:
+        joined = at(readings, instants, params["max_gap_s"])
+        share = (
+            float(np.mean(np.isfinite(joined[list(READINGS)]).any(axis=1)))
+            if len(joined)
+            else 0.0
+        )
+        shares.append(share)
+        first = float(np.min(readings["t"])) if len(readings) else float("nan")
+        ctx.guard(
+            "environment.overlap",
+            share >= params["min_overlap"],
+            f"only {share:.0%} of the instants of {label or pin} have a reading within "
+            f"{params['max_gap_s']:g} s (instants from {np.nanmin(instants):.0f} s, "
+            f"readings from {first:.0f} s): are they on the same clock?",
+        )
+        merged = pd.concat([frame.reset_index(drop=True), joined], axis=1)
+        if pin == "events":
+            out["events"] = Events.of(merged, **value.meta)
+        else:
+            units = {**value.units, "env_gap_s": "s", **environment.units}
+            units.pop("t", None)
+            out["table"] = Table.of(merged, units, **value.meta)
+        ctx.log(f"{label or pin}: {share:.1%} of {len(frame)} instants have a reading")
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Environment joined: {label}", label=environment.label),
+        subject=environment.label,
+        paragraphs=[
+            say(
+                "The readings were joined to the instants by interpolation, never "
+                "across more than {gap:g} s; {share:.1%} of the instants have one.",
+                gap=params["max_gap_s"],
+                share=min(shares) if shares else 0.0,
+            )
+        ],
+        data={"shares": shares},
+    )
+    out["section"] = section
+    return out
+
+
+def example(ctx: Context) -> tuple[dict[str, Any], dict[str, Any]]:
+    """A day of readings each minute, an hour missing; events across the day."""
+    start = 1_764_543_600.0
+    t = start + np.arange(0, 86400, 60.0)
+    keep = (t < start + 36000) | (t > start + 39600)
+    readings = pd.DataFrame(
+        {
+            "t": t[keep],
+            "temperature_c": 5 + 3 * np.sin(2 * np.pi * (t[keep] - start) / 86400),
+            "humidity_pct": np.full(keep.sum(), 70.0),
+            "pressure_hpa": np.full(keep.sum(), 990.0),
+            "light_lux": np.zeros(keep.sum()),
+        }
+    )
+    instants = start + np.linspace(100, 86000, 50)
+    events = Events.of(
+        {
+            "t_start": instants,
+            "t_end": instants + 10,
+            "amplitude_uv": np.full(50, 30.0),
+        },
+        label="example events",
+    )
+    environment = Table.of(readings, {"t": "s"}, label="example environment")
+    return {"environment": environment, "events": events}, {}

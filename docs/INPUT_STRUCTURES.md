@@ -1,12 +1,14 @@
 # Input structures
 
-MYCELIA reads two kinds of session:
+MYCELIA reads three kinds of session:
 
 - **USNEA sessions**, which describe themselves (`sessione.json`);
+- **the monitoring station's weeks** (before USNEA), recognised by their day
+  folders and read by an importer of their own (`mycelia.core.station`);
 - **folders of CSV files** written by any other instrument, read with an
   *input structure*: a small JSON file that says what the files are.
 
-After the import the two are the same thing: the same checks, review sheets,
+After the import the three are the same thing: the same checks, review sheets,
 campaigns, cache and nodes.
 
 This page describes the format `mycelia-input-structure`, revision **1.0**.

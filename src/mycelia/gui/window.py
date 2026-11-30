@@ -200,7 +200,7 @@ class MainWindow(QMainWindow):
         file = bar.addMenu(tr("&File"))
         self._action(file, tr("New project…"), "Ctrl+N", self.project.choose_create)
         self._action(file, tr("Open project…"), "Ctrl+O", self.project.choose_open)
-        self._action(file, tr("Import USNEA session…"), "Ctrl+I", self._import)
+        self._action(file, tr("Import session…"), "Ctrl+I", self._import)
         self._action(file, tr("Import CSV files…"), "Ctrl+Shift+I", self._import_csv)
         file.addSeparator()
         self._action(

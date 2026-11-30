@@ -86,7 +86,7 @@ def test_power_checks_do_not_pass_by_accident(tmp_path: Path) -> None:
 def test_every_new_node_passes_its_check() -> None:
     for folder in ("quality", "noise"):
         for path in sorted((LIBRARY / folder).glob("*.py")):
-            if path.name == "__init__.py":
+            if path.name.startswith("_"):  # the package's own helpers
                 continue
             report = check_node(path)
             assert report.errors == [], (path.name, report.errors)

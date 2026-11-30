@@ -536,7 +536,22 @@ def estimate_transient(
     medians = usable.groupby(bins)["value_uv"].median()
     centre_h = (medians.index.to_numpy(dtype=np.float64) + 0.5) * _BIN_S / 3600
     values = medians.to_numpy(dtype=np.float64)
-    late = centre_h >= hours / 2
+    # the settled half is counted on the medians there are, not on the clock:
+    # after a long pause the clock's second half may hold almost nothing
+    late = np.arange(len(values)) >= len(values) // 2
+    if late.sum() < 3:
+        why = (
+            f"only {len(values)} ten-minute medians with samples; too few to tell "
+            "settling from behaviour, nothing is proposed."
+        )
+        result = CheckResult(
+            "transient",
+            title,
+            Status.NOT_APPLICABLE,
+            "Not estimated: " + why,
+            {"hours": round(hours, 3)},
+        )
+        return result, 0.0, Confidence.NONE, why
     late_slope = abs(float(stats.theilslopes(values[late], centre_h[late])[0]))
     steps = np.diff(values[late])
     spread = (
@@ -547,7 +562,7 @@ def estimate_transient(
     limit = 2 * late_slope + 3 * spread * (3600 / _BIN_S)
     end_h = 0.0
     initial_slope = 0.0
-    for start in np.arange(0.0, hours / 2, 1.0):
+    for start in np.arange(0.0, float(centre_h[late][0]), 1.0):
         window = (centre_h >= start) & (centre_h < start + 2)
         if window.sum() < 4:
             continue

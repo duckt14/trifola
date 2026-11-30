@@ -104,6 +104,31 @@ RULES: dict[str, Rule] = {
             "the origin of pulses say which origins they exclude, never that a "
             "signal is biological.",
         ),
+        Rule(
+            "rate.measured",
+            "warning",
+            "The sampling rate is measured, never assumed",
+            "The station's scripts assumed 20 samples a second; its files hold 5, "
+            "so the filter before resampling cut at 0.1 Hz instead of 0.4 Hz. "
+            "Rates are measured from the times; a declared rate that differs is said.",
+        ),
+        Rule(
+            "baseline.slow_family",
+            "warning",
+            "A baseline slower than the slowest activity",
+            "A moving median shorter than the slowest family of activity (hours, "
+            "in S. commune) removes it as if it were drift. Below 2 hours the "
+            "node says so.",
+        ),
+        Rule(
+            "environment.overlap",
+            "block",
+            "Environment and signal on the same clock",
+            "The station's merged tables once held no environmental value at all: "
+            "the signal's times were on the logger's clock, the sensors' on the "
+            "wall clock, and nothing overlapped. A join that finds too little "
+            "overlap stops.",
+        ),
     )
 }
 """Every guardrail, by identifier."""

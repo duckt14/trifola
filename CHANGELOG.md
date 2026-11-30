@@ -6,6 +6,57 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6a, the station's library: quality and campaigns
+
+- **The monitoring station's weeks can be imported** (*Import session…* in
+  Data recognises a folder of day folders, or a single day). The importer
+  sets the logger's clock on the wall clock from the environmental
+  sensors' arrival times (each stretch between two restarts on its own),
+  reads the values as volts and stores them in µV, measures the rate (about
+  5 samples a second, where the station's scripts assumed 20), and reads
+  temperature, humidity, pressure and light. Spectral sensors stay out.
+- **Environment for every session.** Nodes can now receive a session's
+  environmental readings (*Load environment*), whatever imported it.
+- New **Quality** nodes, reviewed from the station's scripts:
+  - *Resample* — onto an even grid, segment by segment, the filter set from
+    the measured rate (guardrail *rate.measured*);
+  - *Remove baseline* — moving median per segment, never across a gap;
+    warns below 2 hours (guardrail *baseline.slow_family*);
+  - *Average channels* — the mean of channels recorded together;
+  - *Block quality* — half hours judged for steps, noise and saturation,
+    with the reason of every rejection (only noisy, artefact, flat);
+  - *Good stretches* — good blocks joined into stretches, short
+    disturbances carried inside and listed;
+  - *Continuity* — coverage and gaps day by day; with blocks, what was
+    discarded and why, never confused with what is absent;
+  - *Contact steps* — the electrode–tissue contact's jumps, their rate,
+    bursts and sizes, and a threshold for a wanted rate;
+  - *Selection bias* — whether keeping good blocks depends on the
+    environment, with a power statement when nothing is found.
+- **Environment at times** (new category *Environment*): the readings
+  beside events or table rows, never interpolated across a gap; it stops
+  when the instants and the readings do not share a clock (guardrail
+  *environment.overlap*).
+- **Join sessions**: the weeks of a campaign as one recording per
+  electrode, the review sheets' discarded hours kept as excluded windows.
+
+### Changed
+
+- *Import USNEA session…* is now *Import session…*.
+- The estimate of the initial transient counts the settled half on the
+  medians present, not on the clock (a long pause no longer leaves it with
+  a single point).
+
+### Corrected during the review (station scripts)
+
+- Anti-alias filter at 0.1 Hz instead of 0.4 Hz (rate assumed 20, actually 5).
+- Merged tables with no environmental value at all (clocks never aligned).
+- Moving median run across gaps on interpolated values.
+- Steps counted across gaps, and a noisier half hour taken for thousands of
+  steps (threshold set on the whole day).
+- A drift criterion that divided volts by a thousand and could never fire.
+- Environmental values interpolated across gaps of hours.
+
 ### Added — Stage 5b, live figures in Results
 
 - **Results** draws a report's figures live, as the Preview does, inside

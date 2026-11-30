@@ -270,6 +270,10 @@ class Session:
     @property
     def described(self) -> str:
         """The format, in words: what the session is and what wrote it."""
+        if self.origin is not None and self.origin.importer == "station":
+            return (
+                f"{self.origin.title}: its day folders, read as the station wrote them"
+            )
         if self.origin is not None:
             return (
                 f"CSV files read with the input structure '{self.origin.title}' "

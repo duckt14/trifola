@@ -96,7 +96,7 @@ def test_the_window_has_six_sections_and_shortcuts(
     assert len(keys) == len(window.shortcuts)  # no shortcut used twice
     actions = {a for _, a in window.shortcuts}
     assert {
-        "Import USNEA session",
+        "Import session",
         "Import CSV files",
         "Confirm sheet",
         "Keyboard shortcuts",

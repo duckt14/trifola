@@ -22,7 +22,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from mycelia.core import fingerprint, revisions, tables
+from mycelia.core import fingerprint, revisions, station, tables
 from mycelia.core.cache import SampleCache
 from mycelia.core.campaign import Campaigns, Match
 from mycelia.core.checks import RecordingChecks, run_checks
@@ -255,18 +255,22 @@ class Project:
         """Read, check and link a session; propose sheets and campaigns.
 
         Args:
-            path: A USNEA session, or a folder of CSV files.
+            path: A USNEA session, a folder of the monitoring station's
+                days (:mod:`mycelia.core.station`), or a folder of CSV files.
             when: The moment of the import (for tests); now if not given.
             structure: How to read a folder of CSV files; ``None`` for a USNEA
                 session.
             name: The session's name in the project, for a folder read with a
-                structure; the folder's name if not given.
+                structure or a station folder; the folder's name if not given.
 
         Raises:
             mycelia.core.usnea.SessionReadError: If the session must not be read.
         """
         if structure is None:
-            session = read_session(path)
+            if not (Path(path) / MANIFEST).is_file() and station.looks_like(Path(path)):
+                session = station.read_station_session(path, name)
+            else:
+                session = read_session(path)
         else:
             found = (
                 structure
@@ -360,6 +364,8 @@ class Project:
         entry = self.entry(name)
         structure = _structure_of(entry)
         folder = self.session_path(entry)
+        if _importer(entry) == station.IMPORTER:
+            return self.import_session(folder, when, name=name)
         if structure is None:
             return self.import_session(folder, when)
         return self.import_session(folder, when, structure, name)
@@ -476,7 +482,12 @@ class Project:
         folder = self.session_path(entry)
         if not _is_session(folder, entry):
             return SessionCheck(name, SessionStatus.MISSING, folder)
-        changed = _differing(folder, entry.get("files", {}), _structure_of(entry))
+        changed = _differing(
+            folder,
+            entry.get("files", {}),
+            _structure_of(entry),
+            _importer(entry) == station.IMPORTER,
+        )
         status = SessionStatus.CHANGED if changed else SessionStatus.FOUND
         return SessionCheck(name, status, folder, changed)
 
@@ -491,13 +502,17 @@ class Project:
         """
         entry = self.entry(name)
         if not _is_session(folder, entry):
-            what = (
-                "a USNEA session"
-                if _structure_of(entry) is None
-                else "a folder of the session's CSV files"
-            )
+            what = {
+                "usnea": "a USNEA session",
+                station.IMPORTER: "a folder of the station's days",
+            }.get(_importer(entry), "a folder of the session's CSV files")
             raise ProjectError(f"{folder} is not {what}")
-        changed = _differing(folder, entry.get("files", {}), _structure_of(entry))
+        changed = _differing(
+            folder,
+            entry.get("files", {}),
+            _structure_of(entry),
+            _importer(entry) == station.IMPORTER,
+        )
         if changed:
             raise ProjectError(
                 f"{folder} does not hold the same files: {', '.join(changed)} differ"
@@ -525,22 +540,33 @@ class Project:
         entry = self.entry(name)
         folder = self.session_path(entry)
         structure = _structure_of(entry)
+        kind = _importer(entry)
+        zone = str((entry.get("structure") or {}).get("zone", station.DEFAULT_ZONE))
+
+        def again() -> Session:
+            if kind == station.IMPORTER:
+                return station.read_station_session(folder, name, zone)
+            if structure is None:
+                return read_session(folder)
+            return tables.read_table_session(folder, structure, name)
+
         samples = {}
         for node, stamp in entry.get("recordings", {}).items():
             table = self.cache.load(stamp)
             if table is None:
-                if structure is None:
-                    return read_session(folder)
-                return tables.read_table_session(folder, structure, name)
+                return again()
             samples[int(node)] = table
-        if structure is None:
+        if kind == "usnea":
             return reopen_session(folder, samples)
         readings = {}
         for node, stamp in entry.get("environment", {}).items():
             frame = self.cache.load_environment(stamp)
             if frame is None:
-                return tables.read_table_session(folder, structure, name)
+                return again()
             readings[int(node)] = frame
+        if kind == station.IMPORTER:
+            return station.reopen_station_session(folder, name, zone, samples, readings)
+        assert structure is not None
         return tables.reopen_table_session(folder, structure, name, samples, readings)
 
     def sheet(self, session: str, node: int) -> ReviewSheet | None:
@@ -602,13 +628,21 @@ def _plain(value: Any) -> Any:
     return value
 
 
+def _importer(entry: dict[str, Any]) -> str:
+    """``"usnea"``, ``"csv"`` or ``"station"``: how a session was imported."""
+    return str(entry.get("importer", "usnea"))
+
+
 def _structure_of(entry: dict[str, Any]) -> Structure | None:
-    """The input structure a session was imported with; ``None`` for USNEA.
+    """The input structure a session was imported with.
+
+    ``None`` for a USNEA session and for a station folder, which describe
+    themselves.
 
     Raises:
         ProjectError: If the stored structure can no longer be used.
     """
-    if entry.get("importer", "usnea") == "usnea":
+    if _importer(entry) in ("usnea", station.IMPORTER):
         return None
     try:
         structure, _, _ = parse(entry.get("structure"), f"session {entry['name']}")
@@ -619,18 +653,24 @@ def _structure_of(entry: dict[str, Any]) -> Structure | None:
 
 def _is_session(folder: Path, entry: dict[str, Any]) -> bool:
     """Whether a folder holds the kind of session the entry is."""
-    if _structure_of(entry) is None:
+    kind = _importer(entry)
+    if kind == "usnea":
         return (folder / MANIFEST).is_file()
+    if kind == station.IMPORTER:
+        return station.looks_like(folder)
     return folder.is_dir()
 
 
 def _differing(
-    folder: Path, files: dict[str, str], structure: Structure | None = None
+    folder: Path,
+    files: dict[str, str],
+    structure: Structure | None = None,
+    station_folder: bool = False,
 ) -> tuple[str, ...]:
     """The files whose content is not what the fingerprints say.
 
-    For a folder read with a structure, a file the structure would now read
-    that was not there at import counts as changed too.
+    For a folder read with a structure, or a station folder, a file that
+    would now be read and was not there at import counts as changed too.
     """
     changed = []
     for name, stamp in sorted(files.items()):
@@ -641,6 +681,8 @@ def _differing(
         changed += [
             n for n in tables.matching_files(folder, structure) if n not in files
         ]
+    if station_folder and folder.is_dir():
+        changed += [n for n in station.files_of(folder) if n not in files]
     return tuple(sorted(changed))
 
 

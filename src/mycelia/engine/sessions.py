@@ -22,14 +22,22 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 import pyarrow as pa
 
 from mycelia.core import fingerprint
 from mycelia.core.model import CLOCK_COLUMN, Session
 from mycelia.core.model import Recording as CoreRecording
 from mycelia.core.project import Project, ProjectError
-from mycelia_sdk.series import PREPARED, Recording, RecordingSet, Segment
-from mycelia_sdk.values import encode
+from mycelia_sdk.series import (
+    ENVIRONMENT_COLUMNS,
+    ENVIRONMENT_PREPARED,
+    PREPARED,
+    Recording,
+    RecordingSet,
+    Segment,
+)
+from mycelia_sdk.values import Table, encode
 
 
 class SessionInputError(ValueError):
@@ -200,7 +208,9 @@ def to_kit(project: Project, session_name: str) -> RecordingSet:
             "review_version": sheet.version if sheet is not None else None,
             "source": f"USNEA session {session_name}, node {node}",
         }
-        if session.origin is not None:
+        if session.origin is not None and session.importer == "station":
+            meta["source"] = f"session {session_name} ({label}), {session.described}"
+        elif session.origin is not None:
             meta["source"] = (
                 f"session {session_name} ({label}), CSV files read with the input "
                 f"structure '{session.origin.title}'"
@@ -217,9 +227,69 @@ def to_kit(project: Project, session_name: str) -> RecordingSet:
     return RecordingSet(tuple(recordings))
 
 
+def environment_to_kit(session: Session, session_name: str) -> Table | None:
+    """A session's environmental readings, as the kit's ``Table``; ``None`` if none.
+
+    Every environmental node's readings, in time order, on the wall clock;
+    a ``node`` column says which node when there are several.
+    """
+    frames = []
+    for node, series in sorted(session.environment.items()):
+        data = series.data
+        if data is None or not len(data):
+            continue
+        frame = pd.DataFrame({"t": data["t_unix"].to_numpy(dtype=np.float64)})
+        for column in ENVIRONMENT_COLUMNS[1:]:
+            frame[column] = (
+                pd.to_numeric(data[column], errors="coerce").to_numpy(dtype=np.float64)
+                if column in data
+                else np.full(len(data), np.nan)
+            )
+        frame["node"] = node
+        frames.append(frame)
+    if not frames:
+        return None
+    whole = pd.concat(frames, ignore_index=True).sort_values("t", kind="stable")
+    if whole["node"].nunique() == 1:
+        whole = whole.drop(columns="node")
+    return Table.of(
+        whole.reset_index(drop=True),
+        {
+            "t": "s",
+            "temperature_c": "°C",
+            "humidity_pct": "%",
+            "pressure_hpa": "hPa",
+            "light_lux": "lx",
+        },
+        label=f"environment of {session_name}",
+        session=session_name,
+        clock="unix",
+    )
+
+
+def _write_environment(project: Project, session_name: str, folder: Path) -> None:
+    session = project.open_session(session_name)
+    table = environment_to_kit(session, session_name)
+    descriptor = (
+        {"none": True}
+        if table is None
+        else encode("Table", table, folder, "environment")
+    )
+    target = folder / ENVIRONMENT_PREPARED
+    temporary = target.with_suffix(".tmp")
+    temporary.write_text(json.dumps(descriptor, indent=1), encoding="utf-8")
+    temporary.replace(target)
+
+
 def prepare(project: Project, session_name: str, folder: Path) -> Path:
-    """Make a session ready in ``folder`` (once: an existing one is reused)."""
+    """Make a session ready in ``folder`` (once: an existing one is reused).
+
+    A folder prepared before the environment was handed to nodes gets it
+    added: it comes from the same files, so the token does not change.
+    """
     if (folder / PREPARED).is_file():
+        if not (folder / ENVIRONMENT_PREPARED).is_file():
+            _write_environment(project, session_name, folder)
         return folder
     staging = folder.with_name(folder.name + ".staging")
     if staging.exists():
@@ -228,6 +298,7 @@ def prepare(project: Project, session_name: str, folder: Path) -> Path:
     value = to_kit(project, session_name)
     descriptor = encode("RecordingSet", value, staging, "recordings")
     (staging / PREPARED).write_text(json.dumps(descriptor, indent=1), encoding="utf-8")
+    _write_environment(project, session_name, staging)
     if folder.exists():
         shutil.rmtree(folder)
     staging.replace(folder)
