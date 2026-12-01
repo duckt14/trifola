@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — after Stage 6c
+
+- *Event figures* (Figures): the shape of the events of any node, channel
+  by channel, upward and downward apart and never flipped, aligned on the
+  peak, with a window of 1.5 median durations each side (pulses of a
+  second and waves of hours alike), one vertical scale, at most 40 traces
+  per panel drawn with a seed, and a table of the median shapes.
+
+### Fixed — after Stage 6c
+
+- *Pulse shapes* stopped with "not at samples of" when the pulses had been
+  found on another version of the same channel (resampled, without its
+  baseline, band-filtered): each peak now takes the nearest sample within
+  half a step; peaks outside the recording still stop the node, as another
+  clock. It warns when the events last longer than the window it shows.
+
 ### Added — Stage 6c, the environment
 
 - **Channels by name.** *Select recordings* has *Names*: one or more names

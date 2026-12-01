@@ -509,3 +509,84 @@ def test_every_environment_node_declares_what_it_guards() -> None:
         declaration = read_declaration(path)
         for rule_id in declaration.guardrails:
             assert rule_id in RULES, (path.name, rule_id)
+
+
+# ------------------------------------------------------- figures of events --
+
+
+def test_pulse_shapes_accept_another_version_of_the_same_channel() -> None:
+    from mycelia.library.figures.pulse_shapes import peaks
+
+    t = np.arange(0.0, 100.0, 0.05)  # 20 samples a second
+    recording = recording_from_arrays(t, np.zeros(len(t)), label="channel_0")
+    pulses = Events.of(
+        {
+            "t_start": [10.0, 20.0],
+            "t_end": [10.2, 20.2],
+            "t_peak": [10.013, 20.2],  # found on a resampled copy
+            "amplitude_uv": [5.0, 5.0],
+        },
+        label="resampled",
+    )
+    assert list(peaks(recording, pulses)) == [200, 404]
+    other_clock = Events.of(
+        {"t_start": [1e9], "t_end": [1e9], "t_peak": [1e9], "amplitude_uv": [1.0]},
+        label="elsewhere",
+    )
+    with pytest.raises(ValueError, match="fall outside channel_0"):
+        peaks(recording, other_clock)
+
+
+def test_pulse_shapes_warn_that_long_events_need_event_figures(tmp_path: Path) -> None:
+    from mycelia.library.events import band_events
+
+    recording = band_events.synthetic(30, 1)
+    found, _ = run_node(
+        "events/band_events.py", {"recording": recording}, {"surrogates": 2}
+    )
+    out, ctx = run_node(
+        "figures/pulse_shapes.py",
+        {"specimen": recording, "specimen_pulses": found["events"]},
+        {"dpi": 50},
+        workdir=tmp_path,
+    )
+    assert out["figure"].path.is_file()
+    assert [c for c, _ in ctx.warnings] == ["figure.window_short"]
+
+
+def test_event_figures_show_each_direction_at_the_events_scale(tmp_path: Path) -> None:
+    from mycelia.library.figures import event_figures
+
+    inputs, params = event_figures.example(Context(tmp_path, 0))
+    out, ctx = run_node("figures/event_figures.py", inputs, params, workdir=tmp_path)
+    assert out["figure"].path.is_file() and ctx.warnings == []
+    shapes = out["shapes"].data.to_pandas()
+    peak = shapes.groupby(["channel", "direction"])["median_uv"].agg(["max", "min"])
+    assert peak.loc[("channel_0", 1), "max"] == pytest.approx(30, abs=3)
+    assert peak.loc[("channel_0", -1), "min"] == pytest.approx(-15, abs=3)
+    assert peak.loc[("channel_1", -1), "min"] == pytest.approx(-30, abs=3)
+    # 1.5 median durations (40 min) each side
+    assert shapes["offset_s"].max() == pytest.approx(3600, abs=1)
+    # band events on their filtered channels, matched by name
+    from mycelia.library.events import band_events
+
+    found, _ = run_node(
+        "events/band_events.py",
+        {"recording": band_events.synthetic(30, 1)},
+        {"surrogates": 2},
+    )
+    out, _ = run_node(
+        "figures/event_figures.py",
+        {"events": found["events"], "recordings": found["filtered"]},
+        {"dpi": 50, "zero": "none"},
+        workdir=tmp_path,
+    )
+    assert set(out["shapes"].data.to_pandas()["direction"]) <= {-1, 1}
+    with pytest.raises(ValueError, match="no duration"):
+        instants = Events.of({"t_start": [100.0], "t_end": [100.0]}, label="i")
+        run_node(
+            "figures/event_figures.py",
+            {"events": instants, "recording": inputs["recordings"].recordings[0]},
+            {"dpi": 50},
+            workdir=tmp_path,
+        )

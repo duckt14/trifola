@@ -20,6 +20,7 @@ from mycelia_sdk.charts import Mark
 from support.charts import sample_chart
 
 FIGURE_NODES = [
+    "event_figures",
     "noise_figure",
     "pulse_shapes",
     "signal_strips",

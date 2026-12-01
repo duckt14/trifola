@@ -30,6 +30,18 @@ of *Band events* or *Event shapes* do) are narrowed to the channel of the
 recording linked beside them: link *Select recordings* by name (for
 example ``channel_0``) to *Specimen*, and the events of every channel to
 *Its pulses*.
+
+The pulses may have been found on another version of the same channel (the
+signal resampled, without its baseline, filtered to a band): each peak is
+matched to the nearest sample of the recording linked, within half a
+sampling step, and a peak in a gap of it is left out (the log counts
+them). Peaks outside the recording altogether mean another clock, and stop
+the node.
+
+The figure is made for short pulses, seconds long: it shows *Shown before
+and after the peak* around each one, zeroed on the 8 to 2 seconds before.
+For events of minutes or hours (*Band events*), the node warns, and
+*Event figures* is the figure to use.
 """
 
 from typing import Any
@@ -136,17 +148,39 @@ def own_channel(pulses: Events, recording: Recording) -> Events:
 
 
 def peaks(recording: Recording, pulses: Events) -> np.ndarray:
-    """The samples of the recording at the pulses' peaks."""
-    t = recording.column("t")
+    """The sample of the recording nearest each pulse's peak (-1: none near).
+
+    The pulses may have been found on another version of the same channel
+    (resampled, its baseline removed, filtered to a band): each peak takes
+    the recording's sample nearest to it, if it lies within half a sampling
+    step; a peak in a gap of the recording gets -1 and is left out. Peaks
+    outside the recording altogether mean another clock, and stop the node.
+
+    Raises:
+        ValueError: If any peak lies outside the recording's time span.
+    """
+    t = recording.column("t").astype(float)
     column = "t_peak" if "t_peak" in pulses.data.column_names else "t_start"
     at = pulses.column(column).astype(float)
-    where = np.minimum(np.searchsorted(t, at), len(t) - 1)
-    if not np.array_equal(t[where], at):
+    if not len(at):
+        return np.empty(0, dtype=np.int64)
+    if len(t) < 2:
+        raise ValueError(f"{recording.label} has fewer than two samples")
+    step = float(np.median(np.diff(t)))
+    outside = (at < t[0] - step / 2) | (at > t[-1] + step / 2)
+    if outside.any():
         raise ValueError(
-            f"the pulses of {pulses.label} are not at samples of {recording.label}: "
-            "link the recording they were found in"
+            f"{int(outside.sum())} of the {len(at)} pulses of {pulses.label} fall "
+            f"outside {recording.label} (its samples run from {t[0]:.0f} to "
+            f"{t[-1]:.0f} s, the pulses from {np.nanmin(at):.0f} to "
+            f"{np.nanmax(at):.0f} s): link the recording they were found in, or "
+            "one on the same clock"
         )
-    return where
+    right = np.clip(np.searchsorted(t, at), 0, len(t) - 1)
+    left = np.clip(right - 1, 0, len(t) - 1)
+    nearer = np.where(np.abs(t[left] - at) <= np.abs(t[right] - at), left, right)
+    near = np.abs(t[nearer] - at) <= step / 2 + 1e-9 * max(1.0, abs(step))
+    return np.asarray(np.where(near, nearer, -1), dtype=np.int64)
 
 
 def shapes(
@@ -170,6 +204,8 @@ def shapes(
     amplitudes = pulses.column("amplitude_uv").astype(float)
     cut = []
     for i, a in zip(peaks(recording, pulses), amplitudes, strict=True):
+        if i < 0:
+            continue
         if band is not None and not (band[0] <= abs(a) <= band[1]):
             continue
         if i - half < 0 or i + half + 1 > len(values) or i - start < 0:
@@ -392,6 +428,30 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     pulses = own_channel(pulses, specimen)
     if control is not None and control_pulses is not None:
         control_pulses = own_channel(control_pulses, control)
+    for recording, value in ((specimen, pulses), (control, control_pulses)):
+        if recording is None or value is None:
+            continue
+        where = peaks(recording, value)
+        if (where < 0).any():
+            ctx.log(
+                f"{int((where < 0).sum())} pulses of {value.label} fall in gaps of "
+                f"{recording.label}: left out"
+            )
+        names = value.data.column_names
+        if {"t_start", "t_end"} <= set(names) and value.data.num_rows:
+            lasting = float(
+                np.median(
+                    value.column("t_end").astype(float)
+                    - value.column("t_start").astype(float)
+                )
+            )
+            if lasting > float(params["window_s"]):
+                ctx.warn(
+                    "figure.window_short",
+                    f"the events of {value.label} last {lasting:.4g} s (median), the "
+                    f"figure shows {float(params['window_s']):g} s each side of the "
+                    "peak: for events this long, use Event figures",
+                )
     name = specimen.label or "Specimen"
     control_name = (control.label if control is not None else "") or "Control"
     window = float(params["window_s"])
