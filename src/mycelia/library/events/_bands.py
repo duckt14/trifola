@@ -1,4 +1,7 @@
-"""What the band nodes share: filters by segment, robust sigma, events, nulls.
+"""What the band nodes share: bands, robust sigma by blocks, events.
+
+The nulls (phase-randomised surrogates, empirical p, Benjamini-Hochberg)
+live in the kit, :mod:`mycelia_sdk.nulls`, and are re-exported here.
 
 Every operation works segment by segment and never across a gap: a filter
 run across a gap rings at its edges, and an event cannot begin in one
@@ -14,6 +17,7 @@ import numpy as np
 from scipy import signal
 
 from mycelia_sdk.filters import robust_sigma
+from mycelia_sdk.nulls import benjamini_hochberg, empirical_p, phase_randomised
 
 PRESETS: dict[str, dict[str, float]] = {
     "custom": {},
@@ -175,38 +179,14 @@ def detect(
     return sorted(kept, key=lambda e: e["peak"])
 
 
-def phase_randomised(
-    values: np.ndarray, pieces: list[np.ndarray], rng: np.random.Generator
-) -> np.ndarray:
-    """A surrogate with each segment's power spectrum and random phases."""
-    out = np.array(values, dtype=float)
-    for piece in pieces:
-        x = values[piece]
-        if len(x) < 4:
-            continue
-        spectrum = np.fft.rfft(x)
-        phases = rng.uniform(0, 2 * np.pi, len(spectrum))
-        phases[0] = np.angle(spectrum[0])
-        if len(x) % 2 == 0:
-            phases[-1] = np.angle(spectrum[-1])
-        out[piece] = np.fft.irfft(np.abs(spectrum) * np.exp(1j * phases), n=len(x))
-    return out
-
-
-def empirical_p(observed: int, null: np.ndarray) -> float:
-    """(#{null ≥ observed} + 1) / (N + 1): never zero (Phipson and Smyth 2010)."""
-    return float((np.sum(null >= observed) + 1.0) / (len(null) + 1.0))
-
-
-def benjamini_hochberg(p: np.ndarray) -> np.ndarray:
-    """Benjamini-Hochberg adjusted p values, in the order given."""
-    p = np.asarray(p, dtype=float)
-    n = len(p)
-    if n == 0:
-        return p
-    order = np.argsort(p)
-    ranked = p[order] * n / (np.arange(n) + 1)
-    adjusted = np.minimum.accumulate(ranked[::-1])[::-1]
-    out = np.empty(n)
-    out[order] = np.clip(adjusted, 0, 1)
-    return out
+__all__ = [
+    "PRESETS",
+    "PRESET_FILLS",
+    "Band",
+    "band_sigma",
+    "benjamini_hochberg",
+    "detect",
+    "effective_low",
+    "empirical_p",
+    "phase_randomised",
+]

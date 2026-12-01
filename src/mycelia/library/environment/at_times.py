@@ -82,9 +82,17 @@ READINGS = ("temperature_c", "humidity_pct", "pressure_hpa", "light_lux")
 
 
 def at(
-    environment: pd.DataFrame, instants: np.ndarray, max_gap_s: float
+    environment: pd.DataFrame,
+    instants: np.ndarray,
+    max_gap_s: float,
+    columns: tuple[str, ...] = READINGS,
 ) -> pd.DataFrame:
-    """Readings interpolated at ``instants``, never across a gap."""
+    """Readings interpolated at ``instants``, never across a gap.
+
+    ``columns`` are the readings to interpolate (the four sensors by
+    default; any numeric column of the environment, such as a derived one,
+    may be named). A column the environment lacks comes out empty.
+    """
     environment = environment.sort_values("t", kind="stable")
     times = environment["t"].to_numpy(dtype=np.float64)
     out: dict[str, np.ndarray] = {}
@@ -94,7 +102,7 @@ def at(
     nearest = np.minimum(
         np.abs(instants - times[left]), np.abs(times[right] - instants)
     )
-    for column in READINGS:
+    for column in columns:
         if column not in environment:
             out[column] = np.full(len(instants), np.nan)
             continue

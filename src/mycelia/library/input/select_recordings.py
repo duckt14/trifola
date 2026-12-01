@@ -1,16 +1,24 @@
-"""Choose recordings by role, organism or node.
+"""Choose recordings by name, role, organism or node.
 
 Keeps the recordings of a set that match every condition given; an empty
 condition matches everything. The first match is also handed on alone, for
 nodes that work on one recording. Finding nothing is an error, said as such,
 never an empty result passed on in silence.
+
+**By name.** *Names* takes one name or several, separated by commas, as
+the recording structure calls them: a channel's name (``channel_0``), or a
+point on the organism (``A1``). A name matches a recording's name or its
+point exactly, upper and lower case included, so that ``channel_1`` never
+picks ``channel_10``. The recordings come out in the order the names are
+written, and a name that matches nothing stops the node, listing the
+names there are: a typing slip is never mistaken for a missing channel.
 """
 
 from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, RecordingSet
+from mycelia_sdk import Context, Recording, RecordingSet
 from mycelia_sdk.series import Segment, recording_from_arrays
 
 NODE = {
@@ -25,6 +33,11 @@ NODE = {
         "first": {"type": "Recording", "label": "First selected"},
     },
     "params": {
+        "names": {
+            "type": "str",
+            "default": "",
+            "label": "Names, separated by commas (empty: any)",
+        },
         "role": {
             "type": "choice",
             "default": "any",
@@ -51,11 +64,47 @@ NODE = {
 }
 
 
+def names_of(text: str) -> list[str]:
+    """The names written in a parameter, in order, without repeats."""
+    names: list[str] = []
+    for part in text.split(","):
+        name = part.strip()
+        if name and name not in names:
+            names.append(name)
+    return names
+
+
+def by_name(recordings: tuple[Recording, ...], names: list[str]) -> list[Recording]:
+    """The recordings with each name (or point), in the order of the names.
+
+    Raises:
+        ValueError: If a name matches no recording, listing the names there are.
+    """
+    chosen: list[Recording] = []
+    for name in names:
+        found = [
+            r
+            for r in recordings
+            if r.label == name or str(r.meta.get("point", "")) == name
+        ]
+        if not found:
+            there = ", ".join(r.label for r in recordings) or "none"
+            near = [r.label for r in recordings if r.label.lower() == name.lower()]
+            hint = f" (did you mean {near[0]}?)" if near else ""
+            raise ValueError(
+                f"no recording is called {name!r}{hint}; there are: {there}"
+            )
+        chosen.extend(r for r in found if r not in chosen)
+    return chosen
+
+
 def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
     """Keep the matching recordings."""
     source: RecordingSet = inputs["recordings"]
+    names = names_of(params.get("names", ""))
+    candidates = by_name(source.recordings, names) if names else source.recordings
     kept = []
-    for recording in source.recordings:
+    for recording in candidates:
         meta = recording.meta
         if params["role"] != "any" and recording.role != params["role"]:
             continue

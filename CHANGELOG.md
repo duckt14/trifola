@@ -6,6 +6,52 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6c, the environment
+
+- **Channels by name.** *Select recordings* has *Names*: one or more names
+  (``channel_0``, a point such as ``A1``), matched exactly, in the order
+  written; an unknown name stops the node and lists the names there are.
+- *Gather recordings* (Input): recordings worked on one by one, and whole
+  sets, back into one set; two recordings with the same name are refused.
+- *Pulse shapes* keeps only the pulses of its recording's channel when the
+  events name several channels (it stopped with "not at samples of").
+- *Activity index* (new category **Activity**): how active a signal is,
+  window by window — dispersion, RMS, level or events per hour — on a grid
+  of the clock shared by every channel; windows less than 90% observed or
+  across a gap stay empty.
+- **Environment** nodes, reviewed from the station's scripts and usable
+  with any sensors:
+  - *Sensor check* — saturation, resolution, excursion of every variable;
+    a saturated or nearly constant one is left out of every test
+    (guardrail *environment.saturated*);
+  - *Derived environment* — vapour pressure deficit, dew point, absolute
+    humidity, rates of change (never across a gap), light on and off, and
+    with a location the sun's elevation, sunrise, sunset and day length;
+  - *Environmental coupling* — lagged correlation against surrogates of
+    the activity, the delay with its sign, a peak at the edge declared not
+    an estimate, Benjamini-Hochberg; with a power check;
+  - *Joint regression* — all the variables together at several delays:
+    unique contribution, signed partial correlation, collinearity, against
+    surrogates; with a power check;
+  - *Environmental transitions* — the crossings of a threshold as events
+    (light on and off, sunrise and sunset, air leaving saturation), with
+    hysteresis and settled states;
+  - *Response around events* — the average activity around any events
+    against random instants or the same hour on other days, with dose and
+    asymmetry; with a power check;
+  - *Remove environment* — the activity without the part that follows the
+    environment, to ask what survives.
+- `mycelia_sdk.nulls`: phase-randomised surrogates, empirical p,
+  Benjamini-Hochberg, for any node.
+
+### Fixed — corrections of the station's environment scripts
+
+- Lagged correlations no longer drop the missing windows and join the
+  rest (after each gap the delays paired windows hours or days apart).
+- The humidity sensor saturated at 99.99% is no longer correlated (its
+  r = −0.28 was the sensor's rounding).
+- Rates of change are no longer taken across gaps in the readings.
+
 ### Fixed — after Stage 6b
 
 - *Event shapes* stopped with "Duplicate column names" on the events of

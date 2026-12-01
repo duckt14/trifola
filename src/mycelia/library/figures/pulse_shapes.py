@@ -24,11 +24,18 @@ Three rules keep the comparison honest:
    14 would look different even if they held the same thing.
 
 Panel D counts all the pulses; panels A to C only those in the common band.
+
+Pulses found on several channels at once (they name their channel, as those
+of *Band events* or *Event shapes* do) are narrowed to the channel of the
+recording linked beside them: link *Select recordings* by name (for
+example ``channel_0``) to *Specimen*, and the events of every channel to
+*Its pulses*.
 """
 
 from typing import Any
 
 import numpy as np
+import pyarrow as pa
 
 from mycelia_sdk import Context, Events, Recording
 from mycelia_sdk.events import common_band
@@ -98,6 +105,34 @@ NODE = {
 BASELINE_FROM_S = 8.0
 BASELINE_TO_S = 2.0
 """The baseline is the median from 8 s to 2 s before the peak."""
+
+
+def own_channel(pulses: Events, recording: Recording) -> Events:
+    """The pulses of the recording's channel, when they name several channels.
+
+    Events found on several channels at once (*Band events* on a set, *Event
+    shapes*) say in the column ``channel`` where each was found; only those
+    of the recording linked beside them belong to it.
+
+    Raises:
+        ValueError: If the pulses name channels but none is the recording's.
+    """
+    if "channel" not in pulses.data.column_names:
+        return pulses
+    names = [str(c) for c in pulses.column("channel")]
+    if len(set(names)) <= 1 and (not names or names[0] == recording.label):
+        return pulses
+    keep = np.array([n == recording.label for n in names], dtype=bool)
+    if not keep.any():
+        raise ValueError(
+            f"the pulses of {pulses.label} belong to "
+            f"{', '.join(sorted(set(names)))}, not to {recording.label}: link the "
+            "recording of one of those channels (Select recordings, by name)"
+        )
+    return type(pulses)(
+        pulses.data.filter(pa.array(keep)),
+        {**pulses.meta, "label": f"{pulses.label} · {recording.label}"},
+    )
 
 
 def peaks(recording: Recording, pulses: Events) -> np.ndarray:
@@ -354,6 +389,9 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     control_pulses: Events | None = inputs.get("control_pulses")
     if (control is None) != (control_pulses is None):
         raise ValueError("link both the control recording and its pulses, or neither")
+    pulses = own_channel(pulses, specimen)
+    if control is not None and control_pulses is not None:
+        control_pulses = own_channel(control_pulses, control)
     name = specimen.label or "Specimen"
     control_name = (control.label if control is not None else "") or "Control"
     window = float(params["window_s"])

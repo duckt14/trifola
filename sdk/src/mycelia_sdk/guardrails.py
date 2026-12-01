@@ -146,6 +146,14 @@ RULES: dict[str, Rule] = {
             "wall clock, and nothing overlapped. A join that finds too little "
             "overlap stops.",
         ),
+        Rule(
+            "environment.saturated",
+            "warning",
+            "Only variables that vary are correlated",
+            "The station's humidity sensor read 99.99% almost always, and an "
+            "r = -0.28 with it correlated the activity with the sensor's rounding. "
+            "A saturated or nearly constant variable is left out, and said.",
+        ),
     )
 }
 """Every guardrail, by identifier."""
