@@ -46,6 +46,27 @@ def phase_randomised(
     return out
 
 
+def bridged_surrogate(values: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """A copy with the same spectrum and random phases, holes kept as holes.
+
+    The phases are drawn once for the whole series, across its holes
+    (bridged by a straight line only to make the copy, then emptied again):
+    a rhythm keeps one phase across a gap, in the copy as in the data. Drawn
+    piece by piece, a daily cycle would get a different phase after every
+    gap, the copies would correlate less with anything daily than the data
+    do, and a shared period would pass for a coupling.
+    """
+    values = np.asarray(values, dtype=float)
+    known = np.isfinite(values)
+    if known.sum() < 4:
+        return np.array(values, dtype=float)
+    index = np.arange(len(values))
+    filled = np.interp(index, index[known], values[known])
+    out = phase_randomised(filled, [index], rng)
+    out[~known] = np.nan
+    return out
+
+
 def empirical_p(observed: float, null: np.ndarray) -> float:
     """(#{null ≥ observed} + 1) / (N + 1): never zero (Phipson and Smyth 2010)."""
     null = np.asarray(null, dtype=float)
@@ -66,4 +87,10 @@ def benjamini_hochberg(p: np.ndarray) -> np.ndarray:
     return out
 
 
-__all__ = ["benjamini_hochberg", "empirical_p", "phase_randomised", "runs_of"]
+__all__ = [
+    "benjamini_hochberg",
+    "bridged_surrogate",
+    "empirical_p",
+    "phase_randomised",
+    "runs_of",
+]

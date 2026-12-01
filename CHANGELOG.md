@@ -6,6 +6,37 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6d.1, rhythms
+
+- New category **Rhythms**, for activities (*Activity index*, *Remove
+  environment*) or evenly sampled recordings, at any period:
+  - *Rhythm search* — every period of a range, holes included: lines over
+    the continuum against series of the continuum alone, the spectral
+    window flagging the gaps' own peaks, resolution P²/T, three cycles at
+    least (guardrails *rhythm.cycles*, *rhythm.window*); presets circadian,
+    ultradian, infradian and the *S. commune* families;
+  - *Rhythm fit* — one oscillation with a phase common to the whole
+    recording and a level per piece: period with its interval (block
+    bootstrap), amplitude, time of the maximum;
+  - *Average cycle* — the cycle folded on the period measured, against
+    the continuum folded the same way; harmonic content, rise and fall,
+    and whether the shape is more than a sinusoid under the same noise;
+  - *Harmonic or independent* — exact ratio, phase lock, amplitudes,
+    survival after the whole shape is removed, with a power check before
+    a missing lock is believed.
+- `mycelia_sdk.activity`: activity tables and evenly sampled recordings as
+  series on a grid, shared by the environment and rhythm nodes;
+  `mycelia_sdk.nulls.bridged_surrogate`.
+
+### Fixed — corrections of the station's rhythm scripts
+
+- A spectral line is tested against the continuum (drawn in its own shape),
+  never against phase-randomised surrogates, which keep the line.
+- The harmonic test's phase-lock null is uniform angles (permuted angles
+  have the same R); its windows no longer overlap.
+- The sinusoidal null of a cycle's shape has the residual's spectrum: with
+  slow noise, the white null called a sinusoid "not a sinusoid".
+
 ### Added — after Stage 6c
 
 - *Event figures* (Figures): the shape of the events of any node, channel

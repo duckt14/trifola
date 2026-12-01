@@ -147,6 +147,22 @@ RULES: dict[str, Rule] = {
             "overlap stops.",
         ),
         Rule(
+            "rhythm.cycles",
+            "warning",
+            "A period is sought only where three cycles fit",
+            "A period longer than a third of the recording is seen less than three "
+            "times: its peak cannot be told from the slow drift of the continuum. "
+            "The longest period sought is shortened, and said.",
+        ),
+        Rule(
+            "rhythm.window",
+            "warning",
+            "A peak of the gaps is not a rhythm",
+            "Recordings interrupted at regular times (every night, every day) have "
+            "peaks in their spectrum that the gaps alone make. A peak where the "
+            "spectral window is high is flagged as possibly the gaps' own.",
+        ),
+        Rule(
             "environment.saturated",
             "warning",
             "Only variables that vary are correlated",

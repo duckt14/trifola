@@ -4,7 +4,7 @@
 * the check of a sensor (is it saturated, is it nearly constant?), so that
   no node correlates a variable that does not vary;
 * activity tables (from *Activity index*) laid on their regular grid, one
-  array per channel, with the pieces that never cross a gap;
+  array per channel (from the kit, :mod:`mycelia_sdk.activity`);
 * the readings interpolated on that grid, at any delay, never across a gap
   in the readings;
 * the lagged correlation of two series with holes, exact at every lag.
@@ -21,7 +21,8 @@ import pandas as pd
 from scipy import signal
 
 from mycelia_sdk import Table
-from mycelia_sdk.nulls import phase_randomised
+from mycelia_sdk.activity import Activity, activity_of
+from mycelia_sdk.nulls import bridged_surrogate as surrogate
 
 from .at_times import at
 
@@ -198,84 +199,6 @@ def usable_variables(
 # ----------------------------------------------------------------- activity --
 
 
-@dataclass
-class Activity:
-    """One channel's activity on its regular grid (empty windows are NaN)."""
-
-    channel: str
-    t: np.ndarray
-    values: np.ndarray
-    segment: np.ndarray
-    step: float
-
-    def pieces(self) -> list[np.ndarray]:
-        """Runs of filled windows of one segment: never across a gap."""
-        good = np.isfinite(self.values) & (self.segment >= 0)
-        if not good.any():
-            return []
-        cut = np.flatnonzero(
-            (np.diff(good.astype(np.int8)) != 0) | (np.diff(self.segment) != 0)
-        )
-        pieces = np.split(np.arange(len(good)), cut + 1)
-        return [p for p in pieces if good[p[0]]]
-
-
-def surrogate(values: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """A copy with the same spectrum and random phases, holes kept as holes.
-
-    The phases are drawn once for the whole series, across its holes
-    (bridged by a straight line only to make the copy, then emptied again):
-    a rhythm keeps one phase across a gap, in the copy as in the data. Drawn
-    piece by piece, a daily cycle would get a different phase after every
-    gap, the copies would correlate less with anything daily than the data
-    do, and a shared period would pass for a coupling.
-    """
-    known = np.isfinite(values)
-    if known.sum() < 4:
-        return np.array(values, dtype=float)
-    index = np.arange(len(values))
-    filled = np.interp(index, index[known], values[known])
-    out = phase_randomised(filled, [index], rng)
-    out[~known] = np.nan
-    return out
-
-
-def activity_of(table: Table) -> list[Activity]:
-    """Each channel of an activity table, on its grid.
-
-    Raises:
-        ValueError: If the table is not an activity table.
-    """
-    frame = table.data.to_pandas()
-    if not {"t", "activity"} <= set(frame.columns):
-        raise ValueError(
-            "this table is not an activity (it needs the columns 't' and "
-            "'activity': make it with Activity index)"
-        )
-    if "channel" not in frame:
-        frame["channel"] = table.label or "activity"
-    if "segment" not in frame:
-        frame["segment"] = np.where(np.isfinite(frame["activity"]), 0, -1)
-    out: list[Activity] = []
-    for channel, part in frame.groupby("channel", sort=False):
-        part = part.sort_values("t", kind="stable")
-        t = part["t"].to_numpy(dtype=float)
-        if len(t) < 2:
-            continue
-        step = float(table.meta.get("step_s") or np.median(np.diff(t)))
-        position = np.rint((t - t[0]) / step).astype(np.int64)
-        n = int(position[-1]) + 1
-        values = np.full(n, np.nan)
-        segment = np.full(n, -1, dtype=np.int64)
-        values[position] = part["activity"].to_numpy(dtype=float)
-        segment[position] = part["segment"].to_numpy(dtype=np.int64)
-        grid = t[0] + step * np.arange(n)
-        out.append(Activity(str(channel), grid, values, segment, step))
-    if not out:
-        raise ValueError("the activity table holds no channel with two windows")
-    return out
-
-
 def on_grid(
     readings: pd.DataFrame,
     variable: str,
@@ -433,3 +356,23 @@ def r_squared(q: np.ndarray, y: np.ndarray) -> np.ndarray:
     explained = np.sum((q.T @ yc) ** 2, axis=0)
     with np.errstate(invalid="ignore", divide="ignore"):
         return np.asarray(np.where(total > 0, explained / total, np.nan))
+
+
+__all__ = [
+    "Activity",
+    "LaggedPair",
+    "activity_of",
+    "assess",
+    "basis",
+    "design",
+    "lag_list",
+    "on_grid",
+    "overlap_guard",
+    "r_squared",
+    "readings_of",
+    "surrogate",
+    "usable_lag",
+    "usable_variables",
+    "variables_of",
+    "zone_of",
+]
