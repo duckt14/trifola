@@ -173,6 +173,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             f"{params['max_gap_s']:g} s (instants from {np.nanmin(instants):.0f} s, "
             f"readings from {first:.0f} s): are they on the same clock?",
         )
+        # readings joined before (two joins in a row) are replaced, not doubled
+        frame = frame.drop(columns=[c for c in joined.columns if c in frame])
         merged = pd.concat([frame.reset_index(drop=True), joined], axis=1)
         if pin == "events":
             out["events"] = Events.of(merged, **value.meta)

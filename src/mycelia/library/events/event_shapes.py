@@ -18,10 +18,15 @@ signal happened to be at:
   between them and ``isi_crosses_unmeasured`` when an event in between
   could not be measured: such intervals are not intervals of the activity.
 
-Link the signal the events were found in: the band-filtered recordings of
-*Band events* (output *Band-filtered*) to measure the shape in the band, or
-the signal before the band filter to measure it broadband. Several
-channels are matched to the events by name (column ``channel``).
+Link the signal the events were found in, on one of the two inputs: the
+band-filtered recordings of *Band events* (output *Band-filtered*, on
+*Signals*) to measure the shape in the band, or the signal before the band
+filter (on *Signal* for one channel, *Signals* for several) to measure it
+broadband. Channels are matched to the events by name (column
+``channel``); a channel linked on both inputs is refused, since the node
+could not know which to measure. A measure the events already carry (the
+symmetry given by *Band events*) is measured again on the signal linked,
+and replaced.
 
 Review of the station's ``extract_spike_features.py``: the shape is measured
 on the very signal and the very time axis the events were found on
@@ -122,11 +127,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     signals: dict[str, Recording] = {}
     if inputs.get("recordings") is not None:
         signals.update({r.label: r for r in inputs["recordings"].recordings})
-    if inputs.get("recording") is not None:
-        signals[inputs["recording"].label] = inputs["recording"]
+    single = inputs.get("recording")
+    if single is not None:
+        if single.label in signals:
+            raise ValueError(
+                f"{single.label} is linked twice, on Signal and on Signals: link the "
+                "one signal to measure the shapes on (the band-filtered channels on "
+                "Signals, or the signal before the filter on Signal)"
+            )
+        signals[single.label] = single
     if not signals:
         raise ValueError("link the signal the events were found in")
     frame = events.data.to_pandas()
+    # a measure the events already carry (Band events' symmetry) is measured
+    # again here, on the signal linked: the new value takes its place
+    replaced = [c for c in SHAPE_COLUMNS if c in frame]
+    if replaced:
+        frame = frame.drop(columns=replaced)
+        ctx.log(f"measured again on the signal linked: {', '.join(replaced)}")
     if "channel" not in frame:
         if len(signals) != 1:
             raise ValueError("the events name no channel: link a single signal")

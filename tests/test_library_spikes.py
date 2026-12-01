@@ -282,3 +282,28 @@ def test_quality_nodes_assume_nothing_about_the_instrument() -> None:
         {"window_h": 0.5, "slowest_activity_h": 0.1},
     )
     assert ctx.warnings == []
+
+
+def test_shapes_follow_band_events_and_refuse_a_channel_linked_twice() -> None:
+    from mycelia.library.events import band_events
+
+    recording = band_events.synthetic(40, 1)
+    found, _ = run_node(
+        "events/band_events.py", {"recording": recording}, {"surrogates": 5}
+    )
+    # Band events' own symmetry is measured again, not duplicated
+    out, _ = run_node(
+        "events/event_shapes.py",
+        {"events": found["events"], "recordings": found["filtered"]},
+    )
+    columns = list(out["events"].data.column_names)
+    assert columns.count("symmetry") == 1 and "prominence_uv" in columns
+    with pytest.raises(ValueError, match="linked twice"):
+        run_node(
+            "events/event_shapes.py",
+            {
+                "events": found["events"],
+                "recording": recording,
+                "recordings": found["filtered"],
+            },
+        )

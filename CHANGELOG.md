@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — after Stage 6b
+
+- *Event shapes* stopped with "Duplicate column names" on the events of
+  *Band events*: both wrote a `symmetry` column. A measure the events
+  already carry is now measured again on the signal linked and replaced.
+- *Event shapes* now refuses a channel linked on both *Signal* and
+  *Signals* (it silently measured one in place of the other).
+- *Environment at times* replaces readings joined before instead of
+  doubling their columns.
+
 ### Added — Stage 6b, events by band, common mode, shapes, coincidence, propagation
 
 - *Band events* (Events): events in a frequency band of your choice, beyond

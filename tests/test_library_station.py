@@ -377,3 +377,14 @@ def test_a_station_week_through_the_engine(tmp_path: Path) -> None:
     resampled = output("resample", "recording")
     assert resampled.meta["rate_sps"] == 1.0  # type: ignore[attr-defined]
     assert result.outcomes["resample"].warnings  # declared 20/s, measured 5
+
+
+def test_joining_the_environment_twice_replaces_it() -> None:
+    from mycelia.library.environment import at_times
+    from mycelia_sdk import Context
+
+    inputs, _ = at_times.example(Context(Path(), 0))
+    once, _ = run_node("environment/at_times.py", inputs)
+    twice, _ = run_node("environment/at_times.py", {**inputs, "events": once["events"]})
+    columns = list(twice["events"].data.column_names)
+    assert columns.count("temperature_c") == 1 and columns.count("env_gap_s") == 1
