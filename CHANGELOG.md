@@ -6,6 +6,37 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6d.2, phase
+
+- *Phase over time* (Rhythms): amplitude and phase cycle by cycle and
+  window by window; whether the phase holds (against random phases),
+  drifts (own period with its interval) or jumps (circular change point),
+  the drift sought on a grid, never by unwrapping; hands on the cycles.
+- *Phase anchors*: the daily maximum relative to the clock, sunrise,
+  sunset, first and last light, or a variable's daily peak, each against
+  itself shuffled among the days.
+- *Period by condition*: the own period from the phase advance between
+  consecutive cycles, in bands of any variable (temperature, day length),
+  against shuffled conditions; Q10 for temperature; the same within each
+  half of the recording, against seasons.
+- *Amplitude coupling*: the rhythm's amplitude against the environment's
+  cycle, detrended, against shifts of whole windows, with control periods
+  fitted beside the rhythm (modulation or broadband effect).
+- *Phase tracker*: amplitude and phase moment by moment with a Kalman
+  filter and smoother at a fixed period, against the same filter on
+  continuum surrogates.
+
+### Fixed — corrections of the station's phase scripts
+
+- The phase drift is sought on a grid that maximises coherence; unwrapping
+  the phases with missing days had given +15.7 h a day and an impossible
+  upper bound.
+- Overlapping windows are not counted as independent: the amplitude
+  coupling's p comes from shifts of whole windows, after the shared trend
+  is removed.
+- The period of a band of conditions is measured between consecutive
+  cycles, not across the cycles of other bands.
+
 ### Added — Stage 6d.1, rhythms
 
 - New category **Rhythms**, for activities (*Activity index*, *Remove
