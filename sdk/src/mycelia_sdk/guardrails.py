@@ -147,6 +147,22 @@ RULES: dict[str, Rule] = {
             "overlap stops.",
         ),
         Rule(
+            "state.weights_unstable",
+            "warning",
+            "An index measures one quantity only if its weights hold",
+            "Weights computed on different periods may describe different things "
+            "under one name; an index whose weights change is not comparable through "
+            "time, and cannot describe an evolution.",
+        ),
+        Rule(
+            "state.suspicious",
+            "warning",
+            "Classes too good to be true are outliers",
+            "The station's first classes scored a stability of 0.99 and a silhouette "
+            "of 0.93: one class held 93% of the windows, the others were the most "
+            "extreme windows. Near-perfect scores with unbalanced classes are flagged.",
+        ),
+        Rule(
             "rhythm.cycles",
             "warning",
             "A period is sought only where three cycles fit",

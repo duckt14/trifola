@@ -427,5 +427,24 @@
 "Phase tracker: {label}": "Inseguimento della fase: {label}",
 "{channel}: median amplitude {amplitude:.4g} {unit} (chance up to {chance:.4g}, p = {p:.3g}), above chance {share:.0%} of the time; the tracked phase drifts {drift:+.3g} h a day.": "{channel}: ampiezza mediana {amplitude:.4g} {unit} (il caso arriva a {chance:.4g}, p = {p:.3g}), sopra il caso per il {share:.0%} del tempo; la fase inseguita deriva di {drift:+.3g} h al giorno.",
 "a rhythm tracked above chance in {found} of {judged} channel(s)": "un ritmo inseguito oltre il caso in {found} canale/i su {judged}",
-"Channels whose rhythm is tracked": "Canali il cui ritmo è inseguito"
+"Channels whose rhythm is tracked": "Canali il cui ritmo è inseguito",
+
+"An Ornstein-Uhlenbeck process fitted to the whole autocorrelation (lags up to {lag:g} h), its noise of measurement apart.": "Un processo di Ornstein-Uhlenbeck adattato all'intera autocorrelazione (ritardi fino a {lag:g} h), separandone il rumore di misura.",
+"Relaxation dynamics: {label}": "Dinamica di rilassamento: {label}",
+"one relaxation is enough": "un solo rilassamento basta",
+"two time scales: one process is not enough": "due scale di tempo: un solo processo non basta",
+"a plateau: a slower process (a rhythm or a drift) remains": "un plateau: resta un processo più lento (un ritmo o una deriva)",
+"{channel}, {group}: relaxation time {tau:.3g} h (90% from {low:.3g} to {high:.3g}; the naive estimate would say {naive:.3g} h), {share:.0%} of the variance is the process; {model}.": "{channel}, {group}: tempo di rilassamento {tau:.3g} h (90% da {low:.3g} a {high:.3g}; la stima ingenua direbbe {naive:.3g} h), il {share:.0%} della varianza è il processo; {model}.",
+"Classes of {n} windows sought with {low} to {high} classes on {features}; each partition must be more separated than a single cloud, stable, without classes under {share:.0%}, and spread through time: {outcome}.": "Classi di {n} finestre cercate con da {low} a {high} classi su {features}; ogni partizione deve essere più separata di un'unica nuvola, stabile, senza classi sotto il {share:.0%}, e distribuita nel tempo: {outcome}.",
+"State classes: {label}": "Classi di stato: {label}",
+"k = {k}: silhouette {sil:.2f} (a single cloud gives up to {null:.2f}), stability {stab:.2f}, smallest class {small:.0%}, concentration in time p = {p:.3g}.": "k = {k}: silhouette {sil:.2f} (un'unica nuvola arriva a {null:.2f}), stabilità {stab:.2f}, classe più piccola {small:.0%}, concentrazione nel tempo p = {p:.3g}.",
+"{k} recurrent states": "{k} stati ricorrenti",
+"a continuum, not classes": "un continuo, non classi",
+"States found": "Stati trovati",
+"State features: {label}": "Feature di stato: {label}",
+"{windows} windows of {window:g} s every {step:g} s, each described by {features} features: level, energy in {bands} bands and their shares, stationarity, spectral slope, skewness and kurtosis.": "{windows} finestre di {window:g} s ogni {step:g} s, ciascuna descritta da {features} feature: livello, energia in {bands} bande e loro quote, stazionarietà, pendenza spettrale, asimmetria e curtosi.",
+"The index is the first principal component of the ranks of {features}; it holds {explained:.0%} of their variation (features shuffled apart: {null:.0%}). Its weights agree to {agreement:.2f} or better between {periods} periods of the recording.": "L'indice è la prima componente principale dei ranghi di {features}; contiene il {explained:.0%} della loro variazione (feature rimescolate fra loro: {null:.0%}). I suoi pesi concordano a {agreement:.2f} o più fra {periods} periodi della registrazione.",
+"State index: {label}": "Indice di stato: {label}",
+"State index: share of the features' variation": "Indice di stato: quota della variazione delle feature",
+"{share:.0%}": "{share:.0%}"
 }

@@ -6,6 +6,40 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6e.1, states
+
+- *State features* (States): each window of one or several recordings
+  described by a vector: level, range, robust spread, noise of the
+  differences, the energy in each band the user writes (with a preset for
+  *S. commune*), shares and ratios between bands (free of any common gain),
+  stationarity, trend, spectral slope, skewness and kurtosis; with the days
+  since the start, the segment and, given an environment, its means.
+- *State index*: one continuous value per window, the first component of
+  the ranks of the chosen features, against features shuffled one by one;
+  its weights compared across periods of the recording; a table of
+  quantile thresholds and a JSON file for a device, written in the node's
+  folder and, when asked, in a folder of the user's.
+- *State classes*: k-means on normal scores, with k chosen by the margin
+  over clouds without classes; classes are valid only if separated,
+  stable, large enough and recurrent; scores too good are flagged.
+- *Relaxation dynamics*: how fast the activity returns to its level
+  (Ornstein-Uhlenbeck), fitted on the autocorrelation with a share of
+  noise, with one or two time scales, a block-bootstrap interval and
+  comparison between periods or bands of a variable.
+
+### Fixed — corrections of the station's state scripts
+
+- The band shares are shares of energy (squared spreads), as their name
+  says; the station's were shares of spreads.
+- The state index's explained share is compared with a null of shuffled
+  features, and its sign is fixed by a rule rather than left to the
+  decomposition.
+- Class separation is tested against clouds without classes: the station
+  read silhouettes of 0.32-0.45 as states without one; recurrence is
+  measured against shuffled labels.
+- A second relaxation time scale is fitted and compared, not read off the
+  autocorrelation; the time scale has an interval.
+
 ### Added — Stage 6d.2, phase
 
 - *Phase over time* (Rhythms): amplitude and phase cycle by cycle and
