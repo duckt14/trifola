@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 
 from mycelia_sdk import Context, Events, Table
@@ -269,3 +270,231 @@ def test_family_power_holds() -> None:
     from mycelia.library.motifs import motif_families
 
     assert motif_families.power(CTX).passed
+
+
+# ------------------------------------------------------------ 6f.2: context --
+
+
+def test_the_clock_and_the_state_are_found_and_chance_is_not() -> None:
+    from mycelia.library.motifs import motif_context
+
+    inputs, params = motif_context.example(CTX)
+    out, _ = run_node("motifs/motif_context.py", inputs, params)
+    table = out["context"].data.to_pandas()
+    bound = set(
+        zip(
+            table.loc[table["bound"], "group"],
+            table.loc[table["bound"], "context"],
+            strict=True,
+        )
+    )
+    assert ("family 1", "hour of day") in bound
+    assert not any(group == "family 3" for group, _ in bound)
+    row = table[(table["group"] == "family 1") & (table["context"] == "hour of day")]
+    assert row["detail"].iloc[0] == "around 14.0 h"
+    spots = out["occurrences"].data.to_pandas()
+    assert {"hour", "state_level"} <= set(spots.columns)
+
+
+def test_a_burst_on_one_day_is_not_an_hour() -> None:
+    from mycelia.library.motifs.motif_context import examine
+
+    rng = np.random.default_rng(2)
+    start = 1_764_547_200.0
+    # twenty occurrences within one hour of one day, ten scattered over a month:
+    # counted as thirty independent times they would gather at 13 h (Rayleigh
+    # p far below 0.001); turned day by day, the burst is one day among many
+    times = np.sort(
+        np.r_[
+            start + 5 * 86400 + 13 * 3600 + rng.uniform(0, 3600, 20),
+            rng.uniform(start, start + 30 * 86400, 10),
+        ]
+    )
+    table = examine(
+        {"burst": times},
+        [],
+        {"zone": "UTC", "fewest": 5, "shifts": 499, "alpha": 0.05},
+        rng,
+    )
+    assert not table["bound"].any()
+
+
+def test_classes_as_state_are_read_as_categories() -> None:
+    from mycelia.library.motifs import motif_context
+
+    events, state = motif_context.synthetic(2)
+    frame = state.data.to_pandas()
+    high = frame["activity"] > frame["activity"].quantile(0.7)
+    classes = frame.assign(**{"class": high.astype(int)})
+    out, _ = run_node(
+        "motifs/motif_context.py",
+        {"occurrences": [events], "state": Table.of(classes.drop(columns="activity"))},
+        {"zone": "UTC"},
+    )
+    table = out["context"].data.to_pandas()
+    row = table[(table["group"] == "family 2") & (table["context"] == "state class")]
+    assert row["bound"].iloc[0]
+    assert row["detail"].iloc[0] == "most over-represented: 1"
+
+
+def test_context_power_holds() -> None:
+    from mycelia.library.motifs import motif_context
+
+    assert motif_context.power(CTX).passed
+
+
+# ------------------------------------------------------------- 6f.2: syntax --
+
+
+def test_a_grammar_is_found_with_its_transitions() -> None:
+    from mycelia.library.motifs import motif_syntax
+
+    inputs, params = motif_syntax.example(CTX)
+    out, _ = run_node("motifs/motif_syntax.py", inputs, params)
+    table = out["transitions"].data.to_pandas()
+    preferred = set(
+        zip(
+            table.loc[table["kind"] == "preferred", "before"],
+            table.loc[table["kind"] == "preferred", "after"],
+            strict=True,
+        )
+    )
+    assert preferred == {
+        ("family 1", "family 2"),
+        ("family 2", "family 3"),
+        ("family 3", "family 1"),
+        ("family 3", "family 4"),
+        ("family 4", "family 1"),
+    }
+    assert out["verdict"].outcome.startswith("an order")
+
+
+def test_memory_beyond_one_step_is_found() -> None:
+    from mycelia.library.motifs.motif_syntax import Sequence, examine
+
+    # A B A C A B A C ...: after A, what comes depends on the symbol before A
+    symbols = list("ABAC" * 80)
+    seq = Sequence(
+        symbols,
+        np.zeros(len(symbols), dtype=np.int64),
+        np.arange(len(symbols)) // 40,
+        runs=False,
+    )
+    _, summary = examine(
+        seq,
+        {"shuffle_within": "each day", "shuffles": 199, "alpha": 0.05},
+        np.random.default_rng(0),
+    )
+    assert summary["memory_p"] <= 0.05
+    assert summary["memory_gain_bits"] > 0.5
+
+
+def test_classes_count_changes_of_state_only() -> None:
+    from mycelia.library.motifs.motif_syntax import from_classes
+
+    t = 1800.0 * np.arange(12)
+    labels = [0, 0, 1, 1, 1, 2, 0, 0, 1, 1, 2, 2]
+    seq = from_classes(
+        Table.of(pd.DataFrame({"t": t, "class": labels, "channel": ["c"] * 12}))
+    )
+    assert [seq.names[c] for c in seq.codes] == [
+        "class 0",
+        "class 1",
+        "class 2",
+        "class 0",
+        "class 1",
+        "class 2",
+    ]
+
+
+def test_occurrences_or_classes_but_not_both() -> None:
+    from mycelia.library.motifs import motif_syntax
+
+    with pytest.raises(ValueError, match="either"):
+        run_node("motifs/motif_syntax.py", {}, {})
+    with pytest.raises(ValueError, match="either"):
+        run_node(
+            "motifs/motif_syntax.py",
+            {
+                "occurrences": [motif_syntax.synthetic(True, 1)],
+                "classes": Table.of(pd.DataFrame({"t": [0.0], "class": [1]})),
+            },
+            {},
+        )
+
+
+def test_syntax_power_holds() -> None:
+    from mycelia.library.motifs import motif_syntax
+
+    assert motif_syntax.power(CTX).passed
+
+
+# ------------------------------------------------------------- 6f.2: export --
+
+
+def test_detectors_fire_where_the_search_found_the_motif(tmp_path: Path) -> None:
+    import json
+
+    from mycelia.library.motifs import motif_search
+
+    activity = motif_search.synthetic(True, 1)
+    found, _ = run_node(
+        "motifs/motif_search.py",
+        {"activity": activity},
+        {
+            "shortest_h": 6.0,
+            "longest_h": 6.0,
+            "lengths": 1,
+            "motifs_per_length": 1,
+            "surrogates": 39,
+        },
+    )
+    out, _ = run_node(
+        "motifs/motif_detector_export.py",
+        {"motifs": [found["motifs"]], "activity": activity},
+        {"export_folder": str(tmp_path / "device"), "export_name": "lights"},
+        tmp_path,
+    )
+    check = out["check"].data.to_pandas()
+    occurrences = int(found["motifs"].data.to_pandas()["occurrences"].iloc[0])
+    assert abs(int(check["detections"].iloc[0]) - occurrences) <= 2
+    written = json.loads((tmp_path / "device" / "lights.json").read_text())
+    assert written["format"] == "mycelia-motif-detector"
+    assert written["compare"] == "shape"
+    detector = written["detectors"][0]
+    assert len(detector["template"]) == detector["length"] == 12
+    assert (tmp_path / "motif_detector.json").exists()
+
+
+def test_one_detector_per_confirmed_family(tmp_path: Path) -> None:
+    from mycelia.library.motifs.motif_detector_export import detectors_of
+
+    motifs = Table.of(
+        pd.DataFrame(
+            {
+                "motif": ["a", "b", "c"],
+                "length": [4, 4, 4],
+                "template": ["1, -1, 1, -1"] * 3,
+                "radius": [1.0] * 3,
+                "floor": [0.1] * 3,
+                "step_s": [60.0] * 3,
+            }
+        ),
+        kind="series",
+        compare="shape",
+    )
+    families = Table.of(
+        pd.DataFrame(
+            {
+                "motif": ["a", "b", "c"],
+                "family": [1, 1, 2],
+                "distance_to_medoid": [0.3, 0.1, 0.0],
+            }
+        ),
+        valid=True,
+    )
+    table, _ = detectors_of([motifs], families)
+    assert sorted(table["name"]) == ["b", "c"]
+    refused = Table.of(families.data, valid=False)
+    with pytest.raises(ValueError, match="not confirmed"):
+        detectors_of([motifs], refused)

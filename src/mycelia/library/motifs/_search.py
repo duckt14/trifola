@@ -26,6 +26,7 @@ from mycelia_sdk.nulls import benjamini_hochberg
 
 from ._profile import (
     lower_p,
+    normalised,
     occurrences,
     overlap,
     prepare,
@@ -129,6 +130,9 @@ def search(
             prepared.x[f["first"] : f["first"] + m], mode
         ).tolist()
         f["template"] = prepared.x[f["first"] : f["first"] + m].tolist()
+        f["normalised"] = normalised(prepared, f["first"]).tolist()
+        f["radius"] = float(radius)
+        f["floor"] = float(prepared.floor)
         accepted.append(f)
     for f in found:
         f.pop("_prepared", None)

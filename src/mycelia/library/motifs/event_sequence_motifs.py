@@ -284,6 +284,9 @@ def search_train(
                 "p": f["p"],
                 "q": f["q"],
                 "t_first": float(times[f["first"]]),
+                "template": ", ".join(f"{v:.6g}" for v in f["normalised"]),
+                "radius": f["radius"],
+                "floor": f["floor"],
             }
         )
         for (_, d), (a, b) in zip(f["occurrences"], spans, strict=True):

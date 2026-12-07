@@ -47,9 +47,11 @@ class Prepared:
     norm: np.ndarray
     sumsq: np.ndarray
     mode: str
+    floor: float = 0.0
     """``norm`` and ``sumsq`` hold, by mode: (spread used, centred sum of
     squares) for shape; (centred sum of squares, sum of squares) for centred;
-    (sum of squares, sum of squares) for raw."""
+    (sum of squares, sum of squares) for raw. ``floor`` is the median spread
+    a flat stretch is divided by (shape only)."""
 
 
 def prepare(values: np.ndarray, piece: np.ndarray, m: int, mode: str) -> Prepared:
@@ -67,6 +69,7 @@ def prepare(values: np.ndarray, piece: np.ndarray, m: int, mode: str) -> Prepare
     if n <= 0:
         empty = np.zeros(0)
         return Prepared(x, m, empty.astype(bool), empty, empty, empty, mode)
+    floor = 0.0
     valid = (piece[:n] >= 0) & (piece[:n] == piece[m - 1 :])
     total = np.concatenate([[0.0], np.cumsum(x)])
     total2 = np.concatenate([[0.0], np.cumsum(x * x)])
@@ -86,7 +89,7 @@ def prepare(values: np.ndarray, piece: np.ndarray, m: int, mode: str) -> Prepare
         norm = centred
     else:
         norm = sumsq
-    return Prepared(x, m, valid, mean, norm, sumsq, mode)
+    return Prepared(x, m, valid, mean, norm, sumsq, mode, floor)
 
 
 def sliding_dot(query: np.ndarray, x: np.ndarray) -> np.ndarray:
@@ -201,6 +204,17 @@ def occurrences(
         out.append((int(k), float(d[k])))
         taken[max(0, k - exclusion + 1) : k + exclusion] = True
     return sorted(out)
+
+
+def normalised(p: Prepared, i: int) -> np.ndarray:
+    """Stretch i as it is compared: on its mean, and its spread (or the floor)."""
+    x = p.x[i : i + p.m]
+    if p.mode == "raw":
+        return np.array(x, dtype=float)
+    out = x - p.mean[i]
+    if p.mode == "shape":
+        out = out / p.norm[i]
+    return np.asarray(out, dtype=float)
 
 
 def signature(values: np.ndarray, mode: str, points: int = SIGNATURE) -> np.ndarray:

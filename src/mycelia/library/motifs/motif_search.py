@@ -31,7 +31,9 @@ it return. A motif that is mostly one wave (a narrow band of the
 spectrum) is not found: the copies keep the spectrum and make such waves
 too. It is a rhythm, and *Rhythm search* is the node for it.
 
-**What comes out.** For each motif: its *occurrences* (every stretch within
+**What comes out.** For each motif (with its template as compared, its
+radius and, in shape mode, the floor of spread: what *Motif detector export*
+needs): its *occurrences* (every stretch within
 *Radius* times its score, closest first, none overlapping), as a
 table of events that *Event figures* draws aligned; its signature on 32
 points (for *Motif families*); its length and how often it returns. A
@@ -171,6 +173,10 @@ MOTIF_COLUMNS = [
     "p",
     "q",
     "t_first",
+    "step_s",
+    "template",
+    "radius",
+    "floor",
 ]
 
 
@@ -263,6 +269,10 @@ def tables(
                 "p": f["p"],
                 "q": f["q"],
                 "t_first": float(t[f["first"]] - step / 2),
+                "step_s": step,
+                "template": ", ".join(f"{v:.6g}" for v in f["normalised"]),
+                "radius": f["radius"],
+                "floor": f["floor"],
             }
         )
         for k, d in f["occurrences"]:

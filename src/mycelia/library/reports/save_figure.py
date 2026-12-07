@@ -2,9 +2,9 @@
 
 The file goes into a folder of the project (``exports/`` unless you choose
 another), named as you say. It is one of the few nodes that write outside
-their own work folder (with *State index*, when asked to export), because
-writing a file is what it is for; the figure
-is also handed on, so it shows in the preview and can feed a report.
+their own work folder (with *State index* and *Motif detector export*, when
+asked to export), because writing a file is what it is for; the figure is
+also handed on, so it shows in the preview and can feed a report.
 
 **Resolution.** A figure node draws at its own resolution (300 dpi unless
 set otherwise). Asking for less here reduces the image; asking for more

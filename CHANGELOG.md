@@ -6,6 +6,24 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6f.2, motifs in time and on a device
+
+- *Motif context* (Motifs): whether each family (or motif) favours an hour
+  of the day, a state (an index, an activity or classes) or conditions of
+  the environment, against its occurrences shifted together round the
+  recording (for the clock, each day's occurrences turned together), with
+  Benjamini-Hochberg; each occurrence with its hour, state and environment.
+- *Motif syntax*: the order of families, or of state classes run by run:
+  preferred and avoided transitions against the symbols shuffled within
+  each day, the information of the previous symbol, and memory beyond one
+  step against first-order Markov sequences.
+- *Motif detector export*: the motifs (or one per confirmed family) as
+  detectors for a device, in a table and a JSON file (format
+  `mycelia-motif-detector`) with the algorithm a firmware must follow;
+  checked on a series exactly as a device would run them.
+- *Motif search* and *Event sequence motifs* give each motif its template as
+  compared, its radius and its floor of spread.
+
 ### Added — Stage 6f.1, motifs
 
 - *Motif search* (Motifs): forms that return in any series (an index, an
