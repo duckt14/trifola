@@ -182,7 +182,8 @@ def test_outliers_split_from_a_cloud_are_suspicious() -> None:
         }
     )
     from mycelia.library.states._features import normal_scores
-    from mycelia.library.states.state_classes import adjusted_rand, kmeans
+    from mycelia.library.states.state_classes import kmeans
+    from mycelia_sdk.clusters import adjusted_rand
 
     # on raw values two classes isolate the outliers, perfectly stable
     labels, _, _ = kmeans(x, 2, rng)

@@ -9,7 +9,8 @@ regular grid with NaN where a window is empty.
 
 An evenly sampled recording can be read the same way
 (:func:`activity_of_recording`): its samples become the series, its
-segments the pieces.
+segments the pieces. :func:`coarser` averages a series into blocks of
+whole windows, keeping the grid regular.
 """
 
 from __future__ import annotations
@@ -131,6 +132,34 @@ def activity_of_recording(recording: Recording) -> Activity:
     )
 
 
+def coarser(series: Activity, factor: int) -> Activity:
+    """Block means of ``factor`` windows; a block needs half of them filled.
+
+    A block that holds two segments takes the one most of its filled
+    windows belong to; the others are left out of its mean.
+    """
+    if factor <= 1:
+        return series
+    n = len(series.values) // factor * factor
+    if n == 0:
+        return series
+    values = series.values[:n].reshape(-1, factor)
+    segment = series.segment[:n].reshape(-1, factor)
+    out = np.full(len(values), np.nan)
+    seg = np.full(len(values), -1, dtype=np.int64)
+    for k in range(len(values)):
+        good = np.isfinite(values[k]) & (segment[k] >= 0)
+        if good.sum() * 2 < factor:
+            continue
+        kinds, counts = np.unique(segment[k][good], return_counts=True)
+        main = kinds[np.argmax(counts)]
+        mine = good & (segment[k] == main)
+        out[k] = float(values[k][mine].mean())
+        seg[k] = int(main)
+    t = series.t[:n].reshape(-1, factor).mean(axis=1)
+    return Activity(series.channel, t, out, seg, series.step * factor, series.unit)
+
+
 def series_of(
     table: Table | None,
     recordings: RecordingSet | None = None,
@@ -156,4 +185,4 @@ def series_of(
     return out
 
 
-__all__ = ["Activity", "activity_of", "activity_of_recording", "series_of"]
+__all__ = ["Activity", "activity_of", "activity_of_recording", "coarser", "series_of"]

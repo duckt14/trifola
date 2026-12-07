@@ -67,6 +67,38 @@ def bridged_surrogate(values: np.ndarray, rng: np.random.Generator) -> np.ndarra
     return out
 
 
+def ranked_surrogate(
+    values: np.ndarray, rng: np.random.Generator, rounds: int = 8
+) -> np.ndarray:
+    """Same spectrum, same values, random phases; holes kept as holes.
+
+    The bridged surrogate keeps the spectrum but makes the values Gaussian;
+    measures that depend on the shape of the distribution (how often two
+    moments are close, how long a series stays near one value) then differ
+    between a skewed series and its copies for that reason alone. The
+    amplitudes are adjusted back to the series' own values, and the spectrum
+    restored, a few times in turn (Schreiber and Schmitz 1996).
+    """
+    values = np.asarray(values, dtype=float)
+    known = np.isfinite(values)
+    if known.sum() < 8:
+        return np.array(values, dtype=float)
+    index = np.arange(len(values))
+    filled = np.interp(index, index[known], values[known])
+    target = np.abs(np.fft.rfft(filled))
+    order = np.sort(filled)
+    copy = bridged_surrogate(filled, rng)
+    for _ in range(rounds):
+        ranks = np.argsort(np.argsort(copy))
+        copy = order[ranks]
+        spectrum = np.fft.rfft(copy)
+        copy = np.fft.irfft(target * np.exp(1j * np.angle(spectrum)), n=len(copy))
+    ranks = np.argsort(np.argsort(copy))
+    copy = order[ranks]
+    copy[~known] = np.nan
+    return np.asarray(copy, dtype=float)
+
+
 def empirical_p(observed: float, null: np.ndarray) -> float:
     """(#{null ≥ observed} + 1) / (N + 1): never zero (Phipson and Smyth 2010)."""
     null = np.asarray(null, dtype=float)
@@ -92,5 +124,6 @@ __all__ = [
     "bridged_surrogate",
     "empirical_p",
     "phase_randomised",
+    "ranked_surrogate",
     "runs_of",
 ]

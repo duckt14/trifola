@@ -51,6 +51,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk.clusters import adjusted_rand, silhouette_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -179,34 +180,7 @@ def silhouette(x: np.ndarray, labels: np.ndarray, rng: np.random.Generator) -> f
     )
     xs, ls = x[pick], labels[pick]
     distance = np.sqrt(((xs[:, None, :] - xs[None]) ** 2).sum(-1))
-    scores = []
-    for i in range(len(xs)):
-        own = ls == ls[i]
-        if own.sum() < 2:
-            scores.append(0.0)
-            continue
-        a = distance[i, own].sum() / (own.sum() - 1)
-        b = min(distance[i, ls == other].mean() for other in set(ls) if other != ls[i])
-        scores.append((b - a) / max(a, b) if max(a, b) > 0 else 0.0)
-    return float(np.mean(scores))
-
-
-def adjusted_rand(a: np.ndarray, b: np.ndarray) -> float:
-    """The adjusted Rand index of two labellings (1: the same partition)."""
-    _, ai = np.unique(a, return_inverse=True)
-    _, bi = np.unique(b, return_inverse=True)
-    table = np.zeros((ai.max() + 1, bi.max() + 1))
-    np.add.at(table, (ai, bi), 1)
-
-    def pairs(v: np.ndarray) -> float:
-        return float((v * (v - 1) / 2).sum())
-
-    index = pairs(table)
-    rows, cols = pairs(table.sum(axis=1)), pairs(table.sum(axis=0))
-    n = len(a)
-    expected = rows * cols / (n * (n - 1) / 2) if n > 1 else 0.0
-    top = (rows + cols) / 2
-    return float((index - expected) / (top - expected)) if top != expected else 1.0
+    return silhouette_of(distance, ls)
 
 
 def concentration(labels: np.ndarray, blocks: np.ndarray) -> float:

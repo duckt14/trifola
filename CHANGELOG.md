@@ -6,6 +6,40 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6f.1, motifs
+
+- *Motif search* (Motifs): forms that return in any series (an index, an
+  activity, a signal), over a range of lengths, by a matrix profile written
+  with NumPy (no new dependency); a stretch scores by its k-th nearest
+  neighbour, so that only a form returning at least *Fewest occurrences*
+  times can score well; each candidate against the candidates of the same
+  rank in copies with the same spectrum and values, searched alike, with
+  Benjamini-Hochberg; occurrences as events that *Event figures* draws;
+  signatures on 32 points.
+- *Event sequence motifs*: rhythms of intervals that return in a train of
+  events (log intervals; rhythm at any tempo, exact intervals or shape);
+  long intervals and new segments end a sequence; the null shuffles the
+  intervals within blocks.
+- *Motif families*: motifs gathered by their forms (dynamic time warping
+  within a band) and durations, the number of families chosen against
+  random forms with the same spectra, with stability and no lone member;
+  occurrences labelled with their family.
+- Kit: `mycelia_sdk.clusters` (silhouette from distances, adjusted Rand
+  index); `ranked_surrogate` moves to `mycelia_sdk.nulls` and `coarser` to
+  `mycelia_sdk.activity`, so that the state and motif nodes share them.
+
+### Fixed — corrections of the station's motif scripts
+
+- The station tested a template chosen as the best of the data by counting
+  its matches in the copies, which flatters it; the copies are now searched
+  as the data were, rank for rank.
+- Candidates no longer pass a threshold drawn from the profile itself (5th
+  percentile, or mean minus 1.5 spreads), which always lets some through.
+- Intervals beyond the longest are no longer interpolated (they were
+  invented); they end a sequence.
+- The number of families is chosen against random forms, not by a rule
+  tuned on one run.
+
 ### Fixed — Relaxation dynamics on short series
 
 - A series with fewer windows than the lags fitted (a State index of 46

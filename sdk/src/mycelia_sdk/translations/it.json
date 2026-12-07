@@ -475,5 +475,27 @@
 "a latent oscillator in {k} of {n} channels": "un oscillatore latente in {k} canali su {n}",
 "A hidden oscillator, a relaxation and a level fitted by a Kalman filter over all windows, the period profiled from {low:g} to {high:g} h: {outcome}.": "Un oscillatore nascosto, un rilassamento e un livello stimati con un filtro di Kalman su tutte le finestre, con il profilo del periodo da {low:g} a {high:g} h: {outcome}.",
 "{channel}: period {period:.3g} h (95% from {lo:.3g} to {hi:.3g}), coherent for {cycles:.3g} cycles, {share:.0%} of the variance; relaxation {tau:.3g} h; the oscillator gains {gain:.1f} in log-likelihood (it must gain more than 3); innovations correlated up to {acf:.2f} (at most 0.1).": "{channel}: periodo {period:.3g} h (95% da {lo:.3g} a {hi:.3g}), coerente per {cycles:.3g} cicli, {share:.0%} della varianza; rilassamento {tau:.3g} h; l'oscillatore guadagna {gain:.1f} in log-verosimiglianza (deve guadagnare più di 3); innovazioni correlate fino a {acf:.2f} (al più 0.1).",
-"not estimated: too few pairs of windows (a lag needs {least})": "non stimato: troppe poche coppie di finestre (un ritardo ne richiede {least})"
+"not estimated: too few pairs of windows (a lag needs {least})": "non stimato: troppe poche coppie di finestre (un ritardo ne richiede {least})",
+
+"1 recurring motif": "1 motivo ricorrente",
+"{n} recurring motifs": "{n} motivi ricorrenti",
+"no motif beyond chance": "nessun motivo oltre il caso",
+"Motifs": "Motivi",
+"Motif search: {label}": "Ricerca dei motivi: {label}",
+"shape only": "solo la forma",
+"shape and size": "forma e ampiezza",
+"values as they are": "valori così come sono",
+"rhythm at any tempo": "ritmo a qualunque tempo",
+"exact intervals": "intervalli esatti",
+"Motifs sought from {low:g} to {high:g} h ({count} lengths, {per} per length, compared by {compare}), each against {n} copies with the same spectrum and values, searched alike: {outcome}.": "Motivi cercati da {low:g} a {high:g} h ({count} lunghezze, {per} per lunghezza, confronto: {compare}), ciascuno contro {n} copie con lo stesso spettro e gli stessi valori, esplorate allo stesso modo: {outcome}.",
+"{motif}: {hours:.3g} h, {count} occurrences; distance {d:.3g} per point against {null:.3g} in the copies, q = {q:.3g}.": "{motif}: {hours:.3g} h, {count} occorrenze; distanza {d:.3g} per punto contro {null:.3g} nelle copie, q = {q:.3g}.",
+"Event sequence motifs: {label}": "Motivi di sequenze di eventi: {label}",
+"Sequences of {low} to {high} intervals compared as {compare}, each against {n} copies with the intervals shuffled within blocks; intervals longer than the longest end a sequence: {outcome}.": "Sequenze da {low} a {high} intervalli, confronto: {compare}, ciascuna contro {n} copie con gli intervalli rimescolati dentro blocchi; gli intervalli più lunghi del massimo chiudono una sequenza: {outcome}.",
+"{motif}: {count} occurrences of {length} intervals ({intervals} s), q = {q:.3g}.": "{motif}: {count} occorrenze di {length} intervalli ({intervals} s), q = {q:.3g}.",
+"{k} families": "{k} famiglie",
+"a continuum of forms, not families": "un continuo di forme, non famiglie",
+"Families": "Famiglie",
+"Motif families: {label}": "Famiglie di motivi: {label}",
+"{n} motifs grouped by their forms (dynamic time warping) and durations (weight {weight:g}), from {low} to {high} families, each partition against {clouds} sets of random forms with the same spectra: {outcome}.": "{n} motivi raggruppati per forma (allineamento temporale dinamico) e durata (peso {weight:g}), da {low} a {high} famiglie, ogni partizione contro {clouds} insiemi di forme casuali con gli stessi spettri: {outcome}.",
+"k = {k}: silhouette {sil:.2f} (random forms up to {null:.2f}), stability {stab:.2f}, smallest family {small}.": "k = {k}: silhouette {sil:.2f} (forme casuali fino a {null:.2f}), stabilità {stab:.2f}, famiglia più piccola {small}."
 }

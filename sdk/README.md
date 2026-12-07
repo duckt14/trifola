@@ -110,12 +110,22 @@ node's environment.
 `mycelia_sdk.activity` reads an activity table (one row per window and
 channel: `t`, `activity`, `segment`, `channel`) as one series per channel on
 its regular grid, empty windows as NaN, with its pieces between gaps; an
-evenly sampled recording can be read the same way.
+evenly sampled recording can be read the same way. `coarser` averages a
+series into blocks of whole windows, so that a long series can be shortened
+without breaking its grid.
 
 ## Nulls
 
 `mycelia_sdk.nulls` holds what a node that tests needs against slow,
 autocorrelated series: phase-randomised surrogates (each piece with its own
 spectrum and random phases, or drawn once across the gaps of the whole
-series so that a rhythm keeps its phase), the runs of present values, an empirical p
-value that is never zero, and the Benjamini-Hochberg correction. NumPy only.
+series so that a rhythm keeps its phase), ranked surrogates that keep the
+distribution of values as well (iterated amplitude adjustment), the runs of
+present values, an empirical p value that is never zero, and the
+Benjamini-Hochberg correction. NumPy only.
+
+## Clusters
+
+`mycelia_sdk.clusters` measures a partition: the silhouette from any matrix
+of distances, and the adjusted Rand index between two partitions. NumPy
+only.

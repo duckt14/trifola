@@ -1,0 +1,271 @@
+"""Stage 6f.1: motif search, event sequence motifs, motif families.
+
+The matrix profile is checked against a brute-force search; each node on
+synthetic cases with a known answer: a form returning fourteen times in
+noise, a rhythm of intervals at changing tempi, three families of forms;
+and on what must not be found (noise, irregular pulses, random forms).
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from mycelia_sdk import Context, Events, Table
+from mycelia_sdk.activity import series_of
+from support.run_node import run_node
+
+CTX = Context(Path(), 0)
+
+
+# ---------------------------------------------------------------- profile --
+
+
+@pytest.mark.parametrize("mode", ["shape", "centred", "raw"])
+def test_the_profile_matches_a_brute_force_search(mode: str) -> None:
+    from mycelia.library.motifs import _profile as kit
+
+    rng = np.random.default_rng(0)
+    x = rng.normal(0, 1, 400).cumsum()
+    x[150:160] = np.nan
+    piece = np.zeros(len(x), dtype=int)
+    piece[150:160] = -1
+    piece[160:] = 1
+    m = 10
+    prepared = kit.prepare(x, piece, m, mode)
+    found = kit.profile(prepared, m, 2)
+    floor = np.median(np.sqrt(prepared.sumsq / m)[prepared.valid])
+
+    def norm(a: np.ndarray) -> np.ndarray:
+        if mode == "shape":
+            return np.asarray((a - a.mean()) / max(a.std(), floor))
+        return np.asarray(a - a.mean() if mode == "centred" else a)
+
+    n = len(prepared.valid)
+    for i in range(0, n, 37):
+        if not prepared.valid[i]:
+            assert not np.isfinite(found[i])
+            continue
+        row = np.full(n, np.inf)
+        for j in range(n):
+            if prepared.valid[j] and abs(i - j) >= m:
+                row[j] = np.linalg.norm(norm(x[i : i + m]) - norm(x[j : j + m]))
+        _, second = kit.nearest(row, m, 2)
+        assert found[i] == pytest.approx(second[-1], rel=1e-6)
+
+
+def test_no_stretch_crosses_a_hole() -> None:
+    from mycelia.library.motifs._profile import prepare
+
+    x = np.arange(20, dtype=float)
+    x[8] = np.nan
+    piece = np.r_[np.zeros(8), -1, np.ones(11)].astype(int)
+    prepared = prepare(x, piece, 4, "raw")
+    assert not prepared.valid[5:9].any()
+    assert prepared.valid[:5].all() and prepared.valid[9:].all()
+
+
+# ----------------------------------------------------------- motif search --
+
+
+def test_a_returning_form_is_found_where_it_is() -> None:
+    from mycelia.library.motifs import motif_search
+
+    params = {
+        "shortest_h": 6.0,
+        "longest_h": 6.0,
+        "lengths": 1,
+        "compare": "shape",
+        "fewest": 4,
+        "motifs_per_length": 1,
+        "radius": 2.0,
+        "max_points": 3000,
+        "surrogates": 39,
+        "alpha": 0.05,
+    }
+    series = series_of(motif_search.synthetic(True, 1))[0]
+    _, found = motif_search.search_series(series, params, np.random.default_rng(1))
+    motifs = [f for f in found if "motif" in f]
+    assert len(motifs) == 1 and len(motifs[0]["occurrences"]) >= 10
+    quiet = series_of(motif_search.synthetic(False, 1))[0]
+    _, found = motif_search.search_series(quiet, params, np.random.default_rng(1))
+    assert not [f for f in found if "motif" in f]
+
+
+def test_motif_search_node_gives_occurrences_for_the_figures() -> None:
+    from mycelia.library.motifs import motif_search
+
+    inputs, params = motif_search.example(CTX)
+    out, _ = run_node("motifs/motif_search.py", inputs, params)
+    motifs = out["motifs"].data.to_pandas()
+    assert len(motifs) >= 1
+    assert out["verdict"].outcome.endswith("recurring motif") or "motifs" in (
+        out["verdict"].outcome
+    )
+    spots = out["occurrences"].data.to_pandas()
+    assert {"t_start", "t_end", "t_peak", "channel", "motif"} <= set(spots.columns)
+    assert (spots["t_end"] > spots["t_start"]).all()
+    shapes = out["shapes"].data.to_pandas()
+    assert shapes.groupby("motif")["position"].count().eq(32).all()
+    assert out["shapes"].meta["kind"] == "series"
+
+
+def test_a_motif_too_short_for_the_grid_is_refused() -> None:
+    from mycelia.library.motifs import motif_search
+
+    with pytest.raises(ValueError, match="fewer than four windows"):
+        run_node(
+            "motifs/motif_search.py",
+            {"activity": motif_search.synthetic(True, 1)},
+            {"shortest_h": 0.5, "longest_h": 1.0},
+        )
+
+
+def test_motif_search_power_holds() -> None:
+    from mycelia.library.motifs import motif_search
+
+    assert motif_search.power(CTX).passed
+
+
+# --------------------------------------------------- event sequence motifs --
+
+
+def test_long_intervals_end_a_sequence() -> None:
+    from mycelia.library.motifs.event_sequence_motifs import intervals_of
+
+    times = np.array([0, 10, 20, 30, 1000, 1010, 1020.0])
+    segment = np.zeros(len(times), dtype=np.int64)
+    values, piece, limit = intervals_of(times, segment, 0.0)
+    assert limit == 100.0  # ten times the median interval
+    assert np.isnan(values[3]) and piece[3] == -1
+    assert list(piece) == [0, 0, 0, -1, 1, 1]
+    segment[5:] = 1  # a new segment between the 6th and 5th event
+    _, piece, _ = intervals_of(times, segment, 0.0)
+    assert piece[4] == -1
+
+
+def test_shuffles_stay_within_blocks() -> None:
+    from mycelia.library.motifs.event_sequence_motifs import local_shuffle
+
+    values = np.arange(40, dtype=float)
+    piece = np.zeros(40, dtype=np.int64)
+    out = local_shuffle(values, piece, 10, np.random.default_rng(0))
+    for start in range(0, 40, 10):
+        assert sorted(out[start : start + 10]) == list(values[start : start + 10])
+
+
+def test_a_rhythm_at_changing_tempi_is_found() -> None:
+    from mycelia.library.motifs import event_sequence_motifs
+
+    out, _ = run_node(
+        "motifs/event_sequence_motifs.py",
+        {"events": [event_sequence_motifs.synthetic(True, 1)]},
+        {
+            "shortest": 6,
+            "longest": 6,
+            "lengths": 1,
+            "motifs_per_length": 1,
+            "surrogates": 39,
+        },
+    )
+    motifs = out["motifs"].data.to_pandas()
+    assert len(motifs) == 1
+    intervals = np.array([float(v) for v in motifs["intervals_s"].iloc[0].split(",")])
+    ratios = intervals / intervals[0]
+    assert ratios == pytest.approx(event_sequence_motifs.RHYTHM, rel=0.05)
+    assert motifs["occurrences"].iloc[0] >= 12
+    spots = out["occurrences"].data.to_pandas()
+    assert (spots["events"] == 7).all()
+
+
+def test_too_few_events_are_said_plainly() -> None:
+    frame = {"t_start": np.arange(10.0), "t_end": np.arange(10.0) + 0.5}
+    with pytest.raises(ValueError, match="30 events"):
+        run_node(
+            "motifs/event_sequence_motifs.py",
+            {"events": [Events.of(frame, label="few")]},
+            {},
+        )
+
+
+def test_event_sequence_power_holds() -> None:
+    from mycelia.library.motifs import event_sequence_motifs
+
+    assert event_sequence_motifs.power(CTX).passed
+
+
+# ----------------------------------------------------------- motif families --
+
+
+def test_warping_forgives_a_small_shift_not_a_mirror() -> None:
+    from mycelia.library.motifs.motif_families import warping
+
+    u = np.linspace(0, 1, 32)
+    form = np.exp(-((u - 0.5) ** 2) / 0.01)
+    shifted = np.exp(-((u - 0.55) ** 2) / 0.01)
+    mirrored = -form
+    d = warping(np.array([form, shifted, mirrored]))
+    assert d[0, 1] < 0.1 < d[0, 2]
+    assert np.allclose(d, d.T)
+
+
+def test_three_families_are_found_and_random_forms_make_none() -> None:
+    from mycelia.library.motifs import motif_families
+
+    params = {"null_clouds": 15, "resamplings": 8, "k_max": 6}
+    out, _ = run_node(
+        "motifs/motif_families.py",
+        {"shapes": [motif_families.synthetic("families", 1)]},
+        params,
+    )
+    assert out["verdict"].outcome == "3 families"
+    families = out["families"].data.to_pandas()
+    index = families["motif"].str.split(":").str[1].astype(int)
+    for kind in range(3):
+        assert families.loc[index % 3 == kind, "family"].nunique() == 1
+    out, _ = run_node(
+        "motifs/motif_families.py",
+        {"shapes": [motif_families.synthetic("continuum", 1)]},
+        params,
+    )
+    assert out["verdict"].outcome == "a continuum of forms, not families"
+
+
+def test_families_label_the_occurrences() -> None:
+    from mycelia.library.motifs import motif_families
+
+    shapes = motif_families.synthetic("families", 2)
+    names = shapes.data.to_pandas()["motif"].unique()
+    spots = Events.of(
+        {
+            "channel": [n.split(":")[0] for n in names],
+            "motif": list(names),
+            "t_start": np.arange(len(names)) * 100.0,
+            "t_end": np.arange(len(names)) * 100.0 + 50,
+        },
+        label="spots",
+    )
+    out, _ = run_node(
+        "motifs/motif_families.py",
+        {"shapes": [shapes], "occurrences": [spots]},
+        {"null_clouds": 10, "resamplings": 5},
+    )
+    labelled = out["occurrences"].data.to_pandas()
+    assert labelled["family"].notna().all()
+
+
+def test_shapes_of_two_kinds_are_refused() -> None:
+    from mycelia.library.motifs import motif_families
+
+    one = motif_families.synthetic("families", 1)
+    other = Table.of(one.data, label="x", kind="intervals", compare="centred")
+    with pytest.raises(ValueError, match="one kind"):
+        run_node("motifs/motif_families.py", {"shapes": [one, other]}, {})
+
+
+def test_family_power_holds() -> None:
+    from mycelia.library.motifs import motif_families
+
+    assert motif_families.power(CTX).passed
