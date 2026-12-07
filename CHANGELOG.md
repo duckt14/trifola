@@ -6,6 +6,39 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — Stage 6e.2, states in time
+
+- *Change points* (States): when the level of an activity or index
+  changes for good, by binary segmentation, each split against copies of
+  its stretch with the same spectrum; changes between segments marked;
+  with an environment, the changes of its daily means, daily ranges and
+  their composite, and whether the state's changes coincide with them
+  (with the smallest p the test can reach).
+- *Recurrence*: recurrence quantification (determinism, mean diagonal,
+  laminarity, trapping time, entropy) on delay vectors that never cross a
+  gap, lines that never step across one, a Theiler window, against copies
+  with the same spectrum and distribution of values; with and without a
+  rhythm of a given period.
+- *Latent oscillator*: a hidden damped oscillator, a relaxation and a
+  level fitted by a Kalman filter over all windows; the period's
+  profile-likelihood interval, the comparison without the oscillator and
+  the whiteness of the innovations, all required.
+
+### Fixed — corrections of the station's scripts on states in time
+
+- Change points were tested against permutations of the order, which
+  destroy the series' correlation and call its wandering a change; the
+  null now keeps the spectrum.
+- Recurrence surrogates were drawn piece by piece on short pieces, came
+  out too smooth, and needed effect thresholds to keep red noise out; they
+  are now drawn across the gaps with the distribution of values kept, and
+  red noise falls within them without thresholds. Long series are averaged
+  into blocks rather than thinned, which broke the lines.
+- The latent oscillator's level starts afresh at each segment, so that
+  every window is used rather than the longest pieces only; its period is
+  judged by its likelihood interval; the whiteness of the innovations by
+  size (0.1) rather than by three times a formal threshold.
+
 ### Added — Stage 6e.1, states
 
 - *State features* (States): each window of one or several recordings
