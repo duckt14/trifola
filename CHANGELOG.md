@@ -6,6 +6,14 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — Relaxation dynamics on short series
+
+- A series with fewer windows than the lags fitted (a State index of 46
+  windows, reported by Enrico) stopped the node: lags are now fitted up to
+  half the windows at most, with a line in the log, and a group with too
+  few pairs of windows is reported as *not estimated* rather than as one
+  relaxation.
+
 ### Added — Stage 6e.2, states in time
 
 - *Change points* (States): when the level of an activity or index

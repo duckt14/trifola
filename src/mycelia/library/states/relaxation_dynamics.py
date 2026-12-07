@@ -34,7 +34,9 @@ with an interval from resampling blocks of the series; the autocorrelation
 of a band uses only pairs of windows both in it.
 
 Correlations are computed over pairs of windows present and in the same
-segment, never across a gap.
+segment, never across a gap. A lag counts only with 30 pairs or more, and lags
+are fitted up to half the windows at most: a group without enough pairs is
+*not estimated*.
 
 Review of the station's ``ou_dynamics.py``: the same model, the same fit
 of the autocorrelation with the noise share, the same adequacy check.
@@ -111,6 +113,7 @@ NODE = {
 
 LEAST_PAIRS = 30
 """Pairs a lag needs to count."""
+NOT_ESTIMATED = "not estimated: too few pairs of windows"
 
 
 def autocorrelation(
@@ -127,7 +130,8 @@ def autocorrelation(
     mean, var = float(values.mean()), float(values.var())
     r = np.full(lags + 1, np.nan)
     counts = np.zeros(lags + 1, dtype=int)
-    for k in range(lags + 1):
+    # a lag as long as the series has no pairs: it stays NaN
+    for k in range(min(lags, len(x) - 1) + 1):
         both = (
             good[: len(x) - k]
             & good[k:]
@@ -221,7 +225,9 @@ def fit_one(r: np.ndarray, step: float) -> dict[str, float]:
 
 
 def adequacy(r: np.ndarray, fit: dict[str, float]) -> str:
-    """One relaxation, two time scales, or a plateau."""
+    """One relaxation, two time scales, a plateau, or too few windows."""
+    if not np.isfinite(fit["tau_s"]):
+        return NOT_ESTIMATED
     tail = r[len(r) * 3 // 4 :]
     tail = tail[np.isfinite(tail)]
     first = r[1] if len(r) > 1 and np.isfinite(r[1]) else np.nan
@@ -372,6 +378,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         ctx.progress(k / len(series), one.channel)
         ctx.check_cancelled()
         lags = max(round(params["max_lag_h"] * 3600 / one.step), 5)
+        filled = int(np.isfinite(one.values).sum())
+        if lags > filled // 2:
+            # the longest lags of a short series rest on too few pairs
+            ctx.log(
+                f"{one.channel}: {filled} windows; lags fitted up to "
+                f"{max(filled // 2, 1) * one.step / 3600:g} h instead of "
+                f"{params['max_lag_h']:g} h"
+            )
+            lags = max(filled // 2, 1)
         for name, member in groups_of(one, params, inputs.get("environment")):
             row, r = estimate(one, lags, member)
             low, high = interval(one, lags, member, params["bootstrap"], rng)
@@ -463,6 +478,10 @@ def model_words(model: str) -> Any:
     """The adequacy verdict as words the report can translate."""
     words = {
         "one relaxation": say("one relaxation is enough"),
+        NOT_ESTIMATED: say(
+            "not estimated: too few pairs of windows (a lag needs {least})",
+            least=LEAST_PAIRS,
+        ),
         "two time scales": say("two time scales: one process is not enough"),
         "a plateau: a slower process (a rhythm or a drift) remains": say(
             "a plateau: a slower process (a rhythm or a drift) remains"

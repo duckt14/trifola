@@ -246,3 +246,35 @@ def test_class_power_holds() -> None:
     from mycelia.library.states import state_classes
 
     assert state_classes.power(CTX).passed
+
+
+def test_a_short_index_is_described_without_failing() -> None:
+    """Fewer windows than lags: the longest lags are dropped, not miscounted.
+
+    Reported by Enrico: a State index of 46 windows, with the environment
+    linked, stopped the node (lags longer than the series).
+    """
+    rng = np.random.default_rng(0)
+    t = 1_764_547_200.0 + 1800 * np.arange(46)
+    frame = pd.DataFrame(
+        {
+            "t": t,
+            "activity": rng.normal(0, 1, 46).cumsum(),
+            "segment": 0,
+            "channel": "index",
+        }
+    )
+    readings = Table.of(pd.DataFrame({"t": t, "temperature_c": np.linspace(5, 15, 46)}))
+    for compare in ("none", "periods", "variable"):
+        out, _ = run_node(
+            "states/relaxation_dynamics.py",
+            {"activity": Table.of(frame, step_s=1800.0), "environment": readings},
+            {"compare": compare, "bootstrap": 10},
+        )
+        table = out["parameters"].data.to_pandas()
+        estimated = np.isfinite(table["tau_h"])
+        assert (
+            table.loc[~estimated, "model"] == "not estimated: too few pairs of windows"
+        ).all()
+        if compare == "none":
+            assert estimated.all()
