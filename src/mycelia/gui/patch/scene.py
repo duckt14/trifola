@@ -288,15 +288,33 @@ class NodeItem(QGraphicsObject):
         self.comment.set_text(entry.comment)
         self.update()
 
+    def body_rect(self) -> QRectF:
+        """The body with room for its outline, in the node's own units."""
+        return QRectF(-2, -2, NODE_WIDTH + 4, self.height + 4)
+
+    def body(self) -> QRectF:
+        """The node's body in scene units, without the reach of its pins."""
+        return self.mapRectToScene(self.body_rect())
+
     def outline(self) -> QRectF:
         """The node and its comment, in scene units (for frames around it)."""
-        rect = self.sceneBoundingRect()
+        rect = self.body()
         if self.entry.comment:
             rect.setTop(rect.top() - COMMENT_HEIGHT - COMMENT_GAP)
         return rect
 
     def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
-        return QRectF(-2, -2, NODE_WIDTH + 4, self.height + 4)
+        # the pins stand half outside the body: when the node moves, the view
+        # repaints the node's rectangle, and a pin left outside it would leave
+        # a trail of itself behind
+        reach = PIN_RADIUS + 4
+        return self.body_rect().adjusted(-reach, 0, reach, 0)
+
+    def shape(self) -> QPainterPath:
+        """Clicks and selections catch the body only, not the pins' margin."""
+        path = QPainterPath()
+        path.addRect(self.body_rect())
+        return path
 
     @property
     def height(self) -> float:
@@ -603,9 +621,7 @@ class FrameItem(QGraphicsObject):
         self._scene.hand_moving = True
         bounds = QRectF(self.pos(), QPointF(self.pos().x() + w, self.pos().y() + h))
         self.carried = [
-            n
-            for n in self._scene.node_items.values()
-            if bounds.contains(n.sceneBoundingRect())
+            n for n in self._scene.node_items.values() if bounds.contains(n.body())
         ]
         if self.resizing:
             event.accept()

@@ -118,7 +118,7 @@ class RouterItem(NodeItem):
         """How tall the pill is: one row per output."""
         return ROUTER_PAD * 2 + ROUTER_ROW * getattr(self, "rows", 1)
 
-    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+    def body_rect(self) -> QRectF:
         """The pill, with room for its outline."""
         return QRectF(-2, -2, ROUTER_WIDTH + 4, self.height + 4)
 
@@ -316,7 +316,7 @@ class ViewerItem(NodeItem):
         """How tall the sheet is."""
         return getattr(self, "size", VIEWER_SIZE)[1]
 
-    def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
+    def body_rect(self) -> QRectF:
         """The sheet, with room for its outline."""
         return QRectF(-2, -2, self.width + 4, self.height + 4)
 

@@ -17,17 +17,31 @@ import time
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, QPointF, Qt, QTimer, Signal
+from PySide6.QtCore import (
+    QCoreApplication,
+    QEvent,
+    QObject,
+    QPointF,
+    Qt,
+    QTimer,
+    Signal,
+)
+from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
+    QAbstractSpinBox,
     QApplication,
     QCheckBox,
+    QComboBox,
     QFileDialog,
     QHBoxLayout,
     QInputDialog,
+    QLineEdit,
     QMenu,
     QMessageBox,
+    QPlainTextEdit,
     QPushButton,
     QSplitter,
+    QTextEdit,
     QVBoxLayout,
     QWidget,
 )
@@ -117,7 +131,7 @@ class PatchSection(QWidget):
         bar.addWidget(button(tr("Save"), clicked=self.save))
         bar.addStretch(1)
         self.add = button(tr("Add node…"), clicked=lambda: self.open_search(None))
-        self.add.setToolTip(tr("Search the nodes (Tab on the canvas)"))
+        self.add.setToolTip(tr("Search the nodes (Tab)"))
         bar.addWidget(self.add)
         bar.addSpacing(12)
         self.run_button = button(tr("Run"), primary=True, clicked=self.run)
@@ -227,6 +241,73 @@ class PatchSection(QWidget):
         self.editor.changed.connect(self._prefs_changed)
         self._fill_bundled()
         self._project_changed()
+        app = QApplication.instance()
+        if app is not None:
+            app.installEventFilter(self)
+
+    # ------------------------------------------------------------- keys --
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+        """In this section Tab always opens the node search.
+
+        Whatever has the focus (a button just clicked, a box of the
+        inspector), except a field being written in; the canvas handles Tab
+        itself. Ctrl+Tab and Ctrl+Shift+Tab move the focus from one control to
+        the next instead, for whoever works with the keyboard alone.
+        """
+        if event.type() != QEvent.Type.KeyPress or not isinstance(event, QKeyEvent):
+            return False
+        key = event.key()
+        if key not in (Qt.Key.Key_Tab, Qt.Key.Key_Backtab) or not self.isVisible():
+            return False
+        focus = QApplication.focusWidget()
+        if focus is None or not (focus is self or self.isAncestorOf(focus)):
+            return False
+        if watched is not focus:
+            return False
+        control = bool(event.modifiers() & Qt.KeyboardModifier.ControlModifier)
+        if control:
+            backwards = key == Qt.Key.Key_Backtab or bool(
+                event.modifiers() & Qt.KeyboardModifier.ShiftModifier
+            )
+            self._move_focus(focus, not backwards)
+            return True
+        if key != Qt.Key.Key_Tab or event.modifiers():
+            return False
+        if focus is self.view or self.view.isAncestorOf(focus):
+            return False  # the canvas opens the search itself (or a note is written)
+        if self._writes_text(focus):
+            return False
+        self.open_search(self.view.pointer_scene_position())
+        return True
+
+    @staticmethod
+    def _writes_text(widget: QWidget) -> bool:
+        """A field that takes typing, where Tab must stay the field's own."""
+        if isinstance(
+            widget, QLineEdit | QTextEdit | QPlainTextEdit | QAbstractSpinBox
+        ):
+            return True
+        return isinstance(widget, QComboBox) and widget.isEditable()
+
+    def _move_focus(self, start: QWidget, forwards: bool) -> None:
+        """Give the focus to the next (or previous) control that takes it."""
+        widget: QWidget | None = start
+        for _ in range(500):
+            assert widget is not None
+            widget = (
+                widget.nextInFocusChain() if forwards else widget.previousInFocusChain()
+            )
+            if widget is None or widget is start:
+                return
+            if (
+                widget.isVisible()
+                and widget.isEnabled()
+                and widget.focusPolicy() & Qt.FocusPolicy.TabFocus
+                and self.window().isAncestorOf(widget)
+            ):
+                widget.setFocus(Qt.FocusReason.TabFocusReason)
+                return
 
     # ---------------------------------------------------------- project --
 

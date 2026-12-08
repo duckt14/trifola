@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — the canvas, reported by Enrico
+
+- A node being dragged left a trail of its pins: the pins stand half
+  outside the node's body, and the view repaints only the node's rectangle.
+  The rectangle now reaches the pins (clicks and selections still catch the
+  body alone); a test checks that every pixel that changes lies in what the
+  view repaints, at three zooms.
+- In the Patch section Tab always opens the node search, whatever has the
+  focus (a button just clicked, a box of the inspector), except a field
+  being written in; Ctrl+Tab and Ctrl+Shift+Tab move the focus between the
+  controls instead.
+
 ### Added — Stage 6f.2, motifs in time and on a device
 
 - *Motif context* (Motifs): whether each family (or motif) favours an hour

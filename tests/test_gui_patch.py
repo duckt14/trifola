@@ -913,3 +913,90 @@ def test_a_preset_fills_its_fields_in_one_step(
     section.document.undo.undo()
     assert "f_low_hz" not in section.document.patch.node("band_events").params  # type: ignore[union-attr]
     assert field(inspector, "preset").param.fills
+
+
+def test_tab_opens_the_search_whatever_has_the_focus(
+    qtbot: QtBot, window: MainWindow, project: Path
+) -> None:
+    """Enrico's report: after a click on *From the library*, Tab moved the focus."""
+    section = window.patch
+    section.bundled.setFocus()
+    qtbot.keyClick(section.bundled, Qt.Key.Key_Tab)  # type: ignore[no-untyped-call]
+    assert section.search.isVisible()
+    section.search.hide()
+    # Ctrl+Tab moves the focus instead, for whoever works with the keyboard
+    section.bundled.setFocus()
+    qtbot.keyClick(  # type: ignore[no-untyped-call]
+        section.bundled, Qt.Key.Key_Tab, Qt.KeyboardModifier.ControlModifier
+    )
+    assert not section.search.isVisible()
+    assert QApplication.focusWidget() is not section.bundled
+    # a field being written in keeps its Tab
+    field = QLineEdit(section.inspector)
+    field.show()
+    field.setFocus()
+    qtbot.keyClick(field, Qt.Key.Key_Tab)  # type: ignore[no-untyped-call]
+    assert not section.search.isVisible()
+
+
+def test_a_moving_node_leaves_no_trail(
+    qtbot: QtBot, window: MainWindow, project: Path
+) -> None:
+    """Enrico's report: dragging a node left a trail of its pins.
+
+    The view repaints the rectangle of what moved; every pixel that changes
+    must lie inside it, at any zoom, or it stays behind on the screen.
+    """
+    import numpy as np
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtGui import QImage, QPainter, QRegion
+
+    section = window.patch
+    section.add_node(node(window, "tests.basic.add"), QPointF(0, 0))
+    view = section.view
+    viewport = view.viewport()
+    item = next(i for i in section.scene.items() if isinstance(i, NodeItem))
+    item.setSelected(True)
+    item.setPos(item.pos() + QPointF(1, 1))
+    qtbot.wait(600)  # the banners and panels settle first: the view keeps its size
+    painted: list[QRegion] = []
+
+    class Watch(QObject):
+        def eventFilter(self, _: QObject, event: QEvent) -> bool:  # noqa: N802
+            if event.type() == QEvent.Type.Paint:
+                painted.append(QRegion(event.region()))  # type: ignore[attr-defined]
+            return False
+
+    watch = Watch()
+    viewport.installEventFilter(watch)
+
+    def picture() -> np.ndarray:
+        image = QImage(viewport.size(), QImage.Format.Format_ARGB32)
+        image.fill(0)
+        painter = QPainter(image)
+        view.render(painter, source=viewport.rect())
+        painter.end()
+        bits = np.frombuffer(image.constBits(), np.uint8)
+        return bits.reshape(image.height(), image.bytesPerLine() // 4, 4).copy()
+
+    for zoom in (1.0, 1.37, 0.73):
+        view.resetTransform()
+        view.scale(zoom, zoom)
+        view.centerOn(item)
+        qtbot.wait(30)
+        for _ in range(4):
+            before = picture()
+            painted.clear()
+            item.setPos(item.pos() + QPointF(7.3, 3.1))
+            qtbot.wait(40)
+            after = picture()
+            assert after.shape == before.shape
+            changed = np.any(before != after, axis=2)
+            covered = np.zeros_like(changed)
+            for region in painted:
+                r = region.boundingRect()
+                covered[
+                    max(r.top(), 0) : r.bottom() + 1, max(r.left(), 0) : r.right() + 1
+                ] = True
+            assert not (changed & ~covered).any(), zoom
+    viewport.removeEventFilter(watch)

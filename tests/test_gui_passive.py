@@ -191,7 +191,7 @@ def test_a_viewer_is_resized_and_remembers_its_size(
     scene.viewer_resized(viewer)
     entry = section.document.patch.node(key)
     assert entry is not None and entry.params == {"width": 420.0, "height": 260.0}
-    assert scene.node_items[key].boundingRect().width() == pytest.approx(424.0)
+    assert scene.node_items[key].body_rect().width() == pytest.approx(424.0)
     # the size is how the patch looks, never what it computes
     assert editing.same_computation(
         section.document.patch, editing.remove_nodes(section.document.patch, [key])
