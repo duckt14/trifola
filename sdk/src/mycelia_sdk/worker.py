@@ -67,6 +67,53 @@ def install_hint(missing: list[str]) -> str:
     return f"{sys.executable} -m pip install {names}"
 
 
+def headline_of(result: Any) -> str:
+    """The outcome of the first verdict a node returned, as its headline."""
+    from mycelia_sdk.values import Verdict
+
+    if isinstance(result, dict):
+        for value in result.values():
+            if isinstance(value, Verdict) and value.outcome:
+                return str(value.outcome)
+    return ""
+
+
+def explained(problem: BaseException, node_file: Path) -> dict[str, Any]:
+    """What, why and what to do; and whether it is a fault of the node.
+
+    A :class:`~mycelia_sdk.problems.Problem` (or a guardrail that blocks) is
+    about the data or the settings. So is a ``ValueError`` raised by the
+    node's own code (a node written before problems existed): a ``raise``
+    written in the node's folder. Anything else (an error inside a
+    library, a ``KeyError``, a ``TypeError``) is a fault of the node: the
+    person is told it is not their error.
+    """
+    from mycelia_sdk.guardrails import GuardrailBlocked
+    from mycelia_sdk.problems import Problem
+
+    if isinstance(problem, Problem | GuardrailBlocked):
+        return {**problem.parts(), "fault": False}
+    text = str(problem) or type(problem).__name__
+    if isinstance(problem, ValueError):
+        frames = traceback.extract_tb(problem.__traceback__)
+        folder = node_file.resolve().parent
+        if frames:
+            last = Path(frames[-1].filename).resolve()
+            # a raise statement written in the node's own folder; not an error
+            # of NumPy met on one of its lines (operands that do not broadcast)
+            written = (frames[-1].line or "").lstrip().startswith("raise")
+            if written and last.is_relative_to(folder):
+                return {"what": text, "why": "", "fix": "", "fault": False}
+    return {
+        "what": "The node stopped because of a fault in its own code, not because "
+        "of your data or your settings.",
+        "why": f"What it said: {text}",
+        "fix": "Copy the technical details and send them to whoever maintains the "
+        "node; the other nodes of the patch are not affected.",
+        "fault": True,
+    }
+
+
 def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
     """Run one job and report its end through ``send``."""
     key = job["job"]
@@ -76,12 +123,18 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
 
     missing = missing_requirements(list(job.get("requires", [])))
     if missing:
+        what = "Some Python packages this node needs are missing: " + ", ".join(missing)
         tell(
             {
                 "type": "error",
                 "kind": "requirements",
-                "message": f"missing packages: {', '.join(missing)}. "
-                f"Install them with: {install_hint(missing)}",
+                "message": what,
+                "what": what + ".",
+                "why": "The node uses them for its computations; the Python "
+                "environment chosen for the nodes does not have them.",
+                "fix": f"Install them with: {install_hint(missing)} (or choose "
+                "another environment in the settings).",
+                "fault": False,
                 "traceback": "",
             }
         )
@@ -136,7 +189,13 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
         (outdir / "outputs.json").write_text(
             json.dumps(outputs, indent=1), encoding="utf-8"
         )
-        tell({"type": "done", "warnings": ctx.warnings})
+        tell(
+            {
+                "type": "done",
+                "warnings": ctx.warnings,
+                "headline": ctx.headline_text or headline_of(result) or ctx.last_info,
+            }
+        )
     except Cancelled:
         tell({"type": "cancelled"})
     except Exception as problem:
@@ -145,6 +204,7 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
                 "type": "error",
                 "kind": type(problem).__name__,
                 "message": str(problem) or type(problem).__name__,
+                **explained(problem, Path(job["node"])),
                 "traceback": traceback.format_exc(),
             }
         )

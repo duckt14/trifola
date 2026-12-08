@@ -21,7 +21,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from markdown_it import MarkdownIt
-from PySide6.QtCore import Qt, QTimer, QUrl
+from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QDesktopServices, QImage, QResizeEvent
 from PySide6.QtWidgets import QTextBrowser, QWidget
 
@@ -112,6 +112,11 @@ class Html:
         body = esc(text) if escape else text
         klass = f' class="{css}"' if css else ""
         self.parts.append(f"<p{klass}>{body}</p>")
+        return self
+
+    def link(self, href: str, text: str) -> Html:
+        """A paragraph holding one link."""
+        self.parts.append(f'<p><a href="{esc(href)}">{esc(text)}</a></p>')
         return self
 
     def markdown(self, text: str, base: Path | None = None) -> Html:
@@ -439,8 +444,11 @@ class RichView(QTextBrowser):
     """A page in the program's style; its figures follow the view's width.
 
     Links to files open in the system's viewer (a figure's original, a
-    folder), links on the web in the browser, ``#anchors`` in the page.
+    folder), links on the web in the browser, ``#anchors`` in the page;
+    ``mycelia:`` links are handed to the page's owner (:attr:`special`).
     """
+
+    special = Signal(str)
 
     def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -515,6 +523,9 @@ class RichView(QTextBrowser):
             self.timer.start()
 
     def _open(self, url: QUrl) -> None:
+        if url.scheme() == "mycelia":
+            self.special.emit(url.path())  # handled by the page's owner
+            return
         if url.scheme() in ("", None) and url.fragment():
             self.scrollToAnchor(url.fragment())
             return

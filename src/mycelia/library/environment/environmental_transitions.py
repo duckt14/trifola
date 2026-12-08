@@ -46,7 +46,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, Table
+from mycelia_sdk import Context, Events, Problem, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -284,7 +284,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             if variable == "sun_elevation_deg"
             else ""
         )
-        raise ValueError(f"the environment has no {variable}{hint}; it has {have}")
+        raise Problem(
+            f"The environment has no {variable}{hint}.",
+            why=f"It has {have}.",
+            fix="Choose one of those in Variable.",
+        )
     params = {**params, "variable": variable}
     found = transitions(readings, params)
     up = int((found["direction"] > 0).sum())

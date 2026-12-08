@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, Recording, RecordingSet
+from mycelia_sdk import Context, Problem, Recording, RecordingSet
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -63,10 +63,11 @@ def gather(singles: list[Recording], sets: list[RecordingSet]) -> list[Recording
         if same is None:
             out.append(recording)
         elif same.data is not recording.data and not same.data.equals(recording.data):
-            raise ValueError(
-                f"two different recordings are called {recording.label!r}: channels "
-                "are told apart by name downstream, so one would take the other's "
-                "place (rename one, or link only one of them)"
+            raise Problem(
+                f"Two different recordings are called {recording.label!r}.",
+                why="Channels are told apart by name in every node after this one: "
+                "one would take the other's place.",
+                fix="Rename one (Select recordings), or link only one of them.",
             )
     return out
 
@@ -78,7 +79,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     linked = len(singles) + sum(len(s) for s in sets)
     together = gather(singles, sets)
     if not together:
-        raise ValueError("link at least one recording or one set")
+        raise Problem(
+            "Nothing is linked.",
+            why="This node gathers recordings into one set.",
+            fix="Link at least one recording, or one set of recordings.",
+        )
     if linked > len(together):
         ctx.log(f"{linked - len(together)} recording(s) linked twice, kept once")
     ctx.log("together: " + ", ".join(r.label for r in together))

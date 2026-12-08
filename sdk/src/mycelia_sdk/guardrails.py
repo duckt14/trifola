@@ -202,6 +202,18 @@ class GuardrailBlocked(RuntimeError):  # noqa: N818 - it is a stop, not a fault
             f"{rule.why} If you are sure, override it on this node with a reason."
         )
 
+    def parts(self) -> dict[str, str]:
+        """What, why and what to do, as the worker sends them."""
+        detail = self.detail.rstrip(".")
+        return {
+            "what": f"The guardrail '{self.rule.title}' stopped the node: {detail}.",
+            "why": self.rule.why,
+            "fix": "Check the data or the settings it points at. If you are sure "
+            "the result is still sound, override the guardrail on this node: in "
+            "the Inspector, tab Parameters, under Guardrails, write the reason "
+            "(it goes into the report).",
+        }
+
 
 def rule(rule_id: str) -> Rule:
     """A guardrail by identifier.

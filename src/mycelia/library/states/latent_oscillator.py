@@ -60,7 +60,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -156,7 +156,11 @@ class Series:
         values = np.where(series.segment >= 0, series.values, np.nan)
         known = np.flatnonzero(np.isfinite(values))
         if len(known) < 30:
-            raise ValueError(f"{series.channel}: too few windows for a model")
+            raise Problem(
+                f"{series.channel} has too few windows for a model.",
+                why="The model has seven numbers to find: thirty windows at least.",
+                fix="Use a longer recording, or shorter windows.",
+            )
         first, last = known[0], known[-1] + 1
         self.t = series.t[first:last]
         self.y = values[first:last] - float(np.nanmean(values))
@@ -429,11 +433,17 @@ def examine(
     """Profile, comparison and innovations for one channel."""
     low_h, high_h = params["period_min_h"], params["period_max_h"]
     if high_h <= low_h:
-        raise ValueError("the longest period must be longer than the shortest")
+        raise Problem(
+            "The longest period is not longer than the shortest.",
+            why="The model is fitted for periods between the two.",
+            fix="Make Longest period larger than Shortest period.",
+        )
     if series.step / 3600 > low_h / 4:
-        raise ValueError(
-            f"{series.channel}: a step of {series.step / 3600:.3g} h is too coarse for "
-            f"periods of {low_h:g} h (four windows per cycle at least)"
+        raise Problem(
+            f"{series.channel}: a step of {series.step / 3600:.3g} h is too "
+            f"coarse for periods of {low_h:g} h.",
+            why="A cycle needs at least four windows to be followed.",
+            fix="Raise Shortest period, or make the activity with shorter windows.",
         )
     finest = max(int(low_h * 3600 / 24 // series.step), 1)
     fewest = int(np.ceil(len(series.values) / params["max_points"]))

@@ -50,7 +50,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.clusters import adjusted_rand, silhouette_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -284,11 +284,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     names = feature_columns(frame, params["features"], table.meta)
     complete = frame.dropna(subset=names).reset_index(drop=True)
     if params["k_max"] < params["k_min"]:
-        raise ValueError("the most classes must be at least the fewest")
+        raise Problem(
+            "Most classes is smaller than Fewest classes.",
+            why="The node tries every number of classes between the two.",
+            fix="Make Most classes at least as large as Fewest classes.",
+        )
     if len(complete) < 20 * params["k_max"]:
-        raise ValueError(
-            f"{len(complete)} complete windows: too few to test up to "
-            f"{params['k_max']} classes (twenty windows per class at least)"
+        raise Problem(
+            f"{len(complete)} complete windows are too few to test up to "
+            f"{params['k_max']} classes.",
+            why="Each class needs about twenty windows to be told from chance.",
+            fix="Lower Most classes, or use a longer recording (or shorter windows).",
         )
     x = normal_scores(complete[names].to_numpy(float))
     rng = np.random.default_rng(ctx.seed)

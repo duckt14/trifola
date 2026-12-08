@@ -46,7 +46,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, Recording, RecordingSet, Table
+from mycelia_sdk import Context, Events, Problem, Recording, RecordingSet, Table
 from mycelia_sdk.series import recording_from_arrays
 
 from ._style import (
@@ -133,12 +133,18 @@ def signals_of(inputs: dict[str, Any]) -> dict[str, Recording]:
         linked.append(inputs["recording"])
     for recording in linked:
         if recording.label in signals:
-            raise ValueError(
-                f"{recording.label} is linked twice: link each signal once"
+            raise Problem(
+                f"{recording.label} is linked twice.",
+                why="Each signal is drawn once.",
+                fix="Link each signal once.",
             )
         signals[recording.label] = recording
     if not signals:
-        raise ValueError("link the signal the events were found in")
+        raise Problem(
+            "The events are linked, but not the signal they were found in.",
+            why="The figure draws the signal around each event.",
+            fix="Link that signal too.",
+        )
     return signals
 
 
@@ -162,11 +168,12 @@ def nearest(t: np.ndarray, at: np.ndarray, label: str, signal: str) -> np.ndarra
     step = float(np.median(np.diff(t)))
     outside = (at < t[0] - step / 2) | (at > t[-1] + step / 2)
     if outside.any():
-        raise ValueError(
-            f"{int(outside.sum())} events of {label} fall outside {signal} (samples "
-            f"from {t[0]:.0f} to {t[-1]:.0f} s, events from {np.min(at):.0f} to "
-            f"{np.max(at):.0f} s): link the signal they were found in, or one on "
-            "the same clock"
+        raise Problem(
+            f"{int(outside.sum())} events of {label} fall outside {signal}.",
+            why=f"The signal's samples run from {t[0]:.0f} to {t[-1]:.0f} s, "
+            f"the events from {np.min(at):.0f} to {np.max(at):.0f} s: they "
+            "belong to another recording, or another clock.",
+            fix="Link the signal the events were found in, or one on the same clock.",
         )
     right = np.clip(np.searchsorted(t, at), 0, len(t) - 1)
     left = np.clip(right - 1, 0, len(t) - 1)
@@ -315,14 +322,20 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     signals = signals_of(inputs)
     frame = events.data.to_pandas()
     if "t_start" not in frame:
-        raise ValueError("these events have no time (column 't_start')")
+        raise Problem(
+            "These events have no time.",
+            why="The figure draws each event around its time (column 't_start').",
+            fix="Link events made by an event node of MYCELIA.",
+        )
     if "channel" in frame:
         frame["channel"] = frame["channel"].astype(str)
         unknown = sorted(set(frame["channel"]) - set(signals))
         if unknown and not set(frame["channel"]) & set(signals):
-            raise ValueError(
-                f"the events belong to {', '.join(unknown)}; the signals linked are "
-                f"{', '.join(signals)}"
+            raise Problem(
+                f"The events belong to {', '.join(unknown)}.",
+                why=f"The signals linked are {', '.join(signals)}: the events of a "
+                "channel are drawn on that channel's signal.",
+                fix="Link the signals of those channels.",
             )
         if unknown:
             ctx.log(
@@ -332,14 +345,25 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     elif len(signals) == 1:
         frame["channel"] = next(iter(signals))
     else:
-        raise ValueError("the events name no channel: link a single signal")
+        raise Problem(
+            "The events do not say which channel they belong to.",
+            why="With several signals the figure must tell whose events are whose.",
+            fix="Link a single signal together with its events.",
+        )
     names = [n for n in signals if (frame["channel"] == n).any()]
     if not names:
-        raise ValueError(f"{events.label} holds no event")
+        raise Problem(
+            f"{events.label} holds no event.",
+            why="There is nothing to draw.",
+            fix="Lower the threshold of the node that found them, or use a "
+            "longer recording.",
+        )
     if len(names) > MAX_CHANNELS:
-        raise ValueError(
-            f"{len(names)} channels are too many for one figure: choose up to "
-            f"{MAX_CHANNELS} (Select recordings, by name)"
+        raise Problem(
+            f"{len(names)} channels are too many for one figure.",
+            why=f"Each channel has its own panel; more than {MAX_CHANNELS} "
+            "would be too small to read.",
+            fix=f"Choose up to {MAX_CHANNELS} channels (Select recordings, by name).",
         )
     lasting = (
         frame["t_end"].to_numpy(float) - frame["t_start"].to_numpy(float)
@@ -349,8 +373,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     median_s = float(np.median(lasting)) if len(lasting) else 0.0
     half_s = float(params["window_s"]) or params["durations"] * median_s
     if half_s <= 0:
-        raise ValueError(
-            "the events have no duration (they are instants): give 'Window each side'"
+        raise Problem(
+            "These events have no duration: they are instants.",
+            why="The window drawn around each event is a multiple of its duration.",
+            fix="Give a fixed window in Window each side.",
         )
     unit = unit_of(half_s)
     zero = params["zero"] == "before the event"

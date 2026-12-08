@@ -90,6 +90,8 @@ class NodeStatus:
     fraction: float | None = None
     phase: str = ""
     warnings: int = 0
+    message: str = ""
+    """The result in one line once done; what went wrong if it failed."""
 
 
 STATE_SHAPES = {
@@ -284,7 +286,8 @@ class NodeItem(QGraphicsObject):
         self.rows = max(len(inputs), len(outputs), 1)
         self.setPos(QPointF(*entry.position))
         name = declaration.name if declaration else entry.node
-        self.setToolTip(f"{name}\n{entry.node} {entry.version}")
+        self.base_tip = f"{name}\n{entry.node} {entry.version}"
+        self._tip()
         self.comment.set_text(entry.comment)
         self.update()
 
@@ -422,6 +425,10 @@ class NodeItem(QGraphicsObject):
                 -int(360 * 16 * max(0.0, min(1.0, fraction))),
             )
         words = tr(status.state.value)
+        if status.message and status.state in (State.DONE, State.CACHED, State.WARNING):
+            words = status.message  # the result itself, more useful than "Done"
+        elif status.message and status.state in (State.FAILED, State.BLOCKED):
+            words = f"{words}: {status.message}"
         if status.state is State.RUNNING and status.fraction is not None:
             words += f" {status.fraction * 100:.0f}%"
         if status.phase and status.state is State.RUNNING:
@@ -439,7 +446,18 @@ class NodeItem(QGraphicsObject):
     def set_status(self, status: NodeStatus) -> None:
         """Show another state."""
         self.status = status
+        self._tip()
         self.update()
+
+    def _tip(self) -> None:
+        """The node's name, and its result or its problem in full."""
+        if not hasattr(self, "base_tip"):
+            return  # routers and viewers keep their own tip
+        tip = self.base_tip
+        message = getattr(getattr(self, "status", None), "message", "")
+        if message:
+            tip += "\n\n" + message
+        self.setToolTip(tip)
 
     def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802
         if (

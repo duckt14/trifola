@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from mycelia_sdk.problems import Problem
 from mycelia_sdk.series import Recording
 
 ROBUST = 1.4826
@@ -34,13 +35,20 @@ def even_rate(t: np.ndarray, tolerance: float = 0.01) -> float:
     steps = np.diff(t)
     steps = steps[steps > 0]
     if not len(steps):
-        raise ValueError("too few samples to measure a rate")
+        raise Problem(
+            "Too few samples to measure the sampling rate.",
+            why="At least two samples, at different times, are needed.",
+            fix="Check that the recording (or the stretch chosen) is not empty.",
+        )
     step = float(np.median(steps))
     uneven = float(np.mean(np.abs(steps - step) > tolerance * step))
     if uneven > 0.01:
-        raise ValueError(
-            f"the samples are not evenly spaced ({uneven:.1%} of the steps differ "
-            "from the median by more than 1%): resample the recording first"
+        raise Problem(
+            f"The samples are not evenly spaced: {uneven:.1%} of the steps between "
+            "them differ from the usual step by more than 1%.",
+            why="Filters and spectra assume one sample every equal step of time.",
+            fix="Put the node Resample before this one: it brings the recording "
+            "onto an even grid.",
         )
     return 1.0 / step
 

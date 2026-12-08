@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, RecordingSet, Table
+from mycelia_sdk import Context, Problem, Recording, RecordingSet, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -76,9 +76,13 @@ def join(pieces: list[Recording]) -> Recording:
     for number_, piece in enumerate(pieces):
         t, v = piece.arrays()
         if number_ and t[0] <= times[-1][-1]:
-            raise ValueError(
-                f"{piece.label}: session {piece.meta.get('session')} begins before "
-                "the one before it ends; overlapping sessions are not one campaign"
+            raise Problem(
+                f"Session {piece.meta.get('session')} of {piece.label} begins "
+                "before the one before it ends.",
+                why="Sessions that overlap in time are not one campaign: one time "
+                "would have two values.",
+                fix="Join only sessions that follow one another; check their dates "
+                "on the Sessions page.",
             )
         for k, segment in enumerate(piece.segments):
             after = "session" if number_ and k == 0 else segment.after
@@ -120,15 +124,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     """Join the sessions recording by recording, and their environments."""
     sets: list[RecordingSet] = list(inputs["recordings"] or [])
     if not sets:
-        raise ValueError("no session linked")
+        raise Problem(
+            "No session is linked.",
+            why="This node joins sessions into one campaign.",
+            fix="Link the sessions to join (one Load session for each).",
+        )
     by_name: dict[str, list[Recording]] = {}
     for found in sets:
         for recording in found.recordings:
             if recording.meta.get("clock", "unix") != "unix":
-                raise ValueError(
+                raise Problem(
                     f"{recording.label} ({recording.meta.get('session')}) is on its "
-                    "instrument's own clock: sessions can be joined only on the wall "
-                    "clock"
+                    "instrument's own clock.",
+                    why="Sessions are joined on the wall clock: an instrument's own "
+                    "count of seconds does not say when it started.",
+                    fix="Import the session with its wall-clock time (Sessions page).",
                 )
             by_name.setdefault(recording.label, []).append(recording)
     joined = []

@@ -369,7 +369,8 @@ def test_a_failure_stops_only_what_depends_on_it(
         "good": State.DONE,
         "other": State.DONE,
     }
-    assert "always fails" in result.outcomes["bad"].error
+    assert result.outcomes["bad"].fault
+    assert "always fails" in result.outcomes["bad"].why
     assert "RuntimeError" in result.outcomes["bad"].traceback
     assert "bad" in result.outcomes["after"].error
     assert not result.ok
@@ -460,7 +461,7 @@ def test_an_environment_that_cannot_start_fails_its_nodes(
     )
     result = Engine(tmp_path, registry, workers=1).run(patch)
     assert result.outcomes["a"].state is State.FAILED
-    assert "cannot start" in result.outcomes["a"].error
+    assert "cannot start" in result.outcomes["a"].why
     assert result.outcomes["b"].state is State.DONE
 
 
@@ -474,8 +475,60 @@ def test_an_environment_without_the_kit(registry: Registry, tmp_path: Path) -> N
         Patch("p", (node("a", "constant"),))
     )
     assert result.outcomes["a"].state is State.FAILED
-    assert "mycelia-sdk installed" in result.outcomes["a"].error
+    assert "mycelia-sdk installed" in result.outcomes["a"].why
 
 
 def test_default_workers_is_at_least_one() -> None:
     assert default_workers() >= 1
+
+
+# --------------------------------------------------------- R4.1: problems --
+
+
+def test_a_problem_is_explained_and_a_fault_is_called_one(
+    registry: Registry, tmp_path: Path
+) -> None:
+    patch = Patch(
+        "problems",
+        (
+            node("problem", "problem", how="problem"),
+            node("own", "problem", how="own"),
+            node("library", "problem", how="library"),
+            node("fine", "problem", how="headline"),
+            node("after", "triple"),
+        ),
+        (link("library", "value", "after", "value"),),
+    )
+    result = Engine(tmp_path, registry, workers=2).run(patch)
+    problem = result.outcomes["problem"]
+    assert problem.state is State.FAILED and not problem.fault
+    assert problem.error == "The series has 46 windows."
+    assert problem.why == "A lag of 24 h needs pairs that far apart."
+    assert problem.fix == "Lower Longest lag fitted below 11 h."
+    # a ValueError raised by the node's own code is still a problem
+    own = result.outcomes["own"]
+    assert not own.fault and own.error == "the node's own words"
+    # one raised inside a library is a fault of the node, said as such
+    library = result.outcomes["library"]
+    assert library.fault
+    assert "not because of your data" in library.error
+    assert "broadcast" in library.why
+    assert "Traceback" in library.traceback
+    blocked = result.outcomes["after"]
+    assert blocked.state is State.BLOCKED
+    assert blocked.error == "Not run, because library did not finish."
+    assert blocked.fix.startswith("Select it")
+    # a headline, said by the node, kept in the cache
+    assert result.outcomes["fine"].headline == "42 things found"
+    again = Engine(tmp_path, registry).run(patch)
+    assert again.outcomes["fine"].state is State.CACHED
+    assert again.outcomes["fine"].headline == "42 things found"
+
+
+def test_a_verdict_is_a_headline_and_a_last_line_stands_in() -> None:
+    from mycelia_sdk import Verdict
+    from mycelia_sdk.worker import headline_of
+
+    verdict = Verdict(test="t", outcome="no motif beyond chance")
+    assert headline_of({"verdict": verdict, "other": 1}) == "no motif beyond chance"
+    assert headline_of({"other": 1}) == ""

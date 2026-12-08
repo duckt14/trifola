@@ -16,6 +16,8 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
@@ -337,6 +339,7 @@ class Inspector(QWidget):
         self.docs = RichView(self.theme)
         self.tabs.addTab(self.docs, tr("Documentation"))
         self.receipt = RichView(self.theme)
+        self.receipt.special.connect(self._receipt_link)
         self.tabs.addTab(self.receipt, tr("Receipt"))
         self.pages.addWidget(self.node_page)
         document.changed.connect(lambda _patch: self.refresh())
@@ -561,6 +564,55 @@ class Inspector(QWidget):
                 lambda p: editing.clear_override(p, key, rule_id),
                 tr("Respect {rule} on {key}").format(rule=rule_id, key=key),
             )
+
+    def _receipt_link(self, what: str) -> None:
+        if what == "details":
+            self.show_details()
+
+    def show_details(self) -> QDialog | None:
+        """The technical details of the selected node's failure, to copy."""
+        entry = self.node()
+        source = self.receipt_source
+        if entry is None or source is None or not callable(source):
+            return None
+        outcome = source(entry.key)[0]
+        if outcome is None or not outcome.traceback:
+            return None
+        text = "\n".join(
+            [
+                f"node: {outcome.node_id} {outcome.version} ({outcome.key})",
+                f"what: {outcome.error}",
+                *([f"why: {outcome.why}"] if outcome.why else []),
+                *([f"python: {outcome.python}"] if outcome.python else []),
+                "",
+                outcome.traceback.rstrip(),
+            ]
+        )
+        dialog = QDialog(self)
+        dialog.setWindowTitle(tr("Technical details: {key}").format(key=outcome.key))
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(
+            label(
+                tr(
+                    "For whoever maintains the node: copy all of it into the "
+                    "message where you report the problem."
+                ),
+                "caption",
+                wrap=True,
+            )
+        )
+        view = QPlainTextEdit(text)
+        view.setReadOnly(True)
+        view.setMinimumSize(640, 360)
+        layout.addWidget(view)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        copy = buttons.addButton(tr("Copy"), QDialogButtonBox.ButtonRole.ActionRole)
+        copy.clicked.connect(lambda: QApplication.clipboard().setText(text))
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        dialog.setModal(False)
+        dialog.show()
+        return dialog
 
     def show_receipt(self, source: Any) -> None:
         """Show where the selected node's latest result comes from."""

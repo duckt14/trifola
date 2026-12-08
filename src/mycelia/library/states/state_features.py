@@ -45,7 +45,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import Context, Problem, Recording, Table
 from mycelia_sdk.filters import even_rate, segments_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -197,7 +197,12 @@ def environment_means(
     """The mean of each environmental variable in each window."""
     readings = environment.data.to_pandas()
     if "t" not in readings:
-        raise ValueError("this table is not an environment (no column 't')")
+        raise Problem(
+            "The table linked as the environment is not one.",
+            why="An environment is a table of readings with their time in a "
+            "column 't'.",
+            fix="Link the output of Load environment (or Derived environment).",
+        )
     readings = readings.sort_values("t")
     times = readings["t"].to_numpy(float)
     present = [n for n in names if n in readings]
@@ -226,10 +231,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     if inputs.get("recording") is not None:
         recordings.append(inputs["recording"])
     if not recordings:
-        raise ValueError("link a signal, or several")
+        raise Problem(
+            "Nothing to analyse: no signal is linked.",
+            why="This node works on the samples of a signal.",
+            fix="Link a signal (from Load session or Select recordings) to "
+            "Signal, or several to Signals.",
+        )
     names = [r.label for r in recordings]
     if len(set(names)) < len(names):
-        raise ValueError("two signals have the same name: they could not be told apart")
+        raise Problem(
+            "Two of the signals linked have the same name.",
+            why="The results are given channel by channel, by name: two with "
+            "one name could not be told apart.",
+            fix="Link each signal once, or give one another name with Select "
+            "recordings.",
+        )
     bands = bands_of(params["bands"])
     origin = min(float(r.arrays()[0][0]) for r in recordings)
     frames = []

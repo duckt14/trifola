@@ -290,7 +290,7 @@ def test_sessions_join_into_a_campaign() -> None:
     assert first.reviewed and first.meta["sessions"] == ["week 1", "week 2"]
     # overlapping sessions are not a campaign
     later = inputs["recordings"][1]
-    with pytest.raises(ValueError, match="overlapping"):
+    with pytest.raises(ValueError, match="overlap in time"):
         run_node("input/join_sessions.py", {"recordings": [later, later]})
 
 

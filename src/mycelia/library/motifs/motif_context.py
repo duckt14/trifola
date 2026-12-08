@@ -46,7 +46,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import benjamini_hochberg
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -121,7 +121,13 @@ def hours_of(times: np.ndarray, zone_name: str) -> np.ndarray:
         try:
             zone: Any = ZoneInfo(zone_name)
         except (ZoneInfoNotFoundError, ValueError):
-            raise ValueError(f"unknown time zone '{zone_name}'") from None
+            raise Problem(
+                f"The time zone '{zone_name}' is not known.",
+                why="Time zones are written as in the tz database: a region and a "
+                "city.",
+                fix="Write it like Europe/Rome or America/New_York, or leave the "
+                "field empty to use the computer's own.",
+            ) from None
     else:
         zone = None
     out = np.empty(len(times))
@@ -176,11 +182,19 @@ def sources_of(
     if state is not None:
         frame = state.data.to_pandas()
         if "t" not in frame:
-            raise ValueError("the state has no column 't'")
+            raise Problem(
+                "The state linked has no time column ('t').",
+                why="The state is read at each occurrence's time.",
+                fix="Link the index of State index, an activity, or the classes of "
+                "State classes.",
+            )
         if "channel" in frame and frame["channel"].nunique() > 1:
-            raise ValueError(
-                "the state holds several channels: choose one (Select recordings, "
-                "or an index of one channel)"
+            raise Problem(
+                "The state holds several channels.",
+                why="Each occurrence is read against one state: with several the "
+                "node would not know which.",
+                fix="Choose one (Select recordings before State features, or an "
+                "index of one channel).",
             )
         tolerance = 0.75 * spacing(frame["t"].to_numpy(float))
         if "class" in frame:
@@ -202,18 +216,28 @@ def sources_of(
                 )
             )
         else:
-            raise ValueError(
-                "the state is neither an index nor classes (no column 'activity' "
-                "or 'class')"
+            raise Problem(
+                "The state linked is neither an index nor classes.",
+                why="A state is a value (column 'activity') or a class (column "
+                "'class') at each time.",
+                fix="Link the index of State index, an activity, or the classes of "
+                "State classes.",
             )
     if environment is not None:
         frame = environment.data.to_pandas()
         if "t" not in frame:
-            raise ValueError("the environment has no column 't'")
+            raise Problem(
+                "The table linked as the environment is not one.",
+                why="An environment is a table of readings with their time in a "
+                "column 't'.",
+                fix="Link the output of Load environment (or Derived environment).",
+            )
         present = [n for n in names if n in frame]
         if not present:
-            raise ValueError(
-                "the environment has none of the variables: " + ", ".join(names)
+            raise Problem(
+                f"The environment has none of the variables {', '.join(names)}.",
+                why="The node reads those at each occurrence.",
+                fix="Write the names of variables it has in Environment variables.",
             )
         for name in present:
             part = frame[["t", name]].dropna()
@@ -366,7 +390,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     events = events if isinstance(events, list) else [events]
     frame = pd.concat([e.data.to_pandas() for e in events], ignore_index=True)
     if not len(frame):
-        raise ValueError("the occurrences are empty: no motif was found upstream")
+        raise Problem(
+            "There are no occurrences: no motif was found upstream.",
+            why="The context is read at each occurrence of a motif.",
+            fix="Look at the verdict of the search: if it found no motif, "
+            "there is no context to read.",
+        )
     times = (
         frame["t_peak"].to_numpy(float)
         if "t_peak" in frame
@@ -377,9 +406,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     elif "motif" in frame:
         key = frame["motif"].astype(str)
     else:
-        raise ValueError(
-            "these events name no motif nor family: link the occurrences of a motif "
-            "node or of Motif families"
+        raise Problem(
+            "These events name no motif nor family.",
+            why="The node groups occurrences by family (or by motif).",
+            fix="Link the occurrences of Motif search, Event sequence motifs "
+            "or Motif families.",
         )
     groups = {str(k): np.sort(times[(key == k).to_numpy()]) for k in key.unique() if k}
     names = [v.strip() for v in params["variables"].split(",") if v.strip()]
@@ -393,9 +424,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             + ", ".join(small)
         )
     if not len(table):
-        raise ValueError(
-            f"no family or motif has {params['fewest']} occurrences: lower *Fewest "
-            "occurrences* or find more motifs"
+        raise Problem(
+            f"No family or motif has {params['fewest']} occurrences.",
+            why="A test needs at least that many occurrences to say anything.",
+            fix="Lower Fewest occurrences, or find more motifs (a longer "
+            "recording, more channels).",
         )
     out = frame.copy()
     out["hour"] = hours_of(times, params["zone"])

@@ -127,7 +127,7 @@ def test_several_channels_are_corrected_together_unless_overridden() -> None:
 def test_uneven_samples_are_refused() -> None:
     t = np.cumsum(np.random.default_rng(0).uniform(0.5, 1.5, 5000))
     recording = recording_from_arrays(t, np.zeros(len(t)), label="uneven")
-    with pytest.raises(ValueError, match="resample"):
+    with pytest.raises(ValueError, match="Resample"):
         run_node("events/band_events.py", {"recording": recording}, {"surrogates": 1})
 
 
@@ -250,7 +250,7 @@ def test_propagation_finds_the_delay_its_sign_and_the_speed() -> None:
     assert pairs["delayed"].all() and (pairs["asymmetry"] > 0.5).all()
     assert pairs["speed_cm_min"].to_numpy() == pytest.approx(0.6, rel=0.02)
     assert out["verdict"].outcome == "delayed coupling in 3 of 3 pair(s)"
-    with pytest.raises(ValueError, match="positions given"):
+    with pytest.raises(ValueError, match="positions are given"):
         run_node("events/propagation.py", inputs, {**params, "positions": "0,0; 1,1"})
 
 

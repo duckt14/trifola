@@ -17,7 +17,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, Events, PowerResult, Recording
+from mycelia_sdk import Context, Events, PowerResult, Problem, Recording
 from mycelia_sdk.events import find_slow_events
 from mycelia_sdk.methods import median_step
 from mycelia_sdk.report import number, say
@@ -72,7 +72,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     sigmas, window = float(params["sigmas"]), float(params["window_s"])
     found, scale = find_slow_events(time, values, sigmas, window)
     if not np.isfinite(scale):
-        raise ValueError(f"{recording.label}: too short for {window:g} s windows")
+        raise Problem(
+            f"{recording.label} is too short for windows of {window:g} s.",
+            why="Slow events are found by comparing windows of that length.",
+            fix="Use shorter windows, or a longer recording.",
+        )
     threshold = sigmas * scale
     hours = len(values) * median_step(time) / 3600.0
     events: Events = to_events(

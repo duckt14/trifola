@@ -14,7 +14,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, Recording
+from mycelia_sdk import Context, Problem, Recording
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -68,9 +68,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     relative = t - t[0]
     keep = relative >= seconds
     if int(keep.sum()) < params["minimum_samples"]:
-        raise ValueError(
-            f"discarding {seconds / 3600:.2f} h from {recording.label} leaves "
-            f"{int(keep.sum())} samples of {len(t)}"
+        raise Problem(
+            f"Discarding {seconds / 3600:.2f} h from {recording.label} "
+            f"leaves {int(keep.sum())} samples of {len(t)}.",
+            why="Too little would be left to analyse.",
+            fix="Discard fewer hours (Hours to discard), or use a longer recording.",
         )
     ctx.log(
         f"{recording.label}: {seconds / 3600:.2f} h discarded, "

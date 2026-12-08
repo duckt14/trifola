@@ -57,7 +57,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import Context, Problem, Recording, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -314,17 +314,27 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         )
     measured, threshold = measure(recording, params)
     if measured.empty:
-        raise ValueError(f"{recording.label}: no block holds a sample")
+        raise Problem(
+            f"{recording.label}: no block holds a sample.",
+            why="Quality is judged block by block.",
+            fix="Check the recording (Signal strips), or use shorter blocks.",
+        )
     reference, history = reference_spread(measured, params)
     if not np.isfinite(reference):
-        raise ValueError(
-            f"{recording.label}: no block has {params['min_coverage']:.0%} of its "
-            "samples; nothing can be judged"
+        raise Problem(
+            f"{recording.label}: no block has {params['min_coverage']:.0%} "
+            "of its samples.",
+            why="A block with too few samples cannot be judged, and here none "
+            "has enough.",
+            fix="Lower Least share of a block's samples present, or use shorter "
+            "blocks.",
         )
     if reference <= 0:
-        raise ValueError(
-            f"{recording.label}: the blocks have no spread at all (a constant "
-            "signal); nothing can be judged"
+        raise Problem(
+            f"{recording.label} does not vary at all.",
+            why="A constant signal has no spread to judge: the electrode may "
+            "be disconnected, or the channel unused.",
+            fix="Check the recording (Signal strips) and the electrode.",
         )
     judged = classify(measured, reference, params)
     counts = judged["verdict"].value_counts().to_dict()

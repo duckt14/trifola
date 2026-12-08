@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — R4.1, clear messages and results
+
+- A node that stops says **what happened, why, and what to do**, in plain
+  sentences that name the controls as the interface shows them: the kit's
+  new `Problem(what, why=..., fix=...)`. All the library's messages (about
+  160) and the kit's were rewritten so.
+- A **fault of a node** (an error in its own code or in a library it uses) is
+  said to be one: "not your error". Python's account (the traceback) is no
+  longer in view: the receipt offers *Show the technical details*, a window
+  to read and copy it for whoever maintains the node. The command line
+  points to the run's record instead of printing it.
+- A failed run's banner names the node that failed first and offers *Why,
+  and what to do*, which selects it and opens its receipt. A node not run
+  because another failed says which, and what to do.
+- **Results at a glance**: each node shows its result in one line on the
+  canvas, in place of "Done" (the outcome of its verdict, or a line the node
+  says with `ctx.headline`, or its last line of log); the full line in the
+  node's tooltip and at the top of its receipt, and in the command line's
+  table. Kept with cached results.
+- A node's process that stops unexpectedly, an environment that does not
+  start and missing packages are explained the same way.
+
 ### Fixed — the canvas, reported by Enrico
 
 - A node being dragged left a trail of its pins: the pins stand half

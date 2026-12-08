@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.comparison import (
     amplitudes,
     excess_message,
@@ -75,7 +75,12 @@ def rows_of(
     """The rows of :func:`~mycelia_sdk.events.common_amplitude_rows` for two tables."""
     first, second = a.threshold_uv, b.threshold_uv
     if first is None or second is None:
-        raise ValueError("both event tables must say the threshold they were found at")
+        raise Problem(
+            "The event tables do not say the threshold they were found at.",
+            why="Counts are compared at an amplitude both thresholds reach.",
+            fix="Link events made by an event node of MYCELIA (Short pulses "
+            "records its threshold).",
+        )
     return common_amplitude_rows(
         amplitudes(a), first, hours(a), amplitudes(b), second, hours(b)
     )

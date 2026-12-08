@@ -18,7 +18,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, Recording, RecordingSet
+from mycelia_sdk import Context, Problem, Recording, RecordingSet
 from mycelia_sdk.series import Segment, recording_from_arrays
 
 NODE = {
@@ -91,8 +91,10 @@ def by_name(recordings: tuple[Recording, ...], names: list[str]) -> list[Recordi
             there = ", ".join(r.label for r in recordings) or "none"
             near = [r.label for r in recordings if r.label.lower() == name.lower()]
             hint = f" (did you mean {near[0]}?)" if near else ""
-            raise ValueError(
-                f"no recording is called {name!r}{hint}; there are: {there}"
+            raise Problem(
+                f"No recording is called {name!r}{hint}.",
+                why=f"The recordings are: {there}.",
+                fix="Write the names exactly as they appear here, separated by commas.",
             )
         chosen.extend(r for r in found if r not in chosen)
     return chosen
@@ -119,9 +121,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         conditions = ", ".join(
             f"{k} = {v!r}" for k, v in params.items() if v not in ("any", "", 0, False)
         )
-        raise ValueError(
-            f"no recording matches ({conditions or 'no condition'}) among "
-            + ", ".join(f"{r.label} ({r.role})" for r in source.recordings)
+        raise Problem(
+            f"No recording matches the conditions ({conditions or 'no condition'}).",
+            why="The recordings are: "
+            f"{', '.join(f'{r.label} ({r.role})' for r in source.recordings)}.",
+            fix="Change the conditions (role, channel, name) to match one of them.",
         )
     ctx.log("selected: " + ", ".join(r.label for r in kept))
     return {"selected": RecordingSet(tuple(kept)), "first": kept[0]}

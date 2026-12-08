@@ -65,6 +65,7 @@ from mycelia_sdk import (
 )
 from mycelia_sdk.filters import bandpass, segments_of
 from mycelia_sdk.filters import even_rate as rate_of
+from mycelia_sdk.problems import Problem
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -317,7 +318,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     if inputs.get("recording") is not None:
         channels.append(inputs["recording"])
     if not channels:
-        raise ValueError("link a recording, or several channels")
+        raise Problem(
+            "Nothing to analyse: no signal is linked.",
+            why="This node works on the samples of a signal.",
+            fix="Link a signal (from Load session or Select recordings) to "
+            "Signal, or several to Signals.",
+        )
     ctx.guard(
         "fdr.default",
         params["fdr"] or len(channels) == 1,

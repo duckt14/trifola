@@ -163,22 +163,35 @@ def run_patch(
 
 
 def summary(result: RunResult) -> str:
-    """One line per node, then the problems in full."""
-    lines = ["", f"{'node':<24} {'state':<9} {'time':>8}"]
+    """One line per node with its result, then the problems explained.
+
+    A problem says what happened, why and what to do; a fault of a node says
+    so. Python's own account of a failure stays in the run's record.
+    """
+    lines = ["", f"{'node':<24} {'state':<9} {'time':>8}  result"]
     for o in result.outcomes.values():
-        lines.append(f"{o.key:<24} {o.state.value:<9} {o.seconds:7.1f}s")
+        lines.append(
+            f"{o.key:<24} {o.state.value:<9} {o.seconds:7.1f}s  {o.headline}".rstrip()
+        )
+    traced = False
     for o in result.outcomes.values():
         for code, text in o.warnings:
             lines.append(f"warning   {o.key}: {code}: {text}")
         if o.error:
-            lines.append(f"{o.state.value.lower():<9} {o.key}: {o.error}")
-        if o.traceback:
-            lines.append(o.traceback.rstrip())
+            head = "fault in" if o.fault else o.state.value.lower()
+            lines.append(f"{head:<9} {o.key}: {o.error}")
+            if o.why:
+                lines.append(f"{'':<9} why: {o.why}")
+            if o.fix:
+                lines.append(f"{'':<9} what to do: {o.fix}")
+        traced = traced or bool(o.traceback)
     total = (result.finished - result.started).total_seconds()
     lines.append(
         f"\n{'ok' if result.ok else 'not complete'} in {total:.1f} s; "
         f"record in {result.log_path}"
     )
+    if traced:
+        lines.append("technical details of the failures: in the record")
     return "\n".join(lines)
 
 

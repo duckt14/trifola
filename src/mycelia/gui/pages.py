@@ -717,8 +717,13 @@ def receipt_page(theme: Theme, outcome: Any, planned: Any, folder: Path | None) 
             tr("in {t}").format(t=_seconds(outcome.seconds)) if outcome.seconds else ""
         )
         page.callout(STATE_KINDS.get(state, "info"), title, body)
-        if outcome.error:
-            page.callout("problem", tr("Error"), outcome.error)
+        headline = getattr(outcome, "headline", "")
+        if headline and state in ("done", "cached", "warning"):
+            page.callout("good", tr("Result"), headline)
+        if state in ("failed", "blocked") and outcome.error:
+            _explain_failure(page, outcome)
+        elif outcome.error:
+            page.callout("caution", tr("What happened"), outcome.error)
         for code, text in outcome.warnings:
             page.callout("caution", str(code), str(text))
     if planned is not None:
@@ -772,9 +777,36 @@ def receipt_page(theme: Theme, outcome: Any, planned: Any, folder: Path | None) 
         page.heading(tr("What the node wrote"), 3)
         page.code("\n".join(outcome.log[-200:]))
     if outcome is not None and outcome.traceback:
-        page.heading(tr("Where it failed (for whoever wrote the node)"), 3)
-        page.code(outcome.traceback.rstrip())
+        page.heading(tr("Technical details"), 3)
+        page.para(
+            tr(
+                "Where the node stopped, in Python's words: useful to whoever "
+                "maintains the node, not needed to use it."
+            ),
+            "muted",
+        )
+        page.link(DETAILS_LINK, tr("Show the technical details (and copy them)"))
     return page
+
+
+DETAILS_LINK = "mycelia:details"
+"""The receipt's link to the technical details of a failure."""
+
+
+def _explain_failure(page: Html, outcome: Any) -> None:
+    """What happened, why, and what to do; a fault of the node said as such."""
+    why = getattr(outcome, "why", "")
+    fix = getattr(outcome, "fix", "")
+    if getattr(outcome, "fault", False):
+        page.callout(
+            "problem", tr("A fault in the node, not your error"), outcome.error
+        )
+    else:
+        page.callout("problem", tr("What happened"), outcome.error)
+    if why:
+        page.callout("info", tr("Why"), why)
+    if fix:
+        page.callout("good", tr("What to do"), fix)
 
 
 def _seconds(value: float) -> str:

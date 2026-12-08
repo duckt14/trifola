@@ -38,7 +38,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -184,14 +184,20 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     blocks: Table = inputs["blocks"]
     frame = blocks.data.to_pandas()
     if "good" not in frame:
-        raise ValueError("these blocks do not come from Block quality")
+        raise Problem(
+            "These blocks do not come from Block quality.",
+            why="The selection is read from the blocks judged good and bad.",
+            fix="Link the Blocks output of Block quality.",
+        )
     if "complete" in frame:
         frame = frame[frame["complete"]]
     present = [c for c in READINGS if c in frame and np.isfinite(frame[c]).sum() > 4]
     if not present:
-        raise ValueError(
-            "the blocks have no environmental reading: link them through Environment "
-            "at times first"
+        raise Problem(
+            "The blocks have no environmental reading.",
+            why="The node asks whether the blocks kept differ in their weather "
+            "from those discarded.",
+            fix="Link the blocks through Environment at times first.",
         )
     good = frame["good"].astype(bool).to_numpy()
     table = compare(frame, present, params["min_effect"])

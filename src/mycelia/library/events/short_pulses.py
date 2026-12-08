@@ -27,7 +27,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Recording, Table
+from mycelia_sdk import Context, Events, PowerResult, Problem, Recording, Table
 from mycelia_sdk.events import (
     PULSE_MAX_S,
     find_pulses,
@@ -104,7 +104,12 @@ def detect(
     mode = params["threshold"]
     given = params.get("threshold_uv")
     if mode == "fixed" and not given:
-        raise ValueError("a fixed threshold needs an amplitude in microvolts")
+        raise Problem(
+            "The threshold is fixed, but no amplitude is given.",
+            why="A fixed threshold is an amplitude in microvolts.",
+            fix="Write it in Amplitude (fixed), or choose a threshold relative "
+            "to the noise.",
+        )
     fixed = float(given) if given else 0.0
     found, scale, step = find_pulses(
         time,
@@ -156,7 +161,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     recording: Recording = inputs["recording"]
     found, scale, threshold, hours = detect(recording, params)
     if not np.isfinite(scale):
-        raise ValueError(f"{recording.label}: too few samples, or a flat signal")
+        raise Problem(
+            f"{recording.label} has too few samples, or none that varies.",
+            why="The threshold is set from the signal's own spread: a flat "
+            "signal has none.",
+            fix="Check the recording (Signal strips), or link another channel.",
+        )
     pulses: Events = to_events(
         recording,
         found,

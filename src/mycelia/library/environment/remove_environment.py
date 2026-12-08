@@ -42,7 +42,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -153,7 +153,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     named = variables_of(readings, params["variables"])
     variables, _ = usable_variables(readings, named, ctx)
     if not variables:
-        raise ValueError("no variable to remove varies (see Sensor check)")
+        raise Problem(
+            "No environmental variable varies enough to be used.",
+            why="A variable that stays (almost) constant, or saturates its "
+            "sensor, cannot explain anything that changes.",
+            fix="Look at Sensor check to see which variables move, or use a "
+            "longer stretch of the recording.",
+        )
     original = activity.data.to_pandas()
     if "channel" not in original:
         original["channel"] = series[0].channel
@@ -230,6 +236,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             )
         ],
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
+    )
+    shares = table["r2"].dropna()
+    ctx.headline(
+        f"the environment removed from {len(shares)} channel(s): it explained "
+        f"{shares.median():.0%} of the variation"
+        + (" (median)" if len(shares) > 1 else "")
+        if len(shares)
+        else "nothing removed: too few complete windows"
     )
     return {
         "activity": Table.of(

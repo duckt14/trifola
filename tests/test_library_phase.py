@@ -97,7 +97,7 @@ def test_anchors_find_sunset_and_refuse_other_periods() -> None:
     assert not table.loc["sunrise", "beyond_chance"]
     frame = inputs["cycles"].data.to_pandas()
     frame["period_h"] = 12.0
-    with pytest.raises(ValueError, match="between 20 and 28"):
+    with pytest.raises(ValueError, match="20 to 28 hours"):
         run_node("rhythms/phase_anchors.py", {"cycles": Table.of(frame)}, params)
 
 

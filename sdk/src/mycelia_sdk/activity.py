@@ -19,6 +19,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from mycelia_sdk.problems import Problem
+
 from .filters import even_rate
 from .series import Recording, RecordingSet
 from .values import Table
@@ -80,9 +82,12 @@ def activity_of(table: Table) -> list[Activity]:
     """
     frame = table.data.to_pandas()
     if not {"t", "activity"} <= set(frame.columns):
-        raise ValueError(
-            "this table is not an activity (it needs the columns 't' and "
-            "'activity': make it with Activity index)"
+        raise Problem(
+            "The table linked here is not an activity.",
+            why="This input reads a value per window of time: a table with the "
+            "columns 't' (the time) and 'activity'.",
+            fix="Link the output of Activity index, State index or another node "
+            "that makes an activity; or link a signal to the Signal input.",
         )
     if "channel" not in frame:
         frame["channel"] = table.label or "activity"
@@ -107,7 +112,11 @@ def activity_of(table: Table) -> list[Activity]:
             )
         )
     if not out:
-        raise ValueError("the activity table holds no channel with two windows")
+        raise Problem(
+            "The activity holds no channel with at least two windows.",
+            why="A series of one window has no course in time to analyse.",
+            fix="Use a longer recording, or shorter windows in Activity index.",
+        )
     return out
 
 
@@ -178,10 +187,22 @@ def series_of(
     if recording is not None:
         out.append(activity_of_recording(recording))
     if not out:
-        raise ValueError("link an activity (Activity index) or a recording")
+        raise Problem(
+            "Nothing to analyse: no series is linked.",
+            why="This node works on a series in time.",
+            fix="Link an activity (Activity index, State index) to its first "
+            "input, or a signal to Signal or Signals.",
+        )
     names = [a.channel for a in out]
     if len(set(names)) < len(names):
-        raise ValueError("two series have the same name: they could not be told apart")
+        twice = sorted({n for n in names if names.count(n) > 1})
+        raise Problem(
+            "Two of the series linked have the same name: " + ", ".join(twice) + ".",
+            why="The results are given channel by channel, by name: two with one "
+            "name could not be told apart.",
+            fix="Link each series once (an activity and the signal it came from "
+            "are the same channel twice), or rename one with Select recordings.",
+        )
     return out
 
 

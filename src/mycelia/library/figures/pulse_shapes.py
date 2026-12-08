@@ -49,7 +49,7 @@ from typing import Any
 import numpy as np
 import pyarrow as pa
 
-from mycelia_sdk import Context, Events, Recording
+from mycelia_sdk import Context, Events, Problem, Recording
 from mycelia_sdk.events import common_band
 from mycelia_sdk.series import recording_from_arrays
 
@@ -136,10 +136,12 @@ def own_channel(pulses: Events, recording: Recording) -> Events:
         return pulses
     keep = np.array([n == recording.label for n in names], dtype=bool)
     if not keep.any():
-        raise ValueError(
-            f"the pulses of {pulses.label} belong to "
-            f"{', '.join(sorted(set(names)))}, not to {recording.label}: link the "
-            "recording of one of those channels (Select recordings, by name)"
+        raise Problem(
+            f"The pulses of {pulses.label} belong to "
+            f"{', '.join(sorted(set(names)))}, not to {recording.label}.",
+            why="The shapes are cut from the channel the pulses were found on.",
+            fix="Link the recording of one of those channels (Select "
+            "recordings, by name).",
         )
     return type(pulses)(
         pulses.data.filter(pa.array(keep)),
@@ -165,16 +167,21 @@ def peaks(recording: Recording, pulses: Events) -> np.ndarray:
     if not len(at):
         return np.empty(0, dtype=np.int64)
     if len(t) < 2:
-        raise ValueError(f"{recording.label} has fewer than two samples")
+        raise Problem(
+            f"{recording.label} has fewer than two samples.",
+            why="There is no signal to cut the shapes from.",
+            fix="Check the recording, or link another channel.",
+        )
     step = float(np.median(np.diff(t)))
     outside = (at < t[0] - step / 2) | (at > t[-1] + step / 2)
     if outside.any():
-        raise ValueError(
-            f"{int(outside.sum())} of the {len(at)} pulses of {pulses.label} fall "
-            f"outside {recording.label} (its samples run from {t[0]:.0f} to "
-            f"{t[-1]:.0f} s, the pulses from {np.nanmin(at):.0f} to "
-            f"{np.nanmax(at):.0f} s): link the recording they were found in, or "
-            "one on the same clock"
+        raise Problem(
+            f"{int(outside.sum())} of the {len(at)} pulses of "
+            f"{pulses.label} fall outside {recording.label}.",
+            why=f"Its samples run from {t[0]:.0f} to {t[-1]:.0f} s, the pulses "
+            f"from {np.nanmin(at):.0f} to {np.nanmax(at):.0f} s: they "
+            "belong to another recording, or another clock.",
+            fix="Link the recording they were found in, or one on the same clock.",
         )
     right = np.clip(np.searchsorted(t, at), 0, len(t) - 1)
     left = np.clip(right - 1, 0, len(t) - 1)
@@ -424,7 +431,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     control: Recording | None = inputs.get("control")
     control_pulses: Events | None = inputs.get("control_pulses")
     if (control is None) != (control_pulses is None):
-        raise ValueError("link both the control recording and its pulses, or neither")
+        raise Problem(
+            "Only one of the control recording and its pulses is linked.",
+            why="The control's shapes are cut from its own recording, at its "
+            "own pulses.",
+            fix="Link both, or neither.",
+        )
     pulses = own_channel(pulses, specimen)
     if control is not None and control_pulses is not None:
         control_pulses = own_channel(control_pulses, control)

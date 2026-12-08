@@ -47,7 +47,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import say
@@ -387,7 +387,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         inputs.get("activity"), inputs.get("recordings"), inputs.get("recording")
     )
     if params["candidate_h"] >= params["fundamental_h"]:
-        raise ValueError("the candidate must be shorter than the fundamental")
+        raise Problem(
+            "The candidate is not shorter than the fundamental.",
+            why="A harmonic is a faster rhythm: its period is a fraction of "
+            "the fundamental's.",
+            fix="Give the shorter period as Candidate.",
+        )
     rng = np.random.default_rng(ctx.seed)
     cells, frames = [], []
     for k, one in enumerate(series):

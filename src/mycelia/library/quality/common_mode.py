@@ -41,7 +41,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, RecordingSet, Table
+from mycelia_sdk import Context, Problem, Recording, RecordingSet, Table
 from mycelia_sdk.filters import bandpass, even_rate, segments_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -88,14 +88,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     """Remove the first principal component of the channels."""
     channels: list[Recording] = list(inputs["recordings"].recordings)
     if len(channels) < 2:
-        raise ValueError("at least two channels are needed to find what they share")
+        raise Problem(
+            "Fewer than two channels are linked.",
+            why="What channels share can only be found among two or more.",
+            fix="Link a set of channels (Gather recordings, Select recordings).",
+        )
     first = channels[0]
     t = first.column("t")
     for other in channels[1:]:
         if not np.array_equal(other.column("t"), t):
-            raise ValueError(
-                f"{other.label} and {first.label} do not share their sample times: "
-                "only channels recorded together have a common mode"
+            raise Problem(
+                f"{other.label} and {first.label} do not share their sample times.",
+                why="Only channels recorded together have a common mode.",
+                fix="Link channels of one session, sampled together.",
             )
     matrix = np.vstack([c.column("value_uv") for c in channels]).T
     band = None
@@ -113,7 +118,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         band = [params["f_low_hz"], params["f_high_hz"]]
     usable = np.all(np.isfinite(matrix), axis=1)
     if usable.sum() < 10:
-        raise ValueError("too few samples common to every channel")
+        raise Problem(
+            "Too few samples are common to every channel.",
+            why="What they share is measured on the times all of them have.",
+            fix="Link channels recorded together, over a longer stretch.",
+        )
     centred = matrix - matrix[usable].mean(axis=0)
     _, singular, vectors = np.linalg.svd(centred[usable], full_matrices=False)
     loadings = vectors[0]

@@ -24,6 +24,7 @@ import numpy as np
 from scipy import fft
 
 from mycelia_sdk.activity import Activity
+from mycelia_sdk.problems import Problem
 
 OCTAVES = 0.8
 """Width of the running median that estimates the continuum."""
@@ -58,7 +59,11 @@ def periodogram(series: Activity, pad: int = 4) -> Spectrum:
     known = np.isfinite(series.values)
     present = int(known.sum())
     if present < 8:
-        raise ValueError(f"{series.channel} has fewer than eight values")
+        raise Problem(
+            f"{series.channel} has fewer than eight values.",
+            why="A spectrum needs a few values at least.",
+            fix="Use a longer recording, or shorter windows.",
+        )
     y = np.where(known, series.values - np.nanmean(series.values), 0.0)
     size = fft.next_fast_len(max(pad, 1) * len(y), real=True)
     spectrum = fft.rfft(y, size)
@@ -329,4 +334,9 @@ def zone_of(name: str) -> Any:
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"unknown time zone '{name}'") from None
+        raise Problem(
+            f"The time zone '{name}' is not known.",
+            why="Time zones are written as in the tz database: a region and a city.",
+            fix="Write it like Europe/Rome or America/New_York, or leave the "
+            "field empty to use the computer's own.",
+        ) from None

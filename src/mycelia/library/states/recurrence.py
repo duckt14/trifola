@@ -54,7 +54,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -431,9 +431,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
                 }
             )
     if not cells:
-        raise ValueError(
-            f"no series has the {LEAST_POINTS} delay vectors the measures need: the "
-            "pieces are too short"
+        raise Problem(
+            f"No series has the {LEAST_POINTS} delay vectors the measures need.",
+            why="The pieces between gaps are too short to rebuild the trajectory.",
+            fix="Use a longer recording, or close the gaps (Good stretches).",
         )
     measures = pd.concat(tables, ignore_index=True)
     judged_target = "without the rhythm" if params["remove_period_h"] > 0 else "whole"

@@ -49,7 +49,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, Recording, Table
+from mycelia_sdk import Context, Events, Problem, Recording, Table
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -204,9 +204,11 @@ def event_times_of(events: Events, channel: str, several: bool) -> np.ndarray:
         if several or mine.any():
             return np.asarray(times[mine])
     elif several:
-        raise ValueError(
-            "the events name no channel (no column 'channel'): link a single signal "
-            "to count them"
+        raise Problem(
+            "The events do not say which channel they belong to.",
+            why="With several channels the node must tell whose events are "
+            "whose; these events have no column 'channel'.",
+            fix="Link a single signal together with its events.",
         )
     return np.asarray(times)
 
@@ -219,16 +221,29 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     if inputs.get("recording") is not None:
         channels.append(inputs["recording"])
     if not channels:
-        raise ValueError("link a signal, or several")
+        raise Problem(
+            "Nothing to analyse: no signal is linked.",
+            why="This node works on the samples of a signal.",
+            fix="Link a signal (from Load session or Select recordings) to "
+            "Signal, or several to Signals.",
+        )
     names = [c.label for c in channels]
     if len(set(names)) < len(names):
-        raise ValueError("two signals have the same name: they could not be told apart")
+        raise Problem(
+            "Two of the signals linked have the same name.",
+            why="The results are given channel by channel, by name: two with "
+            "one name could not be told apart.",
+            fix="Link each signal once, or give one another name with Select "
+            "recordings.",
+        )
     events: Events | None = inputs.get("events")
     counting = params["measure"] == "events per hour"
     if counting and events is None:
-        raise ValueError(
-            "to count events per hour, link the events and the signal they were found "
-            "in (the signal says which hours were observed)"
+        raise Problem(
+            "Events are linked, but not the signal they were found in.",
+            why="To count events per hour the node must know which hours were "
+            "observed: the signal says so, gaps included.",
+            fix="Link the signal the events were found in as well.",
         )
     if events is not None and not counting:
         ctx.log("events linked but not used: the measure is not 'events per hour'")

@@ -47,7 +47,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -164,9 +164,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         .reset_index(drop=True)
     )
     if len(complete) < 10 * len(names):
-        raise ValueError(
-            f"{len(complete)} complete windows for {len(names)} features: too few "
-            "for a principal direction (ten windows per feature at least)"
+        raise Problem(
+            f"{len(complete)} complete windows for {len(names)} features are too few.",
+            why="A principal direction needs about ten windows per feature.",
+            fix="Use fewer features, a longer recording, or shorter windows.",
         )
     x = complete[names].to_numpy(float)
     r = ranks(x)
@@ -301,6 +302,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     ctx.log(
         f"explained {explained:.1%} (null {null_p95:.1%}); least agreement {least:.2f}"
+    )
+    ctx.headline(
+        f"an index that holds {explained:.0%} of the features' variation "
+        f"(by chance up to {null_p95:.0%})"
     )
     return {
         "index": Table.of(

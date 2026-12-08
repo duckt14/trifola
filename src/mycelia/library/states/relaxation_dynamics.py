@@ -50,7 +50,7 @@ import numpy as np
 import pandas as pd
 from scipy import optimize
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -340,11 +340,19 @@ def groups_of(
             out.append((f"period {k + 1}", member))
         return out
     if environment is None:
-        raise ValueError("to compare by a variable, link the environment")
+        raise Problem(
+            "To compare by a variable, the environment is needed.",
+            why="The relaxation is measured in bands of that variable.",
+            fix="Link the environment, or choose another way to compare.",
+        )
     frame = environment.data.to_pandas()
     variable = params["variable"].strip()
     if variable not in frame or "t" not in frame:
-        raise ValueError(f"the environment has no {variable}")
+        raise Problem(
+            f"The environment has no {variable}.",
+            why="The relaxation is compared in bands of the variable chosen.",
+            fix="Choose a variable the environment has.",
+        )
     frame = frame[["t", variable]].dropna().sort_values("t")
     value = np.interp(
         series.t,
@@ -452,6 +460,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         subject=label,
         paragraphs=paragraphs,
         data={"parameters": table.replace({np.nan: None}).to_dict("records")},
+    )
+    taus = table["tau_h"].dropna()
+    ctx.headline(
+        f"return to the level in about {taus.median():.3g} h"
+        + (f" (median of {len(taus)} groups)" if len(taus) > 1 else "")
+        if len(taus)
+        else "not estimated: too few pairs of windows"
     )
     return {
         "parameters": Table.of(

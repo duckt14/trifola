@@ -44,7 +44,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -131,14 +131,18 @@ def readings(
     """
     frame = environment.data.to_pandas()
     if variable not in frame or "t" not in frame:
-        raise ValueError(
-            f"the environment has no {variable}; it has "
-            + ", ".join(c for c in frame.columns if c not in ("t", "node"))
+        raise Problem(
+            f"The environment has no {variable}.",
+            why="It has "
+            f"{', '.join(c for c in frame.columns if c not in ('t', 'node'))}.",
+            fix="Choose one of those in Variable.",
         )
     if "node" in frame and frame["node"].nunique() > 1:
         if node == 0:
-            raise ValueError(
-                "the environment holds several nodes: choose one in 'Environment node'"
+            raise Problem(
+                "The environment holds the readings of several sensors.",
+                why="Two sensors are never averaged: their calibrations differ.",
+                fix="Choose one in Environment node.",
             )
         frame = frame[frame["node"] == node]
     frame = frame[["t", variable]].dropna().sort_values("t")
@@ -152,7 +156,11 @@ def controls_of(text: str, period_h: float) -> list[float]:
     try:
         return [float(x) for x in text.replace(";", ",").split(",") if x.strip()]
     except ValueError:
-        raise ValueError(f"the control periods {text!r} are not numbers") from None
+        raise Problem(
+            f"The control periods '{text}' are not numbers.",
+            why="They are periods in hours, separated by commas.",
+            fix="Write them like 12, 8, or leave the field empty.",
+        ) from None
 
 
 def beside(t: np.ndarray, y: np.ndarray, period_s: float, control_s: float) -> float:

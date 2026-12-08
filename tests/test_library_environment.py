@@ -76,7 +76,7 @@ def test_gathered_recordings_keep_their_order_and_refuse_a_shared_name() -> None
     )
     assert len(twice["recordings"]) == 1
     other = recording_from_arrays(np.arange(10.0), np.ones(10), label="channel_0")
-    with pytest.raises(ValueError, match="two different recordings"):
+    with pytest.raises(ValueError, match="Two different recordings"):
         run_node("input/gather_recordings.py", {"recording": [zero, other]})
     with pytest.raises(ValueError, match="at least one"):
         run_node("input/gather_recordings.py", {})
@@ -150,7 +150,7 @@ def test_activity_counts_events_per_hour_observed_and_shares_the_grid() -> None:
     assert a["activity"].tolist() == [2.0, 0.0]
     assert np.isnan(b["activity"].iloc[0]) or b["activity"].iloc[0] == 0.0
     assert b["activity"].iloc[1] == 1.0
-    with pytest.raises(ValueError, match="link the events"):
+    with pytest.raises(ValueError, match="not the signal they were found in"):
         run_node(
             "activity/activity_index.py",
             {"recording": one},
@@ -204,7 +204,7 @@ def test_two_environmental_nodes_are_never_averaged() -> None:
             "node": [1, 2] * 20,
         }
     )
-    with pytest.raises(ValueError, match="nodes 1, 2: choose one"):
+    with pytest.raises(ValueError, match="nodes 1, 2"):
         run_node("environment/sensor_check.py", {"environment": Table.of(frame)})
     out, _ = run_node(
         "environment/sensor_check.py",

@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 from scipy import signal, stats
 
-from mycelia_sdk import Table
+from mycelia_sdk import Problem, Table
 from mycelia_sdk.filters import bandpass
 
 ROBUST = 1.4826
@@ -57,19 +57,32 @@ def bands_of(text: str) -> list[Band]:
             r"\s*([^:]+?)\s*:\s*([0-9.eE+]+)\s*-\s*([0-9.eE+]+)\s*", part
         )
         if not match:
-            raise ValueError(
-                f"the band {part.strip()!r} is not written as 'name: shortest-longest' "
-                "(periods in seconds)"
+            raise Problem(
+                f"The band {part.strip()!r} cannot be read.",
+                why="A band is written 'name: shortest-longest', periods in seconds.",
+                fix="Write it like 'minutes: 60-3600'.",
             )
         name, low, high = match.group(1), float(match.group(2)), float(match.group(3))
         if not 0 < low < high:
-            raise ValueError(f"the band {name!r} needs 0 < shortest < longest")
+            raise Problem(
+                f"The band {name!r} is not a band.",
+                why="Its shortest period must be above zero and below its longest.",
+                fix="Write the shorter period first, like 'minutes: 60-3600'.",
+            )
         out.append(Band(name, low, high))
     if not out:
-        raise ValueError("give at least one band")
+        raise Problem(
+            "No band is given.",
+            why="The features are measured in bands of periods.",
+            fix="Write at least one band, like 'minutes: 60-3600', or choose a preset.",
+        )
     keys = [b.key for b in out]
     if len(set(keys)) < len(keys):
-        raise ValueError("two bands have the same name")
+        raise Problem(
+            "Two bands have the same name.",
+            why="Each band gives its columns its name: two would collide.",
+            fix="Give each band its own name.",
+        )
     return out
 
 
@@ -190,17 +203,20 @@ def feature_columns(frame: pd.DataFrame, text: str, meta: dict[str, Any]) -> lis
     if names:
         missing = [n for n in names if n not in frame]
         if missing:
-            raise ValueError(
-                f"the features have no {', '.join(missing)}; they have "
-                + ", ".join(meta.get("features", [c for c in frame.columns]))
+            raise Problem(
+                f"The features have no {', '.join(missing)}.",
+                why="They have "
+                f"{', '.join(meta.get('features', [c for c in frame.columns]))}.",
+                fix="Write names among those in Features, or leave the field empty.",
             )
         return names
     shape = [c for c in frame.columns if c.startswith(DIMENSIONLESS_PREFIXES)]
     shape += [c for c in ("spectral_alpha",) if c in frame]
     if not shape:
-        raise ValueError(
-            "these windows hold no shares or ratios of bands: make them with State "
-            "features, or name the features to use"
+        raise Problem(
+            "These windows hold no shares or ratios of bands.",
+            why="By default the index and the classes use them.",
+            fix="Make the windows with State features, or name the features to use.",
         )
     return shape
 
@@ -227,7 +243,11 @@ def features_of(table: Table) -> pd.DataFrame:
     """
     frame: pd.DataFrame = table.data.to_pandas()
     if "t" not in frame:
-        raise ValueError("these windows have no time (column 't'): use State features")
+        raise Problem(
+            "These windows have no time (column 't').",
+            why="The node follows the windows in time.",
+            fix="Link the output of State features.",
+        )
     if "channel" not in frame:
         frame["channel"] = table.label or "channel"
     frame["channel"] = frame["channel"].astype(str)

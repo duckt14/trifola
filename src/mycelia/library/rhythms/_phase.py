@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Table
+from mycelia_sdk import Problem, Table
 from mycelia_sdk.activity import Activity
 
 CYCLE_COLUMNS = (
@@ -213,9 +213,10 @@ def cycles_of(table: Table) -> pd.DataFrame:
         if c not in frame
     ]
     if missing:
-        raise ValueError(
-            "this table is not a table of cycles (it lacks "
-            f"{', '.join(missing)}: make it with Phase over time)"
+        raise Problem(
+            f"This table is not a table of cycles: it lacks {', '.join(missing)}.",
+            why="The node reads the phase of each cycle.",
+            fix="Link the Cycles output of Phase over time.",
         )
     frame["channel"] = frame["channel"].astype(str)
     return frame

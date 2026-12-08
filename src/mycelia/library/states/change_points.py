@@ -52,7 +52,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import bridged_surrogate, empirical_p
 from mycelia_sdk.report import number, say
@@ -269,11 +269,18 @@ def daily_summaries(environment: Table, names: list[str]) -> pd.DataFrame:
     """Daily mean and range of each variable (UTC days, half a day's readings)."""
     frame = environment.data.to_pandas()
     if "t" not in frame:
-        raise ValueError("this table is not an environment (no column 't')")
+        raise Problem(
+            "The table linked as the environment is not one.",
+            why="An environment is a table of readings with their time in a "
+            "column 't'.",
+            fix="Link the output of Load environment (or Derived environment).",
+        )
     present = [n for n in names if n in frame]
     if not present:
-        raise ValueError(
-            "the environment has none of the variables: " + ", ".join(names)
+        raise Problem(
+            f"The environment has none of the variables {', '.join(names)}.",
+            why="The node looks for changes in each of them.",
+            fix="Write the names of variables it has in Environment variables.",
         )
     frame = frame[["t", *present]].copy()
     frame["day"] = np.floor(frame["t"].to_numpy(float) / 86400).astype(np.int64)

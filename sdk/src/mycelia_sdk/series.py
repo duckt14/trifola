@@ -329,15 +329,25 @@ def load_session(value: Any) -> RecordingSet:
     import json
     from pathlib import Path
 
+    from mycelia_sdk.problems import Problem
     from mycelia_sdk.values import decode
 
     if not isinstance(value, dict) or "folder" not in value:
-        raise ValueError("this parameter was not prepared by the engine: run the patch")
+        raise Problem(
+            "This node did not receive the session it should read.",
+            why="The program prepares the session before the node runs; here it "
+            "was run without it (outside the program, or from an old patch).",
+            fix="Run the patch from MYCELIA, with a session chosen in the node.",
+        )
     folder = Path(value["folder"])
     descriptor = json.loads((folder / PREPARED).read_text(encoding="utf-8"))
     found = decode(descriptor, folder)
     if not isinstance(found, RecordingSet):
-        raise ValueError(f"{folder} does not hold a session")
+        raise Problem(
+            f"The folder prepared for the session does not hold a session ({folder}).",
+            why="The copy the program made of it is damaged or incomplete.",
+            fix="Run the patch again: the program prepares the session afresh.",
+        )
     return found
 
 
@@ -351,19 +361,31 @@ def load_environment(value: Any) -> Any:
     import json
     from pathlib import Path
 
+    from mycelia_sdk.problems import Problem
     from mycelia_sdk.values import Table, decode
 
     if not isinstance(value, dict) or "folder" not in value:
-        raise ValueError("this parameter was not prepared by the engine: run the patch")
+        raise Problem(
+            "This node did not receive the session it should read.",
+            why="The program prepares the session before the node runs; here it "
+            "was run without it (outside the program, or from an old patch).",
+            fix="Run the patch from MYCELIA, with a session chosen in the node.",
+        )
     path = Path(value["folder"]) / ENVIRONMENT_PREPARED
     if not path.is_file():
-        raise ValueError(
-            f"{path.parent} was prepared without its environment: run again"
+        raise Problem(
+            "The session was prepared without its environmental readings.",
+            why="It was prepared by an older version of the program.",
+            fix="Run the patch again: the program prepares the session afresh.",
         )
     descriptor = json.loads(path.read_text(encoding="utf-8"))
     if descriptor.get("none"):
         return None
     found = decode(descriptor, path.parent)
     if not isinstance(found, Table):
-        raise ValueError(f"{path} does not hold a table")
+        raise Problem(
+            "The environmental readings prepared for the session are damaged.",
+            why=f"{path} does not hold a table.",
+            fix="Run the patch again: the program prepares the session afresh.",
+        )
     return found

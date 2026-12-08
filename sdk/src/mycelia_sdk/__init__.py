@@ -12,6 +12,7 @@ MYCELIA application itself.
 
 from mycelia_sdk._version import __version__
 from mycelia_sdk.context import Cancelled, Context, PowerResult
+from mycelia_sdk.problems import Problem
 from mycelia_sdk.series import (
     AllanCurve,
     Events,
@@ -39,6 +40,7 @@ __all__ = [
     "Events",
     "Figure",
     "PowerResult",
+    "Problem",
     "Recording",
     "RecordingSet",
     "Report",

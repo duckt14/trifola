@@ -26,7 +26,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, Table
+from mycelia_sdk import Context, Events, Problem, Table
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 
@@ -140,10 +140,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     events: Events | None = inputs.get("events")
     table: Table | None = inputs.get("table")
     if events is None and table is None:
-        raise ValueError("link events or a table: there are no instants to join to")
+        raise Problem(
+            "There are no instants to read the environment at.",
+            why="This node joins the environment to events or to the rows of a table.",
+            fix="Link events (or a table with times) to its first input.",
+        )
     readings = environment.data.to_pandas()
     if "t" not in readings:
-        raise ValueError("this table is not an environment (no column 't')")
+        raise Problem(
+            "The table linked as the environment is not one.",
+            why="An environment is a table of readings with their time in a "
+            "column 't'.",
+            fix="Link the output of Load environment (or Derived environment).",
+        )
     out: dict[str, Any] = {}
     shares: list[float] = []
     targets: list[tuple[str, str, np.ndarray, pd.DataFrame, Any]] = []
@@ -163,7 +172,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         elif "t_start" in frame:
             instants = frame["t_start"].to_numpy(float)
         else:
-            raise ValueError("the table has no time column (t, or t_start and t_end)")
+            raise Problem(
+                "The table linked has no time column.",
+                why="The environment is read at each row's time: a column 't', or "
+                "'t_start' and 't_end'.",
+                fix="Link events, or a table made by another node of MYCELIA.",
+            )
         targets.append(("table", table.label, instants, frame, table))
     for pin, label, instants, frame, value in targets:
         joined = at(readings, instants, params["max_gap_s"])

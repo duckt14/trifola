@@ -10,7 +10,7 @@ from typing import Any
 
 import pandas as pd
 
-from mycelia_sdk import AllanCurve, Context, Table
+from mycelia_sdk import AllanCurve, Context, Problem, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -47,7 +47,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     b = dict(zip(instrument.column("tau_s"), instrument.column("adev"), strict=True))
     common = sorted(set(a) & set(b))
     if not common:
-        raise ValueError("the two curves share no window length")
+        raise Problem(
+            "The two curves share no window length.",
+            why="The specimen is compared with the instrument at each common length.",
+            fix="Measure both with the same window lengths.",
+        )
     discarded = (
         specimen.meta.get("discarded_s", 0.0),
         instrument.meta.get("discarded_s", 0.0),

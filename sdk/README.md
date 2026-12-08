@@ -12,6 +12,30 @@ depends only on NumPy and PyArrow.
 Status: pre-alpha. The node contract is described in the design document,
 section 6, and arrives in code in stage 2 of the development plan.
 
+## Problems and headlines
+
+When the data or the settings stop a node, it raises `Problem` with three
+plain sentences, so that the person running it knows what happened, why, and
+what to do:
+
+```python
+from mycelia_sdk import Problem
+
+raise Problem(
+    f"{recording.label} has too few samples to measure its rate.",
+    why="Resampling needs the rate it starts from.",
+    fix="Check the recording, or link another channel.",
+)
+```
+
+Any other exception is shown as a fault of the node, not of the person's
+data ("this is not your error"), with Python's account kept aside under
+*Technical details*. A `ValueError` raised by the node's own code still reads
+as a problem, so older nodes keep working.
+
+A node's result in one line is shown on the node itself: the outcome of the
+first `Verdict` it returns, or what it says with `ctx.headline("…")`.
+
 ## Report sections
 
 A node that has something to say in a report declares an optional output

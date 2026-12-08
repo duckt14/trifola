@@ -18,6 +18,7 @@ from scipy import signal
 
 from mycelia_sdk.filters import robust_sigma
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p, phase_randomised
+from mycelia_sdk.problems import Problem
 
 PRESETS: dict[str, dict[str, float]] = {
     "custom": {},
@@ -79,7 +80,12 @@ class Band:
         """
         low, high = float(params["f_low_hz"]), float(params["f_high_hz"])
         if not 0 < low < high:
-            raise ValueError(f"the band {low:g}-{high:g} Hz is not a band")
+            raise Problem(
+                f"The band {low:g}-{high:g} Hz is not a band.",
+                why="A band needs a lowest frequency above zero and a highest "
+                "above it.",
+                fix="Write the lower frequency first, for example 0.01-0.1.",
+            )
         return cls(
             low,
             high,

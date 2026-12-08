@@ -50,7 +50,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
@@ -136,8 +136,10 @@ def periods_from(
         return out
     frame = table.data.to_pandas()
     if not {"channel", "period_h"} <= set(frame.columns):
-        raise ValueError(
-            "the periods need the columns 'channel' and 'period_h' (Rhythm fit)"
+        raise Problem(
+            "The periods linked lack the columns 'channel' and 'period_h'.",
+            why="The average cycle is drawn on each channel's measured period.",
+            fix="Link the Periods output of Rhythm fit.",
         )
     given = dict(
         zip(frame["channel"].astype(str), frame["period_h"].astype(float), strict=True)

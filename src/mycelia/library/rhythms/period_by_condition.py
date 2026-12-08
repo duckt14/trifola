@@ -57,7 +57,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -132,9 +132,11 @@ def condition_of(
     """
     frame = table.data.to_pandas()
     if variable not in frame:
-        raise ValueError(
-            f"the table has no {variable}; it has "
-            + ", ".join(c for c in frame.columns if c not in ("t", "node", "day"))
+        raise Problem(
+            f"The table has no {variable}.",
+            why="It has "
+            f"{', '.join(c for c in frame.columns if c not in ('t', 'node', 'day'))}.",
+            fix="Choose one of those in Variable.",
         )
     if "t" in frame:
         frame = frame[["t", variable]].dropna().sort_values("t")
@@ -155,7 +157,11 @@ def condition_of(
         days = pd.to_datetime(cycles["t_max"].to_numpy(float), unit="s", utc=True)
         names = days.tz_convert(zone).strftime("%Y-%m-%d")
         return np.array([by_day.get(d, np.nan) for d in names])
-    raise ValueError("the table has neither times ('t') nor days ('day')")
+    raise Problem(
+        "The table linked has neither times ('t') nor days ('day').",
+        why="Conditions are read for each cycle, by time or by day.",
+        fix="Link the environment, or the days of Derived environment.",
+    )
 
 
 def pairs_of(

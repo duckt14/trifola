@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import AllanCurve, Context, Recording
+from mycelia_sdk import AllanCurve, Context, Problem, Recording
 from mycelia_sdk.methods import SCALES, curve_slope, median_step, noise_curve
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -66,7 +66,12 @@ def scales_of(text: str) -> tuple[float, ...]:
     """The window lengths written as ``5, 10, 20``."""
     values = tuple(float(x) for x in text.replace(";", ",").split(",") if x.strip())
     if not values:
-        raise ValueError("no window length given")
+        raise Problem(
+            "No window length is given.",
+            why="The curve is measured at each window length written.",
+            fix="Write some lengths in seconds, separated by commas, or leave "
+            "the field empty for the usual ones.",
+        )
     return values
 
 
@@ -76,14 +81,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     t, values = recording.arrays()
     time = t - t[0]
     if len(values) < params["minimum_samples"]:
-        raise ValueError(
-            f"{recording.label} has {len(values)} samples: a curve needs "
-            f"{params['minimum_samples']}"
+        raise Problem(
+            f"{recording.label} has {len(values)} samples; a curve needs "
+            f"{params['minimum_samples']}.",
+            why="Noise is measured over windows of many lengths, each repeated "
+            "many times.",
+            fix="Use a longer recording, or lower Fewest samples to measure.",
         )
     scales = scales_of(params["scales"]) if params["scales"] else SCALES
     curve = noise_curve(time, values, scales)
     if len(curve) < 3:
-        raise ValueError(f"{recording.label}: only {len(curve)} scale(s) measurable")
+        raise Problem(
+            f"{recording.label}: only {len(curve)} window length(s) can be measured.",
+            why="A curve needs at least three.",
+            fix="Use a longer recording, or shorter windows.",
+        )
     hours = len(values) * median_step(time) / 3600
     slope = curve_slope(curve, params["slope_from_s"])
     ctx.log(

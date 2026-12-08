@@ -10,7 +10,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, Recording
+from mycelia_sdk import Context, Problem, Recording
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -55,7 +55,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             )
         )
     if not keep.any():
-        raise ValueError(f"the excluded windows cover all of {recording.label}")
+        raise Problem(
+            f"The excluded windows cover all of {recording.label}.",
+            why="Nothing would be left to analyse.",
+            fix="Check the windows written in Exclude windows.",
+        )
     section = report_section(
         ctx,
         NODE,

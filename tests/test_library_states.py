@@ -33,7 +33,7 @@ def test_bands_are_read_and_checked() -> None:
     assert bands[1].longest_s == 7200
     with pytest.raises(ValueError, match="name: shortest-longest"):
         bands_of("slow 120 to 7200")
-    with pytest.raises(ValueError, match="shortest < longest"):
+    with pytest.raises(ValueError, match="not a band"):
         bands_of("slow: 7200-120")
     with pytest.raises(ValueError, match="same name"):
         bands_of("a: 1-2; A: 3-4")

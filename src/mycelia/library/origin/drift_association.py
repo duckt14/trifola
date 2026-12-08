@@ -31,7 +31,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Recording, Table, Verdict
 from mycelia_sdk.comparison import powered_negative
 from mycelia_sdk.events import drift_test
 from mycelia_sdk.report import say
@@ -84,9 +84,10 @@ def indices_of(recording: Recording, pulses: Events) -> list[int]:
     )
     where = np.minimum(np.searchsorted(t, peaks), len(t) - 1)
     if not np.array_equal(t[where], peaks):
-        raise ValueError(
-            f"the pulses of {pulses.label} are not at samples of {recording.label}: "
-            "link the recording they were found in"
+        raise Problem(
+            f"The pulses of {pulses.label} are not at samples of {recording.label}.",
+            why="Each pulse is read on the recording it was found in.",
+            fix="Link the recording the pulses were found in.",
         )
     return [int(i) for i in where]
 

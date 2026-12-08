@@ -48,7 +48,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -231,9 +231,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     named = variables_of(readings, params["variables"])
     variables, _ = usable_variables(readings, named, ctx)
     if not variables:
-        raise ValueError(
-            "no environmental variable varies enough to be correlated "
-            "(see Sensor check)"
+        raise Problem(
+            "No environmental variable varies enough to be used.",
+            why="A variable that stays (almost) constant, or saturates its "
+            "sensor, cannot explain anything that changes.",
+            fix="Look at Sensor check to see which variables move, or use a "
+            "longer stretch of the recording.",
         )
     tests = len(series) * len(variables)
     ctx.guard(

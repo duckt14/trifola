@@ -50,7 +50,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Recording, Table, Verdict
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -167,7 +167,11 @@ def trains_of(events: list[Events]) -> dict[str, np.ndarray]:
         frame = table.data.to_pandas()
         column = "t_peak" if "t_peak" in frame else "t_start"
         if column not in frame:
-            raise ValueError(f"{table.label}: these events have no time")
+            raise Problem(
+                f"The events of {table.label} have no time.",
+                why="Intervals are measured between the times of consecutive events.",
+                fix="Link events made by an event node of MYCELIA.",
+            )
         if "channel" in frame:
             for name, part in frame.groupby("channel"):
                 out.setdefault(str(name), []).append(part[column].to_numpy(float))
@@ -226,7 +230,11 @@ def lengths_of(params: dict[str, Any]) -> list[int]:
     """Lengths in intervals, log-spaced, distinct."""
     low, high = params["shortest"], params["longest"]
     if high < low:
-        raise ValueError("the longest motif must be at least as long as the shortest")
+        raise Problem(
+            "The longest motif is shorter than the shortest.",
+            why="The search runs over lengths from the shortest to the longest.",
+            fix="Make Longest at least as large as Shortest.",
+        )
     count = params["lengths"]
     values = np.geomspace(low, high, count) if count > 1 else [high]
     return sorted({max(round(v), 2) for v in values})
@@ -342,8 +350,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         limits[name] = limit
         parts.append(tables)
     if not parts:
-        raise ValueError(
-            f"no channel has the {LEAST_EVENTS} events a search of rhythms needs"
+        raise Problem(
+            f"No channel has the {LEAST_EVENTS} events a search of rhythms needs.",
+            why="A rhythm that returns must have room to return: a few dozen "
+            "events at least.",
+            fix="Lower the threshold of the node that found the events, or use "
+            "a longer recording.",
         )
     motifs, spots, shapes, candidates = (
         pd.concat([p[i] for p in parts], ignore_index=True) for i in range(4)

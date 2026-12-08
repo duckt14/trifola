@@ -250,7 +250,7 @@ def test_job_errors_are_reported(tmp_path: Path, body: str, fragment: str) -> No
 def test_missing_packages_are_named_with_the_command(tmp_path: Path) -> None:
     node = write_node(tmp_path, "needs", "def run(inputs, params, ctx):\n    pass\n")
     end = run_one(job(node, tmp_path, requires=["surely-not-installed-pkg>=1"]))[-1]
-    assert end["kind"] == "requirements" and "pip install" in end["message"]
+    assert end["kind"] == "requirements" and "pip install" in end["fix"]
 
 
 def test_a_cancelled_job(tmp_path: Path) -> None:

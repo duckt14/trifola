@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
+from mycelia_sdk.problems import Problem
+
 if TYPE_CHECKING:
     from mycelia_sdk.context import Context
     from mycelia_sdk.series import Events
@@ -30,8 +32,12 @@ def hours(events: Events) -> float:
     """The hours searched, from the events' meta."""
     value = events.meta.get("hours")
     if value is None:
-        raise ValueError(
-            f"{events.label or 'events'}: the hours searched are not known"
+        raise Problem(
+            f"The events of {events.label or 'this input'} do not say how many "
+            "hours were searched.",
+            why="A rate (events per hour) needs the time searched, gaps excluded.",
+            fix="Link events made by an event node of MYCELIA (Short pulses, Slow "
+            "events, Band events…), which record it.",
         )
     return float(value)
 

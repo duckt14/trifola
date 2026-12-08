@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 from scipy import signal
 
-from mycelia_sdk import Table
+from mycelia_sdk import Problem, Table
 from mycelia_sdk.activity import Activity, activity_of
 from mycelia_sdk.nulls import bridged_surrogate as surrogate
 
@@ -53,7 +53,12 @@ def zone_of(name: str) -> Any:
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"unknown time zone '{name}'") from None
+        raise Problem(
+            f"The time zone '{name}' is not known.",
+            why="Time zones are written as in the tz database: a region and a city.",
+            fix="Write it like Europe/Rome or America/New_York, or leave the "
+            "field empty to use the computer's own.",
+        ) from None
 
 
 def readings_of(environment: Table, node: int = 0) -> pd.DataFrame:
@@ -65,25 +70,33 @@ def readings_of(environment: Table, node: int = 0) -> pd.DataFrame:
     """
     frame = environment.data.to_pandas()
     if "t" not in frame:
-        raise ValueError("this table is not an environment (no column 't')")
+        raise Problem(
+            "The table linked as the environment is not one.",
+            why="An environment is a table of readings with their time in a "
+            "column 't'.",
+            fix="Link the output of Load environment (or Derived environment).",
+        )
     if "node" in frame and frame["node"].nunique() > 1:
         nodes = sorted(int(n) for n in frame["node"].dropna().unique())
         if node == 0:
-            raise ValueError(
-                "the environment holds the readings of nodes "
-                f"{', '.join(map(str, nodes))}: choose one in 'Environment node' "
-                "(two sensors are never averaged: their calibrations differ)"
+            raise Problem(
+                "The environment holds the readings of several sensors: nodes "
+                f"{', '.join(map(str, nodes))}.",
+                why="Two sensors are never averaged: their calibrations differ.",
+                fix="Choose one in Environment node.",
             )
         if node not in nodes:
-            raise ValueError(
-                f"there is no environmental node {node}: there are "
-                f"{', '.join(map(str, nodes))}"
+            raise Problem(
+                f"There is no environmental node {node}.",
+                why=f"The environment holds nodes {', '.join(map(str, nodes))}.",
+                fix="Choose one of them in Environment node.",
             )
         frame = frame[frame["node"] == node]
     elif node and "node" in frame and len(frame) and int(frame["node"].iloc[0]) != node:
-        raise ValueError(
-            f"there is no environmental node {node}: the readings are of node "
-            f"{int(frame['node'].iloc[0])}"
+        raise Problem(
+            f"There is no environmental node {node}.",
+            why=f"The readings are all of node {int(frame['node'].iloc[0])}.",
+            fix="Choose that one in Environment node, or leave it at 0.",
         )
     ordered: pd.DataFrame = frame.sort_values("t", kind="stable").reset_index(drop=True)
     return ordered
@@ -108,9 +121,11 @@ def variables_of(frame: pd.DataFrame, text: str) -> list[str]:
         return numeric
     unknown = [n for n in names if n not in frame.columns]
     if unknown:
-        raise ValueError(
-            f"the environment has no {', '.join(unknown)}; it has "
-            f"{', '.join(numeric) or 'no readings'}"
+        raise Problem(
+            f"The environment has no {', '.join(unknown)}.",
+            why=f"It has {', '.join(numeric) or 'no readings'}.",
+            fix="Write the names of variables it has (Environment variables), "
+            "or link another environment.",
         )
     return names
 
@@ -313,11 +328,18 @@ def lag_list(text: str) -> list[float]:
             {float(x) for x in text.replace(";", ",").split(",") if x.strip()}
         )
     except ValueError:
-        raise ValueError(
-            f"the lags {text!r} are not numbers separated by commas"
+        raise Problem(
+            f"The lags '{text}' are not numbers.",
+            why="They must be hours separated by commas.",
+            fix="Write them like 0, 1, 3 (negative lags look backwards).",
         ) from None
     if not lags:
-        raise ValueError("give at least one lag (0 is the same instant)")
+        raise Problem(
+            "No lag is given.",
+            why="The node compares the activity with the environment a given "
+            "time before or after; 0 means the same instant.",
+            fix="Write at least one lag, in hours (for example 0, 1, 3).",
+        )
     return lags
 
 

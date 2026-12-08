@@ -61,7 +61,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, coarser, series_of
 from mycelia_sdk.nulls import ranked_surrogate
 from mycelia_sdk.report import number, say
@@ -185,11 +185,18 @@ def lengths_of(series: Activity, params: dict[str, Any]) -> list[int]:
     low = params["shortest_h"] * 3600 / series.step
     high = params["longest_h"] * 3600 / series.step
     if high < low:
-        raise ValueError("the longest motif must be at least as long as the shortest")
+        raise Problem(
+            "The longest motif is shorter than the shortest.",
+            why="The search runs over lengths from the shortest to the longest.",
+            fix="Make Longest at least as large as Shortest.",
+        )
     if high < 4:
-        raise ValueError(
-            f"{series.channel}: the longest motif ({params['longest_h']:g} h) holds "
-            f"fewer than four windows of {series.step / 3600:.3g} h: lengthen it"
+        raise Problem(
+            f"{series.channel}: the longest motif ({params['longest_h']:g} "
+            f"h) holds fewer than four windows of {series.step / 3600:.3g} "
+            "h.",
+            why="A form needs at least four points to be a form.",
+            fix="Lengthen Longest, or make the activity with shorter windows.",
         )
     count = params["lengths"]
     values = np.geomspace(max(low, 4), max(high, 4), count) if count > 1 else [high]

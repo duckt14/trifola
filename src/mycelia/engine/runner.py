@@ -77,10 +77,19 @@ class NodeOutcome:
     seconds: float = 0.0
     warnings: list[tuple[str, str]] = field(default_factory=list)
     error: str = ""
+    """What happened, in a plain sentence, when the node did not finish."""
+    why: str = ""
+    """Why it stopped the node (may be empty)."""
+    fix: str = ""
+    """What the person can do about it (may be empty)."""
+    fault: bool = False
+    """A fault of the node's own code, not of the data or the settings."""
     traceback: str = ""
     log: list[str] = field(default_factory=list)
     python: str = ""
     note: str = ""
+    headline: str = ""
+    """The node's result in one line (its verdict's outcome, or its own)."""
 
 
 @dataclass(frozen=True)
@@ -242,6 +251,7 @@ class _Run:
                 record = self.cache.run_record(node.fingerprint)
                 outcome.seconds = float(record.get("seconds", 0.0))
                 outcome.warnings = [tuple(w) for w in record.get("warnings", [])]
+                outcome.headline = str(record.get("headline", ""))
                 self.set_state(key, State.CACHED)
             else:
                 self.pending.append(key)
@@ -310,10 +320,19 @@ class _Run:
                     if self.outcomes[u].state in FINISHED_BAD
                     and not self._tolerated(key, u)
                 )
-                self.outcomes[
-                    key
-                ].error = f"upstream did not finish: {', '.join(failed)}"
-                self.set_state(key, State.BLOCKED, self.outcomes[key].error)
+                outcome = self.outcomes[key]
+                outcome.error = f"Not run, because {', '.join(failed)} did not finish."
+                outcome.why = (
+                    "This node needs the result of "
+                    + ("those nodes" if len(failed) > 1 else "that node")
+                    + ", and there is none."
+                )
+                outcome.fix = (
+                    "Select "
+                    + ("them" if len(failed) > 1 else "it")
+                    + " to see what went wrong; once it runs, this one runs too."
+                )
+                self.set_state(key, State.BLOCKED, outcome.error)
                 continue
             if readiness == "wait" or self.cancel.is_set():
                 continue
@@ -327,8 +346,14 @@ class _Run:
                 worker = pool.idle(python)
             except WorkerStartError as problem:
                 self.pending.remove(key)
-                self.outcomes[key].error = str(problem)
-                self.set_state(key, State.FAILED, str(problem))
+                outcome = self.outcomes[key]
+                outcome.error = "The Python environment for the nodes did not start."
+                outcome.why = str(problem)
+                outcome.fix = (
+                    "Check the environment chosen in the settings (Python "
+                    "environments), or choose another one."
+                )
+                self.set_state(key, State.FAILED, outcome.error)
                 continue
             if worker is None:
                 return
@@ -392,7 +417,12 @@ class _Run:
                             "node": source.node,
                             "pin": source.pin,
                             "input": name,
-                            "error": upstream.error or upstream.state.value,
+                            # a report says what it misses: what happened
+                            # and why (for a fault, what the node said)
+                            "error": " ".join(
+                                p for p in (upstream.error, upstream.why) if p
+                            )
+                            or upstream.state.value,
                         }
                     )
                     continue
@@ -440,12 +470,20 @@ class _Run:
         outcome = self.outcomes[key]
         if message is None:
             code = worker.process.returncode
+            outcome.why = (
+                "The process that runs the nodes ended in the middle of the work: "
+                "it may have run out of memory, or a library it uses crashed."
+            )
+            outcome.fix = (
+                "Run it again; if it stops again, try a shorter stretch of the "
+                f"recording, and look at what the process wrote in {worker.log_path}."
+            )
+            outcome.fault = True
             self._finish(
                 pool,
                 key,
                 State.FAILED,
-                error=f"the worker process stopped unexpectedly (exit code "
-                f"{code}); its output is in {worker.log_path}",
+                error=f"The node's process stopped unexpectedly (exit code {code}).",
             )
             return
         kind = message.get("type")
@@ -467,16 +505,20 @@ class _Run:
                 (str(message.get("code")), str(message.get("text")))
             )
         elif kind == "done":
+            outcome.headline = str(message.get("headline", ""))
             state = State.WARNING if outcome.warnings else State.DONE
             self._finish(pool, key, state)
         elif kind == "cancelled":
             self._finish(pool, key, State.CANCELLED)
         elif kind == "error":
+            outcome.why = str(message.get("why", ""))
+            outcome.fix = str(message.get("fix", ""))
+            outcome.fault = bool(message.get("fault", False))
             self._finish(
                 pool,
                 key,
                 State.FAILED,
-                error=str(message.get("message", "")),
+                error=str(message.get("what") or message.get("message", "")),
                 trace=str(message.get("traceback", "")),
             )
 
@@ -499,6 +541,7 @@ class _Run:
                     "fingerprint": outcome.fingerprint,
                     "seconds": outcome.seconds,
                     "warnings": outcome.warnings,
+                    "headline": outcome.headline,
                     "log": outcome.log[-200:],
                     "python": outcome.python,
                     "finished_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -566,6 +609,10 @@ class _Run:
                     "python": o.python,
                     "warnings": o.warnings,
                     "error": o.error,
+                    "why": o.why,
+                    "fix": o.fix,
+                    "fault": o.fault,
+                    "headline": o.headline,
                     "traceback": o.traceback,
                     "log": o.log,
                     "note": o.note,

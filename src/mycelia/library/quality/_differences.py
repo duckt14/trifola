@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import numpy as np
 
-from mycelia_sdk import Recording
+from mycelia_sdk import Problem, Recording
 
 ROBUST = 1.4826
 """MAD to standard deviation, for a normal distribution."""
@@ -83,4 +83,9 @@ def zone_of(name: str) -> Any:
     try:
         return ZoneInfo(name)
     except (ZoneInfoNotFoundError, ValueError):
-        raise ValueError(f"unknown time zone '{name}'") from None
+        raise Problem(
+            f"The time zone '{name}' is not known.",
+            why="Time zones are written as in the tz database: a region and a city.",
+            fix="Write it like Europe/Rome or America/New_York, or leave the "
+            "field empty to use the computer's own.",
+        ) from None

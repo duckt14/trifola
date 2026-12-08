@@ -20,7 +20,7 @@ from typing import Any
 
 import numpy as np
 
-from mycelia_sdk import Context, RecordingSet
+from mycelia_sdk import Context, Problem, RecordingSet
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -52,15 +52,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     channels: RecordingSet = inputs["recordings"]
     recordings = list(channels.recordings)
     if len(recordings) < 2:
-        raise ValueError("at least two channels are needed for a mean")
+        raise Problem(
+            "Fewer than two channels are linked.",
+            why="A mean of channels needs two at least.",
+            fix="Link a set of channels (Gather recordings, Select recordings).",
+        )
     first = recordings[0]
     t = first.column("t")
     for other in recordings[1:]:
         times = other.column("t")
         if len(times) != len(t) or not np.array_equal(times, t):
-            raise ValueError(
-                f"{other.label} and {first.label} do not share their sample times: "
-                "only channels recorded together can be averaged"
+            raise Problem(
+                f"{other.label} and {first.label} do not share their sample times.",
+                why="Only channels recorded together can be averaged sample by sample.",
+                fix="Link channels of one session, sampled together (Resample them "
+                "first if their rates differ).",
             )
     stack = np.vstack([r.column("value_uv") for r in recordings])
     mean = stack.mean(axis=0)

@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QLineEdit,
+    QPlainTextEdit,
 )
 from pytestqt.qtbot import QtBot
 
@@ -1000,3 +1001,51 @@ def test_a_moving_node_leaves_no_trail(
                 ] = True
             assert not (changed & ~covered).any(), zoom
     viewport.removeEventFilter(watch)
+
+
+def test_a_failure_says_what_why_and_what_to_do(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    """R4.1: the problem in three plain parts; Python's words kept aside."""
+    section = window.patch
+    section.add_node(node(window, "tests.basic.problem"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.problem"), QPointF(0, 200))
+    section.add_node(node(window, "tests.basic.problem"), QPointF(0, 400))
+    section.scene.select_keys(["problem_2"])
+    section.inspector._set_param("how", "library")
+    section.scene.select_keys(["problem_3"])
+    section.inspector._set_param("how", "headline")
+    assert section.run()
+    settle(qtbot, window)
+    # the banner names the node and offers the way to the explanation
+    assert "did not finish" in section.banner.text.text()
+    assert section.banner.action.isVisible()
+    section.banner.action.click()
+    assert section.scene.selected_keys() == ["problem"]
+    assert section.inspector.tabs.currentWidget() is section.inspector.receipt
+    receipt = section.inspector.receipt.toPlainText()
+    for words in (
+        "What happened",
+        "The series has 46 windows.",
+        "Why",
+        "What to do",
+        "Lower Longest lag fitted below 11 h.",
+    ):
+        assert words in receipt
+    assert "Traceback" not in receipt
+    # a fault of the node is said to be one; the details open on demand
+    section.scene.select_keys(["problem_2"])
+    receipt = section.inspector.receipt.toPlainText()
+    assert "A fault in the node, not your error" in receipt
+    assert "Show the technical details" in receipt
+    dialog = section.inspector.show_details()
+    assert dialog is not None
+    text = dialog.findChild(QPlainTextEdit).toPlainText()  # type: ignore[union-attr]
+    assert "Traceback" in text and "tests.basic.problem" in text
+    dialog.close()
+    # the result in one line, on the node and in the receipt
+    status = section.scene.statuses["problem_3"]
+    assert status.message == "42 things found"
+    assert "42 things found" in section.scene.node_items["problem_3"].toolTip()
+    section.scene.select_keys(["problem_3"])
+    assert "Result" in section.inspector.receipt.toPlainText()

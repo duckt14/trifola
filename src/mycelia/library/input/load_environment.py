@@ -15,7 +15,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.series import load_environment
 
 NODE = {
@@ -39,7 +39,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     table = load_environment(params["session"])
     name = params["session"].get("name", "the session")
     if table is None:
-        raise ValueError(f"{name} has no environmental readings")
+        raise Problem(
+            f"{name} has no environmental readings.",
+            why="The session was recorded without an environmental sensor, or "
+            "its file was not imported.",
+            fix="Choose a session with an environment, or import its readings "
+            "(Sessions page).",
+        )
     frame: pd.DataFrame = table.data.to_pandas()
     present = [c for c in READINGS if c in frame and np.isfinite(frame[c]).any()]
     hours = (

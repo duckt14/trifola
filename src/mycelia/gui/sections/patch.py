@@ -887,8 +887,16 @@ class PatchSection(QWidget):
 
     def _finished(self, result: RunResult, reports: list[Exported]) -> None:
         for key, outcome in result.outcomes.items():
+            stopped = outcome.state in (State.FAILED, State.BLOCKED)
             self.scene.set_status(
-                key, NodeStatus(outcome.state, None, "", len(outcome.warnings))
+                key,
+                NodeStatus(
+                    outcome.state,
+                    None,
+                    "",
+                    len(outcome.warnings),
+                    outcome.error if stopped else outcome.headline,
+                ),
             )
         self._refresh_viewers()
         failed = [
@@ -900,14 +908,25 @@ class PatchSection(QWidget):
         if result.cancelled:
             self.banner.show_message(tr("The run was stopped."), "caution")
         elif failed:
-            first = failed[0]
+            # the node that failed first, not the ones it blocked
+            first = next((o for o in failed if o.state is State.FAILED), failed[0])
+            if first.fault:
+                words = tr(
+                    "{key} stopped because of a fault in the node, not in your data "
+                    "or settings."
+                ).format(key=first.key)
+            else:
+                words = tr("{key} did not finish: {what}").format(
+                    key=first.key, what=(first.error or first.state.value)[:300]
+                )
+            others = len(failed) - 1
+            if others:
+                words += " " + tr("{n} more node(s) did not run.").format(n=others)
             self.banner.show_message(
-                tr("{n} node(s) did not finish; {key}: {why}").format(
-                    n=len(failed),
-                    key=first.key,
-                    why=(first.error or first.state.value)[:300],
-                ),
+                words,
                 "problem",
+                tr("Why, and what to do"),
+                lambda: self._show_receipt_of(first.key),
             )
         else:
             words = tr("Run complete in {s:.1f} s.").format(s=seconds)
@@ -929,6 +948,11 @@ class PatchSection(QWidget):
         self.banner.show_message(
             tr("The run could not start: {why}").format(why=message), "problem"
         )
+
+    def _show_receipt_of(self, key: str) -> None:
+        """Select a node and open its receipt, where its problem is explained."""
+        self.scene.select_keys([key])
+        self.inspector.tabs.setCurrentWidget(self.inspector.receipt)
 
     def _show_warnings(self, key: str) -> None:
         self.scene.select_keys([key])

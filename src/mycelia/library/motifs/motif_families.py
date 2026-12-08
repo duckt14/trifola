@@ -49,7 +49,7 @@ import numpy as np
 import pandas as pd
 from scipy.cluster import hierarchy
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.clusters import adjusted_rand, silhouette_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -122,20 +122,26 @@ def gather(shapes: list[Table]) -> tuple[pd.DataFrame, np.ndarray, str]:
     kinds = {t.meta.get("kind", "") for t in shapes}
     compares = {t.meta.get("compare", "") for t in shapes}
     if len(kinds) > 1:
-        raise ValueError(
-            "motifs of series and motifs of intervals cannot be one family: link "
-            "the shapes of one kind"
+        raise Problem(
+            "Motifs of series and motifs of intervals are linked together.",
+            why="Their forms are of different things: they cannot be one family.",
+            fix="Link the shapes of one kind only.",
         )
     if len(compares) > 1:
-        raise ValueError(
-            "these shapes were compared in different ways ("
-            + ", ".join(sorted(compares))
-            + "): their signatures do not match"
+        raise Problem(
+            "These shapes were compared in different ways "
+            f"({', '.join(sorted(compares))}).",
+            why="Their signatures are not on the same scale.",
+            fix="Link shapes from searches made with the same Compare.",
         )
     frame = pd.concat([t.data.to_pandas() for t in shapes], ignore_index=True)
     needed = {"channel", "motif", "duration_s", "position", "value"}
     if not needed <= set(frame.columns):
-        raise ValueError("these tables are not motif shapes (Motif search, Shapes)")
+        raise Problem(
+            "These tables are not motif shapes.",
+            why="Families are made from the signatures of motifs.",
+            fix="Link the Shapes output of Motif search or Event sequence motifs.",
+        )
     frame = frame.sort_values(["motif", "position"])
     rows, signatures = [], []
     for name, part in frame.groupby("motif", sort=False):
@@ -149,7 +155,11 @@ def gather(shapes: list[Table]) -> tuple[pd.DataFrame, np.ndarray, str]:
         signatures.append(part["value"].to_numpy(float))
     lengths = {len(s) for s in signatures}
     if len(lengths) > 1:
-        raise ValueError("the signatures have different lengths")
+        raise Problem(
+            "The signatures have different lengths.",
+            why="They come from different versions of the search.",
+            fix="Run the searches again and link their Shapes.",
+        )
     return pd.DataFrame(rows), np.array(signatures), next(iter(compares))
 
 
@@ -239,8 +249,10 @@ def examine(
     high = min(params["k_max"], n // 2)
     ks = list(range(params["k_min"], high + 1))
     if not ks:
-        raise ValueError(
-            f"{n} motifs: too few for {params['k_min']} families of two at least"
+        raise Problem(
+            f"{n} motifs are too few for {params['k_min']} families of two at least.",
+            why="Each family needs at least two motifs.",
+            fix="Lower Fewest families, or find more motifs.",
         )
     nulls: dict[int, list[float]] = {k: [] for k in ks}
     for _ in range(params["null_clouds"]):
@@ -297,12 +309,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     shapes = shapes if isinstance(shapes, list) else [shapes]
     motifs, signatures, mode = gather(shapes)
     if len(motifs) < LEAST_MOTIFS:
-        raise ValueError(
-            f"{len(motifs)} motifs: families need {LEAST_MOTIFS} at least (link the "
-            "shapes of more channels or lengths)"
+        raise Problem(
+            f"{len(motifs)} motifs are too few to look for families.",
+            why=f"Families need at least {LEAST_MOTIFS} motifs to be told from chance.",
+            fix="Link the shapes of more channels or more lengths.",
         )
     if params["k_max"] < params["k_min"]:
-        raise ValueError("the most families must be at least the fewest")
+        raise Problem(
+            "Most families is smaller than Fewest families.",
+            why="The node tries every number of families between the two.",
+            fix="Make Most families at least as large as Fewest families.",
+        )
     rng = np.random.default_rng(ctx.seed)
     durations = motifs["duration_s"].to_numpy(float)
     partitions, labellings, distance = examine(signatures, durations, mode, params, rng)

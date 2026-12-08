@@ -48,7 +48,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -148,9 +148,11 @@ def variable_peaks(environment: Table, variable: str, zone: Any) -> dict[str, fl
     """The time of each day's maximum of a variable (hourly medians)."""
     frame = environment.data.to_pandas()
     if variable not in frame:
-        raise ValueError(
-            f"the environment has no {variable}; it has "
-            + ", ".join(c for c in frame.columns if c not in ("t", "node"))
+        raise Problem(
+            f"The environment has no {variable}.",
+            why="It has "
+            f"{', '.join(c for c in frame.columns if c not in ('t', 'node'))}.",
+            fix="Choose one of those in Variable.",
         )
     frame = frame[["t", variable]].dropna()
     hours = np.floor(frame["t"].to_numpy(float) / 3600) * 3600
@@ -177,7 +179,11 @@ def references_of(
     if days is not None:
         table = days.data.to_pandas()
         if "day" not in table:
-            raise ValueError("the days table has no column 'day' (Derived environment)")
+            raise Problem(
+                "The days table has no column 'day'.",
+                why="Dawn and dusk are read day by day.",
+                fix="Link the Days output of Derived environment.",
+            )
         by_day = table.set_index(table["day"].astype(str))
         observed = (
             by_day["light_observed_h"]
@@ -272,9 +278,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     cycles = cycles_of(inputs["cycles"])
     periods = cycles["period_h"].astype(float)
     if not periods.between(20, 28).all():
-        raise ValueError(
-            "the references are daily: the cycles must be of a period between 20 and "
-            f"28 hours (these are of {periods.median():.4g} h)"
+        raise Problem(
+            f"The cycles are of {periods.median():.4g} h.",
+            why="The references (clock, dawn, dusk) are daily: they anchor "
+            "only cycles of 20 to 28 hours.",
+            fix="Use Phase anchors on a daily rhythm (Rhythm fit with the "
+            "circadian preset).",
         )
     zone = zone_of(params["zone"])
     rng = np.random.default_rng(ctx.seed)
@@ -307,7 +316,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             row["channel"] = channel
             rows.append(row)
     if not rows:
-        raise ValueError("no channel has six cycles with a phase")
+        raise Problem(
+            "No channel has six cycles with a phase.",
+            why="An anchor is judged over several days: six cycles at least.",
+            fix="Use a longer recording, or relax Phase over time.",
+        )
     table = pd.DataFrame(rows)
     table = table[["channel"] + [c for c in table.columns if c != "channel"]]
     tested = table["p"].notna()

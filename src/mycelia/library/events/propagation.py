@@ -46,7 +46,15 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mycelia_sdk import Context, PowerResult, Recording, RecordingSet, Table, Verdict
+from mycelia_sdk import (
+    Context,
+    PowerResult,
+    Problem,
+    Recording,
+    RecordingSet,
+    Table,
+    Verdict,
+)
 from mycelia_sdk.filters import bandpass, even_rate, segments_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -252,12 +260,20 @@ def positions_of(text: str, count: int) -> np.ndarray | None:
         return None
     points = [p for p in text.split(";") if p.strip()]
     if len(points) != count:
-        raise ValueError(f"{len(points)} positions given for {count} channels")
+        raise Problem(
+            f"{len(points)} positions are given for {count} channels.",
+            why="Each channel needs its position on the specimen, in the order "
+            "of the channels.",
+            fix="Give one position per channel.",
+        )
     try:
         return np.array([[float(v) for v in p.split(",")] for p in points])
     except ValueError:
-        raise ValueError(
-            f"positions must be 'x,y; x,y; …' in cm, not {text!r}"
+        raise Problem(
+            f"The positions '{text}' cannot be read.",
+            why="They are written as x,y pairs in centimetres, separated by "
+            "semicolons.",
+            fix="Write them like 0,0; 2,0; 4,1.",
         ) from None
 
 
@@ -298,12 +314,20 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     """Measure the delays of every pair of channels."""
     channels: list[Recording] = list(inputs["recordings"].recordings)
     if len(channels) < 2:
-        raise ValueError("at least two channels are needed")
+        raise Problem(
+            "Fewer than two channels are linked.",
+            why="A propagation is a delay from one place to another.",
+            fix="Link at least two channels (Gather recordings).",
+        )
     t = channels[0].column("t")
     for other in channels[1:]:
         if not np.array_equal(other.column("t"), t):
-            raise ValueError(
-                f"{other.label} and {channels[0].label} do not share their sample times"
+            raise Problem(
+                f"{other.label} and {channels[0].label} do not share their "
+                "sample times.",
+                why="Delays between channels are measured sample by sample: only "
+                "channels recorded together can be compared.",
+                fix="Link channels of one session, sampled together.",
             )
     pairs_count = len(channels) * (len(channels) - 1) // 2
     ctx.guard(

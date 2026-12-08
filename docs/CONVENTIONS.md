@@ -22,6 +22,18 @@ rule, it does: see the last section.
 - Prefer `pathlib.Path` to `os.path`; prefer frozen dataclasses for values.
 - No global mutable state. The only process-wide object is the Qt application.
 
+## Messages to the person running a node
+
+- A problem with the data or the settings is raised as
+  `mycelia_sdk.Problem(what, why=..., fix=...)`: three plain sentences, no
+  jargon a hobbyist would not know, the names of the controls as the
+  interface shows them (*Longest lag fitted*, *Select recordings*). *What*
+  says what happened, with the numbers that matter; *why* says why it stops
+  the node; *fix* says what to do, as concretely as possible.
+- Any other exception is a fault of the node and is shown as such.
+- A node that returns no verdict says its result in one line with
+  `ctx.headline(...)`.
+
 ## Docstrings and comments
 
 - Docstrings in **Google style**: a one-line summary, a blank line, then

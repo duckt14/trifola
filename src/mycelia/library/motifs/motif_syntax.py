@@ -39,7 +39,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import benjamini_hochberg
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -125,9 +125,11 @@ def from_occurrences(frame: pd.DataFrame, pause_h: float) -> tuple[Sequence, flo
     elif "motif" in frame:
         symbol = frame["motif"].astype(str)
     else:
-        raise ValueError(
-            "these events name no motif nor family: link the occurrences of a motif "
-            "node or of Motif families"
+        raise Problem(
+            "These events name no motif nor family.",
+            why="The sequence is made of the families (or motifs) of the occurrences.",
+            fix="Link the occurrences of Motif search, Event sequence motifs "
+            "or Motif families.",
         )
     frame = frame.assign(symbol=symbol)
     time = "t_start" if "t_start" in frame else "t_peak"
@@ -152,7 +154,11 @@ def from_classes(table: Table) -> Sequence:
     """Classes run by run; a missing window cuts the sequence."""
     frame = table.data.to_pandas()
     if "class" not in frame or "t" not in frame:
-        raise ValueError("this table holds no classes (State classes, Classes)")
+        raise Problem(
+            "This table holds no classes.",
+            why="The syntax of states is read from the class of each window.",
+            fix="Link the Classes output of State classes.",
+        )
     channel = (
         frame["channel"] if "channel" in frame else pd.Series("", index=frame.index)
     )
@@ -327,9 +333,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     occurrences = occurrences if isinstance(occurrences, list) else [occurrences]
     classes = inputs.get("classes")
     if bool(occurrences) == (classes is not None):
-        raise ValueError(
-            "link either the occurrences of motifs or the classes of states, not both "
-            "and not neither"
+        raise Problem(
+            "Link either the occurrences of motifs or the classes of states.",
+            why="The node reads one sequence of symbols: from both it would "
+            "not know which, from neither it has none.",
+            fix="Keep one of the two inputs linked.",
         )
     pause_h = np.nan
     if occurrences:
@@ -342,9 +350,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         label = classes.label
     transitions = int(seq.follow.sum())
     if seq.k < 2 or transitions < LEAST_TRANSITIONS:
-        raise ValueError(
-            f"{seq.k} symbols and {transitions} transitions: a syntax needs two "
-            f"symbols and {LEAST_TRANSITIONS} transitions at least"
+        raise Problem(
+            f"{seq.k} symbols and {transitions} transitions are too few for a syntax.",
+            why=f"A syntax needs at least two symbols and {LEAST_TRANSITIONS} "
+            "transitions between them.",
+            fix="Use a longer recording, or more families (or classes).",
         )
     rng = np.random.default_rng(ctx.seed)
     table, summary = examine(seq, params, rng)

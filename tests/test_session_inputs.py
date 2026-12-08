@@ -67,7 +67,7 @@ def test_a_session_becomes_the_kits_recordings(
     again = load_session({"name": NAME, "folder": str(folder)})
     assert again.recordings[0].data.equals(recording.data)
     assert prepare(project, NAME, folder) == folder  # reused, not rebuilt
-    with pytest.raises(ValueError, match="prepared"):
+    with pytest.raises(ValueError, match="prepares the session"):
         load_session(NAME)
 
 
@@ -116,7 +116,7 @@ def test_problems_are_said_before_running(project: Project) -> None:
         engine.plan(patch("nowhere"))
     result = engine.run(engine.plan(patch(role="shorted input")))
     assert result.outcomes["pick"].state is State.FAILED
-    assert "no recording matches" in (result.outcomes["pick"].error or "")
+    assert "No recording matches" in (result.outcomes["pick"].error or "")
 
 
 def test_the_role_choices_are_the_review_sheets_roles() -> None:

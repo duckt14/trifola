@@ -40,7 +40,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.activity import coarser, series_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -101,28 +101,43 @@ def detectors_of(
     kinds = {t.meta.get("kind", "") for t in motifs}
     compares = {t.meta.get("compare", "") for t in motifs}
     if len(kinds) > 1 or len(compares) > 1:
-        raise ValueError(
-            "these motifs are of different kinds or compared differently: export "
-            "them separately"
+        raise Problem(
+            "These motifs are of different kinds, or were compared in different ways.",
+            why="A device runs one kind of detector, compared one way.",
+            fix="Export them separately, one node for each.",
         )
     frame = pd.concat([t.data.to_pandas() for t in motifs], ignore_index=True)
     needed = {"motif", "length", "template", "radius", "floor"}
     if not needed <= set(frame.columns):
-        raise ValueError(
-            "these motifs carry no template (they come from an older version of the "
-            "search, or are not motifs): run Motif search again"
+        raise Problem(
+            "These motifs carry no template.",
+            why="They come from an older version of the search, or the table "
+            "is not of motifs.",
+            fix="Run Motif search (or Event sequence motifs) again and link "
+            "its Motifs.",
         )
     if not len(frame):
-        raise ValueError("no motif to export: the search found none")
+        raise Problem(
+            "There is no motif to export: the search found none.",
+            why="A detector is made from a motif.",
+            fix="Look at the verdict of the search, and widen it if needed "
+            "(lengths, channels, a longer recording).",
+        )
     frame["family"] = np.nan
     if families is not None:
         chosen = families.data.to_pandas()
         if not {"motif", "family", "distance_to_medoid"} <= set(chosen.columns):
-            raise ValueError("this is not the table of Motif families (Families)")
+            raise Problem(
+                "The table linked to Families is not the table of Motif families.",
+                why="One detector is kept per family, read from that table.",
+                fix="Link the Families output of Motif families.",
+            )
         if not families.meta.get("valid", True):
-            raise ValueError(
-                "the families were not confirmed (Motif families found a continuum "
-                "of forms): export the motifs without families"
+            raise Problem(
+                "The families were not confirmed.",
+                why="Motif families found a continuum of forms, not families: one "
+                "detector per family would rest on nothing.",
+                fix="Unlink Families and export the motifs themselves.",
             )
         chosen = chosen[chosen["motif"].isin(frame["motif"])]
         best = chosen.sort_values("distance_to_medoid").groupby("family").head(1)
@@ -131,7 +146,11 @@ def detectors_of(
         )
         frame = frame.drop(columns=["family_"])
         if not len(frame):
-            raise ValueError("none of these motifs belongs to the families linked")
+            raise Problem(
+                "None of these motifs belongs to the families linked.",
+                why="The families were found among other motifs.",
+                fix="Link the families made from these same motifs.",
+            )
     rows = []
     for _, row in frame.iterrows():
         template = [float(v) for v in str(row["template"]).split(",")]
@@ -206,18 +225,23 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     checks = []
     if inputs.get("activity") is not None or inputs.get("recording") is not None:
         if meta["kind"] != "series":
-            raise ValueError(
-                "detectors of intervals are checked on events, not on a series: "
-                "unlink the series"
+            raise Problem(
+                "Detectors of intervals cannot be checked on a series.",
+                why="They read the intervals between events, not values in time.",
+                fix="Unlink the series.",
             )
         for one in series_of(inputs.get("activity"), None, inputs.get("recording")):
             for _, d in table.iterrows():
                 step = float(d["step_s"]) if pd.notna(d["step_s"]) else one.step
                 series = coarser(one, max(round(step / one.step), 1))
                 if abs(series.step - step) > 0.01 * step:
-                    raise ValueError(
-                        f"{one.channel}: windows of {one.step:g} s cannot make the "
-                        f"detector's {step:g} s"
+                    raise Problem(
+                        f"{one.channel} has windows of {one.step:g} s; the detector "
+                        f"needs {step:g} s.",
+                        why="A detector is checked on windows of the length it "
+                        "was made on: these cannot be combined into it.",
+                        fix="Check it on the series the motifs were found in, or "
+                        "on one made the same way.",
                     )
                 values = np.where(series.segment >= 0, series.values, np.nan)
                 hits = detect(
@@ -271,6 +295,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         subject=label,
         paragraphs=paragraphs,
         data={"detectors": len(table)},
+    )
+    ctx.headline(
+        f"{len(table)} detector(s) written for a device"
+        + (
+            f"; {int(check['detections'].sum())} detections in the check"
+            if len(check)
+            else ""
+        )
     )
     shown = table.assign(
         template=table["template"].map(lambda v: ", ".join(f"{x:.4g}" for x in v))

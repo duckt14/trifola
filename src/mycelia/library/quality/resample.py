@@ -32,7 +32,7 @@ from typing import Any
 import numpy as np
 from scipy import signal
 
-from mycelia_sdk import Context, Recording
+from mycelia_sdk import Context, Problem, Recording
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -132,11 +132,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     index = recording.column("segment")
     rate_in = measured_rate(t)
     if rate_in is None:
-        raise ValueError(f"{recording.label}: too few samples to measure a rate")
+        raise Problem(
+            f"{recording.label} has too few samples to measure its rate.",
+            why="Resampling needs the rate it starts from.",
+            fix="Check the recording, or link another channel.",
+        )
     if rate_out >= rate_in:
-        raise ValueError(
-            f"{recording.label} has {rate_in:.3g} samples/s: resampling to "
-            f"{rate_out:g} would invent samples, not reduce them"
+        raise Problem(
+            f"{recording.label} has {rate_in:.3g} samples/s; resampling to "
+            f"{rate_out:g} would invent samples.",
+            why="Resampling here only reduces the rate: more samples would be "
+            "made up between the real ones.",
+            fix=f"Choose a rate below {rate_in:.3g} samples/s, or leave the "
+            "recording as it is.",
         )
     declared = declared_rate(recording)
     if declared is not None:
@@ -170,7 +178,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             Segment(float(grid[0]), float(grid[-1]), len(grid), original.after)
         )
     if not segments:
-        raise ValueError(f"{recording.label}: no segment long enough to resample")
+        raise Problem(
+            f"{recording.label}: no segment is long enough to resample.",
+            why="Each segment is resampled on its own grid.",
+            fix="Use a higher rate, or a longer recording.",
+        )
     if unfiltered:
         ctx.warn(
             "resample.unfiltered",

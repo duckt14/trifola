@@ -169,7 +169,8 @@ def test_run_reports_failures_and_refusals(
     failing.write_text(json.dumps(document))
     assert main(["run", str(failing), "--project", str(project)]) == 1
     out = capsys.readouterr().out
-    assert "failed    a: this node always fails" in out and "Blocked" in out
+    assert "fault in  a: The node stopped because of a fault" in out
+    assert "why: What it said: this node always fails" in out and "Blocked" in out
     assert main(["run", "no-such-patch", "--project", str(project)]) == EXIT_REFUSED
     assert "bundled: full_analysis" in capsys.readouterr().err
     assert main(

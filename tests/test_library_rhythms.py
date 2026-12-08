@@ -76,7 +76,7 @@ def test_recordings_are_read_as_series_only_when_evenly_sampled() -> None:
     series = activity_of_recording(recording_from_arrays(t, np.ones(1000), label="r"))
     assert series.step == 1.0 and series.unit == "µV"
     uneven = np.cumsum(np.random.default_rng(0).uniform(0.5, 1.5, 1000))
-    with pytest.raises(ValueError, match="resample"):
+    with pytest.raises(ValueError, match="Resample"):
         activity_of_recording(recording_from_arrays(uneven, np.ones(1000), label="u"))
 
 

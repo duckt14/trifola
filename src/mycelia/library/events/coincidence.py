@@ -33,7 +33,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -135,8 +135,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     events: Events = inputs["events"]
     frame = events.data.to_pandas()
     if "channel" not in frame or frame["channel"].nunique() < 2:
-        raise ValueError(
-            "the events must come from at least two channels (column 'channel')"
+        raise Problem(
+            "The events come from fewer than two channels.",
+            why="Coincidence compares the events of one channel with those of others.",
+            fix="Link the events of at least two channels (Gather recordings, "
+            "then an event node).",
         )
     time = "t_peak" if "t_peak" in frame else "t_start"
     names = sorted(frame["channel"].unique())

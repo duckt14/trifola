@@ -60,7 +60,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
@@ -189,7 +189,11 @@ def search(
     spectrum = periodogram(series)
     mask = in_range(spectrum, low_h, high_h)
     if not mask.any():
-        raise ValueError(f"no frequency of {series.channel} lies in the range")
+        raise Problem(
+            f"No frequency of {series.channel} lies in the range searched.",
+            why="The range is set by Shortest and Longest period.",
+            fix="Widen the range, or use a longer recording.",
+        )
     continuum = background(spectrum.frequency, spectrum.power)
     ratio = spectrum.power / continuum
     null = np.empty(surrogates)
@@ -260,13 +264,19 @@ def range_for(
 ) -> tuple[float, float]:
     """The range searched: three cycles at most, two windows at least."""
     if low_h >= high_h:
-        raise ValueError("the shortest period must be shorter than the longest")
+        raise Problem(
+            "The shortest period is not shorter than the longest.",
+            why="The search runs over periods between the two.",
+            fix="Make Shortest period smaller than Longest period.",
+        )
     span_h = min(s.span_s for s in series) / 3600
     finest_h = max(s.step for s in series) * 2 / 3600
     if high_h <= finest_h:
-        raise ValueError(
-            f"the series are sampled every {finest_h * 1800:g} s: no period under "
-            f"{finest_h:.4g} h can be seen (make the activity with shorter windows)"
+        raise Problem(
+            f"The series are sampled every {finest_h * 1800:g} s: no period "
+            f"under {finest_h:.4g} h can be seen.",
+            why="A rhythm needs at least two samples per cycle.",
+            fix="Raise Shortest period, or make the activity with shorter windows.",
         )
     if low_h < finest_h:
         ctx.log(
@@ -282,9 +292,11 @@ def range_for(
     )
     high_h = min(high_h, longest)
     if high_h <= low_h:
-        raise ValueError(
-            f"the recording ({span_h:.4g} h) is too short for periods of "
-            f"{low_h:.4g} h or more: three cycles are needed"
+        raise Problem(
+            f"The recording ({span_h:.4g} h) is too short for periods of "
+            f"{low_h:.4g} h or more.",
+            why="A rhythm is believed only over three cycles at least.",
+            fix="Lower Longest period, or use a longer recording.",
         )
     return low_h, high_h
 

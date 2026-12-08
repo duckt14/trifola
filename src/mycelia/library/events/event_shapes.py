@@ -46,7 +46,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Events, Recording, Table
+from mycelia_sdk import Context, Events, Problem, Recording, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -130,14 +130,20 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     single = inputs.get("recording")
     if single is not None:
         if single.label in signals:
-            raise ValueError(
-                f"{single.label} is linked twice, on Signal and on Signals: link the "
-                "one signal to measure the shapes on (the band-filtered channels on "
-                "Signals, or the signal before the filter on Signal)"
+            raise Problem(
+                f"{single.label} is linked twice, to Signal and to Signals.",
+                why="The node would not know on which of the two to measure the "
+                "shapes.",
+                fix="Link it once: the band-filtered channels to Signals, or the "
+                "signal before the filter to Signal.",
             )
         signals[single.label] = single
     if not signals:
-        raise ValueError("link the signal the events were found in")
+        raise Problem(
+            "The events are linked, but not the signal they were found in.",
+            why="The shapes are measured on the signal, around each event.",
+            fix="Link that signal too.",
+        )
     frame = events.data.to_pandas()
     # a measure the events already carry (Band events' symmetry) is measured
     # again here, on the signal linked: the new value takes its place
@@ -147,11 +153,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         ctx.log(f"measured again on the signal linked: {', '.join(replaced)}")
     if "channel" not in frame:
         if len(signals) != 1:
-            raise ValueError("the events name no channel: link a single signal")
+            raise Problem(
+                "The events do not say which channel they belong to.",
+                why="With several signals the node must tell whose events are whose.",
+                fix="Link a single signal together with its events.",
+            )
         frame["channel"] = next(iter(signals))
     missing = sorted(set(frame["channel"]) - set(signals))
     if missing:
-        raise ValueError(f"no signal linked for {', '.join(missing)}")
+        raise Problem(
+            f"No signal is linked for {', '.join(missing)}.",
+            why="Each channel's events are measured on that channel's signal.",
+            fix="Link the signals of those channels too (or their set, to Signals).",
+        )
     rows = []
     for _, event in frame.iterrows():
         recording = signals[event["channel"]]

@@ -24,7 +24,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import Context, Problem, Recording, Table
 from mycelia_sdk.events import recommend_window, scan_scales
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -75,10 +75,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         if x.strip()
     )
     if not scales:
-        raise ValueError("no window length given")
+        raise Problem(
+            "No window length is given.",
+            why="The scan measures the events at each window length written.",
+            fix="Write some lengths in seconds, separated by commas (for "
+            "example 5, 10, 20).",
+        )
     rows = scan_scales(time, values, float(params["sigmas"]), scales)
     if not rows:
-        raise ValueError(f"{recording.label}: too short for any of the windows")
+        raise Problem(
+            f"{recording.label} is too short for any of the windows.",
+            why="Each window must fit in the recording several times.",
+            fix="Use shorter windows, or a longer recording.",
+        )
     suggestion = recommend_window(rows)
     hours = float(time[-1] / 3600)
     suggestion["hours"] = hours

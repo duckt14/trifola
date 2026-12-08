@@ -53,7 +53,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from mycelia_sdk import Context, Events, PowerResult, Table, Verdict
+from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -325,7 +325,12 @@ def event_columns(
     """The events, their strength (if any) and their direction (if any)."""
     frame = events.data.to_pandas()
     if "t_start" not in frame:
-        raise ValueError("these events have no time (column 't_start')")
+        raise Problem(
+            "These events have no time.",
+            why="The node reads the environment around each event's start "
+            "(column 't_start').",
+            fix="Link events made by an event node of MYCELIA.",
+        )
     strength = None
     for column in ("strength", "amplitude_uv"):
         if column in frame:
@@ -346,7 +351,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     series = activity_of(activity)
     frame, strength, direction = event_columns(events)
     if params["before_h"] == 0 and params["baseline"]:
-        raise ValueError("there is no level before to subtract: give a time Before")
+        raise Problem(
+            "There is no level before the events to subtract.",
+            why="The response is measured against the level just before each "
+            "event: Before gives how long that is.",
+            fix="Give a time in Before (for example 1 h), or choose not to "
+            "subtract it.",
+        )
     per_channel = "channel" in frame and bool(
         set(frame["channel"].astype(str)) & {s.channel for s in series}
     )

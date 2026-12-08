@@ -25,7 +25,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import Context, Problem, Recording, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -87,7 +87,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     zone = zone_of(params["zone"])
     t = wall_clock(recording)
     if len(t) < 2:
-        raise ValueError(f"{recording.label}: too few samples")
+        raise Problem(
+            f"{recording.label} has too few samples.",
+            why="Continuity is judged on the steps between samples.",
+            fix="Check the recording, or link another channel.",
+        )
     steps = np.diff(t)
     typical = float(np.median(steps[steps > 0]))
     where = np.flatnonzero(steps > params["gap_factor"] * typical)

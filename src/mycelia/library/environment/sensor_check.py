@@ -38,7 +38,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Table
+from mycelia_sdk import Context, Problem, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -104,7 +104,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     readings = readings_of(environment, params["environment_node"])
     names = variables_of(readings, params["variables"])
     if not names:
-        raise ValueError("the environment holds no readings")
+        raise Problem(
+            "The environment holds no readings.",
+            why="The session has an environment, but it is empty.",
+            fix="Check the environmental sensor's file in the session (Sessions page).",
+        )
     rows = []
     for name in names:
         row = assess(

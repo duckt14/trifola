@@ -33,7 +33,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import Context, Problem, Recording, Table
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -175,7 +175,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     blocks: Table = inputs["blocks"]
     frame = blocks.data.to_pandas()
     if "good" not in frame or "t_start" not in frame:
-        raise ValueError("these blocks do not come from Block quality")
+        raise Problem(
+            "These blocks do not come from Block quality.",
+            why="Good stretches are made of the blocks judged good.",
+            fix="Link the Blocks output of Block quality.",
+        )
     block_s = float(blocks.meta.get("block_s", 1800.0))
     found = stretches(frame, block_s, params)
     table = pd.DataFrame(
@@ -219,7 +223,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
                     if start:
                         keep &= ~((t >= float(start)) & (t < float(start) + block_s))
         if not keep.any():
-            raise ValueError(f"{recording.label}: no stretch long enough to keep")
+            raise Problem(
+                f"{recording.label}: no stretch is long enough to keep.",
+                why="Good blocks are kept only in stretches of at least the length "
+                "asked.",
+                fix="Lower Shortest stretch, or loosen Block quality.",
+            )
         out["recording"] = recording.subset(
             keep, "quality", stretches=[[i["t_start"], i["t_end"]] for i in found]
         )
