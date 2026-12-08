@@ -54,6 +54,7 @@ import pandas as pd
 from scipy import stats
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -490,6 +491,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"responses": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        "Not tested: too few events with activity around them"
+        if judged == 0
+        else f"The activity responds to the events, beyond chance, in "
+        f"{plain.share(found, judged, 'channel')}"
+        if found
+        else "No response to the events beyond chance "
+        f"({plain.counted(judged, 'channel')} tested)"
+    )
     curves_frame = (
         pd.concat(curves, ignore_index=True)
         if curves

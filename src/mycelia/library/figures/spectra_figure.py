@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import AllanCurve, Context, Spectrum, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.methods import SCALES, spectral_slope
 
 from ._style import (
@@ -433,6 +434,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             figure, ctx, "spectra_figure", "Spectra and stability", params["dpi"]
         )
     ctx.log(f"spectra figure of {name} drawn")
+    ctx.headline(
+        f"Figure of the spectra of {plain.listing(s[0] for s in spectra)}"
+        + (", with their hour-by-hour stability" if hours is not None else "")
+    )
     return {"figure": result}
 
 

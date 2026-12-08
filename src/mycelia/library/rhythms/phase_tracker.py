@@ -44,6 +44,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -51,6 +52,7 @@ from mycelia_sdk.report import section as report_section
 
 from ._phase import best_drift, slopes_for
 from ._spectra import continuum_surrogate, utc_offset_s, zone_of
+from ._words import BACKGROUND
 
 NODE = {
     "id": "mycelia.rhythms.phase_tracker",
@@ -367,6 +369,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    rhythm = f"the {plain.duration(params['period_h'] * 3600)} rhythm"
+    ctx.headline(
+        "Not tested: no channel spans enough cycles"
+        if judged == 0
+        else f"{rhythm.capitalize()} followed through time in "
+        f"{plain.share(found, judged, 'channel')}, {BACKGROUND}"
+        if found
+        else f"{rhythm.capitalize()} cannot be told from the background in "
+        f"{plain.share(judged, judged, 'channel')}"
+    )
     return {
         "track": Table.of(
             pd.concat(frames, ignore_index=True),

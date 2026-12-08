@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -223,6 +224,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{len(measured)} of {len(shapes)} events measured; median interval "
         f"{median_isi:.4g} s on intervals that cross no gap"
+    )
+    ctx.headline(
+        f"Shape measured for {len(measured)} of {plain.counted(len(shapes), 'event')}"
+        + (
+            f"; one every {plain.duration(median_isi)} (median)"
+            if np.isfinite(median_isi)
+            else ""
+        )
     )
     out_events = Events.of(
         shapes.drop(columns=["segment"]),

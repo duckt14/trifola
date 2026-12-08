@@ -31,8 +31,13 @@ rule, it does: see the last section.
   says what happened, with the numbers that matter; *why* says why it stops
   the node; *fix* says what to do, as concretely as possible.
 - Any other exception is a fault of the node and is shown as such.
-- A node that returns no verdict says its result in one line with
-  `ctx.headline(...)`.
+- Every node says its result in one sentence with `ctx.headline(...)`: what
+  a person most wants to know, about every channel, in plain words (a
+  verdict said in full: "The pulses of specimen last differently from those
+  of electrodes", not "different"), never a copy of a line of the log, at
+  most 140 characters. `mycelia_sdk.wording` gives the plurals, durations,
+  shares of channels ("2 of 4 channels", "the channel") and the plain names
+  of the readings.
 
 ## Docstrings and comments
 

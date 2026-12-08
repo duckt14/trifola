@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.methods import band_amplitudes, spectrogram
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -104,6 +105,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         for name, s in bands.items()
     ]
     ctx.log(f"{recording.label}: {rows} bands x {len(times)} windows")
+    widest = max(summary, key=lambda s: float(str(s["ratio"]))) if summary else None
+    ctx.headline(
+        f"Spectrogram of {plain.counted(len(times), 'window')} in "
+        f"{plain.counted(rows, 'band')}"
+        + (
+            f"; the {widest['band']} band swings {widest['ratio']:.0f} times over"
+            if widest is not None
+            else ""
+        )
+    )
     meta_units = {"t_s": "s", "frequency_hz": "Hz", "density": "uV^2/Hz"}
     about = {
         "label": recording.label,

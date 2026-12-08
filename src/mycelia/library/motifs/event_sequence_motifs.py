@@ -54,7 +54,7 @@ from mycelia_sdk import Context, Events, PowerResult, Problem, Recording, Table,
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
-from ._search import search
+from ._search import motifs_found, search
 
 NODE = {
     "id": "mycelia.motifs.event_sequence_motifs",
@@ -429,6 +429,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         },
     )
     ctx.log(outcome)
+    ctx.headline(
+        motifs_found(
+            motifs, len(trains), "pattern of intervals", "patterns of intervals"
+        )
+    )
     meta = {"kind": "intervals", "compare": MODE[params["compare"]]}
     return {
         "motifs": Table.of(

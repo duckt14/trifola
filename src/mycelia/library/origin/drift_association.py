@@ -149,6 +149,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {verdict.outcome}" + (f" ({reason})" if reason else "")
     )
+    ctx.headline(
+        {
+            "associated": "The pulses come where the baseline is sliding, as jolts "
+            "of the contact do",
+            "not associated": "The pulses do not come where the baseline is sliding: "
+            "a strong link with the drift is excluded",
+            "inconclusive": "Whether the pulses follow the drift is undecided: the "
+            "test was not shown able to find it",
+        }.get(verdict.outcome, f"Not tested: {reason}")
+    )
     units = {"observed": "uV/h", "expected": "uV/h"}
     caveats = []
     if result is None:

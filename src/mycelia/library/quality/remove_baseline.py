@@ -36,6 +36,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Recording, TimeSeries
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -140,6 +141,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: moving median over {window_h:g} h removed; the "
         f"baseline spans {spread:.4g} µV (1st to 99th percentile)"
+    )
+    ctx.headline(
+        f"Slow drift removed (median over {plain.duration(window_h * 3600)}); it "
+        f"wandered over {spread:.0f} µV"
     )
     section = report_section(
         ctx,

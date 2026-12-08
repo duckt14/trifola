@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.series import recording_from_arrays
 
 from ._style import (
@@ -372,6 +373,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             figure, ctx, "signal_strips", "What the instrument records", params["dpi"]
         )
     ctx.log(f"signal strips of {', '.join(data)} drawn")
+    ctx.headline(f"Figure of the signal of {plain.listing(data)}, whole and enlarged")
     return {"figure": result}
 
 

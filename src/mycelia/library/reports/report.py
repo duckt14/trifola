@@ -31,6 +31,7 @@ from datetime import datetime
 from typing import Any
 
 from mycelia_sdk import Context, Figure, Report, ReportSection
+from mycelia_sdk import wording as plain
 from mycelia_sdk._version import __version__
 from mycelia_sdk.report import every_message, missing_translations, render, say
 
@@ -324,6 +325,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"report: {len(sections)} section(s), {len(placed)} figure(s), "
         f"{len(ctx.missing)} missing"
+    )
+    ctx.headline(
+        f"Report written: {plain.counted(len(sections), 'section')}, "
+        f"{plain.counted(len(placed), 'figure')}"
+        + (
+            f"; {plain.counted(len(ctx.missing), 'part')} missing, from nodes that did "
+            "not finish"
+            if ctx.missing
+            else ""
+        )
     )
     return {"report": Report(folder)}
 

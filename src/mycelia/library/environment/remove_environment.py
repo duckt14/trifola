@@ -43,6 +43,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -239,11 +240,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     shares = table["r2"].dropna()
     ctx.headline(
-        f"the environment removed from {len(shares)} channel(s): it explained "
-        f"{shares.median():.0%} of the variation"
+        "The environment's share removed from "
+        f"{plain.counted(len(shares), 'channel')}: "
+        f"it accounted for {plain.percent(shares.median())} of the activity"
         + (" (median)" if len(shares) > 1 else "")
         if len(shares)
-        else "nothing removed: too few complete windows"
+        else "Nothing removed: too few windows with both activity and readings"
     )
     return {
         "activity": Table.of(

@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -52,6 +53,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         for i, s in enumerate(recording.segments)
     ]
     ctx.log(f"{recording.label}: {len(rows)} segment(s)")
+    longest = max((row["duration_s"] for row in rows), default=0.0)
+    ctx.headline(
+        f"{plain.counted(len(rows), 'unbroken segment')}, the longest "
+        f"{plain.duration(longest)}"
+        if len(rows) > 1
+        else f"One unbroken segment of {plain.duration(longest)}"
+        if rows
+        else "No segment: the recording is empty"
+    )
     units = {"start_s": "s", "end_s": "s", "duration_s": "s"}
     section = report_section(
         ctx,

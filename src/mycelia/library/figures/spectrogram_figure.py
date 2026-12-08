@@ -333,6 +333,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             params["dpi"],
         )
     ctx.log(f"spectrogram figure of {name} drawn")
+    if control is None or not np.isfinite(comparison["maximum"]):
+        reading = f"Spectrogram figure of {name}"
+    elif kind == "general":
+        reading = f"Figure: {name}'s whole spectrum rises and falls together"
+    elif kind == "scale":
+        minutes = 1 / (comparison["frequency"] * 60)
+        reading = (
+            f"Figure: {name} comes in bouts of about {minutes:.0f} min, "
+            f"{comparison['maximum']:.1f} times more than {control_name}"
+        )
+    else:
+        reading = f"Figure: {name}'s patches look like noise, as {control_name}'s do"
+    ctx.headline(reading)
     return {"figure": result}
 
 

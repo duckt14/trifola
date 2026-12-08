@@ -49,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 
@@ -315,6 +316,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         "day_length_h": "h",
     }
     ctx.log(f"added: {', '.join(added) or 'nothing'}; {len(days)} day(s)")
+    ctx.headline(
+        f"{plain.counted(len(added), 'quantity', 'quantities')} derived from the "
+        f"readings: {plain.listing((plain.reading(a) for a in added), 4)}"
+        if added
+        else "Nothing derived: the readings needed are missing"
+    )
     paragraphs = [
         say(
             "Derived from the readings: {added}.",

@@ -408,6 +408,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"partitions": partitions.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        f"{best} recurring states, more distinct than random clouds would be"
+        if best
+        else "A continuum of states, not distinct classes"
+    )
     return {
         "classes": Table.of(
             out, {"t": "s"}, label=table.label, k=chosen, valid=bool(best)

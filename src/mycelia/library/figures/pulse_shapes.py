@@ -50,6 +50,7 @@ import numpy as np
 import pyarrow as pa
 
 from mycelia_sdk import Context, Events, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import common_band
 from mycelia_sdk.series import recording_from_arrays
 
@@ -569,6 +570,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"pulse shapes: {len(a)} traces of {name}"
         + (f", {len(b)} of {control_name}" if control is not None else "")
+    )
+    ctx.headline(
+        f"Figure of the shapes of {plain.counted(len(a), 'pulse')} of {name}"
+        + (f", against {len(b)} of {control_name}" if control is not None else "")
     )
     return {"figure": result}
 

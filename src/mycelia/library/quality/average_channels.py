@@ -21,6 +21,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Problem, RecordingSet
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -90,6 +91,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{label}: {', '.join(names)}; correlation between channels from "
         f"{upper.min():.2f} to {upper.max():.2f}"
+    )
+    agreement = (
+        "move closely together"
+        if upper.min() >= 0.8
+        else "move partly together"
+        if upper.min() >= 0.5
+        else "move little together: check that they measure the same thing"
+    )
+    ctx.headline(
+        f"{plain.counted(len(recordings), 'channel')} averaged into one; they "
+        f"{agreement} (correlation {upper.min():.2f} to {upper.max():.2f})"
     )
     section = report_section(
         ctx,

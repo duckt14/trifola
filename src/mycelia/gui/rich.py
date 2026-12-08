@@ -164,8 +164,13 @@ class Html:
         return self
 
     def code(self, text: str) -> Html:
-        """Text that keeps its lines and spaces: a log, a trace."""
+        """Text that keeps its lines and spaces: a trace, a declaration."""
         self.parts.append(code_block(self.theme, text))
+        return self
+
+    def log(self, lines: list[str]) -> Html:
+        """A node's log, wrapped to the page's width (see :func:`log_block`)."""
+        self.parts.append(log_block(self.theme, lines))
         return self
 
     def figure(self, path: Path, title: str = "") -> Html:
@@ -221,6 +226,42 @@ def card(theme: Theme, inner: str) -> str:
         f'<table width="100%" cellspacing="0" cellpadding="12" '
         f'bgcolor="{theme.raised}" '
         f'style="margin-top:6px; margin-bottom:10px;"><tr><td>{inner}</td></tr></table>'
+    )
+
+
+LOG_LINE = re.compile(r"^\[(debug|info|warning|error)\] ?(.*)$", re.S)
+
+
+def log_block(theme: Theme, lines: list[str]) -> str:
+    """A node's log, one entry under the other, wrapped to the page's width.
+
+    Unlike :func:`code_block`, nothing keeps its line: a long entry wraps
+    instead of widening the page. Warnings and errors carry their level, in
+    its colour; plain information does not need saying.
+    """
+    colours = {
+        "warning": theme.caution,
+        "error": theme.problem,
+        "debug": theme.text_faint,
+    }
+    entries = []
+    for line in lines:
+        found = LOG_LINE.match(line)
+        level, text = found.groups() if found else ("info", line)
+        mark = (
+            f'<span style="color:{colours[level]};">{esc(level)}</span> &nbsp;'
+            if level in colours
+            else ""
+        )
+        entries.append(
+            f'<p class="mono" style="margin-top:0; margin-bottom:4px;">'
+            f"{mark}{esc(text)}</p>"
+        )
+    return (
+        f'<table width="100%" cellspacing="0" cellpadding="10" '
+        f'bgcolor="{theme.raised}" '
+        f'style="margin-top:4px; margin-bottom:8px;"><tr><td>'
+        f"{''.join(entries)}</td></tr></table>"
     )
 
 

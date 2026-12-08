@@ -80,6 +80,23 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             }
         )
     ctx.log(f"{recording.label}: spectral slope {slope:+.3f}")
+    ctx.headline(
+        (
+            "A flat spectrum, as white noise has"
+            if slope > -0.2
+            else "A spectrum falling as flicker noise does"
+            if slope > -0.7
+            else "A spectrum falling steeply, as a drift does"
+        )
+        + f" (slope {slope:+.2f})"
+        + (
+            ""
+            if curve is None
+            else "; it agrees with the Allan slope"
+            if abs(row["difference"]) <= 0.2
+            else "; it does not agree with the Allan slope"
+        )
+    )
     spectrum = Spectrum.of(
         pd.DataFrame({"frequency_hz": f, "asd": asd}),
         label=recording.label,

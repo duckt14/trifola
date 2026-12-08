@@ -55,6 +55,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -531,6 +532,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"embedding": cells},
     )
     ctx.log(outcome)
+    ctx.headline(
+        "The activity comes back along the same paths in "
+        f"{plain.share(len(recurrent), len(judged), 'channel')}, more than its "
+        "correlations alone explain"
+        if recurrent
+        else "The activity does not come back along the same paths beyond what its "
+        "correlations explain"
+    )
     return {
         "measures": Table.of(measures, label=label, embedding=cells),
         "verdict": verdict,

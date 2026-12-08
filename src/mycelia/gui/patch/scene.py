@@ -64,6 +64,9 @@ NODE_WIDTH = 216.0
 HEADER = 40.0
 ROW = 22.0
 FOOTER = 24.0
+RESULT_LINE = 15.0
+RESULT_LINES = 3
+"""Lines of the result a node shows under its state; the rest in its tooltip."""
 PIN_RADIUS = 5.5
 
 
@@ -91,7 +94,31 @@ class NodeStatus:
     phase: str = ""
     warnings: int = 0
     message: str = ""
-    """The result in one line once done; what went wrong if it failed."""
+    """The result in a sentence once done; what went wrong if it failed."""
+
+
+SHOWS_MESSAGE = frozenset(
+    {State.DONE, State.CACHED, State.WARNING, State.FAILED, State.BLOCKED}
+)
+"""The states whose message (result or problem) the node shows under them."""
+
+FOOTER_WORDS = {State.STALE: "Needs running", State.IDLE: "Not run yet"}
+"""Words the footer says instead of the state's name, where it is jargon."""
+
+
+def wrapped(text: str, metrics: QFontMetricsF, width: float, most: int) -> list[str]:
+    """``text`` in lines that fit ``width``; at most ``most``, the last elided."""
+    lines: list[str] = []
+    words = text.split()
+    while words and len(lines) < most:
+        line = words.pop(0)
+        while words and metrics.horizontalAdvance(f"{line} {words[0]}") <= width:
+            line += " " + words.pop(0)
+        lines.append(line)
+    if words:
+        rest = " ".join([lines.pop(), *words])
+        lines.append(metrics.elidedText(rest, Qt.TextElideMode.ElideRight, width))
+    return [metrics.elidedText(n, Qt.TextElideMode.ElideRight, width) for n in lines]
 
 
 STATE_SHAPES = {
@@ -226,6 +253,7 @@ class NodeItem(QGraphicsObject):
         self.entry = entry
         self.declaration = declaration
         self.status = NodeStatus()
+        self.result_lines: list[str] = []
         self.pins: dict[tuple[str, bool], PinItem] = {}
         self.pressed_at: QPointF | None = None
         self.setFlags(
@@ -321,8 +349,14 @@ class NodeItem(QGraphicsObject):
 
     @property
     def height(self) -> float:
-        """The node's height on the canvas."""
-        return HEADER + ROW * self.rows + FOOTER
+        """The node's height on the canvas: taller while it shows a result."""
+        return HEADER + ROW * self.rows + self.footer_height
+
+    @property
+    def footer_height(self) -> float:
+        """The state's line, and the lines of the result under it."""
+        lines = len(getattr(self, "result_lines", []))
+        return FOOTER + (RESULT_LINE * lines + 6 if lines else 0.0)
 
     def paint(
         self,
@@ -342,9 +376,8 @@ class NodeItem(QGraphicsObject):
         painter.drawRoundedRect(body, 8, 8)
         painter.setPen(QPen(QColor(t.line), 1.0))
         painter.drawLine(QLineF(1, HEADER, NODE_WIDTH - 1, HEADER))
-        painter.drawLine(
-            QLineF(1, self.height - FOOTER, NODE_WIDTH - 1, self.height - FOOTER)
-        )
+        top = self.height - self.footer_height
+        painter.drawLine(QLineF(1, top, NODE_WIDTH - 1, top))
         family = self._scene.font_family
         title = QFont(family)
         title.setPixelSize(13)
@@ -407,7 +440,7 @@ class NodeItem(QGraphicsObject):
     def _footer(self, painter: QPainter, t: Theme, font: QFont) -> None:
         status = self.status
         colour = QColor(state_colour(status.state, t))
-        y = self.height - FOOTER / 2
+        y = self.height - self.footer_height + FOOTER / 2
         centre = QPointF(18, y)
         painter.setPen(QPen(QColor(t.line), 2.2))
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -424,30 +457,50 @@ class NodeItem(QGraphicsObject):
                 90 * 16,
                 -int(360 * 16 * max(0.0, min(1.0, fraction))),
             )
-        words = tr(status.state.value)
-        if status.message and status.state in (State.DONE, State.CACHED, State.WARNING):
-            words = status.message  # the result itself, more useful than "Done"
-        elif status.message and status.state in (State.FAILED, State.BLOCKED):
-            words = f"{words}: {status.message}"
-        if status.state is State.RUNNING and status.fraction is not None:
-            words += f" {status.fraction * 100:.0f}%"
-        if status.phase and status.state is State.RUNNING:
-            words += f" · {status.phase}"
-        if status.warnings:
-            words += " · " + tr("{n} warning(s)").format(n=status.warnings)
         painter.setFont(font)
         painter.setPen(colour if status.state in STATE_SHAPES else QColor(t.text_faint))
         metrics = QFontMetricsF(font)
         painter.drawText(
             QPointF(32, y + 4),
-            metrics.elidedText(words, Qt.TextElideMode.ElideRight, NODE_WIDTH - 44),
+            metrics.elidedText(
+                self.state_words(), Qt.TextElideMode.ElideRight, NODE_WIDTH - 44
+            ),
         )
+        stopped = status.state in (State.FAILED, State.BLOCKED)
+        painter.setPen(QColor(t.problem if stopped else t.text))
+        for k, line in enumerate(self.result_lines):
+            painter.drawText(QPointF(12, y + FOOTER / 2 + 11 + k * RESULT_LINE), line)
+
+    def state_words(self) -> str:
+        """The footer's first line: the state, its progress, its warnings."""
+        status = self.status
+        words = tr(FOOTER_WORDS.get(status.state, status.state.value))
+        if status.state is State.RUNNING and status.fraction is not None:
+            words += f" {status.fraction * 100:.0f}%"
+        if status.phase and status.state is State.RUNNING:
+            words += f" · {status.phase}"
+        if status.warnings == 1:
+            words += " · " + tr("1 warning")
+        elif status.warnings:
+            words += " · " + tr("{n} warnings").format(n=status.warnings)
+        return words
 
     def set_status(self, status: NodeStatus) -> None:
-        """Show another state."""
+        """Show another state, and the result or problem that goes with it."""
+        lines = []
+        if status.message and status.state in SHOWS_MESSAGE:
+            small = QFont(self._scene.font_family)
+            small.setPixelSize(11)
+            lines = wrapped(
+                status.message, QFontMetricsF(small), NODE_WIDTH - 24, RESULT_LINES
+            )
+        if len(lines) != len(self.result_lines):
+            self.prepareGeometryChange()
         self.status = status
+        self.result_lines = lines
         self._tip()
         self.update()
+        self._scene.node_moving(self)  # links stay where they are; frames redraw
 
     def _tip(self) -> None:
         """The node's name, and its result or its problem in full."""

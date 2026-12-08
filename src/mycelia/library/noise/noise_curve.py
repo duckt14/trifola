@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import AllanCurve, Context, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.methods import SCALES, curve_slope, median_step, noise_curve
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -101,6 +102,18 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {hours:.2f} h, "
         f"slope {slope:+.3f} from {params['slope_from_s']:g} s"
+    )
+    ctx.headline(
+        (
+            "White-like noise: longer averages keep lowering it"
+            if slope < -0.35
+            else "Noise between white and flicker: longer averages lower it slowly"
+            if slope < -0.15
+            else "Flicker-like noise: longer averages no longer lower it"
+            if slope < 0.15
+            else "A drift: longer averages make the noise larger"
+        )
+        + f" (Allan slope {slope:+.2f} from {plain.duration(params['slope_from_s'])})"
     )
     frame = pd.DataFrame(
         {"tau_s": sorted(curve), "adev": [curve[k] for k in sorted(curve)]}

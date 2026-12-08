@@ -108,6 +108,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: scatter {found['scatter']:.3f} against "
         f"{found['expected_scatter']:.3f} expected, {outcome}"
     )
+    ctx.headline(
+        {
+            "not stationary": "The noise changes from hour to hour, "
+            f"{found['scatter'] / found['expected_scatter']:.1f} times more than "
+            "chance would give",
+            "stationary": "The noise stays the same from hour to hour",
+            "inconclusive": "The noise looks steady from hour to hour, but the test "
+            "was not shown able to see a change",
+        }.get(outcome, "Too few whole hours to judge")
+    )
     verdict = Verdict(
         "hourly stationarity",
         outcome,

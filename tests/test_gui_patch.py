@@ -44,8 +44,10 @@ from mycelia.engine import editing, passive
 from mycelia.engine.patch import Link, Patch
 from mycelia.engine.runner import Engine, State
 from mycelia.gui.app import create_application
+from mycelia.gui.pages import receipt_page
 from mycelia.gui.patch.inspector import Inspector, ParamField
-from mycelia.gui.patch.scene import NodeItem, PatchScene
+from mycelia.gui.patch.scene import FOOTER, RESULT_LINE, NodeItem, PatchScene
+from mycelia.gui.rich import Html, RichView
 from mycelia.gui.theme import Mode, ThemeManager
 from mycelia.gui.window import MainWindow
 from mycelia_sdk.declaration import Declaration
@@ -1048,4 +1050,66 @@ def test_a_failure_says_what_why_and_what_to_do(
     assert status.message == "42 things found"
     assert "42 things found" in section.scene.node_items["problem_3"].toolTip()
     section.scene.select_keys(["problem_3"])
-    assert "Result" in section.inspector.receipt.toPlainText()
+    receipt = section.inspector.receipt.toPlainText()
+    assert "Result" in receipt and "a line that is not the headline" in receipt
+    # the log wraps to the panel: no preformatted block that widens it
+    result = section.runs.last_result
+    assert result is not None
+    page = receipt_page(window.themes.theme, result.outcomes["problem_3"], None, None)
+    assert "<pre" not in page.text()
+    # the footer keeps the state and shows the result under it
+    item = section.scene.node_items["problem_3"]
+    assert item.state_words() == "Done"
+    assert item.result_lines == ["42 things found"]
+    assert item.footer_height == FOOTER + RESULT_LINE + 6  # one line more
+    # a failed node says so, with what went wrong under it
+    failed = section.scene.node_items["problem"]
+    assert failed.state_words() == "Failed" and failed.result_lines
+
+
+def test_a_cached_node_says_so_and_keeps_its_result(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    """Opened again, a node whose result is in the cache shows both."""
+    section = window.patch
+    section.add_node(node(window, "tests.basic.problem"), QPointF(0, 0))
+    section.scene.select_keys(["problem"])
+    section.inspector._set_param("how", "headline")
+    assert section.run()
+    settle(qtbot, window)
+    section.runs.last_result = None  # as if the patch had just been opened
+    section.scene.set_statuses({})
+    section.probe()
+    qtbot.waitUntil(lambda: section.scene.statuses.get("problem") is not None)
+    qtbot.waitUntil(
+        lambda: section.scene.statuses["problem"].state is State.CACHED, timeout=5000
+    )
+    item = section.scene.node_items["problem"]
+    assert item.state_words() == "Cached"
+    assert item.result_lines == ["42 things found"]
+    # a change of setting: the result no longer holds, and the node says so
+    section.inspector._set_param("how", "problem")
+    qtbot.waitUntil(
+        lambda: section.scene.statuses["problem"].state is State.STALE, timeout=5000
+    )
+    assert item.state_words() == "Needs running" and item.result_lines == []
+
+
+def test_the_log_wraps_to_the_panel(window: MainWindow, qtbot: QtBot) -> None:
+    """A long line of the log wraps: the panel never scrolls sideways."""
+    page = Html(window.themes.theme)
+    page.log(
+        [
+            "[info] " + "channel_0: moving median over 12 h removed; the baseline "
+            "spans 6737 µV (1st to 99th percentile), and so on " * 3,
+            "[warning] " + "x" * 300,
+        ]
+    )
+    view = RichView(window.themes.theme)
+    qtbot.addWidget(view)
+    view.resize(300, 400)
+    view.setHtml(page.text())
+    view.show()
+    qtbot.wait(50)
+    assert view.horizontalScrollBar().maximum() == 0
+    assert "warning" in view.toPlainText() and "[info]" not in view.toPlainText()

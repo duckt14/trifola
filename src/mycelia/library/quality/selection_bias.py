@@ -39,6 +39,7 @@ import pandas as pd
 from scipy import stats
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -263,6 +264,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         correction="Benjamini-Hochberg",
     )
     ctx.log(f"{blocks.label}: {outcome}; change point p = {p_split:.3g}")
+    ctx.headline(
+        "Not tested: too few blocks with readings"
+        if len(tested) == 0
+        else "The blocks kept differ from those discarded in "
+        + plain.listing(plain.reading(r) for r in biased["reading"])
+        + ": results may hold only for those conditions"
+        if len(biased)
+        else "The blocks kept do not differ in their conditions from those discarded"
+        + ("" if power_ok else " (small differences could be missed)")
+    )
     if len(tested) == 0:
         in_words = say("not tested")
     elif len(biased):

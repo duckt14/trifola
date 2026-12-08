@@ -436,6 +436,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"partitions": partitions.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        f"The motifs fall into {best} distinct families, more distinct than "
+        "random forms would be"
+        if best
+        else "The motifs form a continuum of shapes, not distinct families"
+    )
     return {
         "families": Table.of(
             motifs, {"duration_s": "s"}, label=label, k=chosen, valid=bool(best)

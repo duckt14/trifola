@@ -102,6 +102,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"median {found['median']:.2f}x, maximum {found['maximum']:.2f}x at "
         f"{found['frequency']:.5f} Hz: {outcome}"
     )
+    name = inputs["specimen"].label or "The specimen"
+    control = inputs["control"].label or "the control"
+    if outcome == "inconclusive":
+        reading = (
+            f"{name} swings no more than {control}, but the test was not shown "
+            "able to find bouts"
+        )
+    elif kind == "general":
+        reading = f"{name}'s whole spectrum rises and falls together: its activity "
+        reading += "changes as a whole"
+    elif kind == "scale":
+        reading = (
+            f"{name} comes in bouts of about {1 / (found['frequency'] * 60):.0f} min, "
+            f"swinging {found['maximum']:.1f} times more than {control}"
+        )
+    else:
+        reading = f"{name} swings no more than {control}: no bouts beyond noise"
+    ctx.headline(reading)
     rows = pd.DataFrame(
         {"frequency_hz": found["frequencies"], "ratio": found["ratios"]}
     )

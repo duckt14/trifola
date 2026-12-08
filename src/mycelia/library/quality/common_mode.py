@@ -42,6 +42,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, RecordingSet, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.filters import bandpass, even_rate, segments_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -178,6 +179,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"common component: {explained:.1%} of the variance, {kind}; it took "
         f"{removed.min():.0%} to {removed.max():.0%} of each channel's variance"
+    )
+    sense = (
+        "crosstalk, opposite on neighbouring channels"
+        if alternating
+        else "a common mode, alike on every channel"
+        if concordant
+        else "mixed in sign"
+    )
+    ctx.headline(
+        f"Removed what all {len(channels)} channels share ({sense}): "
+        f"{plain.percent(explained)} of their variation"
     )
     section = report_section(
         ctx,

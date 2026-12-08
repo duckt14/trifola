@@ -25,6 +25,7 @@ import pandas as pd
 import pyarrow as pa
 
 from mycelia_sdk import Context, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import replace_pulses
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -97,6 +98,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"({100 * summary['replaced_share']:.3f}%)"
         if summary["replaced_samples"]
         else f"{recording.label}: no pulse found, nothing replaced"
+    )
+    ctx.headline(
+        f"{plain.counted(summary['replaced_samples'], 'sample')} inside pulses "
+        f"({plain.percent(summary['replaced_share'])}) replaced by the local baseline"
+        if summary["replaced_samples"]
+        else "No pulse found: the recording passes unchanged"
     )
     section = report_section(
         ctx,

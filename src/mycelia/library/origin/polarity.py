@@ -93,6 +93,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{events.label}: {verdict.outcome}")
+    ctx.headline(
+        {
+            "preferred direction": f"The events of {events.label} prefer one "
+            f"direction: {max(test['positive'], test['n'] - test['positive'])} of "
+            f"{test['n']} go " + ("up" if 2 * test["positive"] > test["n"] else "down")
+            if test is not None
+            else "",
+            "no preferred direction": f"The events of {events.label} go up and down "
+            "alike",
+            "inconclusive": f"Whether the events of {events.label} prefer a direction "
+            "is undecided: the test was not shown able to find it",
+        }.get(verdict.outcome, "Not tested: too few events")
+    )
     numbers = []
     paragraphs = []
     if test is not None:

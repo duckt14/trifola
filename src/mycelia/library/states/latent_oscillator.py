@@ -61,6 +61,7 @@ import pandas as pd
 from scipy import optimize
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -614,6 +615,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"parameters": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        "A hidden oscillation of "
+        + plain.periods(c["period_h"] for c in cells if c["latent_oscillator"])
+        + f" in {plain.share(len(found), len(series), 'channel')}, beyond a plain "
+        "return to the level"
+        if found
+        else "No hidden oscillation: a plain return to the level describes the "
+        f"activity ({plain.counted(len(series), 'channel')})"
+    )
     hours = {
         name: "h"
         for name in (

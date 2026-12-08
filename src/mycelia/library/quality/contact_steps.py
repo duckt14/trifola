@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -179,6 +180,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {len(found)} step(s) in {hours:.1f} h, median size "
         f"{median_size:.4g} µV, {small:.1%} under {params['small_uv']:g} µV, "
         f"interval CV {cv:.2f}"
+    )
+    ctx.headline(
+        f"{plain.counted(len(found), 'contact step')} in {plain.duration(hours * 3600)}"
+        + (
+            f", typically of {median_size:.0f} µV"
+            + (f"; {plain.percent(small)} are small" if small else "")
+            if len(sizes)
+            else ""
+        )
     )
     paragraphs = [
         say(

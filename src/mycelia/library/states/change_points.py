@@ -53,6 +53,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import bridged_surrogate, empirical_p
 from mycelia_sdk.report import number, say
@@ -572,6 +573,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         },
     )
     ctx.log(outcome)
+    tied = sum(1 for cell in coincidences if cell["p"] <= params["alpha"])
+    ctx.headline(
+        (
+            f"{plain.counted(len(changes), 'lasting change')} of level in "
+            f"{plain.share(len(changed), len(series), 'channel')}, beyond chance"
+            if changed
+            else "No lasting change of level beyond chance "
+            f"({plain.counted(len(series), 'channel')})"
+        )
+        + (
+            f"; they come with changes of the environment in "
+            f"{plain.share(tied, len(coincidences), 'channel')}"
+            if tied
+            else "; not tied to changes of the environment"
+            if coincidences
+            else ""
+        )
+    )
     step = series[0].step
     return {
         "changes": Table.of(

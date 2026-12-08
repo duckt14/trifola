@@ -133,6 +133,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{specimen.label} against {control.label}: {verdict.outcome}")
+    ctx.headline(
+        {
+            "different": f"The pulses of {specimen.label} last differently from "
+            f"those of {control.label}: they are not the same population",
+            "not different": f"The pulses of {specimen.label} last like those of "
+            f"{control.label}",
+            "inconclusive": f"Whether the pulses of {specimen.label} last like those "
+            f"of {control.label} is undecided: the test lacks power",
+        }.get(verdict.outcome, "Not tested: too few pulses on one side")
+    )
     units = {
         "band_low_uv": "uV",
         "band_high_uv": "uV",

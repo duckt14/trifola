@@ -111,6 +111,20 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{a.label} against {b.label}: {na} and {nb} events, {verdict.outcome}")
+    rates = (
+        f" ({test['rate_a']:.2f} against {test['rate_b']:.2f} an hour)"
+        if test is not None
+        else ""
+    )
+    ctx.headline(
+        {
+            "excess": f"{a.label} has more events than {b.label}, beyond chance"
+            + rates,
+            "no excess": f"{a.label} has no more events than {b.label}" + rates,
+            "inconclusive": f"Whether {a.label} has more events than {b.label} is "
+            "undecided: the test was not shown able to find it" + rates,
+        }.get(verdict.outcome, "Not tested: no event on either side")
+    )
     units = {"hours_a": "h", "hours_b": "h", "rate_a": "1/h", "rate_b": "1/h"}
     section = report_section(
         ctx,

@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -60,6 +61,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             why="Nothing would be left to analyse.",
             fix="Check the windows written in Exclude windows.",
         )
+    removed = int((~keep).sum())
+    ctx.headline(
+        f"{plain.counted(len(recording.excluded), 'window')} excluded: "
+        f"{plain.counted(removed, 'sample')} removed "
+        f"({plain.percent(removed / len(t))})"
+        if recording.excluded
+        else "No window to exclude: the recording passes unchanged"
+    )
     section = report_section(
         ctx,
         NODE,

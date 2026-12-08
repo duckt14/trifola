@@ -24,6 +24,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.methods import NOT_A_DISTURBANCE_S, integrity
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -141,6 +142,25 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {summary['samples']} samples, {summary['hours']:.2f} h, "
         f"{summary['gaps']} gap(s), {summary['events']} event(s) beyond "
         f"{summary['threshold_uv']:.2f} uV"
+    )
+    ctx.headline(
+        f"{plain.percent(summary['present_share'])} of the samples present"
+        + (
+            f", {plain.counted(summary['gaps'], 'gap')} "
+            f"({plain.duration(lengths.sum())} lost)"
+            if summary["gaps"]
+            else ", no gaps"
+        )
+        + f"; {plain.counted(summary['events'], 'disturbance')}"
+        + (
+            ", gathered near the gaps"
+            if verdict.outcome == "near"
+            else ", not gathered near the gaps"
+            if verdict.outcome == "not near"
+            else "; whether they gather near the gaps is undecided"
+            if verdict.outcome == "inconclusive"
+            else ""
+        )
     )
     name = recording.label
     numbers = [

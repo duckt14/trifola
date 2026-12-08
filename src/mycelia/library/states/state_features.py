@@ -46,6 +46,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.filters import even_rate, segments_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -272,6 +273,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         recordings[0].label if len(recordings) == 1 else f"{len(recordings)} channels"
     )
     ctx.log(f"{len(frame)} windows of {len(features)} features")
+    ctx.headline(
+        f"{plain.counted(len(features), 'feature')} measured in "
+        f"{plain.counted(len(frame), 'window')} of {plain.duration(params['window_s'])}"
+    )
     units = {"t": "s", "t_start": "s", "t_end": "s", "days_since_start": "day"}
     units.update({c: "µV" for c in features if c.endswith("_uv")})
     units["trend_uv_per_h"] = "µV/h"

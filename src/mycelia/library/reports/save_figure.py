@@ -104,6 +104,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     folder.mkdir(parents=True, exist_ok=True)
     shutil.copy2(work, folder / work.name)
     ctx.log(f"saved {folder / work.name} ({width}x{height} px, {dpi} dpi)")
+    ctx.headline(
+        f"Saved as {work.name} in the folder {folder.name or folder}, "
+        f"{width} by {height} pixels"
+    )
     return {
         "figure": Figure(
             work,

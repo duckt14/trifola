@@ -67,7 +67,7 @@ from mycelia_sdk.nulls import ranked_surrogate
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
-from ._search import search
+from ._search import motifs_found, search
 
 NODE = {
     "id": "mycelia.motifs.motif_search",
@@ -411,6 +411,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"motifs": motifs.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(motifs_found(motifs, len(series)))
     meta = {"kind": "series", "compare": params["compare"]}
     return {
         "motifs": Table.of(

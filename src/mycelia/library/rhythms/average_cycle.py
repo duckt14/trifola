@@ -51,6 +51,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
@@ -65,6 +66,7 @@ from ._spectra import (
     utc_offset_s,
     zone_of,
 )
+from ._words import BACKGROUND
 
 NODE = {
     "id": "mycelia.rhythms.average_cycle",
@@ -354,6 +356,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        "Not tested: no channel spans enough cycles"
+        if judged == 0
+        else "An average cycle of "
+        f"{plain.periods(table.loc[table['cycle'], 'period_h'])} in "
+        f"{plain.share(found, judged, 'channel')}, {BACKGROUND}"
+        if found
+        else f"No average cycle {BACKGROUND} ({plain.counted(judged, 'channel')})"
+    )
     return {
         "cycle": Table.of(
             pd.concat(frames, ignore_index=True),

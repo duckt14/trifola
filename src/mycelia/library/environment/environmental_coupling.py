@@ -49,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -368,6 +369,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"pairs": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    found = table[table["coupled"]]
+    ctx.headline(
+        "Not tested: no channel and variable overlap long enough"
+        if judged == 0
+        else "The activity follows "
+        + plain.listing(plain.reading(v) for v in dict.fromkeys(found["variable"]))
+        + " more than chance would give "
+        + f"({coupled} of {plain.counted(judged, 'pair')})"
+        if coupled
+        else f"No coupling with the environment beyond chance ({judged} pairs tested)"
+    )
     profiles = (
         pd.concat(curves, ignore_index=True)
         if curves

@@ -48,6 +48,7 @@ import pandas as pd
 from scipy import stats
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import say
@@ -479,6 +480,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    candidate = plain.duration(params["candidate_h"] * 3600)
+    fundamental = plain.duration(params["fundamental_h"] * 3600)
+    words = {
+        "harmonic": f"a harmonic of the {fundamental} one, part of its shape",
+        "independent": "a rhythm of its own",
+        "undetermined": "neither clearly a harmonic nor clearly its own",
+    }
+    first = str(table["verdict"].iloc[0]) if len(table) else ""
+    ctx.headline(
+        f"The {candidate} rhythm is {words.get(first, 'not judged')}"
+        if len(table) == 1
+        else f"The {candidate} rhythm against the {fundamental} one: "
+        + ", ".join(
+            f"{kind} in {plain.share(counts[kind], len(table), 'channel')}"
+            for kind in words
+            if counts[kind]
+        )
+    )
     return {
         "channels": Table.of(
             table, {"fundamental_h": "h", "candidate_h": "h"}, label=label

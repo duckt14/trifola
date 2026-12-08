@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -198,6 +199,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         correction="Benjamini-Hochberg" if params["fdr"] else "",
     )
     ctx.log(f"{len(names)} channels, {len(table)} pairs: {outcome}")
+    ctx.headline(
+        f"Events coincide more often than chance in {together} of "
+        f"{plain.counted(len(table), 'pair')} of channels"
+        if together
+        else f"Events coincide slightly more than chance in {weak} of "
+        f"{plain.counted(len(table), 'pair')}, too little to count"
+        if weak
+        else "Events do not coincide more than chance "
+        f"({plain.counted(len(table), 'pair')} of channels)"
+    )
     paragraphs = [
         say(
             "Events within {tolerance:g} s of each other, pair by pair, against "

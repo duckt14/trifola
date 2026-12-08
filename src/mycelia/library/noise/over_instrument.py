@@ -11,6 +11,7 @@ from typing import Any
 import pandas as pd
 
 from mycelia_sdk import AllanCurve, Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -77,6 +78,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{specimen.label} over {instrument.label}: "
         f"{a[common[0]] / b[common[0]]:.1f}x at {common[0]:g} s, "
         f"{a[common[-1]] / b[common[-1]]:.1f}x at {common[-1]:g} s"
+    )
+    first, last = a[common[0]] / b[common[0]], a[common[-1]] / b[common[-1]]
+    ctx.headline(
+        f"{specimen.label} varies {first:.1f} times as much as {instrument.label} "
+        f"over {plain.duration(common[0])}, {last:.1f} times over "
+        f"{plain.duration(common[-1])}"
+        + (": close to the instrument's own noise" if max(first, last) < 2 else "")
     )
     short, long = common[0], common[-1]
     numbers = []

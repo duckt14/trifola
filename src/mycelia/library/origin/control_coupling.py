@@ -122,6 +122,18 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         caveats=caveats,
     )
     ctx.log(f"{control.label}: {verdict.outcome} to {specimen.label}")
+    ctx.headline(
+        f"{control.label} is a fair control for {specimen.label}: same order of "
+        "level and the same kind of noise"
+        if found["coupled"]
+        else f"{control.label} is not a fair control for {specimen.label}: "
+        + (
+            f"its level differs {found['level']:.0f} times"
+            if not found["level_ok"]
+            else "its noise is of another kind"
+        )
+        + "; comparisons of counts with it do not decide"
+    )
     frame = pd.DataFrame(rows)
     frame["comparison"] = frame["comparison"].astype(float)
     yes, no = say("yes"), say("no")

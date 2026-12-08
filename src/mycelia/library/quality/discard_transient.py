@@ -15,6 +15,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import recording_from_arrays
@@ -77,6 +78,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {seconds / 3600:.2f} h discarded, "
         f"{int(keep.sum())} of {len(t)} samples kept"
+    )
+    ctx.headline(
+        f"The first {plain.duration(seconds)} discarded"
+        + (" (as the review sheet says)" if params["from_sheet"] else "")
+        + f"; {plain.percent(float(keep.mean()))} of the samples kept"
+        if seconds > 0
+        else "Nothing discarded: the review sheet marks no transient"
     )
     done = float(recording.meta.get("discarded_s", 0.0)) + seconds
     kept = recording.subset(keep, "transient", transient_s=0.0, discarded_s=done)

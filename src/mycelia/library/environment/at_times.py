@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 
@@ -205,6 +206,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             units.pop("t", None)
             out["table"] = Table.of(merged, units, **value.meta)
         ctx.log(f"{label or pin}: {share:.1%} of {len(frame)} instants have a reading")
+    instants_count = sum(len(target[2]) for target in targets)
+    ctx.headline(
+        f"Environment read at {plain.counted(instants_count, 'instant')}: "
+        + (
+            "all have a reading close in time"
+            if min(shares) >= 1
+            else f"{plain.percent(min(shares))} have a reading close in time"
+        )
+    )
     section = report_section(
         ctx,
         NODE,

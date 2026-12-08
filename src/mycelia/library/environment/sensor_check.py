@@ -39,6 +39,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -126,6 +127,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"usable: {', '.join(usable) or 'none'}; left out: "
         + (", ".join(f"{r['variable']} ({r['reason']})" for r in left_out) or "none")
+    )
+    ctx.headline(
+        f"{len(usable)} of {len(rows)} sensors usable"
+        + (
+            "; left out: "
+            + "; ".join(
+                f"{plain.reading(r['variable'])} ({r['reason']})" for r in left_out
+            )
+            if left_out
+            else ""
+        )
     )
     units = {**environment.units}
     units.pop("t", None)

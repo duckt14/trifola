@@ -42,6 +42,8 @@ class RunController(QObject):
         self.worker: threading.Thread | None = None
         self.last_plan: Plan | None = None
         self.last_result: RunResult | None = None
+        self.remembered: dict[str, tuple[str, int]] = {}
+        """For each cached node of the last plan: its headline and warnings."""
         self.workers: int | None = None
         self._probe_serial = 0
         self.closed = False
@@ -75,6 +77,7 @@ class RunController(QObject):
         self.project_environment = environment
         self.last_plan = None
         self.last_result = None
+        self.remembered = {}
 
     def engine(self, registry: Registry) -> Engine:
         """The engine of the open project."""
@@ -111,6 +114,7 @@ class RunController(QObject):
             if serial != self._probe_serial or self.busy:
                 return
             self.last_plan = plan
+            self.remembered = engine.remembered(plan)
             self._emit(self.planned, plan, [])
             self._emit(self.states, engine.states(plan))
 

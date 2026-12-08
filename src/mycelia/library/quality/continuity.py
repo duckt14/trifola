@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -133,6 +134,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {covered_h:.1f} h of samples over {span_h:.1f} h, "
         f"{len(gaps)} gap(s), the longest segment {longest:.1f} h"
+    )
+    ctx.headline(
+        f"Samples cover {plain.percent(covered_h / span_h if span_h else 0.0)} of "
+        f"{plain.duration(span_h * 3600)}"
+        + (
+            f": {plain.counted(len(gaps), 'gap')}, the longest unbroken stretch "
+            f"{plain.duration(longest * 3600)}"
+            if len(gaps)
+            else ", without gaps"
+        )
     )
     paragraphs = [
         say(

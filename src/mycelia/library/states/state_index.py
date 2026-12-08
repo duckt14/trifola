@@ -48,6 +48,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -304,8 +305,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"explained {explained:.1%} (null {null_p95:.1%}); least agreement {least:.2f}"
     )
     ctx.headline(
-        f"an index that holds {explained:.0%} of the features' variation "
-        f"(by chance up to {null_p95:.0%})"
+        f"One index holds {plain.percent(explained)} of what the features say "
+        f"(chance alone: up to {plain.percent(null_p95)})"
     )
     return {
         "index": Table.of(

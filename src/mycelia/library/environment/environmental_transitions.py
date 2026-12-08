@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -300,6 +301,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             f"{variable} ranges from {np.nanmin(readings[variable]):.4g} to "
             f"{np.nanmax(readings[variable]):.4g}: the threshold may lie outside it"
         )
+    name = plain.reading(variable).capitalize()
+    ctx.headline(
+        f"{name} crossed {params['threshold']:g} and settled "
+        f"{plain.counted(len(found), 'time')}: {up} upward, {down} downward"
+        if len(found)
+        else f"{name} never crossed {params['threshold']:g}: it stays between "
+        f"{np.nanmin(readings[variable]):.4g} and {np.nanmax(readings[variable]):.4g}"
+    )
     days = (
         (float(readings["t"].max()) - float(readings["t"].min())) / 86400
         if len(readings)

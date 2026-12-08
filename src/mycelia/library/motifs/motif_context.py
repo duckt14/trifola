@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -503,6 +504,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"context": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    named = {"hour of day": "hour of the day", "state class": "state"}
+    contexts = dict.fromkeys(named.get(c, plain.reading(c)) for c in bound["context"])
+    ctx.headline(
+        f"{found} of {plain.counted(tested, 'motif family', 'motif families')} come "
+        f"at a preferred {plain.listing(contexts, 2)}, beyond chance"
+        if found
+        else f"No motif family is tied to a context beyond chance ({tested} tested)"
+    )
     for column in out.columns:
         if out[column].dtype == object:
             out[column] = out[column].map(lambda v: None if v is None else str(v))

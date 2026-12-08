@@ -193,7 +193,7 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
             {
                 "type": "done",
                 "warnings": ctx.warnings,
-                "headline": ctx.headline_text or headline_of(result) or ctx.last_info,
+                "headline": ctx.headline_text or headline_of(result),
             }
         )
     except Cancelled:

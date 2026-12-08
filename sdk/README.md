@@ -33,8 +33,22 @@ data ("this is not your error"), with Python's account kept aside under
 *Technical details*. A `ValueError` raised by the node's own code still reads
 as a problem, so older nodes keep working.
 
-A node's result in one line is shown on the node itself: the outcome of the
-first `Verdict` it returns, or what it says with `ctx.headline("…")`.
+A node says its result in one sentence with `ctx.headline("…")`, shown on
+the node itself, at the top of its receipt and in the command line. Write it
+for a person who may not know the method, about every channel, never as a
+copy of a line of the log (the log keeps the details):
+
+```python
+from mycelia_sdk import wording as plain
+
+ctx.headline(
+    f"{plain.counted(len(found), 'short pulse')} in "
+    f"{plain.duration(seconds)}, in {plain.share(k, n, 'channel')}"
+)  # "1 432 short pulses in 4.5 days, in 3 of 4 channels"
+```
+
+A node that sets none shows the outcome of the first `Verdict` it returns,
+if any.
 
 ## Report sections
 

@@ -346,6 +346,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"reference spread {reference:.4g} µV after {len(history) - 1} round(s); "
         f"typical step threshold {threshold:.4g} µV"
     )
+    flaws = {
+        "artefact": "with artefacts",
+        "only noisy": "too noisy",
+        "flat": "too flat",
+        "incomplete": "incomplete",
+    }
+    others = [f"{counts[k]} {words}" for k, words in flaws.items() if counts.get(k, 0)]
+    ctx.headline(
+        f"{good} of {judged_count} blocks of {params['block_min']:g} min are good"
+        + (f"; {', '.join(others)}" if others else "")
+    )
     table = Table.of(
         judged,
         {

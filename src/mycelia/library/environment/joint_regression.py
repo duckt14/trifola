@@ -51,6 +51,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -372,6 +373,23 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         },
     )
     ctx.log(f"{outcome}; own information: {', '.join(owners) or 'none'}")
+    ctx.headline(
+        "Not tested: no channel had enough complete windows"
+        if fitted == 0
+        else f"The environment explains the activity beyond chance in "
+        f"{plain.share(beyond, fitted, 'channel')}"
+        + (
+            "; "
+            + plain.listing(plain.reading(v) for v in owners)
+            + " adds information "
+            "of its own"
+            if owners
+            else "; no single variable adds information of its own"
+        )
+        if beyond
+        else "The environment does not explain the activity beyond chance "
+        f"({plain.counted(fitted, 'channel')} tested)"
+    )
     return {
         "variables": Table.of(table, label=activity.label),
         "channels": Table.of(by_channel, label=activity.label),

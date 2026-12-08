@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.series import load_environment
 
 NODE = {
@@ -52,4 +53,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         float(frame["t"].iloc[-1] - frame["t"].iloc[0]) / 3600 if len(frame) else 0.0
     )
     ctx.log(f"{name}: {len(frame)} readings over {hours:.1f} h ({', '.join(present)})")
+    ctx.headline(
+        f"{plain.counted(len(frame), 'reading')} over {plain.duration(hours * 3600)}: "
+        + (
+            plain.listing(plain.reading(c) for c in present)
+            if present
+            else "nothing usable"
+        )
+    )
     return {"environment": Table.of(frame, table.units, **table.meta)}

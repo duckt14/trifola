@@ -47,6 +47,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Problem, Recording, RecordingSet, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.series import recording_from_arrays
 
 from ._style import (
@@ -403,6 +404,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     rng = np.random.default_rng(int(params["seed"]))
     rows: list[pd.DataFrame] = []
     counts = []
+    ups = downs = 0
     height = 2.6 + 3.3 * len(panels)
     with drawing(16.0, height) as (figure, family):
         from matplotlib.gridspec import GridSpec
@@ -422,6 +424,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         for k, (name, offsets, traces, kinds, total) in enumerate(panels):
             up, down = traces[kinds > 0], traces[kinds < 0]
             counts.append(f"{name}: {len(up)} up, {len(down)} down")
+            ups, downs = ups + len(up), downs + len(down)
             for column, part, colour, word in (
                 (0, up, BLUE, "upward"),
                 (1, down, ORANGE, "downward"),
@@ -507,6 +510,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         )
     )
     ctx.log("; ".join(counts))
+    ctx.headline(
+        f"Figure of the event shapes on {plain.counted(len(panels), 'channel')}: "
+        f"{ups} upward and {downs} downward"
+    )
     return {
         "figure": result,
         "shapes": Table.of(

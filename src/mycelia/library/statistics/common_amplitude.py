@@ -150,6 +150,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{a.label} against {b.label}: {verdict.outcome}")
+    level = f" at {rows[0][0]:.2f} µV and above" if decisive is not None else ""
+    ctx.headline(
+        {
+            "excess": f"{a.label} has more events than {b.label}{level}, beyond chance",
+            "no excess": f"{a.label} has no more events than {b.label}{level}",
+            "inconclusive": f"Whether {a.label} has more events than {b.label}{level} "
+            "is undecided: the test was not shown able to find it",
+        }.get(verdict.outcome, "Not tested: no event above a common amplitude")
+    )
     messages = []
     if decisive is not None:
         messages.append(

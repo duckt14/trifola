@@ -63,6 +63,7 @@ from mycelia_sdk import (
     Table,
     Verdict,
 )
+from mycelia_sdk import wording as plain
 from mycelia_sdk.filters import bandpass, segments_of
 from mycelia_sdk.filters import even_rate as rate_of
 from mycelia_sdk.problems import Problem
@@ -430,6 +431,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         hours=hours,
     )
     ctx.log(f"{len(events_frame)} events; {outcome}")
+    band = (
+        f"{plain.duration(1 / params['f_high_hz'])} to "
+        f"{plain.duration(1 / params['f_low_hz'])}"
+    )
+    where = plain.share(beyond, judged, "channel")
+    ctx.headline(
+        f"{plain.counted(len(events_frame), 'event')} at periods of {band}"
+        + (
+            ""
+            if outcome == "not tested"
+            else f"; more than noise alone gives in {where}"
+            if beyond
+            else "; no more than noise alone gives"
+        )
+    )
     paragraphs = [
         say(
             "Events between {low:.3g} and {high:.3g} Hz beyond {k:g} robust sigmas of "

@@ -18,6 +18,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import find_slow_events
 from mycelia_sdk.methods import median_step
 from mycelia_sdk.report import number, say
@@ -92,6 +93,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {len(found)} slow event(s) in {hours:.2f} h beyond "
         f"{threshold:.3f} uV"
+    )
+    ctx.headline(
+        f"{plain.counted(len(found), 'slow event')} in {plain.duration(hours * 3600)}"
+        + (
+            f", about {len(found) / hours:.3g} an hour"
+            if hours > 0 and len(found)
+            else ""
+        )
+        + f", beyond {threshold:.3g} µV"
     )
     section = report_section(
         ctx,

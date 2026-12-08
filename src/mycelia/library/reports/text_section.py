@@ -9,6 +9,7 @@ translated. Paragraphs are separated by an empty line; Markdown works.
 from typing import Any
 
 from mycelia_sdk import Context, ReportSection
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import literal
 from mycelia_sdk.report import section as report_section
 
@@ -38,6 +39,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         params,
         literal(str(params["title"]) or "Notes"),
         paragraphs=[literal(p) for p in paragraphs],
+    )
+    ctx.headline(
+        f"A section for the report, “{str(params['title']) or 'Notes'}”: "
+        f"{plain.counted(len(paragraphs), 'paragraph')}"
     )
     return {"section": section}
 

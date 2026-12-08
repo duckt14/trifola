@@ -23,6 +23,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Problem, Recording, RecordingSet
+from mycelia_sdk import wording as plain
 from mycelia_sdk.series import recording_from_arrays
 
 NODE = {
@@ -87,6 +88,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     if linked > len(together):
         ctx.log(f"{linked - len(together)} recording(s) linked twice, kept once")
     ctx.log("together: " + ", ".join(r.label for r in together))
+    twice = linked - len(together)
+    ctx.headline(
+        f"{plain.counted(len(together), 'recording')} in one set "
+        f"({plain.by_role(r.role for r in together)})"
+        + (f"; {plain.counted(twice, 'duplicate')} left out" if twice else "")
+    )
     return {"recordings": RecordingSet(tuple(together))}
 
 

@@ -34,6 +34,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
@@ -202,6 +203,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{label}: {len(table)} stretch(es) of at least {params['min_hours']:g} h, "
         f"{total:.1f} h in all, the longest {longest:.1f} h"
+    )
+    ctx.headline(
+        f"{plain.counted(len(table), 'good stretch', 'good stretches')} of at least "
+        f"{plain.duration(params['min_hours'] * 3600)}: "
+        f"{plain.duration(total * 3600)} in all, the longest "
+        f"{plain.duration(longest * 3600)}"
+        if len(table)
+        else f"No good stretch of at least {plain.duration(params['min_hours'] * 3600)}"
     )
     out: dict[str, Any] = {
         "stretches": Table.of(

@@ -40,6 +40,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Recording, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import find_changes, measure_change
 from mycelia_sdk.methods import median_step
 from mycelia_sdk.report import number, say
@@ -222,6 +223,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             verdict.outcome
             if summary["concluded"]
             else f"not concluded: {summary['reason']}"
+        )
+    )
+    changes = plain.counted(summary["events"], "change of level", "changes of level")
+    ctx.headline(
+        {
+            "pulses": f"{changes}; most return to the baseline: pulses",
+            "steps": f"{changes}; most stay at the new level: steps",
+            "mixed": f"{changes}; some return to the baseline, some stay: mixed",
+        }.get(
+            verdict.outcome, f"{changes}; their kind is undecided: {summary['reason']}"
         )
     )
     units = {

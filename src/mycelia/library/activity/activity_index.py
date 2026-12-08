@@ -50,6 +50,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -270,6 +271,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{len(frame)} windows; filled: "
         + ", ".join(f"{name} {share:.0%}" for name, share in filled.items())
+    )
+    least = float(filled.min()) if len(filled) else 0.0
+    ctx.headline(
+        f"Activity as {params['measure']} in windows of "
+        f"{plain.duration(params['window_s'])}, on "
+        f"{plain.counted(len(channels), 'channel')}"
+        + (
+            ""
+            if least >= 0.95
+            else f"; only {plain.percent(least)} of the windows filled"
+        )
     )
     table = Table.of(
         frame,

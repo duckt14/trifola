@@ -862,7 +862,13 @@ class PatchSection(QWidget):
                 and outcome.fingerprint == planned.fingerprint
                 and key in self.scene.statuses
             )
-            shown[key] = self.scene.statuses[key] if same else NodeStatus(state)
+            if same:
+                shown[key] = self.scene.statuses[key]
+            elif state is State.CACHED and key in self.runs.remembered:
+                headline, warnings = self.runs.remembered[key]
+                shown[key] = NodeStatus(state, None, "", warnings, headline)
+            else:
+                shown[key] = NodeStatus(state)
         self.scene.set_statuses(shown)
         self._refresh_viewers()
         self._selection_changed()

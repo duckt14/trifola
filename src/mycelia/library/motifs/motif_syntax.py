@@ -40,6 +40,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -439,6 +440,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"summary": summary},
     )
     ctx.log(outcome)
+    ctx.headline(
+        f"The motifs follow an order: {plain.counted(len(preferred), 'succession')} "
+        f"preferred and {len(avoided)} avoided, beyond chance"
+        + (
+            "; the order reaches back more than one step"
+            if summary["memory_p"] <= params["alpha"]
+            else ""
+        )
+        if ordered
+        else "The motifs follow one another in no order beyond chance"
+    )
     return {
         "transitions": Table.of(table, label=label),
         "summary": Table.of(

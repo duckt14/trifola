@@ -55,6 +55,7 @@ from mycelia_sdk import (
     Table,
     Verdict,
 )
+from mycelia_sdk import wording as plain
 from mycelia_sdk.filters import bandpass, even_rate, segments_of
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -423,6 +424,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         correction="Benjamini-Hochberg" if params["fdr"] else "",
     )
     ctx.log(f"{outcome}; order over {days} day(s), Spearman {order_rho:.2f}")
+    lag = float(table.loc[table["delayed"], "lag_s"].abs().median()) if delayed else 0
+    ctx.headline(
+        f"Activity reaches one channel after the other in {delayed} of "
+        f"{plain.counted(len(table), 'pair')}, typically {plain.duration(lag)} apart"
+        if delayed
+        else f"Channels move together without delay in {coupled} of "
+        f"{plain.counted(len(table), 'pair')}"
+        if coupled
+        else "No coupling between channels beyond chance "
+        f"({plain.counted(len(table), 'pair')})"
+    )
     paragraphs = [
         say(
             "Cross-correlation between {low:.3g} and {high:.3g} Hz, delays up to "

@@ -190,6 +190,22 @@ class Engine:
             for k, n in plan.nodes.items()
         }
 
+    def remembered(self, plan: Plan) -> dict[str, tuple[str, int]]:
+        """What each cached node said when it ran: its headline, its warnings.
+
+        So a node whose result comes from the cache shows that result too,
+        not only the word "Cached", when the patch is opened again.
+        """
+        found: dict[str, tuple[str, int]] = {}
+        for key, node in plan.nodes.items():
+            if self.cache.has(node.fingerprint):
+                record = self.cache.run_record(node.fingerprint)
+                found[key] = (
+                    str(record.get("headline", "")),
+                    len(record.get("warnings", [])),
+                )
+        return found
+
     def run(
         self,
         target: Patch | Plan,

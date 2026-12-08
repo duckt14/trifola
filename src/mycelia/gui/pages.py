@@ -775,7 +775,8 @@ def receipt_page(theme: Theme, outcome: Any, planned: Any, folder: Path | None) 
     page.facts([(a, b) for a, b in facts], escape=False)
     if outcome is not None and outcome.log:
         page.heading(tr("What the node wrote"), 3)
-        page.code("\n".join(outcome.log[-200:]))
+        page.para(tr("Its notes as it worked, step by step, in detail."), "muted")
+        page.log(outcome.log[-200:])
     if outcome is not None and outcome.traceback:
         page.heading(tr("Technical details"), 3)
         page.para(

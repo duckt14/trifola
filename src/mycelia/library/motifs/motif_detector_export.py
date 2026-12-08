@@ -41,6 +41,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import coarser, series_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -297,9 +298,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"detectors": len(table)},
     )
     ctx.headline(
-        f"{len(table)} detector(s) written for a device"
+        f"{plain.counted(len(table), 'detector')} ready for a device"
         + (
-            f"; {int(check['detections'].sum())} detections in the check"
+            f"; on the check recording they fired "
+            f"{plain.counted(int(check['detections'].sum()), 'time')}"
             if len(check)
             else ""
         )

@@ -45,6 +45,7 @@ import pandas as pd
 from scipy import stats
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -392,6 +393,24 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    rhythm = f"the {plain.duration(params['period_h'] * 3600)} rhythm"
+    swing = plain.reading(str(params["variable"]))
+    ctx.headline(
+        "Not tested: too few windows"
+        if judged == 0
+        else f"{rhythm.capitalize()} grows with the swing of {swing} in "
+        f"{plain.share(found, judged, 'channel')}"
+        + (
+            "; the rhythm alone, not the whole signal"
+            if specific == found
+            else f"; the rhythm alone in {specific} of them"
+            if specific
+            else "; but the whole signal grows too, not the rhythm alone"
+        )
+        if found
+        else f"{rhythm.capitalize()} does not grow with the swing of {swing} "
+        f"({plain.counted(judged, 'channel')})"
+    )
     windows_frame = (
         pd.concat([f for f in frames if len(f)], ignore_index=True)
         if any(len(f) for f in frames)

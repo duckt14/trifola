@@ -27,6 +27,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, RecordingSet, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -179,6 +180,12 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{len(sets)} sessions joined into {len(joined)} recording(s) over "
         f"{span_days:.1f} days"
+    )
+    ctx.headline(
+        f"{plain.counted(len(sets), 'session')} joined into one campaign of "
+        f"{plain.duration(span_days * 86400)}, "
+        f"{plain.counted(len(joined), 'recording')}"
+        + (" with the environment" if environments else "")
     )
     out["section"] = report_section(
         ctx,

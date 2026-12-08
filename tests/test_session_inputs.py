@@ -91,6 +91,9 @@ def test_running_load_and_select(project: Project) -> None:
     load = result.outcomes["load"]
     assert load.state is State.WARNING  # the sheet is not confirmed yet
     assert any(code == "review.unreviewed" for code, _ in load.warnings)
+    # the result in a sentence, about the whole session
+    assert load.headline.startswith("1 recording (")
+    assert load.headline.endswith("; 1 sheet not yet confirmed")
     folder = result.outcomes["pick"].folder
     assert folder is not None
     import json

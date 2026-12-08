@@ -19,6 +19,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import Context, Problem, Recording, RecordingSet
+from mycelia_sdk import wording as plain
 from mycelia_sdk.series import Segment, recording_from_arrays
 
 NODE = {
@@ -128,6 +129,10 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             fix="Change the conditions (role, channel, name) to match one of them.",
         )
     ctx.log("selected: " + ", ".join(r.label for r in kept))
+    ctx.headline(
+        f"{plain.counted(len(kept), 'recording')} of {len(source.recordings)} kept: "
+        f"{plain.listing(r.label for r in kept)}"
+    )
     return {"selected": RecordingSet(tuple(kept)), "first": kept[0]}
 
 

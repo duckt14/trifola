@@ -49,6 +49,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -403,6 +404,16 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"anchors": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    anchors = dict.fromkeys(best_of.values())
+    ctx.headline(
+        "Not tested: too few cycles with a phase"
+        if judged == 0
+        else f"The rhythm keeps time with {plain.listing(anchors, 2)} in "
+        f"{plain.share(len(best_of), judged, 'channel')}, beyond chance"
+        if best_of
+        else f"The rhythm keeps time with none of the references "
+        f"({plain.counted(judged, 'channel')})"
+    )
     return {
         "anchors": Table.of(table, {"offset_h": "h"}, label=", ".join(channels)),
         "verdict": verdict,

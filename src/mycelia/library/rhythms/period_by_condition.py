@@ -58,6 +58,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Problem, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -434,6 +435,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": result.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    named = plain.reading(variable)
+    ctx.headline(
+        "Not tested: too few cycles in each band of conditions"
+        if judged == 0
+        else f"The rhythm's period changes with {named} in "
+        f"{plain.share(found, judged, 'channel')}, beyond chance"
+        + (
+            f" (Q10 {float(result.loc[result['depends'], 'q10'].median()):.2g})"
+            if temperature and found
+            else ""
+        )
+        if found
+        else f"The rhythm's period does not change with {named} beyond chance "
+        f"({plain.counted(judged, 'channel')})"
+    )
     bands = (
         pd.concat(frames, ignore_index=True)
         if frames

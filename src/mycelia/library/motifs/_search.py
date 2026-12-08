@@ -20,8 +20,10 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
+import pandas as pd
 
 from mycelia_sdk import Context
+from mycelia_sdk import wording as plain
 from mycelia_sdk.nulls import benjamini_hochberg
 
 from ._profile import (
@@ -137,3 +139,19 @@ def search(
     for f in found:
         f.pop("_prepared", None)
     return found
+
+
+def motifs_found(
+    motifs: pd.DataFrame, channels: int, kind: str = "shape", kinds: str = ""
+) -> str:
+    """The headline of a search: how many motifs, where, how often they return."""
+    if not len(motifs):
+        return f"No {kind} recurs more often than chance would give"
+    where = motifs["channel"].nunique()
+    most = int(motifs["occurrences"].max())
+    found = plain.counted(len(motifs), f"recurring {kind}", f"recurring {kinds}")
+    return (
+        f"{found} beyond chance in {plain.share(where, channels, 'channel')}; "
+        + ("it" if len(motifs) == 1 else "the most frequent")
+        + f" returns {plain.counted(most, 'time')}"
+    )

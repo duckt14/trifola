@@ -52,6 +52,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import benjamini_hochberg, empirical_p
 from mycelia_sdk.report import number, say
@@ -65,6 +66,7 @@ from ._spectra import (
     usable_pieces,
     zone_of,
 )
+from ._words import BACKGROUND
 
 NODE = {
     "id": "mycelia.rhythms.rhythm_fit",
@@ -358,6 +360,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    ctx.headline(
+        "Not tested: no channel long enough to fit"
+        if judged == 0
+        else f"A rhythm of {plain.periods(table.loc[table['rhythm'], 'period_h'])} in "
+        f"{plain.share(found, judged, 'channel')}, {BACKGROUND}"
+        if found
+        else f"No rhythm {BACKGROUND} ({plain.counted(judged, 'channel')} fitted)"
+    )
     unit = series[0].unit
     return {
         "channels": Table.of(

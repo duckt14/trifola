@@ -31,6 +31,7 @@ from typing import Any
 import numpy as np
 
 from mycelia_sdk import AllanCurve, Context, Events
+from mycelia_sdk import wording as plain
 from mycelia_sdk.methods import SCALES, loglog_slope, noise_curve
 
 from ._style import (
@@ -626,6 +627,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             figure, ctx, "noise_figure", "Noise characterisation", params["dpi"]
         )
     ctx.log(f"noise figure of {name} drawn")
+    others = [label for label, _, _ in shown[1:]]
+    ctx.headline(
+        f"Figure of the noise of {name}"
+        + (f", with {plain.listing(others)} for comparison" if others else "")
+    )
     return {"figure": result}
 
 

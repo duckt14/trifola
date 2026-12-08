@@ -51,6 +51,7 @@ import pandas as pd
 from scipy import optimize
 
 from mycelia_sdk import Context, Problem, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.report import say
 from mycelia_sdk.report import section as report_section
@@ -463,10 +464,11 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     taus = table["tau_h"].dropna()
     ctx.headline(
-        f"return to the level in about {taus.median():.3g} h"
+        "After a disturbance the activity returns to its level in about "
+        f"{plain.duration(float(taus.median()) * 3600)}"
         + (f" (median of {len(taus)} groups)" if len(taus) > 1 else "")
         if len(taus)
-        else "not estimated: too few pairs of windows"
+        else "Not estimated: too few pairs of windows"
     )
     return {
         "parameters": Table.of(

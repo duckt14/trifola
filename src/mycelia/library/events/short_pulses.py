@@ -28,6 +28,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Events, PowerResult, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import (
     PULSE_MAX_S,
     find_pulses,
@@ -180,6 +181,15 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     ctx.log(
         f"{recording.label}: {len(found)} pulse(s) in {hours:.2f} h beyond "
         f"{threshold:.3f} uV ({params['threshold']} threshold)"
+    )
+    ctx.headline(
+        f"{plain.counted(len(found), 'short pulse')} in {plain.duration(hours * 3600)}"
+        + (
+            f", about {len(found) / hours:.3g} an hour"
+            if hours > 0 and len(found)
+            else ""
+        )
+        + f", beyond {threshold:.3g} µV"
     )
     summary = summarise(found, threshold, hours, recording.label)
     row = summary.data.to_pylist()[0]

@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — R4.1 follow-up, results written for a person (Enrico's review)
+
+- Every node of the library says its result in **a sentence of its own**,
+  about all its channels: "4 recordings (living specimen), 4.5 days, no
+  gaps", "A rhythm of about 24 h in 2 of 4 channels, stronger than the
+  background of slow fluctuations would give", "The noise changes from
+  hour to hour, 4.8 times more than chance would give". The last line of
+  the log no longer stands in for a result (Load session showed its last
+  channel's line), and terse verdicts ("excess", "pulses", "inconclusive")
+  are said in full. New in the kit: `mycelia_sdk.wording`, for plurals,
+  durations, shares of channels and the plain names of the environment's
+  readings; a test runs every node's example and checks its headline.
+- The node shows **its state and its result**: "Cached · 1 warning", "Done",
+  "Needs running" (in place of "Stale") on the first line of its footer,
+  the result under it on up to three lines (the node grows while it shows
+  one; the whole sentence is in its tooltip). A node whose result comes
+  from the cache shows that result again when the patch is opened.
+- In the receipt the **Result** is the sentence above, and *What the node
+  wrote* is the node's log: no longer the same text twice. The log wraps
+  to the width of the panel instead of widening it; warnings and errors
+  carry their level, in colour.
+
 ### Changed — R4.1, clear messages and results
 
 - A node that stops says **what happened, why, and what to do**, in plain
@@ -22,7 +44,7 @@ semantic versioning.
   because another failed says which, and what to do.
 - **Results at a glance**: each node shows its result in one line on the
   canvas, in place of "Done" (the outcome of its verdict, or a line the node
-  says with `ctx.headline`, or its last line of log); the full line in the
+  says with `ctx.headline`; see the follow-up above); the full line in the
   node's tooltip and at the top of its receipt, and in the command line's
   table. Kept with cached results.
 - A node's process that stops unexpectedly, an environment that does not

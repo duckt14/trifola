@@ -25,6 +25,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, Problem, Recording, Table
+from mycelia_sdk import wording as plain
 from mycelia_sdk.events import recommend_window, scan_scales
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
@@ -101,6 +102,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             f"({suggestion['events']} events"
             + (", weak: small counts)" if suggestion["weak"] else ")")
         )
+    ctx.headline(
+        "No window finds events credibly: nothing to suggest"
+        if suggestion["window_s"] is None
+        else f"A window of {plain.duration(suggestion['window_s'])} is suggested; "
+        f"it finds {plain.counted(suggestion['events'], 'event')}"
+        + (", too few to be sure" if suggestion["weak"] else "")
+    )
     units = {
         "window_s": "s",
         "sigma_uv": "uV",

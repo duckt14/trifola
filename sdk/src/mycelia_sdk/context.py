@@ -78,8 +78,6 @@ class Context:
         """What a tolerant input did not receive: ``node``, ``pin``, ``error``."""
         self.headline_text = ""
         """The node's result in one line (see :meth:`headline`)."""
-        self.last_info = ""
-        """The last line logged at the level info (a headline of last resort)."""
 
     def progress(self, fraction: float, phase: str = "") -> None:
         """Report progress, from 0 to 1, with a short phrase."""
@@ -90,17 +88,21 @@ class Context:
         """Write a line to the run's log."""
         if level not in LOG_LEVELS:
             level = "info"
-        if level == "info":
-            self.last_info = str(text)
         self._send({"type": "log", "level": level, "text": str(text)})
 
     def headline(self, text: str) -> None:
-        """Say the node's result in one plain line, shown on the node itself.
+        """Say the node's result in one plain sentence, shown on the node.
 
-        A node that returns a :class:`~mycelia_sdk.values.Verdict` needs not
-        call it: the verdict's outcome is the headline. Others say here what
-        a person most wants to know ("1 432 pulses on 4 channels"); without
-        either, the last line the node logged stands for it.
+        The headline is what a person most wants to know, written for
+        someone who may not know the method: "1 432 pulses on 4 channels",
+        "A daily rhythm in all 4 channels, stronger than chance would give".
+        It covers every channel, never just the last one, and it is not a
+        line of the log: the log keeps the details. :mod:`mycelia_sdk.wording`
+        helps with plurals, durations and shares.
+
+        A node that does not call it shows the outcome of the first
+        :class:`~mycelia_sdk.values.Verdict` it returns, if any, and
+        otherwise no result line at all.
         """
         self.headline_text = " ".join(str(text).split())
 

@@ -146,6 +146,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             power_checked=powered,
         )
     ctx.log(f"{specimen.label} against {control.label}: {verdict.outcome}")
+    ctx.headline(
+        {
+            "different": f"The pulses of {specimen.label} go up and down in "
+            f"other proportions than those of {control.label}: not the same "
+            "population",
+            "not different": f"The pulses of {specimen.label} go up and down like "
+            f"those of {control.label}",
+            "inconclusive": f"Whether the pulses of {specimen.label} lean like those "
+            f"of {control.label} is undecided: the test lacks power",
+        }.get(verdict.outcome, "Not tested: too few pulses on one side")
+    )
     units = {"band_low_uv": "uV", "band_high_uv": "uV"}
     numbers = []
     if every is not None:

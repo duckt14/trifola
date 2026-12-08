@@ -33,6 +33,7 @@ import numpy as np
 from scipy import signal
 
 from mycelia_sdk import Context, Problem, Recording
+from mycelia_sdk import wording as plain
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 from mycelia_sdk.series import Segment, recording_from_arrays
@@ -211,6 +212,13 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         f"{recording.label}: {len(t)} samples at {rate_in:.4g}/s → "
         f"{result.data.num_rows} at {rate_out:g}/s in {len(segments)} segment(s)"
         + (f", low-pass at {cutoff:.3g} Hz" if cutoff is not None else "")
+    )
+    ctx.headline(
+        f"Resampled from {rate_in:.3g} to {rate_out:g} "
+        + ("sample" if rate_out == 1 else "samples")
+        + " a second"
+        + (", filtered first so nothing folds back" if cutoff is not None else "")
+        + (f"; {plain.counted(dropped, 'short segment')} dropped" if dropped else "")
     )
     filtered = (
         say("after a zero-phase low-pass at {cutoff:.3g} Hz", cutoff=cutoff)

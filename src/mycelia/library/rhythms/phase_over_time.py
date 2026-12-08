@@ -56,6 +56,7 @@ import numpy as np
 import pandas as pd
 
 from mycelia_sdk import Context, PowerResult, Table, Verdict
+from mycelia_sdk import wording as plain
 from mycelia_sdk.activity import Activity, series_of
 from mycelia_sdk.nulls import empirical_p
 from mycelia_sdk.report import number, say
@@ -426,6 +427,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         data={"channels": table.replace({np.nan: None}).to_dict("records")},
     )
     ctx.log(outcome)
+    moves = [
+        f"drifting steadily in {drifting}" if drifting else "",
+        f"jumping in {jumping}" if jumping else "",
+    ]
+    ctx.headline(
+        "Not tested: too few cycles with a phase"
+        if judged == 0
+        else f"The rhythm keeps its phase in {plain.share(coherent, judged, 'channel')}"
+        + (f": {', '.join(m for m in moves if m)}" if any(moves) else "")
+        if coherent
+        else "The rhythm's phase wanders at random "
+        f"({plain.counted(judged, 'channel')})"
+    )
     unit = series[0].unit
     cycles_frame = pd.concat(all_cycles, ignore_index=True)
     windows_frame = (
