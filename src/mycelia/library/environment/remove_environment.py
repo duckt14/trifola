@@ -64,12 +64,33 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it."
+            ),
+        },
         "environment": {"type": "Table", "label": "Environment"},
     },
     "outputs": {
-        "activity": {"type": "Table", "label": "Activity without the environment"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity without the environment",
+            "description": (
+                "The activity with the environment's part taken away, in "
+                "the same form, ready for any node that takes activity."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the share the environment "
+                "explained, the windows lost."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

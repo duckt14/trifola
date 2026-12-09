@@ -64,8 +64,23 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
     "outputs": {
-        "environment": {"type": "Table", "label": "With derived quantities"},
-        "days": {"type": "Table", "label": "Day by day"},
+        "environment": {
+            "type": "Table",
+            "label": "With derived quantities",
+            "description": (
+                "The readings with what follows from them: vapour "
+                "pressure deficit, dew point, absolute humidity, how fast"
+                " they change, light on or off, the sun's elevation."
+            ),
+        },
+        "days": {
+            "type": "Table",
+            "label": "Day by day",
+            "description": (
+                "One row per day: hours observed, hours of light, "
+                "sunrise, sunset, day length."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

@@ -64,12 +64,34 @@ NODE = {
     "category": "States",
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
-    "inputs": {"features": {"type": "Table", "label": "State features"}},
+    "inputs": {
+        "features": {
+            "type": "Table",
+            "label": "State features",
+            "description": "State features window by window, from State features.",
+        }
+    },
     "outputs": {
-        "classes": {"type": "Table", "label": "Window by window"},
-        "partitions": {"type": "Table", "label": "k by k"},
-        "profiles": {"type": "Table", "label": "Class profiles"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "classes": {
+            "type": "Table",
+            "label": "Window by window",
+            "description": "One row per window: the class it belongs to.",
+        },
+        "partitions": {
+            "type": "Table",
+            "label": "k by k",
+            "description": "Every number of classes tried, with the four tests.",
+        },
+        "profiles": {
+            "type": "Table",
+            "label": "Class profiles",
+            "description": "One row per class: what it looks like on average.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": "Whether there are distinct states or a continuum.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

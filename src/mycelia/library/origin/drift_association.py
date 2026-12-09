@@ -47,11 +47,28 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "recording": {"type": "Recording", "label": "Recording"},
-        "pulses": {"type": "Events", "label": "Its pulses"},
+        "pulses": {
+            "type": "Events",
+            "label": "Its pulses",
+            "description": "The recording's pulses, from Short pulses.",
+        },
     },
     "outputs": {
-        "test": {"type": "Table", "label": "Drift at pulses and at random"},
-        "verdict": {"type": "Verdict", "label": "Associated with drift"},
+        "test": {
+            "type": "Table",
+            "label": "Drift at pulses and at random",
+            "description": (
+                "How fast the baseline slides at the pulses, against at random moments."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Associated with drift",
+            "description": (
+                "Whether the pulses come where the baseline slides, as "
+                "jolts of the contact would."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

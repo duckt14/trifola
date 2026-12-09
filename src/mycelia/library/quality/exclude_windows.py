@@ -24,7 +24,13 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Without the windows"},
+        "recording": {
+            "type": "Recording",
+            "label": "Without the windows",
+            "description": (
+                "The recording without the windows the review sheet excludes."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

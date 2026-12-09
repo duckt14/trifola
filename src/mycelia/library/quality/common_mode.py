@@ -56,8 +56,19 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
     "outputs": {
-        "recordings": {"type": "RecordingSet", "label": "Without the common part"},
-        "component": {"type": "Table", "label": "The component"},
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Without the common part",
+            "description": "The channels with their common part taken away.",
+        },
+        "component": {
+            "type": "Table",
+            "label": "The component",
+            "description": (
+                "One row per channel: how much of the common part it "
+                "carried, how much was removed."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

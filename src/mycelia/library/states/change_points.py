@@ -66,16 +66,66 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity (or index)", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "environment": {"type": "Table", "label": "Environment", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity (or index)",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
+        "environment": {
+            "type": "Table",
+            "label": "Environment",
+            "optional": True,
+            "description": (
+                "Readings of the surroundings, as Load environment gives "
+                "them; optional, to set the result beside the conditions."
+            ),
+        },
     },
     "outputs": {
-        "changes": {"type": "Table", "label": "Changes"},
-        "levels": {"type": "Table", "label": "Levels"},
-        "environment_changes": {"type": "Table", "label": "Changes of the environment"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "changes": {
+            "type": "Table",
+            "label": "Changes",
+            "description": (
+                "One row per lasting change: when, level before and after, how sure."
+            ),
+        },
+        "levels": {
+            "type": "Table",
+            "label": "Levels",
+            "description": "The activity the changes were found in.",
+        },
+        "environment_changes": {
+            "type": "Table",
+            "label": "Changes of the environment",
+            "description": "The changes of the environment, to set beside them.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": "Whether the level changes for good, beyond chance.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

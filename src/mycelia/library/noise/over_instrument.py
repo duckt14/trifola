@@ -22,11 +22,26 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "AllanCurve", "label": "Specimen"},
-        "instrument": {"type": "AllanCurve", "label": "Instrument (shorted input)"},
+        "specimen": {
+            "type": "AllanCurve",
+            "label": "Specimen",
+            "description": "The specimen's Allan curve, from Allan deviation.",
+        },
+        "instrument": {
+            "type": "AllanCurve",
+            "label": "Instrument (shorted input)",
+            "description": "The shorted input's Allan curve, from Allan deviation.",
+        },
     },
     "outputs": {
-        "ratios": {"type": "Table", "label": "Ratios by scale"},
+        "ratios": {
+            "type": "Table",
+            "label": "Ratios by scale",
+            "description": (
+                "One row per window length: both noises and how many "
+                "times larger the specimen's is."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

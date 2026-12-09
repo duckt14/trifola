@@ -48,7 +48,13 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "steps": {"type": "Events", "label": "Steps"},
+        "steps": {
+            "type": "Events",
+            "label": "Steps",
+            "description": (
+                "Every abrupt jump of the contact: when, how large, which way."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

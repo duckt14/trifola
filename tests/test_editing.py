@@ -91,7 +91,10 @@ def test_loops_and_types_are_refused(registry: Registry) -> None:
         patch, decl(registry, "tests.basic.collect"), (0, 300)
     )
     wrong = Link(collect, "table", "add", "b")
-    assert editing.link_problem(patch, wrong, lookup) == "a Table cannot feed a Scalar"
+    assert editing.link_problem(patch, wrong, lookup) == (
+        "'table' of Collect gives a table, but 'b' of Add takes a number; "
+        "look for a node that gives a number (Help, Pin types lists them)"
+    )
     # an input that takes several links keeps them all
     patch = editing.add_link(
         patch, Link("constant", "value", collect, "values"), lookup

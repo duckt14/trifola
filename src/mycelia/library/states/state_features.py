@@ -61,12 +61,37 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "environment": {"type": "Table", "label": "Environment", "optional": True},
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": "One channel to describe; link this or Signals.",
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": "Several channels to describe; link this or Signal.",
+        },
+        "environment": {
+            "type": "Table",
+            "label": "Environment",
+            "optional": True,
+            "description": (
+                "Readings of the surroundings, as Load environment gives "
+                "them; optional, to set the result beside the conditions."
+            ),
+        },
     },
     "outputs": {
-        "features": {"type": "Table", "label": "Window by window"},
+        "features": {
+            "type": "Table",
+            "label": "Window by window",
+            "description": (
+                "One row per window: level, range, noise, trend, spectrum"
+                " and more, for State classes and State index."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

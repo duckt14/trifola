@@ -26,9 +26,25 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "hours": {"type": "Table", "label": "Hour by hour"},
-        "summary": {"type": "Table", "label": "Summary"},
-        "stationary": {"type": "Verdict", "label": "Stationary"},
+        "hours": {
+            "type": "Table",
+            "label": "Hour by hour",
+            "description": (
+                "One row per hour: the slope of its noise curve and its level."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The hours together: how much they scatter, against what chance gives."
+            ),
+        },
+        "stationary": {
+            "type": "Verdict",
+            "label": "Stationary",
+            "description": "Whether the noise stays the same from hour to hour.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

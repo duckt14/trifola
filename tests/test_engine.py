@@ -170,7 +170,7 @@ def test_a_plan_orders_the_graph(registry: Registry, tmp_path: Path) -> None:
                 (node("a", "collect"), node("t", "triple")),
                 (link("a", "table", "t", "value"),),
             ),
-            "a Table cannot feed a Scalar",
+            "'table' gives a table, but 'value' takes a number",
         ),
         (
             Patch(

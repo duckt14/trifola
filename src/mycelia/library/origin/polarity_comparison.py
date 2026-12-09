@@ -46,12 +46,34 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Events", "label": "Pulses of the specimen"},
-        "control": {"type": "Events", "label": "Pulses of the control"},
+        "specimen": {
+            "type": "Events",
+            "label": "Pulses of the specimen",
+            "description": "The specimen's pulses, from Short pulses.",
+        },
+        "control": {
+            "type": "Events",
+            "label": "Pulses of the control",
+            "description": "The control's pulses, from Short pulses.",
+        },
     },
     "outputs": {
-        "tests": {"type": "Table", "label": "All pulses and common band"},
-        "verdict": {"type": "Verdict", "label": "Same direction"},
+        "tests": {
+            "type": "Table",
+            "label": "All pulses and common band",
+            "description": (
+                "The comparison of directions: all pulses, and pulses of "
+                "the same size only."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Same direction",
+            "description": (
+                "Whether the specimen's pulses go up and down in the same"
+                " proportions as the control's."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

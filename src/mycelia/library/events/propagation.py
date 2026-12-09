@@ -69,8 +69,23 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
     "outputs": {
-        "pairs": {"type": "Table", "label": "Pair by pair"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "pairs": {
+            "type": "Table",
+            "label": "Pair by pair",
+            "description": (
+                "One row per pair of channels: the delay between them, "
+                "how strongly they are linked, and the speed if distances"
+                " are known."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether activity reaches one channel after another, with"
+                " a delay beyond chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

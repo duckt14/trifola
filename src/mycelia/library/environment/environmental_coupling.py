@@ -74,13 +74,41 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it."
+            ),
+        },
         "environment": {"type": "Table", "label": "Environment"},
     },
     "outputs": {
-        "pairs": {"type": "Table", "label": "Channel and variable"},
-        "profiles": {"type": "Table", "label": "Correlation by delay"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "pairs": {
+            "type": "Table",
+            "label": "Channel and variable",
+            "description": (
+                "One row per channel and variable: the strongest "
+                "correlation, at what delay, who leads, and whether it "
+                "beats chance."
+            ),
+        },
+        "profiles": {
+            "type": "Table",
+            "label": "Correlation by delay",
+            "description": (
+                "The correlation at every delay, for drawing how it rises and falls."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the activity follows the environment more than "
+                "chance would give, for any channel and variable."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

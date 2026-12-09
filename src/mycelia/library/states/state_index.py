@@ -60,11 +60,32 @@ NODE = {
     "category": "States",
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
-    "inputs": {"features": {"type": "Table", "label": "State features"}},
+    "inputs": {
+        "features": {
+            "type": "Table",
+            "label": "State features",
+            "description": "State features window by window, from State features.",
+        }
+    },
     "outputs": {
-        "index": {"type": "Table", "label": "Index (as activity)"},
-        "weights": {"type": "Table", "label": "Weights, period by period"},
-        "device": {"type": "Table", "label": "Table for a device"},
+        "index": {
+            "type": "Table",
+            "label": "Index (as activity)",
+            "description": (
+                "One number per window, in the form of activity, for any "
+                "node that takes activity."
+            ),
+        },
+        "weights": {
+            "type": "Table",
+            "label": "Weights, period by period",
+            "description": "How much each feature counts, period by period.",
+        },
+        "device": {
+            "type": "Table",
+            "label": "Table for a device",
+            "description": "Thresholds and weights to compute the index on a device.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

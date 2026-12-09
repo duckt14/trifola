@@ -59,12 +59,21 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "recording": {"type": "Recording", "label": "Specimen"},
-        "map": {"type": "Table", "label": "Its spectrogram (Spectrogram)"},
+        "recording": {
+            "type": "Recording",
+            "label": "Specimen",
+            "description": "The specimen's recording, drawn above its spectrogram.",
+        },
+        "map": {
+            "type": "Table",
+            "label": "Its spectrogram (Spectrogram)",
+            "description": "Its spectrogram, from Spectrogram.",
+        },
         "control_map": {
             "type": "Table",
             "optional": True,
             "label": "Spectrogram of the control",
+            "description": "A control's spectrogram, to tell bouts from noise.",
         },
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},

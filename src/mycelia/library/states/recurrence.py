@@ -70,13 +70,51 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity (or index)", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity (or index)",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "measures": {"type": "Table", "label": "Measures"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "measures": {
+            "type": "Table",
+            "label": "Measures",
+            "description": (
+                "One row per measure of recurrence, against copies with "
+                "the same correlations."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the activity comes back along the same paths "
+                "beyond its correlations."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

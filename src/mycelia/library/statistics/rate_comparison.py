@@ -40,12 +40,28 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "a": {"type": "Events", "label": "Events of A"},
-        "b": {"type": "Events", "label": "Events of B"},
+        "a": {
+            "type": "Events",
+            "label": "Events of A",
+            "description": "Events of the specimen, the side expected to have more.",
+        },
+        "b": {
+            "type": "Events",
+            "label": "Events of B",
+            "description": "Events of the control, to compare with.",
+        },
     },
     "outputs": {
-        "test": {"type": "Table", "label": "Counts and rates"},
-        "verdict": {"type": "Verdict", "label": "Excess in A"},
+        "test": {
+            "type": "Table",
+            "label": "Counts and rates",
+            "description": "Counts, hours and rates of both, and the test.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Excess in A",
+            "description": "Whether A has more events per hour than B.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

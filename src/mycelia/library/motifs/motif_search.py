@@ -76,16 +76,62 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity (or index)", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity (or index)",
+            "optional": True,
+            "description": "Activity to search, from Activity index or State index.",
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": "Several channels to search, each on its own.",
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": "One channel to search.",
+        },
     },
     "outputs": {
-        "motifs": {"type": "Table", "label": "Motifs"},
-        "occurrences": {"type": "Events", "label": "Occurrences"},
-        "shapes": {"type": "Table", "label": "Shapes"},
-        "candidates": {"type": "Table", "label": "Candidates"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "motifs": {
+            "type": "Table",
+            "label": "Motifs",
+            "description": (
+                "One row per motif: its length, how often it returns, and"
+                " whether that beats chance."
+            ),
+        },
+        "occurrences": {
+            "type": "Events",
+            "label": "Occurrences",
+            "description": (
+                "Every place where a motif was found, as an event with "
+                "its time and channel."
+            ),
+        },
+        "shapes": {
+            "type": "Table",
+            "label": "Shapes",
+            "description": (
+                "The shape of each motif, point by point, for drawing it "
+                "or comparing it."
+            ),
+        },
+        "candidates": {
+            "type": "Table",
+            "label": "Candidates",
+            "description": "Every shape considered, kept or not, with its test.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether some shape recurs more often than chance would give."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

@@ -39,8 +39,20 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "scan": {"type": "Table", "label": "Scales"},
-        "suggestion": {"type": "Table", "label": "Suggested window"},
+        "scan": {
+            "type": "Table",
+            "label": "Scales",
+            "description": (
+                "One row per window length: the threshold and how many events it finds."
+            ),
+        },
+        "suggestion": {
+            "type": "Table",
+            "label": "Suggested window",
+            "description": (
+                "The window that finds events most credibly, for Level changes."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

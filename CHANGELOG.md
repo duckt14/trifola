@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — R4.2, types and pins explained
+
+- **Every pin says what it carries**: the 385 pins of the library have a
+  description (a few that many nodes have alike, such as *Report section*,
+  share one). Hovering a pin shows its name, whether it is an input or an
+  output, its type in its colour, what it takes or gives, and what the type
+  holds.
+- **Types have names for people**: "Recording set", "Allan curve",
+  "Number" in place of `RecordingSet`, `AllanCurve`, `Scalar`, with the
+  code's name beside them where it helps.
+- **A refused link explains itself**, while it is being dragged (a tooltip
+  over the pin that would refuse) and after: "'Counts and rates' of Rate
+  comparison gives a table, but 'Pulses' of Polarity takes events", and
+  then what to link instead when one of the two nodes has a pin that fits,
+  or where to look for one.
+- New page **Help, Pin types**: every type, with its colour and shape, what
+  it holds, and which nodes give it and take it.
+- A node's page (in the inspector and the library) lists its inputs and
+  outputs with what each takes or gives.
+
 ### Changed — R4.1 follow-up, results written for a person (Enrico's review)
 
 - Every node of the library says its result in **a sentence of its own**,

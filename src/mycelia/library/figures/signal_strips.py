@@ -55,16 +55,26 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Recording", "label": "Specimen"},
+        "specimen": {
+            "type": "Recording",
+            "label": "Specimen",
+            "description": "The specimen's recording, drawn whole and enlarged.",
+        },
         "instrument": {
             "type": "Recording",
             "optional": True,
             "label": "Instrument (shorted input)",
+            "description": (
+                "The shorted input's recording, drawn beside it at the same scale."
+            ),
         },
         "substrate": {
             "type": "Recording",
             "optional": True,
             "label": "Electrodes in an inert substrate",
+            "description": (
+                "The recording of electrodes in an inert substrate, drawn beside it."
+            ),
         },
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},

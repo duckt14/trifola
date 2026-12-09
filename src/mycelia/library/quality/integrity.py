@@ -38,10 +38,28 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "summary": {"type": "Table", "label": "Summary"},
-        "gaps": {"type": "Table", "label": "Gaps"},
-        "events": {"type": "Events", "label": "Disturbances"},
-        "near_gaps": {"type": "Verdict", "label": "Disturbances at the gaps"},
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The recording in one row: how much exists, the gaps, the disturbances."
+            ),
+        },
+        "gaps": {
+            "type": "Table",
+            "label": "Gaps",
+            "description": "One row per gap: when it starts and how long it lasts.",
+        },
+        "events": {
+            "type": "Events",
+            "label": "Disturbances",
+            "description": "Every disturbance: when, how large, how long.",
+        },
+        "near_gaps": {
+            "type": "Verdict",
+            "label": "Disturbances at the gaps",
+            "description": "Whether the disturbances gather near the gaps.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

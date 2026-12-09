@@ -63,14 +63,57 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity (or index)", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "environment": {"type": "Table", "label": "Environment", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity (or index)",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
+        "environment": {
+            "type": "Table",
+            "label": "Environment",
+            "optional": True,
+            "description": (
+                "Readings of the surroundings, as Load environment gives "
+                "them; optional, to set the result beside the conditions."
+            ),
+        },
     },
     "outputs": {
-        "parameters": {"type": "Table", "label": "Parameters"},
-        "autocorrelation": {"type": "Table", "label": "Autocorrelation"},
+        "parameters": {
+            "type": "Table",
+            "label": "Parameters",
+            "description": (
+                "One row per channel and group: the level, how fast it "
+                "returns, how hard it is pushed."
+            ),
+        },
+        "autocorrelation": {
+            "type": "Table",
+            "label": "Autocorrelation",
+            "description": "The correlation at each delay, with the fitted curve.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

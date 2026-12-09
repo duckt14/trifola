@@ -31,10 +31,26 @@ NODE = {
     "category": "Origin",
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
-    "inputs": {"events": {"type": "Events", "label": "Pulses"}},
+    "inputs": {
+        "events": {
+            "type": "Events",
+            "label": "Pulses",
+            "description": "The pulses to look at, from Short pulses.",
+        }
+    },
     "outputs": {
-        "test": {"type": "Table", "label": "Positive share"},
-        "verdict": {"type": "Verdict", "label": "Preferred direction"},
+        "test": {
+            "type": "Table",
+            "label": "Positive share",
+            "description": (
+                "How many go up, how many in all, and the test of their share."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Preferred direction",
+            "description": "Whether the pulses prefer one direction.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

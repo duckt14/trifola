@@ -60,15 +60,58 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
         "environment": {"type": "Table", "label": "Environment"},
     },
     "outputs": {
-        "windows": {"type": "Table", "label": "Window by window"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "windows": {
+            "type": "Table",
+            "label": "Window by window",
+            "description": (
+                "One row per window: the rhythm's size and the environment's swing."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: how closely the two follow each "
+                "other, at the rhythm and at control periods."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the rhythm grows when the environment's cycle is wider."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

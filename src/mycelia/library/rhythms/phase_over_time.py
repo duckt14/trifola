@@ -82,15 +82,62 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "cycles": {"type": "Table", "label": "Cycle by cycle"},
-        "windows": {"type": "Table", "label": "Window by window"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "cycles": {
+            "type": "Table",
+            "label": "Cycle by cycle",
+            "description": (
+                "One row per cycle: when its peak came, its phase and "
+                "size. For Period by condition and Phase anchors."
+            ),
+        },
+        "windows": {
+            "type": "Table",
+            "label": "Window by window",
+            "description": "The phase window by window, and how steady it is.",
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: whether the phase is steady, drifts or jumps."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the rhythm keeps its phase, and whether it drifts or jumps."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

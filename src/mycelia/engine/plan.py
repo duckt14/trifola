@@ -36,7 +36,7 @@ from mycelia.engine.registry import Registry, RegistryError
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
 from mycelia_sdk.declaration import Declaration
 from mycelia_sdk.guardrails import RULES
-from mycelia_sdk.types import compatible
+from mycelia_sdk.types import compatible, type_phrase
 
 ENGINE_VERSION = "1"
 """Raise when the engine changes how results are produced or stored."""
@@ -222,7 +222,10 @@ def build_plan(
             )
             continue
         if not compatible(out.type, into.type):
-            problems.append(f"{where}: a {out.type} cannot feed a {into.type}")
+            problems.append(
+                f"{where}: '{link.source_pin}' gives {type_phrase(out.type)}, but "
+                f"'{link.target_pin}' takes {type_phrase(into.type)}"
+            )
             continue
         feeds = target.inputs.setdefault(link.target_pin, [])
         if feeds and not into.multiple:

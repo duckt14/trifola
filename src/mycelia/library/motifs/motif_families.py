@@ -61,20 +61,54 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "shapes": {"type": "Table", "label": "Shapes", "multiple": True},
+        "shapes": {
+            "type": "Table",
+            "label": "Shapes",
+            "multiple": True,
+            "description": (
+                "Shapes of motifs, from Motif search or Event sequence motifs."
+            ),
+        },
         "occurrences": {
             "type": "Events",
             "label": "Occurrences",
             "multiple": True,
             "optional": True,
+            "description": "Their occurrences, to label each with its family.",
         },
     },
     "outputs": {
-        "families": {"type": "Table", "label": "Families"},
-        "summary": {"type": "Table", "label": "Summary"},
-        "partitions": {"type": "Table", "label": "Partitions"},
-        "occurrences": {"type": "Events", "label": "Occurrences with families"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "families": {
+            "type": "Table",
+            "label": "Families",
+            "description": "One row per motif: the family it belongs to.",
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "One row per family: how many members, which channels, how alike."
+            ),
+        },
+        "partitions": {
+            "type": "Table",
+            "label": "Partitions",
+            "description": (
+                "Every number of families tried, with the tests that chose one."
+            ),
+        },
+        "occurrences": {
+            "type": "Events",
+            "label": "Occurrences with families",
+            "description": "The occurrences, each with its family.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the motifs fall into distinct families or form a continuum."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

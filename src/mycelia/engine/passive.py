@@ -28,11 +28,12 @@ from dataclasses import replace
 from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
 from mycelia_sdk.declaration import Declaration, Pin
+from mycelia_sdk.types import ANY as TYPE_ANY
 
 ROUTER = "mycelia.patch.router"
 VIEWER = "mycelia.patch.viewer"
 VERSION = "1.0.0"
-ANY = "mycelia.Any"
+ANY = TYPE_ANY
 """The type of a pin that takes whatever comes: a viewer's input, a router
 before anything reaches it."""
 INPUT = "in"
@@ -137,14 +138,21 @@ def output_names(patch: Patch, key: str) -> list[str]:
 # ---------------------------------------------------------- declarations --
 
 
-def _base(node_id: str, name: str, doc: str) -> Declaration:
+ROUTER_IN = "What arrives here leaves, unchanged, from every output."
+ROUTER_OUT = "A copy of what arrives at the input; one link each, one always free."
+VIEWER_IN = "The result to show inside the viewer, of any type."
+
+
+def _base(node_id: str, name: str, doc: str, incoming: str) -> Declaration:
     return Declaration(
         id=node_id,
         name=name,
         category="Patch",
         version=VERSION,
         sdk=SDK_VERSION,
-        inputs={INPUT: Pin(INPUT, ANY, optional=True, label="In")},
+        inputs={
+            INPUT: Pin(INPUT, ANY, optional=True, label="In", description=incoming)
+        },
         outputs={},
         doc=doc,
     )
@@ -157,8 +165,9 @@ ROUTER_DECLARATION = replace(
         "Tidies links: what arrives at its input leaves from each of its "
         "outputs, one link each, with always one free. It computes nothing, "
         "and the run passes through it as if it were not there.",
+        ROUTER_IN,
     ),
-    outputs={"out_1": Pin("out_1", ANY)},
+    outputs={"out_1": Pin("out_1", ANY, description=ROUTER_OUT)},
 )
 VIEWER_DECLARATION = _base(
     VIEWER,
@@ -167,6 +176,7 @@ VIEWER_DECLARATION = _base(
     "rows of a table, a recording, a section of the report. It computes "
     "nothing; after a run it shows what arrived, faded when the patch has "
     "changed since.",
+    VIEWER_IN,
 )
 DECLARATIONS = {ROUTER: ROUTER_DECLARATION, VIEWER: VIEWER_DECLARATION}
 
@@ -177,13 +187,17 @@ def declaration(patch: Patch, node: PatchNode, lookup: Lookup) -> Declaration:
         link = feeding(patch, node.key)
         kind = carried(patch, link.source, link.source_pin, lookup) if link else ANY
         return replace(
-            VIEWER_DECLARATION, inputs={INPUT: Pin(INPUT, kind, optional=True)}
+            VIEWER_DECLARATION,
+            inputs={INPUT: Pin(INPUT, kind, optional=True, description=VIEWER_IN)},
         )
     kind = carried(patch, node.key, "out_1", lookup)
     return replace(
         ROUTER_DECLARATION,
-        inputs={INPUT: Pin(INPUT, kind, optional=True)},
-        outputs={name: Pin(name, kind) for name in output_names(patch, node.key)},
+        inputs={INPUT: Pin(INPUT, kind, optional=True, description=ROUTER_IN)},
+        outputs={
+            name: Pin(name, kind, description=ROUTER_OUT)
+            for name in output_names(patch, node.key)
+        },
     )
 
 

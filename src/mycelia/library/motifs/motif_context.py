@@ -59,14 +59,49 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "occurrences": {"type": "Events", "label": "Occurrences", "multiple": True},
-        "state": {"type": "Table", "label": "State", "optional": True},
+        "occurrences": {
+            "type": "Events",
+            "label": "Occurrences",
+            "multiple": True,
+            "description": (
+                "Occurrences of motifs, from Motif search or Motif families."
+            ),
+        },
+        "state": {
+            "type": "Table",
+            "label": "State",
+            "optional": True,
+            "description": (
+                "A state over time (State index, State classes), to see "
+                "if motifs prefer one."
+            ),
+        },
         "environment": {"type": "Table", "label": "Environment", "optional": True},
     },
     "outputs": {
-        "context": {"type": "Table", "label": "Context"},
-        "occurrences": {"type": "Events", "label": "Occurrences with context"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "context": {
+            "type": "Table",
+            "label": "Context",
+            "description": (
+                "One row per group and context: where motifs come, "
+                "against where chance puts them."
+            ),
+        },
+        "occurrences": {
+            "type": "Events",
+            "label": "Occurrences with context",
+            "description": (
+                "The occurrences with their family, hour of the day and state level."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether motifs come at a preferred hour, state or "
+                "condition, beyond chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

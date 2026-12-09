@@ -75,15 +75,62 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity (or index)", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity (or index)",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "parameters": {"type": "Table", "label": "Parameters"},
-        "profile": {"type": "Table", "label": "Profile"},
-        "components": {"type": "Table", "label": "Components"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "parameters": {
+            "type": "Table",
+            "label": "Parameters",
+            "description": (
+                "One row per channel: the hidden oscillation's period, "
+                "size and how long it lasts."
+            ),
+        },
+        "profile": {
+            "type": "Table",
+            "label": "Profile",
+            "description": "How well each period fits, for drawing.",
+        },
+        "components": {
+            "type": "Table",
+            "label": "Components",
+            "description": (
+                "The activity split into oscillation, return to the level, and level."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether a hidden oscillation is needed to describe the activity."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

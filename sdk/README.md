@@ -50,6 +50,29 @@ ctx.headline(
 A node that sets none shows the outcome of the first `Verdict` it returns,
 if any.
 
+## Pins and their descriptions
+
+Every pin says what it takes or gives, in a sentence or two, with the key
+`description`; the interface shows it in the pin's tooltip, in the node's
+page and in the page of pin types (Help, Pin types):
+
+```python
+"outputs": {
+    "pulses": {
+        "type": "Events",
+        "label": "Pulses",
+        "description": "Every short pulse: when, how large, which way, how long.",
+    },
+},
+```
+
+A few pins that many nodes have alike share a text and need none of their
+own: the `section` output (a `ReportSection`), the `recording` and
+`recordings` inputs, the `environment` input (a `Table`) and the `figure`
+output (`mycelia_sdk.declaration.SHARED_PINS`). The types themselves have a
+name for people and a description in `mycelia_sdk.types.TYPES`
+("Recording set" for `RecordingSet`).
+
 ## Report sections
 
 A node that has something to say in a report declares an optional output

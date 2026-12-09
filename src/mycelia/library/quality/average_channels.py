@@ -34,7 +34,13 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Their mean"},
+        "recording": {
+            "type": "Recording",
+            "label": "Their mean",
+            "description": (
+                "One recording, the mean of the channels sample by sample."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

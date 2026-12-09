@@ -59,12 +59,37 @@ NODE = {
             "type": "Table",
             "optional": True,
             "label": "Suggested window (Scale scan)",
+            "description": (
+                "The window Scale scan suggests; optional, else the node's own setting."
+            ),
         },
     },
     "outputs": {
-        "events": {"type": "Events", "label": "Events, measured"},
-        "summary": {"type": "Table", "label": "Summary"},
-        "verdict": {"type": "Verdict", "label": "Steps or pulses"},
+        "events": {
+            "type": "Events",
+            "label": "Events, measured",
+            "description": (
+                "Each change of level, measured: size, direction, "
+                "duration, how far it rose above the local noise, and "
+                "whether it came back."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The whole recording in one row: how many changes, how "
+                "many returned, and why."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Steps or pulses",
+            "description": (
+                "Whether the changes are pulses (they come back) or steps"
+                " (they stay), or a mix."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

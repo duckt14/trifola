@@ -32,8 +32,20 @@ NODE = {
     "category": "Reports",
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
-    "inputs": {"figure": {"type": "Figure", "label": "Figure"}},
-    "outputs": {"figure": {"type": "Figure", "label": "Saved figure"}},
+    "inputs": {
+        "figure": {
+            "type": "Figure",
+            "label": "Figure",
+            "description": "The figure to save, from any node that draws one.",
+        }
+    },
+    "outputs": {
+        "figure": {
+            "type": "Figure",
+            "label": "Saved figure",
+            "description": "The same figure, now also saved as a file.",
+        }
+    },
     "params": {
         "format": {
             "type": "choice",

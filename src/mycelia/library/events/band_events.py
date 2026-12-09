@@ -88,14 +88,56 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "recording": {"type": "Recording", "label": "Recording", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Channels", "optional": True},
+        "recording": {
+            "type": "Recording",
+            "label": "Recording",
+            "optional": True,
+            "description": (
+                "One channel to look for events in; link this or Channels."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Channels",
+            "optional": True,
+            "description": (
+                "Several channels to look for events in, each on its own;"
+                " link this or Recording."
+            ),
+        },
     },
     "outputs": {
-        "events": {"type": "Events", "label": "Events"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
-        "filtered": {"type": "RecordingSet", "label": "Band-filtered"},
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "description": (
+                "The events found in the band: when, how large, which "
+                "way, how long, how clear."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: how many events, how many noise "
+                "alone gives, the threshold."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether there are more events than the band's own noise would give."
+            ),
+        },
+        "filtered": {
+            "type": "RecordingSet",
+            "label": "Band-filtered",
+            "description": (
+                "The channels filtered to the band, as recordings, to "
+                "look at or analyse further."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

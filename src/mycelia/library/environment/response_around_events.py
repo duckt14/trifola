@@ -68,13 +68,49 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity"},
-        "events": {"type": "Events", "label": "Events"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it."
+            ),
+        },
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "description": (
+                "The events to look around: watering, light switched on, "
+                "transitions of the environment, and so on."
+            ),
+        },
     },
     "outputs": {
-        "responses": {"type": "Table", "label": "Channel by channel"},
-        "curves": {"type": "Table", "label": "Average curves"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "responses": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the average response, whether it "
+                "beats chance, whether bigger events give bigger "
+                "responses."
+            ),
+        },
+        "curves": {
+            "type": "Table",
+            "label": "Average curves",
+            "description": (
+                "The average activity before and after the events, with "
+                "the band chance would give."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the activity responds to the events beyond "
+                "chance, in any channel."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

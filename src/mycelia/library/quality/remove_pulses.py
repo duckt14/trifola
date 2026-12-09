@@ -39,8 +39,18 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Recording without pulses"},
-        "summary": {"type": "Table", "label": "Summary"},
+        "recording": {
+            "type": "Recording",
+            "label": "Recording without pulses",
+            "description": (
+                "The recording with its short pulses replaced by the local baseline."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": "How many samples were replaced, and the limit used.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

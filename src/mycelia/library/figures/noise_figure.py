@@ -63,26 +63,40 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "AllanCurve", "label": "Specimen"},
+        "specimen": {
+            "type": "AllanCurve",
+            "label": "Specimen",
+            "description": "The Allan curve of the specimen, from Allan deviation.",
+        },
         "instrument": {
             "type": "AllanCurve",
             "optional": True,
             "label": "Instrument (shorted input)",
+            "description": (
+                "The Allan curve of the shorted input, to show the "
+                "instrument's own noise."
+            ),
         },
         "substrate": {
             "type": "AllanCurve",
             "optional": True,
             "label": "Electrodes in an inert substrate",
+            "description": (
+                "The Allan curve of electrodes in an inert substrate, to "
+                "show the contact's noise."
+            ),
         },
         "specimen_pulses": {
             "type": "Events",
             "optional": True,
             "label": "Pulses of the specimen",
+            "description": "The specimen's pulses, to show how often they come.",
         },
         "instrument_pulses": {
             "type": "Events",
             "optional": True,
             "label": "Pulses of the instrument",
+            "description": "The instrument's pulses, to compare with the specimen's.",
         },
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},

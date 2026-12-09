@@ -22,7 +22,7 @@ from typing import Any
 from mycelia.engine import passive
 from mycelia.engine.patch import Link, Override, Patch, PatchError, PatchNode
 from mycelia_sdk.declaration import Declaration
-from mycelia_sdk.types import compatible
+from mycelia_sdk.types import compatible, type_phrase
 
 FRAGMENT_FORMAT = "mycelia-fragment"
 """What the editor puts on the clipboard: some nodes and the links among them."""
@@ -315,19 +315,21 @@ def ancestors(patch: Patch, key: str) -> set[str]:
 def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
     """Why a link cannot be made, or ``None`` if it can.
 
-    Routers and viewers take any type; a router then carries the type that
-    reaches it, and cannot be given another one that an input it already
-    feeds would refuse.
+    The reason is written for the person dragging the link: what each pin
+    carries, in the names the interface shows, and what to link instead when
+    one of the two nodes has a pin that fits. Routers and viewers take any
+    type; a router then carries the type that reaches it, and cannot be
+    given another one that an input it already feeds would refuse.
     """
     source, target = patch.node(link.source), patch.node(link.target)
     if source is None or target is None:
-        return "one of the two nodes is not in the patch"
+        return "one of the two nodes is no longer in the patch"
     if link.source == link.target:
-        return "a node cannot feed itself"
+        return "a node cannot take its own result: it would depend on itself"
     lookup = passive.lookup_in(patch, lookup)
     out_decl, in_decl = lookup(source), lookup(target)
     if out_decl is None or in_decl is None:
-        return "one of the two nodes is not installed"
+        return "one of the two nodes is not installed, so its pins are unknown"
     out = out_decl.outputs.get(link.source_pin)
     into = in_decl.inputs.get(link.target_pin)
     if out is None:
@@ -335,7 +337,7 @@ def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
     if into is None:
         return f"'{link.target}' has no input '{link.target_pin}'"
     if not passive.accepts(out.type, into.type) and not passive.is_passive(target):
-        return f"a {out.type} cannot feed a {into.type}"
+        return mismatch(link, out_decl, in_decl)
     if passive.is_router(target) and out.type != passive.ANY:
         for key, pin in passive.ends(patch, link.target):
             end = patch.node(key)
@@ -343,14 +345,59 @@ def link_problem(patch: Patch, link: Link, lookup: Lookup) -> str | None:
             wanted = end_decl.inputs.get(pin) if end_decl is not None else None
             if wanted is not None and not passive.accepts(out.type, wanted.type):
                 return (
-                    f"the router already feeds '{key}', whose input '{pin}' takes "
-                    f"a {wanted.type}, not a {out.type}"
+                    f"the router already passes its input on to '{key}', which "
+                    f"takes {type_phrase(wanted.type)}, not {type_phrase(out.type)}: "
+                    "a router carries one type only"
                 )
     if link.source in downstream(patch, link.target):
-        return "the link would close a loop: results would depend on themselves"
+        return "the link would close a loop: a result would depend on itself"
     if link in patch.links:
-        return "the two pins are already linked"
+        return "these two pins are already linked"
     return None
+
+
+def mismatch(link: Link, out_decl: Declaration, in_decl: Declaration) -> str:
+    """Why an output cannot feed an input of another type, and what would.
+
+    "'Counts and rates' of Rate comparison gives a table, but 'Pulses' of
+    Polarity takes events; look for a node that gives events (Help, Pin
+    types lists them)". When one of the two nodes has a pin that fits, the advice
+    names it.
+    """
+    out = out_decl.outputs[link.source_pin]
+    into = in_decl.inputs[link.target_pin]
+    gives = f"'{out.label or out.name}' of {out_decl.name}"
+    gives += f" gives {type_phrase(out.type)}"
+    takes = f"'{into.label or into.name}' of {in_decl.name}"
+    takes += f" takes {type_phrase(into.type)}"
+    other_out = next(
+        (
+            pin
+            for pin in out_decl.outputs.values()
+            if passive.accepts(pin.type, into.type)
+        ),
+        None,
+    )
+    other_in = next(
+        (pin for pin in in_decl.inputs.values() if passive.accepts(out.type, pin.type)),
+        None,
+    )
+    if other_out is not None:
+        advice = (
+            f"its output '{other_out.label or other_out.name}' gives "
+            f"{type_phrase(other_out.type)}: link that one instead"
+        )
+    elif other_in is not None:
+        advice = (
+            f"{in_decl.name}'s input '{other_in.label or other_in.name}' takes "
+            f"{type_phrase(other_in.type)}: link to that one instead"
+        )
+    else:
+        advice = (
+            f"look for a node that gives {type_phrase(into.type)} (Help, Pin "
+            "types lists them)"
+        )
+    return f"{gives}, but {takes}; {advice}"
 
 
 def add_link(patch: Patch, link: Link, lookup: Lookup) -> Patch:

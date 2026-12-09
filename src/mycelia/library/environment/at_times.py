@@ -39,19 +39,39 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "environment": {"type": "Table", "label": "Environment"},
-        "events": {"type": "Events", "label": "Events", "optional": True},
-        "table": {"type": "Table", "label": "Table with times", "optional": True},
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "optional": True,
+            "description": (
+                "Events whose moments to read the environment at; link this or a table."
+            ),
+        },
+        "table": {
+            "type": "Table",
+            "label": "Table with times",
+            "optional": True,
+            "description": (
+                "Any table with a time column, to read the environment at each row."
+            ),
+        },
     },
     "outputs": {
         "events": {
             "type": "Events",
             "label": "Events with the environment",
             "optional": True,
+            "description": (
+                "The same events, each with the readings closest to it in time."
+            ),
         },
         "table": {
             "type": "Table",
             "label": "Table with the environment",
             "optional": True,
+            "description": (
+                "The same table, each row with the readings closest to it in time."
+            ),
         },
         "section": {
             "type": "ReportSection",

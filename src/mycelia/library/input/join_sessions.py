@@ -43,17 +43,30 @@ NODE = {
             "type": "RecordingSet",
             "label": "Recordings of each session",
             "multiple": True,
+            "description": (
+                "The recordings of each session of the campaign, one link per session."
+            ),
         },
         "environments": {
             "type": "Table",
             "label": "Environment of each session",
             "multiple": True,
             "optional": True,
+            "description": "The environment of each session, one link per session.",
         },
     },
     "outputs": {
-        "recordings": {"type": "RecordingSet", "label": "The campaign"},
-        "environment": {"type": "Table", "label": "Its environment", "optional": True},
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "The campaign",
+            "description": "One recording per channel, spanning the whole campaign.",
+        },
+        "environment": {
+            "type": "Table",
+            "label": "Its environment",
+            "optional": True,
+            "description": "The environment of the whole campaign, in one table.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

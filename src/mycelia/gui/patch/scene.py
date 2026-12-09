@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QGraphicsSceneHoverEvent,
     QGraphicsSceneMouseEvent,
     QStyleOptionGraphicsItem,
+    QToolTip,
     QWidget,
 )
 
@@ -55,10 +56,12 @@ from mycelia.gui.patch.notes import (
     InlineEditor,
     NoteItem,
 )
-from mycelia.gui.patch.pins import SHAPE_WORDS, shape_path, style
+from mycelia.gui.patch.pins import shape_path, style
 from mycelia.gui.patch.prefs import GRID, EditorPrefs, link_path, snap
+from mycelia.gui.rich import esc
 from mycelia.gui.theme import Theme
-from mycelia_sdk.declaration import Declaration, Pin
+from mycelia_sdk.declaration import Declaration, Pin, pin_description
+from mycelia_sdk.types import type_description, type_title
 
 NODE_WIDTH = 216.0
 HEADER = 40.0
@@ -146,6 +149,37 @@ def state_colour(state: State, theme: Theme) -> str:
 # ------------------------------------------------------------------- pins --
 
 
+def pin_tooltip(pin: Pin, output: bool, theme: Theme) -> str:
+    """What a pin carries, for a person: its name, its type, what it holds.
+
+    The type is named as people read it ("Recording set"), in the colour and
+    with the shape its pins have, then said in words; the node's own text
+    for the pin, if any, comes first.
+    """
+    look = style(pin.type, theme)
+    direction = tr("Output") if output else tr("Input")
+    notes = []
+    if pin.optional:
+        notes.append(tr("optional"))
+    if pin.multiple:
+        notes.append(tr("takes several links"))
+    if pin.roles:
+        notes.append(tr("for: ") + ", ".join(pin.roles))
+    title = esc(type_title(pin.type))
+    kind = f"<span style='color:{look.colour};'><b>{title}</b></span>"
+    parts = [
+        f"<b>{esc(pin.label or pin.name)}</b> · {direction} · {kind}"
+        + (f" · {esc(', '.join(notes))}" if notes else ""),
+    ]
+    said = pin_description(pin, output)
+    if said:
+        parts.append(esc(said))
+    about = type_description(pin.type)
+    if about:
+        parts.append(f"<i>{title}: {esc(about[0].lower() + about[1:])}</i>")
+    return "<p>" + "<br>".join(parts) + "</p>"
+
+
 class PinItem(QGraphicsItem):
     """An input or output of a node: a shape, a colour, a name."""
 
@@ -163,18 +197,7 @@ class PinItem(QGraphicsItem):
         self.setPos(x, HEADER + ROW * row + ROW / 2)
         self.setAcceptHoverEvents(True)
         self.setCursor(Qt.CursorShape.CrossCursor)
-        kind = SHAPE_WORDS[style(pin.type, node.scene_theme()).shape]
-        direction = tr("output") if output else tr("input")
-        extra = []
-        if pin.optional:
-            extra.append(tr("optional"))
-        if pin.multiple:
-            extra.append(tr("takes several links"))
-        tail = f" ({', '.join(extra)})" if extra else ""
-        if pin.type == passive.ANY:
-            self.setToolTip(f"{pin.label or name}: {direction}, " + tr("any type"))
-            return
-        self.setToolTip(f"{pin.label or name}: {direction}, {pin.type} — {kind}{tail}")
+        self.setToolTip(pin_tooltip(pin, output, node.scene_theme()))
 
     @property
     def key(self) -> str:
@@ -775,6 +798,7 @@ class PatchScene(QGraphicsScene):
         self.dragging: QGraphicsPathItem | None = None
         self.drag_from: PinItem | None = None
         self.candidates: set[PinItem] = set()
+        self.said_why = ""  # what the tool tip says while a link is dragged
         self.setSceneRect(-4000, -3000, 8000, 6000)
         document.changed.connect(self.sync)
         self.sync(document.patch)
@@ -1149,7 +1173,10 @@ class PatchScene(QGraphicsScene):
     def _try(self, a: PinItem, b: PinItem) -> str | None:
         link = self._link_between(a, b)
         if link is None:
-            return tr("an output links to an input")
+            return tr(
+                "a link goes from an output, on the right of a node, to an input, "
+                "on the left of another"
+            )
         return editing.link_problem(self.document.patch, link, self.catalogue.lookup)
 
     def _draw_drag(self, at: QPointF) -> None:
@@ -1165,15 +1192,43 @@ class PatchScene(QGraphicsScene):
     def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         if self.dragging is not None:
             self._draw_drag(event.scenePos())
+            self._say_why_not(event)
             event.accept()
             return
         super().mouseMoveEvent(event)
+
+    def refusal_at(self, at: QPointF) -> str:
+        """While a link is dragged: why the pin under ``at`` would refuse it.
+
+        Empty over a pin that would take the link, or away from any pin.
+        """
+        origin = self.drag_from
+        pin = next(
+            (i for i in self.items(at) if isinstance(i, PinItem) and i is not origin),
+            None,
+        )
+        if origin is None or pin is None or pin in self.candidates:
+            return ""
+        problem = self._try(origin, pin) or ""
+        return tr("Not linked: {why}.").format(why=problem) if problem else ""
+
+    def _say_why_not(self, event: QGraphicsSceneMouseEvent) -> None:
+        why = self.refusal_at(event.scenePos())
+        if why == self.said_why:
+            return
+        self.said_why = why
+        if why:
+            QToolTip.showText(event.screenPos(), f"<p>{esc(why)}</p>", event.widget())
+        else:
+            QToolTip.hideText()
 
     def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         if self.dragging is None or self.drag_from is None:
             super().mouseReleaseEvent(event)
             return
         origin = self.drag_from
+        self.said_why = ""
+        QToolTip.hideText()
         self.removeItem(self.dragging)
         self.dragging = None
         self.drag_from = None

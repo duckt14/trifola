@@ -44,10 +44,33 @@ NODE = {
     "category": "Events",
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
-    "inputs": {"events": {"type": "Events", "label": "Events of several channels"}},
+    "inputs": {
+        "events": {
+            "type": "Events",
+            "label": "Events of several channels",
+            "description": (
+                "Events of two or more channels together, for instance "
+                "from Short pulses on a set."
+            ),
+        }
+    },
     "outputs": {
-        "pairs": {"type": "Table", "label": "Pair by pair"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "pairs": {
+            "type": "Table",
+            "label": "Pair by pair",
+            "description": (
+                "One row per pair of channels: how often their events "
+                "coincide, against chance."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether events come together on several channels more "
+                "often than chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

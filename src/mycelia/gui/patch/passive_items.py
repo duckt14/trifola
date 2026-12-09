@@ -51,6 +51,7 @@ from mycelia.gui.patch.pins import style
 from mycelia.gui.patch.scene import NodeItem
 from mycelia_sdk.declaration import Declaration
 from mycelia_sdk.series import AllanCurve, Events, Recording, RecordingSet, Spectrum
+from mycelia_sdk.types import type_phrase
 from mycelia_sdk.values import (
     Figure,
     Report,
@@ -103,7 +104,7 @@ class RouterItem(NodeItem):
         )
         self.carried = carried
         self.setToolTip(
-            tr("Router: carries a {kind}").format(kind=carried)
+            tr("Router: carries {kind}").format(kind=type_phrase(carried))
             if carried != passive.ANY
             else tr("Router: link something to its input")
         )

@@ -77,18 +77,35 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Recording", "label": "Specimen"},
-        "specimen_pulses": {"type": "Events", "label": "Its pulses"},
-        "control": {"type": "Recording", "optional": True, "label": "Control"},
+        "specimen": {
+            "type": "Recording",
+            "label": "Specimen",
+            "description": "The specimen's recording, to cut its pulses from.",
+        },
+        "specimen_pulses": {
+            "type": "Events",
+            "label": "Its pulses",
+            "description": "The specimen's pulses, from Short pulses.",
+        },
+        "control": {
+            "type": "Recording",
+            "optional": True,
+            "label": "Control",
+            "description": (
+                "A control's recording, to draw its pulses beside the specimen's."
+            ),
+        },
         "control_pulses": {
             "type": "Events",
             "optional": True,
             "label": "Pulses of the control",
+            "description": "The control's pulses, from Short pulses.",
         },
         "instrument_pulses": {
             "type": "Events",
             "optional": True,
             "label": "Pulses of the instrument (panel D only)",
+            "description": "The instrument's pulses, for the fourth panel.",
         },
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},

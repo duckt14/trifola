@@ -36,12 +36,34 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Table", "label": "Specimen map"},
-        "control": {"type": "Table", "label": "Control map"},
+        "specimen": {
+            "type": "Table",
+            "label": "Specimen map",
+            "description": "The specimen's spectrogram, from Spectrogram.",
+        },
+        "control": {
+            "type": "Table",
+            "label": "Control map",
+            "description": "A control's spectrogram, from Spectrogram.",
+        },
     },
     "outputs": {
-        "rows": {"type": "Table", "label": "Ratio by frequency"},
-        "reading": {"type": "Verdict", "label": "Reading"},
+        "rows": {
+            "type": "Table",
+            "label": "Ratio by frequency",
+            "description": (
+                "One row per frequency: how much more the specimen swings"
+                " than the control."
+            ),
+        },
+        "reading": {
+            "type": "Verdict",
+            "label": "Reading",
+            "description": (
+                "What the contrast says: bouts at one time scale, the "
+                "whole spectrum moving together, or nothing."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

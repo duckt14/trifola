@@ -73,13 +73,38 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "cycles": {"type": "Table", "label": "Cycles (Phase over time)"},
-        "condition": {"type": "Table", "label": "Environment, or days"},
+        "cycles": {
+            "type": "Table",
+            "label": "Cycles (Phase over time)",
+            "description": "The rhythm cycle by cycle, as Phase over time gives it.",
+        },
+        "condition": {
+            "type": "Table",
+            "label": "Environment, or days",
+            "description": "The environment (or the days) whose bands to compare.",
+        },
     },
     "outputs": {
-        "bands": {"type": "Table", "label": "Band by band"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "bands": {
+            "type": "Table",
+            "label": "Band by band",
+            "description": (
+                "One row per band of conditions: the rhythm's own period there."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: how much the period changes, and "
+                "its Q10 for temperature."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": "Whether the rhythm's period changes with the conditions.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

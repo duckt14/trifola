@@ -46,7 +46,11 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Resampled"},
+        "recording": {
+            "type": "Recording",
+            "label": "Resampled",
+            "description": "The recording on an even grid, at the rate asked.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

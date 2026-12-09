@@ -45,15 +45,33 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "blocks": {"type": "Table", "label": "Blocks (from Block quality)"},
-        "recording": {"type": "Recording", "label": "Recording", "optional": True},
+        "blocks": {
+            "type": "Table",
+            "label": "Blocks (from Block quality)",
+            "description": "Blocks from Block quality.",
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Recording",
+            "optional": True,
+            "description": (
+                "The recording the blocks come from, to cut out the stretches."
+            ),
+        },
     },
     "outputs": {
-        "stretches": {"type": "Table", "label": "Stretches"},
+        "stretches": {
+            "type": "Table",
+            "label": "Stretches",
+            "description": (
+                "One row per stretch: when, how long, how many good and bad blocks."
+            ),
+        },
         "recording": {
             "type": "Recording",
             "label": "Only the stretches",
             "optional": True,
+            "description": "The recording reduced to the stretches.",
         },
         "section": {
             "type": "ReportSection",

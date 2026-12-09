@@ -20,11 +20,11 @@ from PySide6.QtGui import QColor
 
 from mycelia.engine import passive
 from mycelia.engine.reports import shown
-from mycelia.gui.patch.pins import style
+from mycelia.gui.patch.pins import SHAPE_WORDS, style
 from mycelia.gui.rich import Html, badge, esc
 from mycelia.gui.theme import Theme
 from mycelia.gui.widgets import duration, number
-from mycelia_sdk.declaration import Declaration, Param, Pin
+from mycelia_sdk.declaration import Declaration, Param, Pin, pin_description
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.report import render
 from mycelia_sdk.series import (
@@ -36,6 +36,7 @@ from mycelia_sdk.series import (
     Tabular,
     TimeSeries,
 )
+from mycelia_sdk.types import TYPES, type_title
 from mycelia_sdk.values import (
     Data,
     Figure,
@@ -545,11 +546,11 @@ def type_badge(theme: Theme, type_name: str) -> str:
     )
     return (
         f'<span style="background-color:{tint.name()}; color:{colour.name()}; '
-        f'font-weight:600;">&nbsp;{esc(type_name)}&nbsp;</span>'
+        f'font-weight:600;">&nbsp;{esc(type_title(type_name))}&nbsp;</span>'
     )
 
 
-def _pins(theme: Theme, pins: dict[str, Pin]) -> list[list[str]]:
+def _pins(theme: Theme, pins: dict[str, Pin], output: bool) -> list[list[str]]:
     rows = []
     for name, pin in pins.items():
         notes = []
@@ -565,7 +566,12 @@ def _pins(theme: Theme, pins: dict[str, Pin]) -> list[list[str]]:
             [
                 _named(pin.label or name, name),
                 type_badge(theme, pin.type),
-                esc("; ".join(notes)),
+                esc(pin_description(pin, output))
+                + (
+                    f"<br><span class='faint'>{esc('; '.join(notes))}</span>"
+                    if notes
+                    else ""
+                ),
             ]
         )
     return rows
@@ -616,15 +622,17 @@ def node_page(theme: Theme, d: Declaration) -> Html:
     page.heading(tr("Inputs"), 2)
     if d.inputs:
         page.table(
-            [tr("Input"), tr("Type"), tr("Notes")], _pins(theme, d.inputs), escape=False
+            [tr("Input"), tr("Type"), tr("What it takes")],
+            _pins(theme, d.inputs, False),
+            escape=False,
         )
     else:
         page.para(tr("None: this node starts a patch."), "muted")
     page.heading(tr("Outputs"), 2)
     if d.outputs:
         page.table(
-            [tr("Output"), tr("Type"), tr("Notes")],
-            _pins(theme, d.outputs),
+            [tr("Output"), tr("Type"), tr("What it gives")],
+            _pins(theme, d.outputs, True),
             escape=False,
         )
     else:
@@ -816,3 +824,64 @@ def _seconds(value: float) -> str:
     if value < 60:
         return f"{value:.1f} s"
     return duration(value)
+
+
+def types_page(theme: Theme, declarations: list[Declaration]) -> Html:
+    """Every pin type: its look, what it holds, which nodes give and take it.
+
+    The answer to "where do I get events from?" when a link is refused.
+    """
+    page = Html(theme)
+    page.heading(tr("Pin types"), 1)
+    page.para(
+        tr(
+            "A link joins an output to an input of the same type. Each type has "
+            "its colour and its shape on the canvas; here is what it holds, and "
+            "which nodes give it and take it. Routers and viewers take any type."
+        ),
+        "muted",
+    )
+    used = {
+        pin.type
+        for d in declarations
+        for pin in (*d.inputs.values(), *d.outputs.values())
+    }
+    for name, info in TYPES.items():
+        if name == passive.ANY or name not in used:
+            continue
+        givers = sorted({d.name for d in declarations if _has(d.outputs, name)})
+        takers = sorted({d.name for d in declarations if _has(d.inputs, name)})
+        shape = tr(SHAPE_WORDS[style(name, theme).shape])
+        page.heading(
+            info.title,
+            2,
+            f"{type_badge(theme, name)} &nbsp; "
+            + (
+                f"<span class='mono faint'>{esc(name)}</span> &nbsp; "
+                if name != info.title
+                else ""
+            )
+            + f"<span class='faint'>{esc(tr('pins: ') + shape)}</span>",
+        )
+        page.para(tr(info.description))
+        page.table(
+            [tr("Given by"), tr("Taken by")],
+            [
+                [
+                    esc(", ".join(givers) or tr("none")),
+                    esc(", ".join(takers) or tr("none")),
+                ]
+            ],
+            escape=False,
+        )
+    unused = [TYPES[n].title for n in TYPES if n not in used and n != passive.ANY]
+    if unused:
+        page.para(
+            tr("Not used by any installed node yet: ") + ", ".join(unused) + ".",
+            "muted",
+        )
+    return page
+
+
+def _has(pins: dict[str, Pin], type_name: str) -> bool:
+    return any(pin.type == type_name for pin in pins.values())

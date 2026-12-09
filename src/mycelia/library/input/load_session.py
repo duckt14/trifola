@@ -24,7 +24,16 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {},
-    "outputs": {"recordings": {"type": "RecordingSet", "label": "Recordings"}},
+    "outputs": {
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Recordings",
+            "description": (
+                "Every channel of the session, each with its role, gaps "
+                "and review sheet, ready for the nodes that follow."
+            ),
+        }
+    },
     "params": {
         "session": {"type": "session", "required": True, "label": "Session"},
     },

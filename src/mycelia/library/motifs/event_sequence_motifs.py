@@ -63,20 +63,64 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "events": {"type": "Events", "label": "Events", "multiple": True},
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "multiple": True,
+            "description": (
+                "Trains of events (pulses, steps…), one link or more, "
+                "whose intervals to search."
+            ),
+        },
         "signals": {
             "type": "Recording",
             "label": "Signals (for their segments)",
             "multiple": True,
             "optional": True,
+            "description": (
+                "The recordings the events come from, so intervals across"
+                " gaps are left out."
+            ),
         },
     },
     "outputs": {
-        "motifs": {"type": "Table", "label": "Motifs"},
-        "occurrences": {"type": "Events", "label": "Occurrences"},
-        "shapes": {"type": "Table", "label": "Shapes"},
-        "candidates": {"type": "Table", "label": "Candidates"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "motifs": {
+            "type": "Table",
+            "label": "Motifs",
+            "description": (
+                "One row per motif: its length, how often it returns, and"
+                " whether that beats chance."
+            ),
+        },
+        "occurrences": {
+            "type": "Events",
+            "label": "Occurrences",
+            "description": (
+                "Every place where a motif was found, as an event with "
+                "its time and channel."
+            ),
+        },
+        "shapes": {
+            "type": "Table",
+            "label": "Shapes",
+            "description": (
+                "The shape of each motif, point by point, for drawing it "
+                "or comparing it."
+            ),
+        },
+        "candidates": {
+            "type": "Table",
+            "label": "Candidates",
+            "description": "Every pattern considered, kept or not, with its test.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether some pattern of intervals recurs more often than"
+                " chance would give."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

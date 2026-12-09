@@ -59,13 +59,43 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "events": {"type": "Events", "label": "Events"},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "description": "The events to measure, from any node that finds events.",
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "The channel the events come from, to measure them on; "
+                "link this or Signals."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": "The channels the events come from; link this or Signal.",
+        },
     },
     "outputs": {
-        "events": {"type": "Events", "label": "Events with their shapes"},
-        "summary": {"type": "Table", "label": "Channel by channel"},
+        "events": {
+            "type": "Events",
+            "label": "Events with their shapes",
+            "description": (
+                "The same events with their shapes: peak, rise and decay,"
+                " area, energy, symmetry, width."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the typical peak, width, symmetry and energy."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

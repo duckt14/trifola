@@ -57,13 +57,42 @@ NODE = {
             "label": "Occurrences",
             "multiple": True,
             "optional": True,
+            "description": "Occurrences of motifs, whose order in time to study.",
         },
-        "classes": {"type": "Table", "label": "State classes", "optional": True},
+        "classes": {
+            "type": "Table",
+            "label": "State classes",
+            "optional": True,
+            "description": (
+                "State classes window by window, whose order in time to study."
+            ),
+        },
     },
     "outputs": {
-        "transitions": {"type": "Table", "label": "Transitions"},
-        "summary": {"type": "Table", "label": "Summary"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "transitions": {
+            "type": "Table",
+            "label": "Transitions",
+            "description": (
+                "One row per succession: how often it happens, against "
+                "chance, preferred or avoided."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The sequence in one row: how much order it holds, and "
+                "how far back it remembers."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the motifs or states follow one another in an "
+                "order beyond chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

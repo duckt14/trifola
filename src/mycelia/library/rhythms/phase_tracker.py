@@ -61,14 +61,56 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "track": {"type": "Table", "label": "Track"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "track": {
+            "type": "Table",
+            "label": "Track",
+            "description": (
+                "The rhythm's size and phase moment by moment, with their uncertainty."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the typical size, against chance, and the drift."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the rhythm can be followed through time above chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

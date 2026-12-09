@@ -71,13 +71,34 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "events": {"type": "Events", "label": "Events"},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "description": "The events to draw, from any node that finds events.",
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": "The channel the events come from; link this or Signals.",
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": "The channels the events come from; link this or Signal.",
+        },
     },
     "outputs": {
         "figure": {"type": "Figure", "label": "Figure"},
-        "shapes": {"type": "Table", "label": "Median shapes"},
+        "shapes": {
+            "type": "Table",
+            "label": "Median shapes",
+            "description": (
+                "The median shape of the events, up and down apart, with "
+                "its spread, per channel."
+            ),
+        },
     },
     "params": {
         "durations": {

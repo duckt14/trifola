@@ -48,6 +48,10 @@ NODE = {
             "optional": True,
             "tolerant": True,
             "label": "Sections",
+            "description": (
+                "The report sections of the nodes, as many as you like, "
+                "in the order linked."
+            ),
         },
         "figures": {
             "type": "Figure",
@@ -55,9 +59,16 @@ NODE = {
             "optional": True,
             "tolerant": True,
             "label": "Figures",
+            "description": "Figures to place in the report, as many as you like.",
         },
     },
-    "outputs": {"report": {"type": "Report", "label": "Report"}},
+    "outputs": {
+        "report": {
+            "type": "Report",
+            "label": "Report",
+            "description": "The report, to read in the preview and export.",
+        }
+    },
     "params": {
         "title": {"type": "str", "default": "Analysis report", "label": "Title"},
         "language": {

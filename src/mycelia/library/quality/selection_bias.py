@@ -53,11 +53,29 @@ NODE = {
         "blocks": {
             "type": "Table",
             "label": "Blocks with the environment",
+            "description": (
+                "Blocks from Block quality with the environment beside "
+                "them, from Environment at times."
+            ),
         },
     },
     "outputs": {
-        "verdict": {"type": "Verdict", "label": "Verdict"},
-        "comparisons": {"type": "Table", "label": "Good against discarded"},
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the good blocks were recorded in other "
+                "conditions than the discarded ones."
+            ),
+        },
+        "comparisons": {
+            "type": "Table",
+            "label": "Good against discarded",
+            "description": (
+                "One row per variable: good against discarded blocks, and"
+                " whether the difference matters."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

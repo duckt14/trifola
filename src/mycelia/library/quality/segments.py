@@ -24,7 +24,14 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "segments": {"type": "Table", "label": "Segments"},
+        "segments": {
+            "type": "Table",
+            "label": "Segments",
+            "description": (
+                "One row per unbroken segment: when it starts and ends, "
+                "how long, how many samples."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

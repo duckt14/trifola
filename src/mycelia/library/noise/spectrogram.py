@@ -31,9 +31,26 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "map": {"type": "Table", "label": "Map"},
-        "bands": {"type": "Table", "label": "Band amplitudes"},
-        "summary": {"type": "Table", "label": "Bands at a glance"},
+        "map": {
+            "type": "Table",
+            "label": "Map",
+            "description": (
+                "The spectrogram: the density at every time and "
+                "frequency, for drawing or contrast."
+            ),
+        },
+        "bands": {
+            "type": "Table",
+            "label": "Band amplitudes",
+            "description": "The amplitude of each band over time.",
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Bands at a glance",
+            "description": (
+                "One row per band: its smallest and largest amplitude, and their ratio."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

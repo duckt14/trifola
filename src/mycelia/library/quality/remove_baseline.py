@@ -49,8 +49,16 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Without the baseline"},
-        "baseline": {"type": "TimeSeries", "label": "The baseline removed"},
+        "recording": {
+            "type": "Recording",
+            "label": "Without the baseline",
+            "description": "The recording without its slow drift.",
+        },
+        "baseline": {
+            "type": "TimeSeries",
+            "label": "The baseline removed",
+            "description": "The drift that was removed, to look at.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

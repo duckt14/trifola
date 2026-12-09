@@ -43,6 +43,7 @@ from mycelia.core.project import Project
 from mycelia.engine import editing, passive
 from mycelia.engine.patch import Link, Patch
 from mycelia.engine.runner import Engine, State
+from mycelia.gui import pages
 from mycelia.gui.app import create_application
 from mycelia.gui.pages import receipt_page
 from mycelia.gui.patch.inspector import Inspector, ParamField
@@ -141,10 +142,41 @@ def test_building_linking_and_refusing(window: MainWindow, project: Path) -> Non
         pin(scene, "add", "total", True), pin(scene, "add", "a", False)
     )
     assert refused and "itself" in refused[-1]
-    # every pin has a shape and a colour, and says its type in words
+    # every pin says what it carries: its type as people read it, and in words
     item = pin(scene, "add", "total", True)
-    assert "Scalar" in item.toolTip() and "number or verdict" in item.toolTip()
+    assert "Number" in item.toolTip() and "a single number" in item.toolTip()
+    assert "Scalar" not in item.toolTip()
     assert section.title.text().endswith("•")  # unsaved
+
+
+def test_a_refused_link_says_why_and_what_instead(
+    window: MainWindow, project: Path
+) -> None:
+    """Dragging over a pin that refuses, the reason shows before letting go."""
+    build_sum(window)
+    section = window.patch
+    section.add_node(node(window, "tests.basic.collect"), QPointF(0, 320))
+    scene = section.scene
+    table = pin(scene, "collect", "table", True)
+    target = pin(scene, "add", "a", False)
+    scene.start_link(table, table.scenePos())
+    assert target not in scene.candidates
+    why = scene.refusal_at(target.scenePos())
+    assert why.startswith("Not linked: ") and "gives a table" in why
+    assert "takes a number" in why and "Pin types" in why
+    assert scene.refusal_at(QPointF(-5000, -5000)) == ""  # away from any pin
+    refused: list[str] = []
+    scene.refused.connect(refused.append)
+    assert not scene.connect_pins(table, target)
+    assert refused[-1] == why
+
+
+def test_the_page_of_pin_types(window: MainWindow) -> None:
+    page = pages.types_page(window.themes.theme, window.catalogue.latest())
+    text = page.text()
+    assert "Recording set" in text and "RecordingSet" in text
+    assert "Load session" in text  # gives a recording set
+    assert "moments when something happened" in text.lower()
 
 
 def test_undo_redo_and_merged_parameter_steps(

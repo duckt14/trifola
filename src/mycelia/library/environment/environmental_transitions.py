@@ -61,7 +61,15 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
     "outputs": {
-        "events": {"type": "Events", "label": "Transitions"},
+        "events": {
+            "type": "Events",
+            "label": "Transitions",
+            "description": (
+                "Each moment the chosen variable crosses its threshold "
+                "and settles: direction, level before and after, "
+                "strength."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

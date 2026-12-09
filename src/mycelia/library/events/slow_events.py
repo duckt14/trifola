@@ -36,8 +36,22 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "events": {"type": "Events", "label": "Slow events"},
-        "summary": {"type": "Table", "label": "Summary"},
+        "events": {
+            "type": "Events",
+            "label": "Slow events",
+            "description": (
+                "Every slow event: when, how large, which way, how long, "
+                "how far above the noise."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The recording in one row: how many events, how often, "
+                "their typical size."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

@@ -85,14 +85,57 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "peaks": {"type": "Table", "label": "Peaks"},
-        "spectrum": {"type": "Table", "label": "Spectrum"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "peaks": {
+            "type": "Table",
+            "label": "Peaks",
+            "description": (
+                "One row per peak of the spectrum: its period, its "
+                "height, and whether it beats chance."
+            ),
+        },
+        "spectrum": {
+            "type": "Table",
+            "label": "Spectrum",
+            "description": (
+                "The power at every period, with the background it is compared with."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether there is a rhythm, at any period searched, beyond chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

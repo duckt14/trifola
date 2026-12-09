@@ -53,18 +53,49 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "motifs": {"type": "Table", "label": "Motifs", "multiple": True},
-        "families": {"type": "Table", "label": "Families", "optional": True},
-        "activity": {"type": "Table", "label": "Activity to check", "optional": True},
+        "motifs": {
+            "type": "Table",
+            "label": "Motifs",
+            "multiple": True,
+            "description": (
+                "Motifs to turn into detectors, from Motif search or "
+                "Event sequence motifs."
+            ),
+        },
+        "families": {
+            "type": "Table",
+            "label": "Families",
+            "optional": True,
+            "description": (
+                "Families of motifs, from Motif families: one detector per family."
+            ),
+        },
+        "activity": {
+            "type": "Table",
+            "label": "Activity to check",
+            "optional": True,
+            "description": "Activity to try the detectors on, as a check.",
+        },
         "recording": {
             "type": "Recording",
             "label": "Signal to check",
             "optional": True,
+            "description": "A recording to try the detectors on, as a check.",
         },
     },
     "outputs": {
-        "detectors": {"type": "Table", "label": "Detectors"},
-        "check": {"type": "Table", "label": "Check"},
+        "detectors": {
+            "type": "Table",
+            "label": "Detectors",
+            "description": (
+                "One row per detector: template, threshold, step, ready for a device."
+            ),
+        },
+        "check": {
+            "type": "Table",
+            "label": "Check",
+            "description": "How often each detector fires on the recording checked.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

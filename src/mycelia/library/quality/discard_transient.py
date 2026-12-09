@@ -28,7 +28,11 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "recording": {"type": "Recording", "label": "Without the transient"},
+        "recording": {
+            "type": "Recording",
+            "label": "Without the transient",
+            "description": "The recording without its first hours.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

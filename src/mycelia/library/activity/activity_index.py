@@ -62,12 +62,42 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "events": {"type": "Events", "label": "Events", "optional": True},
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel whose activity to measure; link this, Signals or Events."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels whose activity to measure, each on its own."
+            ),
+        },
+        "events": {
+            "type": "Events",
+            "label": "Events",
+            "optional": True,
+            "description": (
+                "Events whose number in each window becomes the activity "
+                "(Measure: events)."
+            ),
+        },
     },
     "outputs": {
-        "activity": {"type": "Table", "label": "Activity"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "description": (
+                "The activity window by window: when each window starts "
+                "and ends, its value and how much of it had samples, for "
+                "every channel."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

@@ -38,15 +38,27 @@ NODE = {
             "label": "Recordings",
             "multiple": True,
             "optional": True,
+            "description": (
+                "Recordings worked on one by one; link as many as you like."
+            ),
         },
         "recordings": {
             "type": "RecordingSet",
             "label": "Sets",
             "multiple": True,
             "optional": True,
+            "description": "Sets of recordings; link as many as you like.",
         },
     },
-    "outputs": {"recordings": {"type": "RecordingSet", "label": "Together"}},
+    "outputs": {
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Together",
+            "description": (
+                "All of them in one set, without repeats, to analyse together."
+            ),
+        }
+    },
     "params": {},
     "example": "example",
 }

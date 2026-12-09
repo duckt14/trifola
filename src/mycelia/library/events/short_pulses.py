@@ -47,8 +47,22 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "pulses": {"type": "Events", "label": "Pulses"},
-        "summary": {"type": "Table", "label": "Summary"},
+        "pulses": {
+            "type": "Events",
+            "label": "Pulses",
+            "description": (
+                "Every short pulse: when, how large, which way, how long,"
+                " how far above the noise."
+            ),
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Summary",
+            "description": (
+                "The recording in one row: how many pulses, how often, "
+                "their typical size."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

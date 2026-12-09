@@ -53,7 +53,14 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
     "outputs": {
-        "sensors": {"type": "Table", "label": "Variable by variable"},
+        "sensors": {
+            "type": "Table",
+            "label": "Variable by variable",
+            "description": (
+                "One row per variable: coverage, resolution, range, time "
+                "at the top of the scale, and whether it can be used."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

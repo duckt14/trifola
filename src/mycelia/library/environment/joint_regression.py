@@ -77,13 +77,41 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity"},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it."
+            ),
+        },
         "environment": {"type": "Table", "label": "Environment"},
     },
     "outputs": {
-        "variables": {"type": "Table", "label": "Variable by variable"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "variables": {
+            "type": "Table",
+            "label": "Variable by variable",
+            "description": (
+                "One row per channel and variable: what it explains on "
+                "its own, beyond the others, and whether that is real."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: how much the environment explains "
+                "together, against chance."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the environment, all variables together, "
+                "explains the activity beyond chance."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

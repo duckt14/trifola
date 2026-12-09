@@ -26,7 +26,16 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {},
-    "outputs": {"environment": {"type": "Table", "label": "Environment"}},
+    "outputs": {
+        "environment": {
+            "type": "Table",
+            "label": "Environment",
+            "description": (
+                "The readings of the surroundings over time: temperature,"
+                " humidity, pressure, light, as the session saved them."
+            ),
+        }
+    },
     "params": {
         "session": {"type": "session", "required": True, "label": "Session"},
     },

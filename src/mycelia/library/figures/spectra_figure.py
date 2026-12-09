@@ -57,31 +57,42 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Spectrum", "label": "Spectrum of the specimen"},
+        "specimen": {
+            "type": "Spectrum",
+            "label": "Spectrum of the specimen",
+            "description": "The specimen's spectrum, from Spectral density.",
+        },
         "instrument": {
             "type": "Spectrum",
             "optional": True,
             "label": "Spectrum of the instrument (shorted input)",
+            "description": "The shorted input's spectrum, for comparison.",
         },
         "substrate": {
             "type": "Spectrum",
             "optional": True,
             "label": "Spectrum of electrodes in an inert substrate",
+            "description": "The inert substrate's spectrum, for comparison.",
         },
         "hours": {
             "type": "Table",
             "optional": True,
             "label": "Hour by hour (Hourly stationarity)",
+            "description": (
+                "Hour by hour, from Hourly stationarity, to show the stability in time."
+            ),
         },
         "specimen_curve": {
             "type": "AllanCurve",
             "optional": True,
             "label": "Allan curve of the specimen",
+            "description": "The specimen's Allan curve, drawn beside the spectra.",
         },
         "instrument_curve": {
             "type": "AllanCurve",
             "optional": True,
             "label": "Allan curve of the instrument",
+            "description": "The instrument's Allan curve, drawn beside the spectra.",
         },
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},

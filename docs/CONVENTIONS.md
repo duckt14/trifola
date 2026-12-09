@@ -39,6 +39,19 @@ rule, it does: see the last section.
   shares of channels ("2 of 4 channels", "the channel") and the plain names
   of the readings.
 
+## Pins
+
+- Every pin has a `description`: what it takes or gives, in a sentence or
+  two (at most 200 characters), ending with a full stop. Inputs say where
+  their value usually comes from ("The pulses of the specimen, from Short
+  pulses."); outputs say what their rows or values hold and, when it helps,
+  which node uses them next. The pins in `SHARED_PINS` may leave it out.
+- The interface names types as people read them (`type_title`: "Recording
+  set", "Allan curve", "Number"); the names in the code appear only where a
+  person writing nodes needs them.
+- A refused link says what each pin carries and, when one of the two nodes
+  has a pin that fits, which one to link instead.
+
 ## Docstrings and comments
 
 - Docstrings in **Google style**: a one-line summary, a blank line, then

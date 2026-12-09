@@ -30,8 +30,19 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Recordings"}},
     "outputs": {
-        "selected": {"type": "RecordingSet", "label": "Selected"},
-        "first": {"type": "Recording", "label": "First selected"},
+        "selected": {
+            "type": "RecordingSet",
+            "label": "Selected",
+            "description": "The recordings that match the choice, as a set.",
+        },
+        "first": {
+            "type": "Recording",
+            "label": "First selected",
+            "description": (
+                "The first recording that matches, alone, for nodes that "
+                "take one channel."
+            ),
+        },
     },
     "params": {
         "names": {

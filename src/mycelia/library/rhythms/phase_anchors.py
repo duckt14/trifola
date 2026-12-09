@@ -71,17 +71,44 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "cycles": {"type": "Table", "label": "Cycles (Phase over time)"},
+        "cycles": {
+            "type": "Table",
+            "label": "Cycles (Phase over time)",
+            "description": "The rhythm cycle by cycle, as Phase over time gives it.",
+        },
         "days": {
             "type": "Table",
             "label": "Days (Derived environment)",
             "optional": True,
+            "description": (
+                "Day by day, from Derived environment: sunrise and sunset."
+            ),
         },
-        "environment": {"type": "Table", "label": "Environment", "optional": True},
+        "environment": {
+            "type": "Table",
+            "label": "Environment",
+            "optional": True,
+            "description": (
+                "Readings of the surroundings, for the warmest moment of each day."
+            ),
+        },
     },
     "outputs": {
-        "anchors": {"type": "Table", "label": "Reference by reference"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "anchors": {
+            "type": "Table",
+            "label": "Reference by reference",
+            "description": (
+                "One row per reference: how closely the rhythm keeps time with it."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the rhythm keeps time with the clock, sunrise, "
+                "sunset or the warmth."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

@@ -65,6 +65,9 @@ class Pin:
     """A multiple input that runs the node even when some of its sources
     failed: the node gets what arrived, and ``ctx.missing`` says what did
     not (the report's *What is missing*)."""
+    description: str = ""
+    """What this pin takes or gives, for a person, in a sentence or two;
+    see :func:`pin_description` for the pins that share a text."""
 
 
 @dataclass(frozen=True)
@@ -314,9 +317,7 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
         if not isinstance(spec, dict) or "type" not in spec:
             problems.append(f"{where}: a pin needs a 'type'")
             continue
-        extra = sorted(
-            set(spec) - {"type", "optional", "multiple", "roles", "label", "tolerant"}
-        )
+        extra = sorted(set(spec) - {*_PIN_KEYS})
         if extra:
             problems.append(f"{where}: unknown keys {extra}")
         if spec.get("tolerant") and not (what == "inputs" and spec.get("multiple")):
@@ -331,8 +332,44 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
             roles=tuple(spec.get("roles", ())),
             label=str(spec.get("label", "")),
             tolerant=bool(spec.get("tolerant", False)),
+            description=str(spec.get("description", "")),
         )
     return pins
+
+
+_PIN_KEYS = frozenset(
+    {"type", "optional", "multiple", "roles", "label", "tolerant", "description"}
+)
+
+SHARED_PINS: dict[tuple[str, str, str], str] = {
+    ("output", "ReportSection", "section"): (
+        "What this node adds to a report: its findings in words, with their "
+        "numbers and figures. Link it to a Report node."
+    ),
+    ("input", "Recording", "recording"): (
+        "The channel to work on, as a recording: its samples over time, its "
+        "role and its gaps."
+    ),
+    ("input", "RecordingSet", "recordings"): (
+        "The channels to work on, together: each one is handled, and the "
+        "result covers them all."
+    ),
+    ("input", "Table", "environment"): (
+        "Readings of the surroundings over time, as Load environment gives "
+        "them (temperature, humidity, pressure, light)."
+    ),
+    ("output", "Figure", "figure"): (
+        "The figure, to look at in the preview, save with Save figure or "
+        "place in a report."
+    ),
+}
+"""Texts of the pins that many nodes have alike, used when a pin says none."""
+
+
+def pin_description(pin: Pin, output: bool) -> str:
+    """What a pin takes or gives: its own text, else the text it shares."""
+    direction = "output" if output else "input"
+    return pin.description or SHARED_PINS.get((direction, pin.type, pin.name), "")
 
 
 _PARAM_KEYS = frozenset(

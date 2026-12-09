@@ -45,11 +45,22 @@ NODE = {
             "type": "Table",
             "label": "Blocks (from Block quality)",
             "optional": True,
+            "description": (
+                "Blocks from Block quality, to count what was discarded as well."
+            ),
         },
     },
     "outputs": {
-        "days": {"type": "Table", "label": "Day by day"},
-        "gaps": {"type": "Table", "label": "Gaps"},
+        "days": {
+            "type": "Table",
+            "label": "Day by day",
+            "description": "One row per day: hours recorded and coverage.",
+        },
+        "gaps": {
+            "type": "Table",
+            "label": "Gaps",
+            "description": "One row per gap: when it starts, when it ends, how long.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

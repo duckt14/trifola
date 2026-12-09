@@ -42,12 +42,34 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "specimen": {"type": "Recording", "label": "Specimen"},
-        "control": {"type": "Recording", "label": "Control"},
+        "specimen": {
+            "type": "Recording",
+            "label": "Specimen",
+            "description": "The specimen's recording.",
+        },
+        "control": {
+            "type": "Recording",
+            "label": "Control",
+            "description": (
+                "The control's recording (a shorted input, electrodes in "
+                "an inert substrate…)."
+            ),
+        },
     },
     "outputs": {
-        "profiles": {"type": "Table", "label": "Profiles side by side"},
-        "verdict": {"type": "Verdict", "label": "Coupled"},
+        "profiles": {
+            "type": "Table",
+            "label": "Profiles side by side",
+            "description": "Level and noise of both, side by side.",
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Coupled",
+            "description": (
+                "Whether the control is comparable with the specimen, so "
+                "that comparisons with it hold."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

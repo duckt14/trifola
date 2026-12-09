@@ -78,7 +78,15 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "blocks": {"type": "Table", "label": "Blocks"},
+        "blocks": {
+            "type": "Table",
+            "label": "Blocks",
+            "description": (
+                "One row per block: steps, noise, saturation, "
+                "completeness, and whether it is good. For Good stretches"
+                " and Continuity."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

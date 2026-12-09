@@ -23,9 +23,11 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia import __version__
+from mycelia.gui import pages
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.panels import PanelGroup
 from mycelia.gui.patch.prefs import EditorSettings
+from mycelia.gui.rich import Html, RichView
 from mycelia.gui.sections.data import DataSection, table
 from mycelia.gui.sections.library import LibrarySection
 from mycelia.gui.sections.patch import PatchSection
@@ -34,7 +36,7 @@ from mycelia.gui.sections.results import ResultsSection
 from mycelia.gui.sections.settings import SettingsSection
 from mycelia.gui.state import AppState
 from mycelia.gui.tasks import Tasks
-from mycelia.gui.theme import LOGO, ThemeManager
+from mycelia.gui.theme import LOGO, Theme, ThemeManager
 from mycelia.gui.widgets import label
 
 SECTIONS = ("project", "data", "patch", "library", "results", "settings")
@@ -74,6 +76,24 @@ class ShortcutsDialog(QDialog):
         close.rejected.connect(self.reject)
         layout.addWidget(close)
         self.resize(460, 420)
+
+
+class PageDialog(QDialog):
+    """A page of the program's own help, in a window of its own."""
+
+    def __init__(
+        self, title: str, page: Html, theme: Theme, parent: QWidget | None = None
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        layout = QVBoxLayout(self)
+        self.view = RichView(theme)
+        self.view.show_page(page)
+        layout.addWidget(self.view)
+        close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        close.rejected.connect(self.reject)
+        layout.addWidget(close)
+        self.resize(640, 720)
 
 
 class MainWindow(QMainWindow):
@@ -275,6 +295,9 @@ class MainWindow(QMainWindow):
         )
         help_menu = bar.addMenu(tr("&Help"))
         self._action(help_menu, tr("Keyboard shortcuts"), "F1", self.show_shortcuts)
+        types = QAction(tr("Pin types"), self)
+        types.triggered.connect(lambda _checked=False: self.show_types())
+        help_menu.addAction(types)
 
     def _section_changed(self, row: int) -> None:
         self.stack.setCurrentIndex(row)
@@ -312,6 +335,16 @@ class MainWindow(QMainWindow):
     def show_shortcuts(self) -> None:
         """Open the panel of keyboard shortcuts."""
         ShortcutsDialog(self.shortcuts, self).exec()
+
+    def show_types(self) -> None:
+        """Open the page of pin types: what each holds, who gives and takes it."""
+        self.types_dialog = PageDialog(
+            tr("Pin types"),
+            pages.types_page(self.themes.theme, self.catalogue.latest()),
+            self.themes.theme,
+            self,
+        )
+        self.types_dialog.show()
 
     # -------------------------------------------------------------- state --
 

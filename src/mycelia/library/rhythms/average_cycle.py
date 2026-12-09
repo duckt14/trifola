@@ -75,15 +75,65 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
-        "periods": {"type": "Table", "label": "Periods (Rhythm fit)", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
+        "periods": {
+            "type": "Table",
+            "label": "Periods (Rhythm fit)",
+            "optional": True,
+            "description": (
+                "The periods found by Rhythm fit; optional, else the "
+                "node's own setting."
+            ),
+        },
     },
     "outputs": {
-        "cycle": {"type": "Table", "label": "Average cycle"},
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "cycle": {
+            "type": "Table",
+            "label": "Average cycle",
+            "description": (
+                "One turn of the rhythm, point by point, with the band "
+                "chance would give."
+            ),
+        },
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the cycle's size, its shape, and "
+                "whether it beats chance."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": "Whether there is an average cycle beyond chance.",
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

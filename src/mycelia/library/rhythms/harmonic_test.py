@@ -63,14 +63,59 @@ NODE = {
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
-        "activity": {"type": "Table", "label": "Activity", "optional": True},
-        "recordings": {"type": "RecordingSet", "label": "Signals", "optional": True},
-        "recording": {"type": "Recording", "label": "Signal", "optional": True},
+        "activity": {
+            "type": "Table",
+            "label": "Activity",
+            "optional": True,
+            "description": (
+                "How active the signal is, window by window, as Activity "
+                "index gives it (State index works too). Link this, or "
+                "the signal itself."
+            ),
+        },
+        "recordings": {
+            "type": "RecordingSet",
+            "label": "Signals",
+            "optional": True,
+            "description": (
+                "Several channels to work on together; link this or Signal."
+            ),
+        },
+        "recording": {
+            "type": "Recording",
+            "label": "Signal",
+            "optional": True,
+            "description": (
+                "One channel to work on, if you have no activity table; "
+                "link this or Signals."
+            ),
+        },
     },
     "outputs": {
-        "channels": {"type": "Table", "label": "Channel by channel"},
-        "windows": {"type": "Table", "label": "Window by window"},
-        "verdict": {"type": "Verdict", "label": "Verdict"},
+        "channels": {
+            "type": "Table",
+            "label": "Channel by channel",
+            "description": (
+                "One row per channel: the four tests that tell a harmonic"
+                " from a rhythm of its own."
+            ),
+        },
+        "windows": {
+            "type": "Table",
+            "label": "Window by window",
+            "description": (
+                "The two rhythms window by window: their sizes and the "
+                "difference of their phases."
+            ),
+        },
+        "verdict": {
+            "type": "Verdict",
+            "label": "Verdict",
+            "description": (
+                "Whether the second rhythm is a harmonic of the first or "
+                "a rhythm of its own."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

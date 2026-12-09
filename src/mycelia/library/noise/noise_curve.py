@@ -31,7 +31,14 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
-        "curve": {"type": "AllanCurve", "label": "Deviation by scale"},
+        "curve": {
+            "type": "AllanCurve",
+            "label": "Deviation by scale",
+            "description": (
+                "The noise at each window length, for Specimen over "
+                "instrument or Noise figure."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,

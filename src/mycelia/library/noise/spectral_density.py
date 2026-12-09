@@ -27,11 +27,29 @@ NODE = {
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "recording": {"type": "Recording", "label": "Recording"},
-        "curve": {"type": "AllanCurve", "label": "Allan deviation", "optional": True},
+        "curve": {
+            "type": "AllanCurve",
+            "label": "Allan deviation",
+            "optional": True,
+            "description": (
+                "The Allan curve of the same recording, to check that "
+                "both slopes agree."
+            ),
+        },
     },
     "outputs": {
-        "spectrum": {"type": "Spectrum", "label": "Spectrum"},
-        "summary": {"type": "Table", "label": "Slopes"},
+        "spectrum": {
+            "type": "Spectrum",
+            "label": "Spectrum",
+            "description": "The spectrum, for Spectra and stability.",
+        },
+        "summary": {
+            "type": "Table",
+            "label": "Slopes",
+            "description": (
+                "The slope of the spectrum, and its agreement with the Allan curve."
+            ),
+        },
         "section": {
             "type": "ReportSection",
             "optional": True,
