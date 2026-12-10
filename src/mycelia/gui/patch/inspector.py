@@ -84,8 +84,12 @@ class ParamField(QWidget):
         super().__init__()
         self.param = param
         self.sessions = sessions or []
-        row = QHBoxLayout(self)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(3)
+        row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
+        column.addLayout(row)
         self.control = self._control(param, value)
         row.addWidget(self.control, 1)
         self.back = QToolButton()
@@ -99,6 +103,15 @@ class ParamField(QWidget):
         self.back.setEnabled(not is_default)
         self.back.clicked.connect(lambda: self.reset.emit(param.name))
         row.addWidget(self.back)
+        # what the parameter decides, always in view, in a quiet line
+        self.about = label(param.description, "caption", wrap=True)
+        column.addWidget(self.about)  # in the layout first: never a window of its own
+        self.about.setVisible(bool(param.description))
+        if param.description:
+            self.control.setToolTip(
+                param.description
+                + ("\n\n" + self.control.toolTip() if self.control.toolTip() else "")
+            )
 
     def _control(self, param: Param, value: Any) -> QWidget:
         name = param.name
@@ -332,7 +345,9 @@ class Inspector(QWidget):
         key_form.addRow(tr("Python"), self.environment)
         self.params_layout.addLayout(key_form)
         self.form = QFormLayout()
-        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        # the name of each parameter above its field, the field and what it
+        # decides across the whole width of the panel
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
         key_form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.params_layout.addLayout(self.form)
         self.params_layout.addStretch(1)

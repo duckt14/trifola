@@ -52,6 +52,11 @@ NODE = {
     "id": "mycelia.figures.signal_strips",
     "name": "Signal strips",
     "category": "Figures",
+    "summary": {
+        "does": "Draws the raw signal: whole, enlarged, and as its changes.",
+        "when": "To look at what the instrument recorded before measuring anything.",
+        "gives": "A figure of strips of signal.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -85,6 +90,7 @@ NODE = {
             "min": 0.05,
             "unit": "h",
             "label": "Length of panel B",
+            "description": "How long the enlarged panel is.",
         },
         "change_s": {
             "type": "float",
@@ -92,8 +98,21 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Change measured over (panel C)",
+            "description": (
+                "Over how long the changes in the last panel are measured."
+            ),
         },
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib"],
     "guardrails": ["decimation.envelope"],

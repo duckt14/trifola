@@ -23,6 +23,15 @@ NODE = {
     "id": "mycelia.noise.spectral_density",
     "name": "Spectral density (Welch)",
     "category": "Noise",
+    "summary": {
+        "does": (
+            "Measures how much of the signal lies at each frequency (Welch's method)."
+        ),
+        "when": "To describe the noise, or to compare a specimen with a control.",
+        "gives": (
+            "The spectrum, its slope, and whether it agrees with the Allan curve."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -57,13 +66,23 @@ NODE = {
         },
     },
     "params": {
-        "segments": {"type": "int", "default": 11, "min": 2, "label": "Segments"},
+        "segments": {
+            "type": "int",
+            "default": 11,
+            "min": 2,
+            "label": "Segments",
+            "description": (
+                "How many pieces the recording is cut into and averaged. "
+                "More: smoother, less detail."
+            ),
+        },
         "slope_low_hz": {
             "type": "float",
             "default": 0.001,
             "min": 0.0,
             "unit": "Hz",
             "label": "Slope from",
+            "description": "The slope is measured from this frequency.",
         },
         "slope_high_hz": {
             "type": "float",
@@ -71,6 +90,7 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Slope up to",
+            "description": "The slope is measured up to this frequency.",
         },
     },
     "requires": ["scipy", "pandas"],

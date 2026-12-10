@@ -20,6 +20,11 @@ NODE = {
     "id": "mycelia.quality.exclude_windows",
     "name": "Exclude windows",
     "category": "Quality",
+    "summary": {
+        "does": "Leaves out the windows the review sheet excludes.",
+        "when": "After reviewing a recording and marking what to leave out.",
+        "gives": "The recording without those windows.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},

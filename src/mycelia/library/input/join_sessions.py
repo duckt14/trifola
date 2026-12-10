@@ -36,6 +36,13 @@ NODE = {
     "id": "mycelia.input.join_sessions",
     "name": "Join sessions",
     "category": "Input",
+    "summary": {
+        "does": "Joins several sessions of one campaign, recording by recording.",
+        "when": "When a long experiment was saved as several sessions.",
+        "gives": (
+            "One recording per channel over the whole campaign, and its environment."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {

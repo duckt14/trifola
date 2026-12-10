@@ -19,6 +19,18 @@ NODE = {
     "id": "mycelia.noise.over_instrument",
     "name": "Specimen over instrument",
     "category": "Noise",
+    "summary": {
+        "does": (
+            "Compares the specimen's noise curve with the instrument's, scale by scale."
+        ),
+        "when": (
+            "To know how far the specimen stands above what the "
+            "instrument alone records."
+        ),
+        "gives": (
+            "How many times larger the specimen's noise is, at each window length."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {

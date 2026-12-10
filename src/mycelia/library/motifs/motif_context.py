@@ -56,6 +56,16 @@ NODE = {
     "id": "mycelia.motifs.motif_context",
     "name": "Motif context",
     "category": "Motifs",
+    "summary": {
+        "does": (
+            "Checks when and where motifs come: hour of the day, state, environment."
+        ),
+        "when": "After finding motifs, to know what they go with.",
+        "gives": (
+            "For each group of motifs and context: whether they "
+            "prefer it, against chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -101,6 +111,16 @@ NODE = {
                 "Whether motifs come at a preferred hour, state or "
                 "condition, beyond chance."
             ),
+            "answers": {
+                "k of n bound to a context": (
+                    "k of the n groups of motifs come "
+                    "at a preferred hour, state or "
+                    "condition."
+                ),
+                "no context beyond chance": (
+                    "No group of motifs prefers a context beyond chance."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -113,25 +133,46 @@ NODE = {
             "type": "str",
             "default": "temperature_c, humidity_pct, light_lux",
             "label": "Environment variables (separated by commas)",
+            "description": (
+                "Which environmental readings to use, separated by "
+                "commas, by column name."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the clock (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
         "fewest": {
             "type": "int",
             "default": 5,
             "min": 3,
             "label": "Fewest occurrences",
+            "description": "A group with fewer occurrences than this is not tested.",
         },
-        "shifts": {"type": "int", "default": 999, "min": 99, "label": "Shifts"},
+        "shifts": {
+            "type": "int",
+            "default": 999,
+            "min": 99,
+            "label": "Shifts",
+            "description": (
+                "How many circular shifts of the occurrences make the chance to beat."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "power_check": "power",

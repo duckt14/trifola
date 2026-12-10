@@ -65,6 +65,16 @@ NODE = {
     "id": "mycelia.events.propagation",
     "name": "Propagation",
     "category": "Events",
+    "summary": {
+        "does": (
+            "Measures delays between channels in a band: does "
+            "activity travel through the organism?"
+        ),
+        "when": "With several electrodes on one organism.",
+        "gives": (
+            "A row per pair of channels with the delay, and whether it beats chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
@@ -85,6 +95,19 @@ NODE = {
                 "Whether activity reaches one channel after another, with"
                 " a delay beyond chance."
             ),
+            "answers": {
+                "delayed coupling in k of n pairs": (
+                    "Activity reaches one channel after"
+                    " the other, with a delay beyond "
+                    "chance."
+                ),
+                "instantaneous coupling in k of n pairs": (
+                    "Channels move together, without a delay."
+                ),
+                "no coupling beyond chance": (
+                    "No link between channels beyond chance."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -117,6 +140,10 @@ NODE = {
                 },
             },
             "label": "Band preset",
+            "description": (
+                "Bands known for an organism; choosing one fills in the "
+                "band. Custom: set it yourself."
+            ),
         },
         "f_low_hz": {
             "type": "float",
@@ -124,6 +151,10 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Band: lowest frequency",
+            "description": (
+                "The slowest frequency of the band, in hertz (one cycle "
+                "every 1/f seconds)."
+            ),
         },
         "f_high_hz": {
             "type": "float",
@@ -131,6 +162,7 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Band: highest frequency",
+            "description": "The fastest frequency of the band, in hertz.",
         },
         "max_lag_s": {
             "type": "float",
@@ -138,12 +170,17 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Longest delay looked at",
+            "description": "The longest delay between channels looked at.",
         },
         "permutations": {
             "type": "int",
             "default": 200,
             "min": 10,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled versions of the data make the chance "
+                "to beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -151,16 +188,29 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several pairs (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "positions": {
             "type": "str",
             "default": "",
             "label": "Electrode positions, cm (x,y; x,y; …)",
+            "description": (
+                "Where each electrode is, in cm, as x,y; x,y… in the "
+                "order of the channels: gives the speed."
+            ),
         },
     },
     "guardrails": ["fdr.default", "segments.declared"],

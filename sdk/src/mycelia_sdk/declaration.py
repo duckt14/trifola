@@ -37,8 +37,12 @@ KNOWN_KEYS = frozenset(
         "example",
         "band",
         "guardrails",
+        "summary",
     }
 )
+
+SUMMARY_KEYS = ("does", "when", "gives")
+"""The three plain lines of a node: what it does, when to use it, what you get."""
 
 
 class DeclarationError(ValueError):
@@ -68,6 +72,10 @@ class Pin:
     description: str = ""
     """What this pin takes or gives, for a person, in a sentence or two;
     see :func:`pin_description` for the pins that share a text."""
+    answers: dict[str, str] = field(default_factory=dict)
+    """For a ``Verdict`` output: the answers it can give, each with what it
+    means for a person ("excess": "A has more events than B, beyond
+    chance"). Shown in the node's page."""
 
 
 @dataclass(frozen=True)
@@ -86,6 +94,8 @@ class Param:
         label: What the interface shows.
         source: For ``path``: the node reads this file or folder, so its
             content enters the node's fingerprint.
+        description: What the parameter decides, for a person, in a
+            sentence or two: shown under its field and in the node's page.
         fills: For ``choice``: a preset. Choosing a value in the interface
             sets the other parameters it names (``{choice: {param: value}}``);
             they stay editable afterwards, and the node runs with the values
@@ -103,6 +113,7 @@ class Param:
     label: str = ""
     source: bool = False
     fills: dict[Any, dict[str, Any]] = field(default_factory=dict)
+    description: str = ""
 
 
 @dataclass(frozen=True)
@@ -124,6 +135,9 @@ class Declaration:
     guardrails: tuple[str, ...] = ()
     doc: str = ""
     path: Path | None = None
+    summary: dict[str, str] = field(default_factory=dict)
+    """The three plain lines (:data:`SUMMARY_KEYS`); the docstring is the
+    method, for whoever wants the science."""
 
     @property
     def major(self) -> int:
@@ -279,6 +293,10 @@ def parse_declaration(
         value = raw.get(key)
         if value is not None and (not isinstance(value, str) or not _NAME.match(value)):
             problems.append(f"'{key}' must name a function of the file")
+    summary = raw.get("summary", {})
+    if not isinstance(summary, dict) or set(summary) - set(SUMMARY_KEYS):
+        problems.append("'summary' must be a dictionary of " + ", ".join(SUMMARY_KEYS))
+        summary = {}
     if any(p.type == "Verdict" for p in outputs.values()) and not raw.get(
         "power_check"
     ):
@@ -301,6 +319,7 @@ def parse_declaration(
         guardrails=tuple(raw.get("guardrails", ())),
         doc=doc,
         path=path,
+        summary={k: str(summary[k]) for k in SUMMARY_KEYS if k in summary},
     )
 
 
@@ -333,12 +352,22 @@ def _pins(raw: Any, what: str, problems: list[str]) -> dict[str, Pin]:
             label=str(spec.get("label", "")),
             tolerant=bool(spec.get("tolerant", False)),
             description=str(spec.get("description", "")),
+            answers={str(k): str(v) for k, v in dict(spec.get("answers", {})).items()},
         )
     return pins
 
 
 _PIN_KEYS = frozenset(
-    {"type", "optional", "multiple", "roles", "label", "tolerant", "description"}
+    {
+        "type",
+        "optional",
+        "multiple",
+        "roles",
+        "label",
+        "tolerant",
+        "description",
+        "answers",
+    }
 )
 
 SHARED_PINS: dict[tuple[str, str, str], str] = {
@@ -384,6 +413,7 @@ _PARAM_KEYS = frozenset(
         "label",
         "source",
         "fills",
+        "description",
     }
 )
 
@@ -434,6 +464,7 @@ def _params(raw: Any, problems: list[str]) -> dict[str, Param]:
             label=str(spec.get("label", "")),
             source=bool(spec.get("source", False)),
             fills={k: dict(v) for k, v in fills.items()},
+            description=str(spec.get("description", "")),
         )
         if "default" in spec:
             try:

@@ -73,6 +73,13 @@ NODE = {
     "id": "mycelia.motifs.motif_search",
     "name": "Motif search",
     "category": "Motifs",
+    "summary": {
+        "does": "Looks for shapes that recur in a signal or in its activity.",
+        "when": "When you suspect the organism repeats the same pattern.",
+        "gives": (
+            "The motifs found, where each returns, and whether that beats chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -131,6 +138,14 @@ NODE = {
             "description": (
                 "Whether some shape recurs more often than chance would give."
             ),
+            "answers": {
+                "k recurring motifs": (
+                    "k shapes recur more often than chance would give."
+                ),
+                "no motif beyond chance": (
+                    "No shape recurs more often than chance would give."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -145,6 +160,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Shortest",
+            "description": "The shortest motif looked for.",
         },
         "longest_h": {
             "type": "float",
@@ -152,6 +168,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Longest",
+            "description": "The longest motif looked for.",
         },
         "lengths": {
             "type": "int",
@@ -159,12 +176,19 @@ NODE = {
             "min": 1,
             "max": 20,
             "label": "Lengths",
+            "description": (
+                "How many lengths between the shortest and the longest are tried."
+            ),
         },
         "compare": {
             "type": "choice",
             "default": "shape",
             "choices": ["shape", "centred", "raw"],
             "label": "Compare",
+            "description": (
+                "What makes two pieces alike: the shape alone, the shape "
+                "around its mean, or the values as recorded."
+            ),
         },
         "fewest": {
             "type": "int",
@@ -172,6 +196,9 @@ NODE = {
             "min": 2,
             "max": 50,
             "label": "Fewest occurrences",
+            "description": (
+                "A shape must return at least this many times to be a motif."
+            ),
         },
         "motifs_per_length": {
             "type": "int",
@@ -179,6 +206,7 @@ NODE = {
             "min": 1,
             "max": 10,
             "label": "Motifs per length",
+            "description": "The most motifs kept for each length.",
         },
         "radius": {
             "type": "float",
@@ -186,6 +214,10 @@ NODE = {
             "min": 1.0,
             "max": 10.0,
             "label": "Radius (times the motif's score)",
+            "description": (
+                "How close another occurrence must be, in multiples of "
+                "the motif's own distance."
+            ),
         },
         "max_points": {
             "type": "int",
@@ -193,14 +225,31 @@ NODE = {
             "min": 200,
             "max": 20000,
             "label": "Most points",
+            "description": (
+                "Longer series are thinned to this many points first, so "
+                "the search stays quick."
+            ),
         },
-        "surrogates": {"type": "int", "default": 199, "min": 19, "label": "Surrogates"},
+        "surrogates": {
+            "type": "int",
+            "default": 199,
+            "min": 19,
+            "label": "Surrogates",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

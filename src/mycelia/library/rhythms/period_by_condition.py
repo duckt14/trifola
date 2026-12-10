@@ -70,6 +70,11 @@ NODE = {
     "id": "mycelia.rhythms.period_by_condition",
     "name": "Period by condition",
     "category": "Rhythms",
+    "summary": {
+        "does": "Checks whether the rhythm's own period changes with the conditions.",
+        "when": "To test temperature compensation, as in circadian clocks.",
+        "gives": "The period in each band of conditions, and whether it changes.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -104,6 +109,16 @@ NODE = {
             "type": "Verdict",
             "label": "Verdict",
             "description": "Whether the rhythm's period changes with the conditions.",
+            "answers": {
+                "the period depends on … in k of n channels": (
+                    "The period changes with the conditions in k of the n channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -112,31 +127,67 @@ NODE = {
         },
     },
     "params": {
-        "variable": {"type": "str", "default": "temperature_c", "label": "Variable"},
-        "bands": {"type": "int", "default": 3, "min": 2, "max": 8, "label": "Bands"},
+        "variable": {
+            "type": "str",
+            "default": "temperature_c",
+            "label": "Variable",
+            "description": "The reading whose bands to compare, by column name.",
+        },
+        "bands": {
+            "type": "int",
+            "default": 3,
+            "min": 2,
+            "max": 8,
+            "label": "Bands",
+            "description": (
+                "Into how many bands of the reading the cycles are sorted."
+            ),
+        },
         "weighted": {
             "type": "bool",
             "default": True,
             "label": "Weigh the advances by the cycles' amplitudes",
+            "description": "Count larger cycles more.",
         },
         "permutations": {
             "type": "int",
             "default": 500,
             "min": 0,
             "label": "Permutations",
+            "description": (
+                "How many shuffled versions of the data make the chance "
+                "to beat. More: a finer p value, a longer run."
+            ),
         },
-        "bootstrap": {"type": "int", "default": 300, "min": 0, "label": "Bootstrap"},
+        "bootstrap": {
+            "type": "int",
+            "default": 300,
+            "min": 0,
+            "label": "Bootstrap",
+            "description": (
+                "How many resamplings give the uncertainty of the "
+                "estimates. More: steadier error bars, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the days (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": [],

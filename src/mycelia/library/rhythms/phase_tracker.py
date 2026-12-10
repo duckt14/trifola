@@ -58,6 +58,11 @@ NODE = {
     "id": "mycelia.rhythms.phase_tracker",
     "name": "Phase tracker",
     "category": "Rhythms",
+    "summary": {
+        "does": "Follows the rhythm's size and phase moment by moment.",
+        "when": "When the rhythm may strengthen, fade or shift over time.",
+        "gives": "The track over time, and whether the rhythm stands above chance.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -110,6 +115,16 @@ NODE = {
             "description": (
                 "Whether the rhythm can be followed through time above chance."
             ),
+            "answers": {
+                "a rhythm tracked above chance in k of n channels": (
+                    "The rhythm can be followed above chance in k of the n channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -124,24 +139,31 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Period",
+            "description": "The period of the rhythm.",
         },
         "change_cycles": {
             "type": "float",
             "default": 3.0,
             "min": 0.1,
             "label": "Changes over (cycles)",
+            "description": "Over how many cycles the size and phase may change.",
         },
         "level_cycles": {
             "type": "float",
             "default": 0.5,
             "min": 0.01,
             "label": "Level changes over (cycles)",
+            "description": "Over how many cycles the level may change.",
         },
         "surrogates": {
             "type": "int",
             "default": 39,
             "min": 0,
             "label": "Surrogates for the control",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -149,11 +171,19 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the cycles' start (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "segments.declared"],

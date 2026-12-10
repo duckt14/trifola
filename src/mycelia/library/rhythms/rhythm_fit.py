@@ -72,6 +72,13 @@ NODE = {
     "id": "mycelia.rhythms.rhythm_fit",
     "name": "Rhythm fit",
     "category": "Rhythms",
+    "summary": {
+        "does": "Fits a rhythm of one period to the whole recording.",
+        "when": "When you know the period to look for, such as 24 h.",
+        "gives": (
+            "Period, size and phase per channel, and whether the rhythm beats chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -118,6 +125,19 @@ NODE = {
             "description": (
                 "Whether a rhythm of the chosen period is there, beyond chance."
             ),
+            "answers": {
+                "a rhythm beyond the continuum in k of n channels": (
+                    "A rhythm stronger than the "
+                    "background of slow fluctuations "
+                    "would give, in k of the n "
+                    "channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -132,6 +152,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Period",
+            "description": "The period of the rhythm.",
         },
         "search_h": {
             "type": "float",
@@ -139,6 +160,9 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Search (± around the period; 0: fixed)",
+            "description": (
+                "How far around the period to search for the best one; 0: fixed."
+            ),
         },
         "min_cycle_fraction": {
             "type": "float",
@@ -146,30 +170,59 @@ NODE = {
             "min": 0.05,
             "max": 3.0,
             "label": "Shortest piece (cycles)",
+            "description": (
+                "Pieces of recording shorter than this many cycles are left out."
+            ),
         },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
-        "bootstrap": {"type": "int", "default": 200, "min": 0, "label": "Bootstrap"},
+        "bootstrap": {
+            "type": "int",
+            "default": 200,
+            "min": 0,
+            "label": "Bootstrap",
+            "description": (
+                "How many resamplings give the uncertainty of the "
+                "estimates. More: steadier error bars, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several tests (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the clock hour (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "fdr.default", "segments.declared"],

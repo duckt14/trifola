@@ -56,6 +56,13 @@ NODE = {
     "id": "mycelia.figures.spectrogram_figure",
     "name": "Spectrogram figure",
     "category": "Figures",
+    "summary": {
+        "does": (
+            "Draws a spectrogram under its signal, and against a control's if linked."
+        ),
+        "when": "To see whether the activity comes in bouts.",
+        "gives": "A figure of the spectrogram.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -78,7 +85,17 @@ NODE = {
     },
     "outputs": {"figure": {"type": "Figure", "label": "Figure"}},
     "params": {
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib"],
     "guardrails": ["decimation.envelope"],

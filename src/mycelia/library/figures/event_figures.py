@@ -68,6 +68,11 @@ NODE = {
     "id": "mycelia.figures.event_figures",
     "name": "Event figures",
     "category": "Figures",
+    "summary": {
+        "does": "Draws the shape of every event, channel by channel.",
+        "when": "To look at what was detected, not only count it.",
+        "gives": "A figure, and the median shapes it shows.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -106,6 +111,10 @@ NODE = {
             "default": 1.5,
             "min": 0.1,
             "label": "Durations shown each side",
+            "description": (
+                "How much is shown each side of an event, in multiples of"
+                " its own duration."
+            ),
         },
         "window_s": {
             "type": "float",
@@ -113,21 +122,45 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Window each side (0: from the durations)",
+            "description": "A fixed time shown each side; 0: from the durations.",
         },
         "zero": {
             "type": "choice",
             "default": "before the event",
             "choices": ["before the event", "none"],
             "label": "Zero",
+            "description": (
+                "Draw each trace from the level just before the event, or as recorded."
+            ),
         },
         "traces": {
             "type": "int",
             "default": 40,
             "min": 1,
             "label": "Traces per panel",
+            "description": (
+                "How many single events are drawn per panel, behind the median."
+            ),
         },
-        "seed": {"type": "int", "default": 20261201, "label": "Seed of the draw"},
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "seed": {
+            "type": "int",
+            "default": 20261201,
+            "label": "Seed of the draw",
+            "description": (
+                "Fixes the random draw, so the same run gives the same picture."
+            ),
+        },
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib"],
     "guardrails": [],

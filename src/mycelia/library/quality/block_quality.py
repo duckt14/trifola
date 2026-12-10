@@ -74,6 +74,13 @@ NODE = {
     "id": "mycelia.quality.block_quality",
     "name": "Block quality",
     "category": "Quality",
+    "summary": {
+        "does": (
+            "Judges a recording block by block: steps, noise, saturation, completeness."
+        ),
+        "when": "Before analysis, to keep only the parts that can be trusted.",
+        "gives": "A row per block, with its measures and whether it is good.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -100,12 +107,17 @@ NODE = {
             "min": 1.0,
             "unit": "min",
             "label": "Block length",
+            "description": "How long each block is.",
         },
         "step_k": {
             "type": "float",
             "default": 8.0,
             "min": 1.0,
             "label": "Step: jump over this many robust sigmas",
+            "description": (
+                "A jump larger than this many robust standard deviations "
+                "counts as a step."
+            ),
         },
         "max_steps_per_hour": {
             "type": "float",
@@ -113,12 +125,16 @@ NODE = {
             "min": 0.0,
             "unit": "/h",
             "label": "Most steps an hour",
+            "description": "A block with more steps an hour than this is bad.",
         },
         "max_sigma_ratio": {
             "type": "float",
             "default": 4.0,
             "min": 1.0,
             "label": "Most spread, against the reference",
+            "description": (
+                "A block noisier than this many times the reference is bad."
+            ),
         },
         "min_sigma_ratio": {
             "type": "float",
@@ -126,6 +142,9 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least spread, against the reference",
+            "description": (
+                "A block quieter than this share of the reference is too flat."
+            ),
         },
         "full_scale_uv": {
             "type": "float",
@@ -133,6 +152,9 @@ NODE = {
             "min": 0.0,
             "unit": "µV",
             "label": "Converter's full scale (0: from the instrument)",
+            "description": (
+                "The converter's full scale, in µV; 0: from the instrument."
+            ),
         },
         "saturation_margin": {
             "type": "float",
@@ -140,6 +162,9 @@ NODE = {
             "min": 0.5,
             "max": 1.0,
             "label": "Saturated beyond this fraction of full scale",
+            "description": (
+                "Samples beyond this share of full scale count as saturated."
+            ),
         },
         "max_saturated_fraction": {
             "type": "float",
@@ -147,6 +172,7 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Largest share of saturated samples",
+            "description": "A block with a larger share of saturated samples is bad.",
         },
         "min_coverage": {
             "type": "float",
@@ -154,12 +180,18 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share of a block's samples present",
+            "description": (
+                "A block with a smaller share of its samples present is incomplete."
+            ),
         },
         "iterations": {
             "type": "int",
             "default": 5,
             "min": 0,
             "label": "Rounds to settle the reference spread",
+            "description": (
+                "Rounds used to settle the reference noise without the bad blocks."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

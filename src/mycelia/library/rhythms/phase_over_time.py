@@ -79,6 +79,13 @@ NODE = {
     "id": "mycelia.rhythms.phase_over_time",
     "name": "Phase over time",
     "category": "Rhythms",
+    "summary": {
+        "does": "Follows the rhythm's phase: steady, drifting or jumping.",
+        "when": "After finding a rhythm, to see whether it keeps time.",
+        "gives": (
+            "The rhythm cycle by cycle and window by window, and how its phase moves."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -137,6 +144,18 @@ NODE = {
             "description": (
                 "Whether the rhythm keeps its phase, and whether it drifts or jumps."
             ),
+            "answers": {
+                "phase coherent in k of n channels: drifting in …, jumping in …": (
+                    "The rhythm keeps its phase in k of"
+                    " the n channels, and how many of "
+                    "them drift steadily or jump."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -151,6 +170,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Period",
+            "description": "The period of the rhythm.",
         },
         "search_h": {
             "type": "float",
@@ -158,18 +178,23 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Own periods sought (± around the period)",
+            "description": (
+                "How far around the period the rhythm's own period is sought."
+            ),
         },
         "window_cycles": {
             "type": "int",
             "default": 10,
             "min": 2,
             "label": "Window (cycles)",
+            "description": "How many cycles each window holds.",
         },
         "step_cycles": {
             "type": "int",
             "default": 5,
             "min": 1,
             "label": "Step (cycles)",
+            "description": "How many cycles one window starts after the previous.",
         },
         "min_coverage": {
             "type": "float",
@@ -177,30 +202,56 @@ NODE = {
             "min": 0.1,
             "max": 1.0,
             "label": "Least share observed",
+            "description": (
+                "The least share of a window that must have samples; "
+                "emptier windows are left out."
+            ),
         },
         "weighted": {
             "type": "bool",
             "default": True,
             "label": "Weigh the phases by their amplitudes",
+            "description": "Count larger cycles more.",
         },
         "permutations": {
             "type": "int",
             "default": 500,
             "min": 0,
             "label": "Permutations",
+            "description": (
+                "How many shuffled versions of the data make the chance "
+                "to beat. More: a finer p value, a longer run."
+            ),
         },
-        "bootstrap": {"type": "int", "default": 300, "min": 0, "label": "Bootstrap"},
+        "bootstrap": {
+            "type": "int",
+            "default": 300,
+            "min": 0,
+            "label": "Bootstrap",
+            "description": (
+                "How many resamplings give the uncertainty of the "
+                "estimates. More: steadier error bars, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the cycles' start (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "segments.declared"],

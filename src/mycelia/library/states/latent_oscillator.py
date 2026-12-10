@@ -72,6 +72,13 @@ NODE = {
     "id": "mycelia.states.latent_oscillator",
     "name": "Latent oscillator",
     "category": "States",
+    "summary": {
+        "does": "Estimates a hidden oscillation behind the activity.",
+        "when": "When a rhythm may be there but buried in noise.",
+        "gives": (
+            "The oscillation's period, size and duration, and whether it is needed."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -130,6 +137,14 @@ NODE = {
             "description": (
                 "Whether a hidden oscillation is needed to describe the activity."
             ),
+            "answers": {
+                "a latent oscillator": (
+                    "A hidden oscillation is needed to describe the activity."
+                ),
+                "no latent oscillator": (
+                    "A plain return to the level describes the activity."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -147,6 +162,9 @@ NODE = {
                 "ultradian (1-20 h)": {"period_min_h": 1.0, "period_max_h": 20.0},
             },
             "label": "Preset",
+            "description": (
+                "Ranges of periods known in biology; choosing one fills in the range."
+            ),
         },
         "period_min_h": {
             "type": "float",
@@ -154,6 +172,7 @@ NODE = {
             "min": 0.01,
             "unit": "h",
             "label": "Shortest period",
+            "description": "The shortest period tried.",
         },
         "period_max_h": {
             "type": "float",
@@ -161,6 +180,7 @@ NODE = {
             "min": 0.01,
             "unit": "h",
             "label": "Longest period",
+            "description": "The longest period tried.",
         },
         "profile_points": {
             "type": "int",
@@ -168,6 +188,7 @@ NODE = {
             "min": 5,
             "max": 61,
             "label": "Profile points",
+            "description": "How many periods in the range are tried.",
         },
         "max_points": {
             "type": "int",
@@ -175,6 +196,7 @@ NODE = {
             "min": 200,
             "max": 20000,
             "label": "Most points",
+            "description": "Longer series are thinned to this many points first.",
         },
     },
     "guardrails": ["segments.declared"],

@@ -51,6 +51,14 @@ NODE = {
     "id": "mycelia.events.level_changes",
     "name": "Level changes",
     "category": "Events",
+    "summary": {
+        "does": "Finds where the level moves and whether it comes back.",
+        "when": "When you want to tell pulses (they return) from steps (they stay).",
+        "gives": (
+            "Every change of level, a summary, and whether they are "
+            "pulses, steps or a mix."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -89,6 +97,12 @@ NODE = {
                 "Whether the changes are pulses (they come back) or steps"
                 " (they stay), or a mix."
             ),
+            "answers": {
+                "pulses": "Most changes return to the baseline: they are pulses.",
+                "steps": "Most changes stay at the new level: they are steps.",
+                "mixed": "Some changes return, some stay: a mix.",
+                "inconclusive": "Too few changes to say which kind they are.",
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -103,12 +117,19 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Window (if no suggestion is linked)",
+            "description": (
+                "How long the detector looks on each side; Scale scan can suggest it."
+            ),
         },
         "sigmas": {
             "type": "float",
             "default": 6.0,
             "min": 1.0,
             "label": "Robust sigmas",
+            "description": (
+                "How far above the noise a change must rise to count, in "
+                "robust standard deviations. Higher: fewer, surer events."
+            ),
         },
     },
     "requires": ["pandas"],

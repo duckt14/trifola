@@ -37,6 +37,14 @@ NODE = {
     "id": "mycelia.quality.continuity",
     "name": "Continuity",
     "category": "Quality",
+    "summary": {
+        "does": (
+            "Shows how continuous a recording is: what is missing, "
+            "and what was discarded."
+        ),
+        "when": "To know how much of the recording you really have.",
+        "gives": "Coverage day by day, and every gap.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -73,11 +81,18 @@ NODE = {
             "default": 5.0,
             "min": 1.5,
             "label": "A gap: more than this many typical steps",
+            "description": (
+                "A pause longer than this many typical steps between samples is a gap."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the days (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "example": "example",

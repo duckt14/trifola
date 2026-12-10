@@ -57,6 +57,16 @@ NODE = {
     "id": "mycelia.environment.environmental_transitions",
     "name": "Environmental transitions",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Finds the moments the environment changes state: light "
+            "on and off, sunrise, drying air."
+        ),
+        "when": "When you want events to look around, such as dawn or watering.",
+        "gives": (
+            "Events at each crossing of the threshold, with the level before and after."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
@@ -107,14 +117,35 @@ NODE = {
                 },
             },
             "label": "Preset",
+            "description": (
+                "Common transitions ready to use; choosing one fills in "
+                "the variable and threshold."
+            ),
         },
-        "variable": {"type": "str", "default": "light_lux", "label": "Variable"},
-        "threshold": {"type": "float", "default": 10.0, "label": "Threshold"},
+        "variable": {
+            "type": "str",
+            "default": "light_lux",
+            "label": "Variable",
+            "description": (
+                "The reading to watch, by column name (light_lux, humidity_pct…)."
+            ),
+        },
+        "threshold": {
+            "type": "float",
+            "default": 10.0,
+            "label": "Threshold",
+            "description": "The level whose crossing counts as a change of state.",
+        },
         "hysteresis": {
             "type": "float",
             "default": 4.0,
             "min": 0.0,
             "label": "Hysteresis (width around the threshold)",
+            "description": (
+                "A margin around the threshold that must be crossed "
+                "whole, so that a flicker near it is not taken for many "
+                "changes."
+            ),
         },
         "min_state_s": {
             "type": "float",
@@ -122,12 +153,16 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Shortest state",
+            "description": "A new state must last at least this long to count.",
         },
         "direction": {
             "type": "choice",
             "default": "both",
             "choices": ["both", "upward", "downward"],
             "label": "Crossings",
+            "description": (
+                "Which crossings to keep: both, only upward, or only downward."
+            ),
         },
         "level_span_s": {
             "type": "float",
@@ -135,12 +170,17 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Levels measured over",
+            "description": "Over how long the levels before and after are measured.",
         },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "max_gap_s": {
             "type": "float",
@@ -148,6 +188,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
     },
     "example": "example",

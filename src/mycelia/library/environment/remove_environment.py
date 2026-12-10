@@ -61,6 +61,16 @@ NODE = {
     "id": "mycelia.environment.remove_environment",
     "name": "Remove environment",
     "category": "Environment",
+    "summary": {
+        "does": "Takes away from the activity the part the environment explains.",
+        "when": (
+            "When you want to study what the organism does beyond "
+            "following the conditions."
+        ),
+        "gives": (
+            "The activity without that part, in the same form, and how much was taken."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -102,11 +112,17 @@ NODE = {
             "type": "str",
             "default": "temperature_c",
             "label": "Variables, separated by commas",
+            "description": (
+                "Which readings to remove the effect of, separated by commas."
+            ),
         },
         "lags_h": {
             "type": "str",
             "default": "0, 1, 2, 3, 4, 6",
             "label": "Delays, in hours, separated by commas",
+            "description": (
+                "The delays, in hours, at which each reading is allowed to act."
+            ),
         },
         "most_explained": {
             "type": "float",
@@ -114,12 +130,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Most explained",
+            "description": (
+                "If the environment explains more than this share, the "
+                "node warns: little of the activity would be left."
+            ),
         },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "max_gap_s": {
             "type": "float",
@@ -127,6 +151,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
         "min_overlap": {
             "type": "float",
@@ -134,6 +163,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share of activity within the readings",
+            "description": (
+                "The least share of the activity that must fall within "
+                "the readings; below it the channel is not judged."
+            ),
         },
     },
     "guardrails": ["environment.overlap", "environment.saturated"],

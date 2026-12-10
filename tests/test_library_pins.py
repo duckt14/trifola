@@ -3,7 +3,13 @@
 from __future__ import annotations
 
 from mycelia.cli.commands import LIBRARY
-from mycelia_sdk.declaration import Pin, pin_description, read_declaration
+from mycelia_sdk.declaration import (
+    SUMMARY_KEYS,
+    Declaration,
+    Pin,
+    pin_description,
+    read_declaration,
+)
 from mycelia_sdk.types import STANDARD_TYPES, TYPES, type_description, type_title
 
 LONGEST = 200
@@ -51,3 +57,45 @@ def test_every_standard_type_has_a_name_and_a_description() -> None:
     assert type_title("Scalar") == "Number"
     assert type_title("author.WaveShape") == "Wave shape"
     assert type_description("author.WaveShape") == ""
+
+
+def library_declarations() -> list[tuple[str, Declaration]]:
+    return [
+        (f"{p.parent.name}/{p.stem}", read_declaration(p))
+        for p in sorted(LIBRARY.glob("*/*.py"))
+        if not p.name.startswith("_")
+    ]
+
+
+def plain_sentence(text: str, where: str, longest: int) -> None:
+    # "k" stands for a count in the answers ("k recurring motifs")
+    starts = text[:1].isupper() or text.startswith("k ")
+    assert starts and text.endswith((".", "?")), f"{where}: {text!r}"
+    assert len(text) <= longest, f"{where}: {len(text)} characters"
+    assert "(s)" not in text, f"{where}: {text!r}"
+
+
+def test_every_node_says_what_when_and_what_you_get() -> None:
+    """R4.3: three plain lines per node; the docstring keeps the method."""
+    for where, d in library_declarations():
+        assert set(d.summary) == set(SUMMARY_KEYS), f"{where}: {d.summary}"
+        for key, text in d.summary.items():
+            plain_sentence(text, f"{where} {key}", 130)
+        assert d.doc.strip(), f"{where}: no method"
+
+
+def test_every_parameter_says_what_it_decides() -> None:
+    for where, d in library_declarations():
+        for name, param in d.params.items():
+            plain_sentence(param.description, f"{where} {name}", 200)
+
+
+def test_every_verdict_lists_its_answers() -> None:
+    for where, d in library_declarations():
+        for name, pin in d.outputs.items():
+            if pin.type != "Verdict":
+                assert not pin.answers, f"{where} {name}"
+                continue
+            assert len(pin.answers) >= 2, f"{where} {name}: {pin.answers}"
+            for answer, meaning in pin.answers.items():
+                plain_sentence(meaning, f"{where} {name} {answer!r}", 200)

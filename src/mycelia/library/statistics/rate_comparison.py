@@ -37,6 +37,11 @@ NODE = {
     "id": "mycelia.statistics.rate_comparison",
     "name": "Rate comparison",
     "category": "Statistics",
+    "summary": {
+        "does": "Compares how many events per hour two sets have.",
+        "when": "To compare a specimen with a control.",
+        "gives": "Counts, hours and rates of both, and the answer.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -61,6 +66,21 @@ NODE = {
             "type": "Verdict",
             "label": "Excess in A",
             "description": "Whether A has more events per hour than B.",
+            "answers": {
+                "excess": "A has more events per hour than B, beyond chance.",
+                "no excess": "A has no more events per hour than B.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -73,6 +93,10 @@ NODE = {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

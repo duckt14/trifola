@@ -26,6 +26,11 @@ NODE = {
     "id": "mycelia.input.select_recordings",
     "name": "Select recordings",
     "category": "Input",
+    "summary": {
+        "does": "Chooses recordings from a set by name, role, organism or node.",
+        "when": "When a node should work on some channels only.",
+        "gives": "The recordings chosen, and the first of them alone.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Recordings"}},
@@ -49,6 +54,9 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Names, separated by commas (empty: any)",
+            "description": (
+                "Recording names to keep, separated by commas; empty: any."
+            ),
         },
         "role": {
             "type": "choice",
@@ -63,13 +71,31 @@ NODE = {
                 "other",
             ],
             "label": "Role",
+            "description": "Keep only recordings of this role; any: all.",
         },
-        "organism": {"type": "str", "default": "", "label": "Organism (empty: any)"},
-        "node": {"type": "int", "default": 0, "min": 0, "label": "Node (0: any)"},
+        "organism": {
+            "type": "str",
+            "default": "",
+            "label": "Organism (empty: any)",
+            "description": (
+                "Keep only recordings of this organism, as the review "
+                "sheet names it; empty: any."
+            ),
+        },
+        "node": {
+            "type": "int",
+            "default": 0,
+            "min": 0,
+            "label": "Node (0: any)",
+            "description": "Keep only recordings from this acquisition node; 0: any.",
+        },
         "reviewed_only": {
             "type": "bool",
             "default": False,
             "label": "Only confirmed sheets",
+            "description": (
+                "Keep only recordings whose review sheet has been confirmed."
+            ),
         },
     },
     "example": "example",

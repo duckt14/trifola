@@ -52,6 +52,11 @@ NODE = {
     "id": "mycelia.quality.common_mode",
     "name": "Remove common mode",
     "category": "Quality",
+    "summary": {
+        "does": "Removes what several channels have in common at the same instant.",
+        "when": "When interference or crosstalk reaches every electrode at once.",
+        "gives": "The channels without it, and how much each carried.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
@@ -82,6 +87,9 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Filter first: lowest frequency (0: none)",
+            "description": (
+                "Filter the channels first from this frequency; 0: no filter."
+            ),
         },
         "f_high_hz": {
             "type": "float",
@@ -89,6 +97,9 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Filter first: highest frequency (0: none)",
+            "description": (
+                "Filter the channels first up to this frequency; 0: no filter."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

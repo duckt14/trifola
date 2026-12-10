@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — R4.3, nodes and parameters explained
+
+- **Three plain lines for every node**: *What it does*, *When to use it*,
+  *What you get*, at the top of its page (Library and Inspector), under its
+  name in the node search (Tab; the search now finds a node by what it does
+  too) and in its tooltip on the canvas. The scientific text (method,
+  sources, what changed from the station's scripts) is kept, under
+  *Method*, at the end of the page.
+- **Every parameter says what it decides**, in a quiet line under its field
+  in the Inspector (the names now sit above the fields, so the line has the
+  whole width), in its tooltip and in the node's page.
+- **Verdicts in words**: the preview, the viewers and the report show the
+  answer as a sentence ("specimen has more events than control, beyond
+  chance (3.00 against 1.00 an hour)"), with the short answer ("excess")
+  and the test beside it; the node's page lists every possible answer with
+  what it means.
+
 ### Fixed — Run to here, and a canvas that stays still
 
 - **Run to here** no longer marks the other results out of date: the nodes

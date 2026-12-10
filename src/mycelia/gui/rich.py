@@ -129,8 +129,8 @@ class Html:
         if not rows:
             return self
         cells = "".join(
-            f'<tr><td width="32%" class="label">{esc(a)}</td>'
-            f"<td>{esc(b) if escape else b}</td></tr>"
+            f'<tr><td width="30%" valign="top" class="label">{esc(a)}</td>'
+            f'<td valign="top">{esc(b) if escape else b}</td></tr>'
             for a, b in rows
         )
         self.parts.append(

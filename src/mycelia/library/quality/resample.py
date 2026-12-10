@@ -42,6 +42,11 @@ NODE = {
     "id": "mycelia.quality.resample",
     "name": "Resample",
     "category": "Quality",
+    "summary": {
+        "does": "Resamples a recording onto an even grid, segment by segment.",
+        "when": "When a node needs evenly spaced samples, or fewer of them.",
+        "gives": "The recording at the new rate.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -64,11 +69,15 @@ NODE = {
             "min": 0.001,
             "unit": "samples/s",
             "label": "New rate",
+            "description": "The new rate, in samples a second.",
         },
         "anti_alias": {
             "type": "bool",
             "default": True,
             "label": "Low-pass filter first",
+            "description": (
+                "Filter first, so faster changes do not fold back into slower ones."
+            ),
         },
         "cutoff_fraction": {
             "type": "float",
@@ -76,6 +85,10 @@ NODE = {
             "min": 0.1,
             "max": 1.0,
             "label": "Filter cut-off (fraction of the new Nyquist frequency)",
+            "description": (
+                "Where the filter cuts, as a share of the highest "
+                "frequency the new rate holds."
+            ),
         },
         "declared_tolerance": {
             "type": "float",
@@ -83,6 +96,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Declared rate may differ from the measured by",
+            "description": (
+                "The node warns if the declared rate differs from the "
+                "measured by more than this."
+            ),
         },
     },
     "guardrails": ["rate.measured", "segments.declared"],

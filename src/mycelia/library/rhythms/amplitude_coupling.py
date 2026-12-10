@@ -57,6 +57,15 @@ NODE = {
     "id": "mycelia.rhythms.amplitude_coupling",
     "name": "Amplitude coupling",
     "category": "Rhythms",
+    "summary": {
+        "does": (
+            "Checks whether the rhythm grows when the environment's cycle is wider."
+        ),
+        "when": (
+            "After finding a rhythm, to see whether the conditions drive its size."
+        ),
+        "gives": "Window by window sizes, and whether they follow each other.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -111,6 +120,18 @@ NODE = {
             "description": (
                 "Whether the rhythm grows when the environment's cycle is wider."
             ),
+            "answers": {
+                "amplitudes coupled in k of n channels": (
+                    "The rhythm grows with the "
+                    "environment's swing in k of the n "
+                    "channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -125,31 +146,54 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Period",
+            "description": "The period of the rhythm.",
         },
-        "variable": {"type": "str", "default": "temperature_c", "label": "Variable"},
+        "variable": {
+            "type": "str",
+            "default": "temperature_c",
+            "label": "Variable",
+            "description": (
+                "The reading whose daily swing to compare, by column name."
+            ),
+        },
         "window_cycles": {
             "type": "int",
             "default": 10,
             "min": 2,
             "label": "Window (cycles)",
+            "description": "How many cycles each window holds.",
         },
         "step_cycles": {
             "type": "int",
             "default": 5,
             "min": 1,
             "label": "Step (cycles)",
+            "description": "How many cycles one window starts after the previous.",
         },
         "control_periods_h": {
             "type": "str",
             "default": "",
             "label": "Control periods, in hours (empty: 0.79 and 1.25 periods)",
+            "description": (
+                "Periods to test as controls, in hours; empty: 0.79 and "
+                "1.25 times the period."
+            ),
         },
-        "detrend": {"type": "bool", "default": True, "label": "Remove the trend"},
+        "detrend": {
+            "type": "bool",
+            "default": True,
+            "label": "Remove the trend",
+            "description": "Remove the slow trend of both sizes first.",
+        },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -157,6 +201,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "segments.declared"],

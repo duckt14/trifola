@@ -67,6 +67,11 @@ NODE = {
     "id": "mycelia.states.recurrence",
     "name": "Recurrence",
     "category": "States",
+    "summary": {
+        "does": "Checks whether the activity comes back along the same paths.",
+        "when": "To look for structure beyond simple correlation.",
+        "gives": "Measures of recurrence, against copies with the same correlations.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -114,6 +119,16 @@ NODE = {
                 "Whether the activity comes back along the same paths "
                 "beyond its correlations."
             ),
+            "answers": {
+                "recurrent trajectories": (
+                    "The activity comes back along the "
+                    "same paths beyond its "
+                    "correlations."
+                ),
+                "no recurrence beyond correlation": (
+                    "No return along the same paths beyond what correlation gives."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -128,6 +143,7 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Remove period (0: none)",
+            "description": "Take out a rhythm of this period first; 0: none.",
         },
         "rate": {
             "type": "float",
@@ -135,12 +151,14 @@ NODE = {
             "min": 0.001,
             "max": 0.5,
             "label": "Recurrence rate",
+            "description": "The share of pairs of moments counted as close.",
         },
         "shortest_line": {
             "type": "int",
             "default": 3,
             "min": 2,
             "label": "Shortest line",
+            "description": "The fewest steps a shared path must last.",
         },
         "max_points": {
             "type": "int",
@@ -148,14 +166,28 @@ NODE = {
             "min": 100,
             "max": 4000,
             "label": "Most points",
+            "description": "Longer series are thinned to this many points first.",
         },
-        "surrogates": {"type": "int", "default": 99, "min": 19, "label": "Surrogates"},
+        "surrogates": {
+            "type": "int",
+            "default": 99,
+            "min": 19,
+            "label": "Surrogates",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

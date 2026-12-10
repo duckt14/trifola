@@ -27,6 +27,14 @@ NODE = {
     "id": "mycelia.noise.spectrogram",
     "name": "Spectrogram",
     "category": "Time-frequency",
+    "summary": {
+        "does": "Shows how the spectrum changes over time, in bands.",
+        "when": "To see whether activity comes in bouts at some time scale.",
+        "gives": (
+            "A map of time and frequency, the bands over time, and "
+            "how much each swings."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -64,6 +72,9 @@ NODE = {
             "min": 10.0,
             "unit": "s",
             "label": "Window",
+            "description": (
+                "How long each window is. Longer: finer in frequency, coarser in time."
+            ),
         },
         "step_s": {
             "type": "float",
@@ -71,12 +82,16 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Step",
+            "description": "How far one window starts after the previous.",
         },
         "per_decade": {
             "type": "int",
             "default": 12,
             "min": 0,
             "label": "Bands per decade (0: none)",
+            "description": (
+                "How many bands per tenfold of frequency; 0: no bands, every frequency."
+            ),
         },
     },
     "requires": ["scipy", "pandas"],

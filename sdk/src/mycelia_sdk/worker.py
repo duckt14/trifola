@@ -78,6 +78,38 @@ def headline_of(result: Any) -> str:
     return ""
 
 
+def with_meaning(result: dict[str, Any], headline: str) -> dict[str, Any]:
+    """The outputs, each verdict with what it means said for a person.
+
+    The node's headline says its outcome in a sentence ("The pulses of
+    specimen last differently from those of electrodes"); it becomes the
+    ``meaning`` of the verdicts it returns, and of the verdicts in its
+    report sections, where the short answer ("different") stays beside it.
+    """
+    from dataclasses import replace
+
+    from mycelia_sdk.values import ReportSection, Verdict
+
+    if not headline:
+        return result
+    meant: dict[str, Any] = {}
+    for pin, value in result.items():
+        if isinstance(value, Verdict) and not value.meaning:
+            value = replace(value, meaning=headline)
+        elif isinstance(value, ReportSection) and value.meta.get("verdict"):
+            verdict = dict(value.meta["verdict"])
+            if not verdict.get("meaning"):
+                short = f"{verdict.get('question', '')}: {verdict.get('outcome', '')}."
+                verdict["meaning"] = headline
+                value = replace(
+                    value,
+                    text=value.text.replace(short, f"{headline}. ({short[:-1]})"),
+                    meta={**value.meta, "verdict": verdict},
+                )
+        meant[pin] = value
+    return meant
+
+
 def explained(problem: BaseException, node_file: Path) -> dict[str, Any]:
     """What, why and what to do; and whether it is a fault of the node.
 
@@ -179,6 +211,7 @@ def run_job(job: dict[str, Any], send: Any, cancel: threading.Event) -> None:
         unknown = sorted(set(result) - set(declared))
         if unknown:
             raise KeyError(f"run returned undeclared outputs {unknown}")
+        result = with_meaning(result, ctx.headline_text)
         for pin, spec in declared.items():
             value = result.get(pin)
             if value is None:

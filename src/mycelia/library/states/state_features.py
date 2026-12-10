@@ -58,6 +58,11 @@ NODE = {
     "id": "mycelia.states.state_features",
     "name": "State features",
     "category": "States",
+    "summary": {
+        "does": "Describes the signal window by window with a set of numbers.",
+        "when": "Before State classes or State index.",
+        "gives": "A row per window: level, range, noise, trend, spectrum and more.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -109,11 +114,18 @@ NODE = {
                 },
             },
             "label": "Preset",
+            "description": (
+                "Bands known for an organism; choosing one fills in the bands."
+            ),
         },
         "bands": {
             "type": "str",
             "default": "hours: 3600-43200; minutes: 60-3600",
             "label": "Bands (name: shortest-longest, in seconds; separated by ;)",
+            "description": (
+                "Bands of the spectrum to measure, as name: shortest-"
+                "longest in seconds, separated by ;."
+            ),
         },
         "window_s": {
             "type": "float",
@@ -121,6 +133,7 @@ NODE = {
             "min": 10.0,
             "unit": "s",
             "label": "Window",
+            "description": "How long each window is.",
         },
         "step_s": {
             "type": "float",
@@ -128,6 +141,7 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Step",
+            "description": "How far one window starts after the previous.",
         },
         "min_coverage": {
             "type": "float",
@@ -135,6 +149,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share observed",
+            "description": (
+                "The least share of a window that must have samples; "
+                "emptier windows are left out."
+            ),
         },
         "subwindows": {
             "type": "int",
@@ -142,11 +160,18 @@ NODE = {
             "min": 3,
             "max": 60,
             "label": "Sub-windows",
+            "description": (
+                "Into how many pieces each window is cut for its trend and spread."
+            ),
         },
         "variables": {
             "type": "str",
             "default": "temperature_c, humidity_pct, light_lux",
             "label": "Environment variables (separated by commas)",
+            "description": (
+                "Which environmental readings to use, separated by "
+                "commas, by column name."
+            ),
         },
     },
     "guardrails": ["band.underdetermined", "segments.declared"],

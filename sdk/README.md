@@ -50,6 +50,36 @@ ctx.headline(
 A node that sets none shows the outcome of the first `Verdict` it returns,
 if any.
 
+## Three plain lines, parameters and answers
+
+Every node says, for a person who may not know the method, what it does,
+when to use it and what you get, one sentence each; its docstring stays
+the method, with its sources, shown under *Method* at the end of its page:
+
+```python
+"summary": {
+    "does": "Finds short pulses: rare, large, brief departures from the baseline.",
+    "when": "To count spikes, or to compare the specimen's with a control's.",
+    "gives": "Every pulse with its size, direction and duration, and a summary.",
+},
+```
+
+Every parameter has a `description`: what it decides, and what changes
+when it is raised or lowered; the inspector shows it under the field. A
+`Verdict` output lists its `answers`, each with what it means; when the
+node runs, its headline becomes the verdict's `meaning`, shown in place of
+the short answer (which stays beside it):
+
+```python
+"verdict": {
+    "type": "Verdict",
+    "answers": {
+        "excess": "A has more events per hour than B, beyond chance.",
+        "no excess": "A has no more events per hour than B.",
+    },
+},
+```
+
 ## Pins and their descriptions
 
 Every pin says what it takes or gives, in a sentence or two, with the key

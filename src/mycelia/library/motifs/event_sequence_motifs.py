@@ -60,6 +60,13 @@ NODE = {
     "id": "mycelia.motifs.event_sequence_motifs",
     "name": "Event sequence motifs",
     "category": "Motifs",
+    "summary": {
+        "does": "Looks for patterns of intervals that return in a train of events.",
+        "when": "When pulses or steps seem to come in recurring rhythms.",
+        "gives": (
+            "The patterns found, where each returns, and whether that beats chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -120,6 +127,14 @@ NODE = {
                 "Whether some pattern of intervals recurs more often than"
                 " chance would give."
             ),
+            "answers": {
+                "k recurring motifs": (
+                    "k patterns of intervals recur more often than chance would give."
+                ),
+                "no motif beyond chance": (
+                    "No pattern of intervals recurs more often than chance would give."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -134,6 +149,7 @@ NODE = {
             "min": 2,
             "max": 200,
             "label": "Shortest (intervals)",
+            "description": "The shortest pattern looked for, in intervals.",
         },
         "longest": {
             "type": "int",
@@ -141,6 +157,7 @@ NODE = {
             "min": 2,
             "max": 500,
             "label": "Longest (intervals)",
+            "description": "The longest pattern looked for, in intervals.",
         },
         "lengths": {
             "type": "int",
@@ -148,12 +165,19 @@ NODE = {
             "min": 1,
             "max": 20,
             "label": "Lengths",
+            "description": (
+                "How many lengths between the shortest and the longest are tried."
+            ),
         },
         "compare": {
             "type": "choice",
             "default": "rhythm at any tempo",
             "choices": ["rhythm at any tempo", "exact intervals", "shape only"],
             "label": "Compare",
+            "description": (
+                "What makes two patterns alike: the same rhythm at any "
+                "tempo, the same intervals exactly, or only the shape."
+            ),
         },
         "longest_interval_s": {
             "type": "float",
@@ -161,6 +185,9 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Longest interval (0: ten times the median)",
+            "description": (
+                "Intervals longer than this break a train; 0: ten times the median."
+            ),
         },
         "fewest": {
             "type": "int",
@@ -168,6 +195,9 @@ NODE = {
             "min": 2,
             "max": 50,
             "label": "Fewest occurrences",
+            "description": (
+                "A pattern must return at least this many times to be a motif."
+            ),
         },
         "motifs_per_length": {
             "type": "int",
@@ -175,6 +205,7 @@ NODE = {
             "min": 1,
             "max": 10,
             "label": "Motifs per length",
+            "description": "The most motifs kept for each length.",
         },
         "radius": {
             "type": "float",
@@ -182,14 +213,31 @@ NODE = {
             "min": 1.0,
             "max": 10.0,
             "label": "Radius (times the motif's score)",
+            "description": (
+                "How close another occurrence must be, in multiples of "
+                "the motif's own distance."
+            ),
         },
-        "surrogates": {"type": "int", "default": 199, "min": 19, "label": "Surrogates"},
+        "surrogates": {
+            "type": "int",
+            "default": 199,
+            "min": 19,
+            "label": "Surrogates",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "power_check": "power",

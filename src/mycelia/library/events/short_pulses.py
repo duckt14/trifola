@@ -43,6 +43,13 @@ NODE = {
     "id": "mycelia.events.short_pulses",
     "name": "Short pulses",
     "category": "Events",
+    "summary": {
+        "does": (
+            "Finds short pulses: rare, large, brief departures from the local baseline."
+        ),
+        "when": "To count spikes, or to compare the specimen's with a control's.",
+        "gives": "Every pulse with its size, direction and duration, and a summary.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -75,12 +82,20 @@ NODE = {
             "default": "local",
             "choices": ["local", "global", "fixed"],
             "label": "Threshold",
+            "description": (
+                "How the size limit is set: from the local noise, from "
+                "the noise of the whole recording, or a fixed amplitude."
+            ),
         },
         "sigmas": {
             "type": "float",
             "default": 8.0,
             "min": 1.0,
             "label": "Robust sigmas (local and global)",
+            "description": (
+                "With a local or global threshold: how many robust "
+                "standard deviations above the noise."
+            ),
         },
         "threshold_uv": {
             "type": "float",
@@ -88,6 +103,9 @@ NODE = {
             "min": 0.0,
             "unit": "uV",
             "label": "Amplitude (fixed)",
+            "description": (
+                "With a fixed threshold: the amplitude a pulse must exceed, in µV."
+            ),
         },
         "baseline_s": {
             "type": "float",
@@ -95,6 +113,9 @@ NODE = {
             "min": 0.5,
             "unit": "s",
             "label": "Baseline median",
+            "description": (
+                "The length of the moving median the pulses stand out from."
+            ),
         },
         "max_duration_s": {
             "type": "float",
@@ -102,6 +123,7 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Longest pulse (0: keep all)",
+            "description": "Longer departures are not pulses; 0: keep all.",
         },
     },
     "requires": ["pandas"],

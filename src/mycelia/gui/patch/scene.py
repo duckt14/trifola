@@ -149,6 +149,21 @@ def state_colour(state: State, theme: Theme) -> str:
 # ------------------------------------------------------------------- pins --
 
 
+def summary_tip(declaration: Declaration) -> str:
+    """A node's three plain lines, for a tooltip; its identifier below."""
+    said = declaration.summary
+    lines = [f"<b>{esc(declaration.name)}</b>"]
+    for key, words in (
+        ("does", tr("What it does")),
+        ("when", tr("When to use it")),
+        ("gives", tr("What you get")),
+    ):
+        if said.get(key):
+            lines.append(f"<i>{esc(words)}:</i> {esc(said[key])}")
+    lines.append(f"<span style='color:gray;'>{esc(declaration.id)}</span>")
+    return "<p>" + "<br>".join(lines) + "</p>"
+
+
 def pin_tooltip(pin: Pin, output: bool, theme: Theme) -> str:
     """What a pin carries, for a person: its name, its type, what it holds.
 
@@ -336,8 +351,11 @@ class NodeItem(QGraphicsObject):
             self.pins[(name, True)] = PinItem(self, name, spec, True, row)
         self.rows = max(len(inputs), len(outputs), 1)
         self.setPos(QPointF(*entry.position))
-        name = declaration.name if declaration else entry.node
-        self.base_tip = f"{name}\n{entry.node} {entry.version}"
+        self.base_tip = (
+            summary_tip(declaration)
+            if declaration is not None
+            else f"<p><b>{esc(entry.node)}</b> {esc(entry.version)}</p>"
+        )
         self._tip()
         self.comment.set_text(entry.comment)
         self.update()
@@ -544,7 +562,7 @@ class NodeItem(QGraphicsObject):
         tip = self.base_tip
         message = getattr(getattr(self, "status", None), "message", "")
         if message:
-            tip += "\n\n" + message
+            tip += f"<p>{esc(message)}</p>"
         self.setToolTip(tip)
 
     def itemChange(self, change: QGraphicsItem.GraphicsItemChange, value: Any) -> Any:  # noqa: N802

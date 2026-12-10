@@ -71,6 +71,17 @@ NODE = {
     "id": "mycelia.environment.environmental_coupling",
     "name": "Environmental coupling",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Checks whether the activity follows each environmental "
+            "reading, and with what delay."
+        ),
+        "when": "When you suspect temperature, humidity or light drive what you see.",
+        "gives": (
+            "For each channel and reading: how strong the link is, at"
+            " what delay, and whether it beats chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -108,6 +119,19 @@ NODE = {
                 "Whether the activity follows the environment more than "
                 "chance would give, for any channel and variable."
             ),
+            "answers": {
+                "coupled … in k of n pairs": (
+                    "The activity follows a reading "
+                    "more than chance would give, in k "
+                    "of the n pairs of channel and "
+                    "reading (0 of n: in none)."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -120,6 +144,10 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Variables, separated by commas (empty: all that vary)",
+            "description": (
+                "Which readings to test, separated by commas; empty: "
+                "every reading that varies."
+            ),
         },
         "max_lag_h": {
             "type": "float",
@@ -127,12 +155,20 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Longest delay",
+            "description": (
+                "The longest delay between a change of the environment "
+                "and the activity looked at."
+            ),
         },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -140,17 +176,30 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several tests (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "max_gap_s": {
             "type": "float",
@@ -158,6 +207,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
         "min_overlap": {
             "type": "float",
@@ -165,6 +219,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share of activity within the readings",
+            "description": (
+                "The least share of the activity that must fall within "
+                "the readings; below it the channel is not judged."
+            ),
         },
     },
     "guardrails": [

@@ -62,6 +62,16 @@ NODE = {
     "id": "mycelia.states.state_classes",
     "name": "State classes",
     "category": "States",
+    "summary": {
+        "does": (
+            "Asks whether the activity falls into separate states or a continuum."
+        ),
+        "when": "After State features, to look for distinct states.",
+        "gives": (
+            "Each window's class, what each class looks like, and "
+            "whether they are distinct."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -91,6 +101,14 @@ NODE = {
             "type": "Verdict",
             "label": "Verdict",
             "description": "Whether there are distinct states or a continuum.",
+            "answers": {
+                "k recurrent states": (
+                    "k distinct states, more distinct than random clouds would be."
+                ),
+                "a continuum, not classes": (
+                    "A continuum of states, not distinct classes."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -103,6 +121,10 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Features, separated by commas (empty: the spectral shape)",
+            "description": (
+                "Which features to use, separated by commas; empty: the "
+                "shape of the spectrum."
+            ),
         },
         "k_min": {
             "type": "int",
@@ -110,6 +132,7 @@ NODE = {
             "min": 2,
             "max": 20,
             "label": "Fewest classes",
+            "description": "The fewest classes tried.",
         },
         "k_max": {
             "type": "int",
@@ -117,6 +140,7 @@ NODE = {
             "min": 2,
             "max": 20,
             "label": "Most classes",
+            "description": "The most classes tried.",
         },
         "min_share": {
             "type": "float",
@@ -124,21 +148,43 @@ NODE = {
             "min": 0.0,
             "max": 0.5,
             "label": "Smallest class",
+            "description": "The smallest share of windows a class may hold.",
         },
-        "resamplings": {"type": "int", "default": 30, "min": 2, "label": "Resamplings"},
-        "null_clouds": {"type": "int", "default": 30, "min": 0, "label": "Null clouds"},
+        "resamplings": {
+            "type": "int",
+            "default": 30,
+            "min": 2,
+            "label": "Resamplings",
+            "description": (
+                "How many resamplings check that the classes stay the same."
+            ),
+        },
+        "null_clouds": {
+            "type": "int",
+            "default": 30,
+            "min": 0,
+            "label": "Null clouds",
+            "description": "How many random clouds make the chance to beat.",
+        },
         "min_stability": {
             "type": "float",
             "default": 0.6,
             "min": 0.0,
             "max": 1.0,
             "label": "Least stability (adjusted Rand)",
+            "description": (
+                "Classes must come back at least this alike on resampling."
+            ),
         },
         "time_blocks": {
             "type": "int",
             "default": 10,
             "min": 2,
             "label": "Stretches of time for recurrence",
+            "description": (
+                "Into how many stretches of time the windows are cut to "
+                "test recurrence."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -146,6 +192,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["state.suspicious"],

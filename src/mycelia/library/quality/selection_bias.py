@@ -47,6 +47,16 @@ NODE = {
     "id": "mycelia.quality.selection_bias",
     "name": "Selection bias",
     "category": "Quality",
+    "summary": {
+        "does": (
+            "Checks whether the blocks kept were recorded in other "
+            "conditions than those discarded."
+        ),
+        "when": (
+            "After Block quality, before drawing conclusions from the good blocks only."
+        ),
+        "gives": "A comparison per reading, and whether the choice is biased.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -67,6 +77,19 @@ NODE = {
                 "Whether the good blocks were recorded in other "
                 "conditions than the discarded ones."
             ),
+            "answers": {
+                "biased on …": (
+                    "The blocks kept differ in those "
+                    "readings: results may hold only "
+                    "for those conditions."
+                ),
+                "no bias found": "The blocks kept do not differ in their conditions.",
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "comparisons": {
             "type": "Table",
@@ -89,12 +112,19 @@ NODE = {
             "min": 0.0,
             "max": 0.5,
             "label": "Smallest difference that matters (away from 0.5)",
+            "description": (
+                "The smallest difference that matters, as a distance of "
+                "the probability from 0.5."
+            ),
         },
         "permutations": {
             "type": "int",
             "default": 500,
             "min": 0,
             "label": "Permutations for the change point",
+            "description": (
+                "How many shuffles test the change point of quality over time."
+            ),
         },
     },
     "guardrails": ["power.checked"],

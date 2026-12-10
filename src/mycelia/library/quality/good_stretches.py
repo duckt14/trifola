@@ -42,6 +42,11 @@ NODE = {
     "id": "mycelia.quality.good_stretches",
     "name": "Good stretches",
     "category": "Quality",
+    "summary": {
+        "does": "Joins good blocks into stretches long enough to analyse.",
+        "when": "After Block quality, when the good parts are scattered.",
+        "gives": "The stretches, and the recording reduced to them.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -86,12 +91,14 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Shortest stretch",
+            "description": "The shortest stretch kept.",
         },
         "max_consecutive_bad": {
             "type": "int",
             "default": 4,
             "min": 0,
             "label": "Most bad blocks in a row carried inside",
+            "description": "The most bad blocks in a row a stretch may carry inside.",
         },
         "max_bad_fraction": {
             "type": "float",
@@ -99,11 +106,13 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Largest share of bad blocks in a stretch",
+            "description": "The largest share of bad blocks a stretch may hold.",
         },
         "drop_carried": {
             "type": "bool",
             "default": True,
             "label": "Leave out the bad blocks carried inside",
+            "description": "Leave out the bad blocks carried inside the stretches.",
         },
     },
     "example": "example",

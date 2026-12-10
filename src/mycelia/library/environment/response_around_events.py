@@ -65,6 +65,16 @@ NODE = {
     "id": "mycelia.environment.response_around_events",
     "name": "Response around events",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Averages the activity around events and compares it with random moments."
+        ),
+        "when": (
+            "When you want to know whether something (light, "
+            "watering) is followed by a response."
+        ),
+        "gives": "The average response, its curve, and whether it beats chance.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -110,6 +120,18 @@ NODE = {
                 "Whether the activity responds to the events beyond "
                 "chance, in any channel."
             ),
+            "answers": {
+                "a response beyond chance in k of n channels": (
+                    "The activity responds to the "
+                    "events beyond chance in k of the n"
+                    " channels (0 of n: in none)."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -124,6 +146,7 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Before",
+            "description": "How long before each event to look.",
         },
         "after_h": {
             "type": "float",
@@ -131,30 +154,49 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "After",
+            "description": "How long after each event to look.",
         },
         "baseline": {
             "type": "bool",
             "default": True,
             "label": "Subtract the level before",
+            "description": (
+                "Measure the response from the level just before each event."
+            ),
         },
         "null": {
             "type": "choice",
             "default": "random instants",
             "choices": ["random instants", "same hour, other days"],
             "label": "Chance drawn as",
+            "description": (
+                "How chance is drawn: random moments, or the same hour on"
+                " other days (fairer when activity has a daily rhythm)."
+            ),
         },
         "days_around": {
             "type": "int",
             "default": 7,
             "min": 1,
             "label": "Days around (same hour, other days)",
+            "description": (
+                "For 'same hour, other days': how many days before and "
+                "after to draw from."
+            ),
         },
-        "draws": {"type": "int", "default": 1000, "min": 0, "label": "Draws"},
+        "draws": {
+            "type": "int",
+            "default": 1000,
+            "min": 0,
+            "label": "Draws",
+            "description": "How many random sets of moments make the chance to beat.",
+        },
         "min_events": {
             "type": "int",
             "default": 5,
             "min": 1,
             "label": "Fewest events to test",
+            "description": "Fewer events than this are not tested.",
         },
         "min_coverage": {
             "type": "float",
@@ -162,6 +204,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share observed",
+            "description": (
+                "The least share of a window that must have samples; "
+                "emptier windows are left out."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -169,11 +215,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several channels (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
     },
     "guardrails": ["fdr.default", "segments.declared"],

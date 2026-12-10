@@ -72,6 +72,11 @@ NODE = {
     "id": "mycelia.rhythms.average_cycle",
     "name": "Average cycle",
     "category": "Rhythms",
+    "summary": {
+        "does": "Shows what one turn of the rhythm looks like on average.",
+        "when": "After finding a rhythm, to see its shape.",
+        "gives": "The average cycle, and whether it beats chance.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -133,6 +138,19 @@ NODE = {
             "type": "Verdict",
             "label": "Verdict",
             "description": "Whether there is an average cycle beyond chance.",
+            "answers": {
+                "a cycle beyond the continuum in k of n channels": (
+                    "An average cycle stronger than the"
+                    " background of slow fluctuations "
+                    "would give, in k of the n "
+                    "channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -147,13 +165,25 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Period (when no Periods are linked)",
+            "description": "The period, when no periods from Rhythm fit are linked.",
         },
-        "bins": {"type": "int", "default": 24, "min": 6, "max": 360, "label": "Bins"},
+        "bins": {
+            "type": "int",
+            "default": 24,
+            "min": 6,
+            "max": 360,
+            "label": "Bins",
+            "description": "How many points the cycle is drawn with.",
+        },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -161,16 +191,29 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several tests (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of midnight (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "fdr.default", "segments.declared"],

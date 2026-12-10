@@ -20,6 +20,11 @@ NODE = {
     "id": "mycelia.quality.segments",
     "name": "Segments",
     "category": "Quality",
+    "summary": {
+        "does": "Lists the unbroken segments of a recording.",
+        "when": "To see where the gaps cut it.",
+        "gives": "A row per segment, with its start, end and length.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},

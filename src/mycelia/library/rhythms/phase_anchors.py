@@ -68,6 +68,14 @@ NODE = {
     "id": "mycelia.rhythms.phase_anchors",
     "name": "Phase anchors",
     "category": "Rhythms",
+    "summary": {
+        "does": (
+            "Checks what the daily rhythm keeps time with: clock, "
+            "sunrise, sunset, warmth."
+        ),
+        "when": "After Phase over time, to know what sets the rhythm.",
+        "gives": "How closely the rhythm keeps time with each reference.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -108,6 +116,16 @@ NODE = {
                 "Whether the rhythm keeps time with the clock, sunrise, "
                 "sunset or the warmth."
             ),
+            "answers": {
+                "phase anchored beyond chance in k of n channels": (
+                    "The rhythm keeps time with a reference in k of the n channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -120,6 +138,7 @@ NODE = {
             "type": "str",
             "default": "temperature_c",
             "label": "Variable whose daily peak is a reference",
+            "description": "The reading whose daily peak is a reference.",
         },
         "light_hours": {
             "type": "float",
@@ -128,17 +147,23 @@ NODE = {
             "max": 24.0,
             "unit": "h",
             "label": "Least hours of light observed",
+            "description": "Days with fewer hours of light observed are left out.",
         },
         "weighted": {
             "type": "bool",
             "default": True,
             "label": "Weigh the phases by their amplitudes",
+            "description": "Count larger cycles more.",
         },
         "permutations": {
             "type": "int",
             "default": 1000,
             "min": 0,
             "label": "Permutations",
+            "description": (
+                "How many shuffled versions of the data make the chance "
+                "to beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -146,11 +171,19 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the days (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": [],

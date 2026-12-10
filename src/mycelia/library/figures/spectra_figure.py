@@ -54,6 +54,11 @@ NODE = {
     "id": "mycelia.figures.spectra_figure",
     "name": "Spectra and stability",
     "category": "Figures",
+    "summary": {
+        "does": "Draws the spectra and their stability hour by hour.",
+        "when": "To show the same measurement in frequency and in time.",
+        "gives": "A figure of spectra.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -101,13 +106,25 @@ NODE = {
             "type": "float",
             "default": None,
             "label": "A slope to compare with (panel B)",
+            "description": "A slope to draw for comparison; empty: none.",
         },
         "reference_label": {
             "type": "str",
             "default": "an earlier recording",
             "label": "What that slope is",
+            "description": "What that slope is, as the legend says it.",
         },
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib"],
     "guardrails": [],

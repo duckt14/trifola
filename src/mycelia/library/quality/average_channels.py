@@ -30,6 +30,14 @@ NODE = {
     "id": "mycelia.quality.average_channels",
     "name": "Average channels",
     "category": "Quality",
+    "summary": {
+        "does": "Averages several channels recorded together, sample by sample.",
+        "when": (
+            "When several electrodes measure the same thing and you "
+            "want one cleaner signal."
+        ),
+        "gives": "One recording, the mean of the channels.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
@@ -48,7 +56,14 @@ NODE = {
         },
     },
     "params": {
-        "label": {"type": "str", "default": "", "label": "Name of the mean"},
+        "label": {
+            "type": "str",
+            "default": "",
+            "label": "Name of the mean",
+            "description": (
+                "The name of the mean; empty: made from the channels' names."
+            ),
+        },
     },
     "example": "example",
 }

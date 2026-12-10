@@ -38,6 +38,13 @@ NODE = {
     "id": "mycelia.statistics.common_amplitude",
     "name": "Counts at a common amplitude",
     "category": "Statistics",
+    "summary": {
+        "does": "Compares two sets of events size for size: does A have more than B?",
+        "when": (
+            "When specimen and control differ in noise, so plain counts would mislead."
+        ),
+        "gives": "Counts at each amplitude, and the answer at the deciding one.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -64,6 +71,21 @@ NODE = {
             "type": "Verdict",
             "label": "Excess in A",
             "description": "Whether A has more events than B, size for size.",
+            "answers": {
+                "excess": "A has more events than B, size for size, beyond chance.",
+                "no excess": "A has no more events than B, size for size.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -76,6 +98,10 @@ NODE = {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

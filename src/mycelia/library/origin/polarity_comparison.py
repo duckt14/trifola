@@ -43,6 +43,11 @@ NODE = {
     "id": "mycelia.origin.polarity_comparison",
     "name": "Polarity comparison",
     "category": "Origin",
+    "summary": {
+        "does": "Compares the directions of the specimen's pulses with a control's.",
+        "when": "To see whether specimen and control push alike.",
+        "gives": "The comparison, for all pulses and for pulses of the same size.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -73,6 +78,21 @@ NODE = {
                 "Whether the specimen's pulses go up and down in the same"
                 " proportions as the control's."
             ),
+            "answers": {
+                "different": "The pulses lean differently: not the same population.",
+                "not different": "The pulses go up and down in the same proportions.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -87,11 +107,20 @@ NODE = {
             "min": 0.1,
             "max": 1.0,
             "label": "Common band up to this quantile",
+            "description": (
+                "Compare only events in the range of sizes both sides "
+                "share, up to this quantile, so that size does not decide"
+                " the answer."
+            ),
         },
         "check_power": {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

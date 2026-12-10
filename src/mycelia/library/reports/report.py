@@ -39,6 +39,13 @@ NODE = {
     "id": "mycelia.reports.report",
     "name": "Report",
     "category": "Reports",
+    "summary": {
+        "does": (
+            "Composes the sections of the analysis and its figures into a report."
+        ),
+        "when": "At the end of a patch.",
+        "gives": "A report to read and export.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -70,12 +77,18 @@ NODE = {
         }
     },
     "params": {
-        "title": {"type": "str", "default": "Analysis report", "label": "Title"},
+        "title": {
+            "type": "str",
+            "default": "Analysis report",
+            "label": "Title",
+            "description": "The title of the report.",
+        },
         "language": {
             "type": "choice",
             "default": "en",
             "choices": ["en", "it"],
             "label": "Language",
+            "description": "The language of the report: English or Italian.",
         },
     },
     "example": "example",
@@ -251,9 +264,13 @@ def compose(
             w.add(t(paragraph), "")
         verdict = meta.get("verdict")
         if verdict:
-            line = f"**{t(verdict['question'])}: {t(verdict['outcome'])}**"
-            if verdict.get("p") is not None:
-                line += f" (p = {verdict['p']:.3g})"
+            short = f"{t(verdict['question'])}: {t(verdict['outcome'])}"
+            p = f"p = {verdict['p']:.3g}" if verdict.get("p") is not None else ""
+            if verdict.get("meaning") and params["language"] == "en":
+                # the answer in a sentence; the test and its short answer after
+                line = f"**{verdict['meaning']}** ({short}" + (f"; {p})" if p else ")")
+            else:  # the sentence is not translated yet: the short answer
+                line = f"**{short}**" + (f" ({p})" if p else "")
             w.add(line, "")
         for caveat in meta.get("caveats", []):
             w.add(f"- {t(caveat)}")

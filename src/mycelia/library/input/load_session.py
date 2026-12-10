@@ -21,6 +21,13 @@ NODE = {
     "id": "mycelia.input.load_session",
     "name": "Load session",
     "category": "Input",
+    "summary": {
+        "does": (
+            "Loads a session of the project, every channel with its review sheet."
+        ),
+        "when": "At the start of nearly every patch.",
+        "gives": "A set of recordings, ready for the nodes that follow.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {},
@@ -35,7 +42,12 @@ NODE = {
         }
     },
     "params": {
-        "session": {"type": "session", "required": True, "label": "Session"},
+        "session": {
+            "type": "session",
+            "required": True,
+            "label": "Session",
+            "description": "The session of the project to read.",
+        },
     },
     "guardrails": ["units.microvolts"],
 }

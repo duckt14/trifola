@@ -39,6 +39,17 @@ rule, it does: see the last section.
   shares of channels ("2 of 4 channels", "the channel") and the plain names
   of the readings.
 
+## Nodes and parameters
+
+- Every node has a `summary` of three sentences: `does` (what it does),
+  `when` (when to use it), `gives` (what you get), each at most 130
+  characters, plain words; the science stays in the docstring, the node's
+  *Method*.
+- Every parameter has a `description` (at most 200 characters): what it
+  decides, and the effect of raising or lowering it when that is not plain.
+- Every `Verdict` output has `answers`: each answer it can give, written as
+  the outcome is (a count as `k`, "k of n channels"), with what it means.
+
 ## Pins
 
 - Every pin has a `description`: what it takes or gives, in a sentence or

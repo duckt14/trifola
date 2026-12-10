@@ -24,7 +24,13 @@ from mycelia.gui.patch.pins import SHAPE_WORDS, style
 from mycelia.gui.rich import Html, badge, esc
 from mycelia.gui.theme import Theme
 from mycelia.gui.widgets import duration, number
-from mycelia_sdk.declaration import Declaration, Param, Pin, pin_description
+from mycelia_sdk.declaration import (
+    SUMMARY_KEYS,
+    Declaration,
+    Param,
+    Pin,
+    pin_description,
+)
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.report import render
 from mycelia_sdk.series import (
@@ -366,7 +372,11 @@ def verdict_page(theme: Theme, value: Verdict) -> Html:
     """A test's outcome, its numbers and its cautions."""
     page = Html(theme)
     kind = VERDICT_KINDS.get(value.outcome, "info")
-    page.callout(kind, f"{value.test}: {value.outcome}")
+    # the answer in a sentence, the short answer and the test beside it
+    if value.meaning:
+        page.callout(kind, value.meaning, f"{value.outcome} · {value.test}")
+    else:
+        page.callout(kind, f"{value.test}: {value.outcome}")
     rows = []
     if value.statistic is not None:
         rows.append((tr("Statistic"), number(float(value.statistic), 4)))
@@ -413,11 +423,13 @@ def section_page(theme: Theme, value: ReportSection, base: Path | None) -> Html:
     verdict = meta.get("verdict")
     if verdict:
         outcome = render(verdict.get("outcome", ""))
-        body = f"p = {verdict['p']:.3g}" if verdict.get("p") is not None else ""
+        question = render(verdict.get("question", ""))
+        p = f"p = {verdict['p']:.3g}" if verdict.get("p") is not None else ""
+        meaning = verdict.get("meaning", "")
         page.callout(
             VERDICT_KINDS.get(outcome, "info"),
-            f"{render(verdict.get('question', ''))}: {outcome}",
-            body,
+            meaning or f"{question}: {outcome}",
+            " · ".join(x for x in ((outcome, question, p) if meaning else (p,)) if x),
         )
     caveats = meta.get("caveats") or []
     if caveats:
@@ -610,6 +622,13 @@ def _range(param: Param) -> str:
     return f"{low} … {high}"
 
 
+SUMMARY_WORDS = {
+    "does": "What it does",
+    "when": "When to use it",
+    "gives": "What you get",
+}
+"""The labels of a node's three plain lines."""
+
 PIN_COLUMNS = (30, 20, 50)
 """Shares of the width, in percent, of the columns of a node's pins: name,
 type, what it takes or gives. The parameters' first column has the same
@@ -624,7 +643,15 @@ def node_page(theme: Theme, d: Declaration) -> Html:
         f"<span class='mono faint'>{esc(d.id)} · {esc(d.version)}</span>"
     )
     page.heading(d.name, 1, note)
-    if d.doc.strip():
+    if d.summary:
+        page.facts(
+            [
+                (tr(SUMMARY_WORDS[key]), d.summary[key])
+                for key in SUMMARY_KEYS
+                if key in d.summary
+            ]
+        )
+    elif d.doc.strip():  # a node without the three lines: its text first
         page.markdown(d.doc.strip())
     page.heading(tr("Inputs"), 2)
     if d.inputs:
@@ -659,7 +686,12 @@ def node_page(theme: Theme, d: Declaration) -> Html:
                 details.append(f"{esc(tr('range'))} {esc(limits)}")
             if param.unit:
                 details.append(esc(tr("in {u}").format(u=param.unit)))
-            line = " · ".join(details)
+            line = (
+                (esc(param.description) + "<br>" if param.description else "")
+                + "<span class='faint'>"
+                + " · ".join(details)
+                + "</span>"
+            )
             if param.source:
                 line += (
                     "<br><span class='faint small'>"
@@ -668,8 +700,21 @@ def node_page(theme: Theme, d: Declaration) -> Html:
                 )
             rows.append([_named(param.label or name, name), line])
         page.table(
-            [tr("Parameter"), tr("How it is set")],
+            [tr("Parameter"), tr("What it decides")],
             rows,
+            escape=False,
+            widths=(PIN_COLUMNS[0], 100 - PIN_COLUMNS[0]),
+        )
+    answers = [
+        (pin, answer, meaning)
+        for pin in d.outputs.values()
+        for answer, meaning in pin.answers.items()
+    ]
+    if answers:
+        page.heading(tr("Possible answers"), 2)
+        page.table(
+            [tr("Answer"), tr("What it means")],
+            [[esc(a), esc(m)] for _, a, m in answers],
             escape=False,
             widths=(PIN_COLUMNS[0], 100 - PIN_COLUMNS[0]),
         )
@@ -703,6 +748,13 @@ def node_page(theme: Theme, d: Declaration) -> Html:
         facts.append((tr("File"), str(d.path)))
     page.heading(tr("Checks and needs"), 2)
     page.facts(facts)
+    if d.summary and d.doc.strip():
+        page.heading(tr("Method"), 2)
+        page.para(
+            tr("How the node works, with its sources: for whoever wants the science."),
+            "muted",
+        )
+        page.markdown(d.doc.strip())
     return page
 
 

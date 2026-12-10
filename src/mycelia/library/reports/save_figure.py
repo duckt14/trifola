@@ -30,6 +30,11 @@ NODE = {
     "id": "mycelia.reports.save_figure",
     "name": "Save figure",
     "category": "Reports",
+    "summary": {
+        "does": "Saves a figure to a file, as PNG or JPG.",
+        "when": "When you want a figure outside the program.",
+        "gives": "The same figure, also saved as a file.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -52,14 +57,31 @@ NODE = {
             "default": "png",
             "choices": ["png", "jpg"],
             "label": "Format",
+            "description": "PNG keeps every detail; JPG makes smaller files.",
         },
-        "dpi": {"type": "int", "default": 300, "min": 30, "max": 1200, "label": "dpi"},
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 30,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
         "name": {
             "type": "str",
             "default": "",
             "label": "File name (empty: the figure's)",
+            "description": "The file's name; empty: the figure's own.",
         },
-        "folder": {"type": "path", "default": "exports", "label": "Folder"},
+        "folder": {
+            "type": "path",
+            "default": "exports",
+            "label": "Folder",
+            "description": "The folder to write in, inside the project.",
+        },
     },
     "requires": ["pillow"],
     "example": "example",

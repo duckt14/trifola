@@ -58,6 +58,16 @@ NODE = {
     "id": "mycelia.motifs.motif_families",
     "name": "Motif families",
     "category": "Motifs",
+    "summary": {
+        "does": (
+            "Gathers motifs that resemble each other into families, and tests them."
+        ),
+        "when": "After a motif search that found many similar shapes.",
+        "gives": (
+            "Each motif's family, a summary per family, and whether "
+            "the families are distinct."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -108,6 +118,16 @@ NODE = {
             "description": (
                 "Whether the motifs fall into distinct families or form a continuum."
             ),
+            "answers": {
+                "k families": (
+                    "The motifs fall into k families, "
+                    "more distinct than random forms "
+                    "would be."
+                ),
+                "a continuum of forms, not families": (
+                    "The motifs form a continuum of shapes, not distinct families."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -122,17 +142,53 @@ NODE = {
             "min": 0.0,
             "max": 10.0,
             "label": "Duration weight",
+            "description": (
+                "How much a difference in duration counts against a "
+                "difference in shape."
+            ),
         },
-        "k_min": {"type": "int", "default": 2, "min": 2, "label": "Fewest families"},
-        "k_max": {"type": "int", "default": 8, "min": 2, "label": "Most families"},
-        "null_clouds": {"type": "int", "default": 30, "min": 5, "label": "Null clouds"},
-        "resamplings": {"type": "int", "default": 20, "min": 2, "label": "Resamplings"},
+        "k_min": {
+            "type": "int",
+            "default": 2,
+            "min": 2,
+            "label": "Fewest families",
+            "description": "The fewest families tried.",
+        },
+        "k_max": {
+            "type": "int",
+            "default": 8,
+            "min": 2,
+            "label": "Most families",
+            "description": "The most families tried.",
+        },
+        "null_clouds": {
+            "type": "int",
+            "default": 30,
+            "min": 5,
+            "label": "Null clouds",
+            "description": (
+                "How many random clouds of shapes make the chance to beat."
+            ),
+        },
+        "resamplings": {
+            "type": "int",
+            "default": 20,
+            "min": 2,
+            "label": "Resamplings",
+            "description": (
+                "How many resamplings check that the families stay the same."
+            ),
+        },
         "min_stability": {
             "type": "float",
             "default": 0.6,
             "min": 0.0,
             "max": 1.0,
             "label": "Least stability (adjusted Rand)",
+            "description": (
+                "Families must come back at least this alike on "
+                "resampling (1: always identical)."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -140,6 +196,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "power_check": "power",

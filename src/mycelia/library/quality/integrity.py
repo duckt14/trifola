@@ -34,6 +34,14 @@ NODE = {
     "id": "mycelia.quality.integrity",
     "name": "Recording integrity",
     "category": "Quality",
+    "summary": {
+        "does": "Measures how much of a recording exists, and its disturbances.",
+        "when": "As a first look at a new recording.",
+        "gives": (
+            "A summary, the gaps, the disturbances, and whether they "
+            "gather near the gaps."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -59,6 +67,21 @@ NODE = {
             "type": "Verdict",
             "label": "Disturbances at the gaps",
             "description": "Whether the disturbances gather near the gaps.",
+            "answers": {
+                "near": "The disturbances gather near the gaps.",
+                "not near": "The disturbances do not gather near the gaps.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -71,6 +94,10 @@ NODE = {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas"],

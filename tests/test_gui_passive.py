@@ -90,8 +90,8 @@ def test_router_and_viewer_are_found_in_the_search_and_the_library(
     search = window.patch.search
     search.open_at(QPointF(10, 10), ("Scalar", True))  # what takes a Scalar
     shown = [search.list.item(i).text() for i in range(search.list.count())]
-    assert any(s.startswith("Router\n") for s in shown)
-    assert any(s.startswith("Viewer\n") for s in shown)
+    assert any(s.startswith("Router  ·  Patch\n") for s in shown)
+    assert any(s.startswith("Viewer  ·  Patch\n") for s in shown)
     search.hide()
     window.show_section("library")
     tree = window.library.tree

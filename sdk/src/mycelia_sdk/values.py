@@ -57,6 +57,9 @@ class Verdict:
     caveats: tuple[str, ...] = ()
     power_checked: bool = False
     correction: str = ""
+    meaning: str = ""
+    """The outcome said for a person, in a sentence: the node's headline,
+    set when the node returns (``outcome`` stays the short answer)."""
 
 
 @dataclass(frozen=True)

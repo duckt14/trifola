@@ -85,6 +85,19 @@ NODE = {
     "id": "mycelia.events.band_events",
     "name": "Band events",
     "category": "Events",
+    "summary": {
+        "does": (
+            "Finds events in one frequency band, judged against that band's own noise."
+        ),
+        "when": (
+            "When the activity you look for lives at a known time "
+            "scale (fast spikes, slow waves)."
+        ),
+        "gives": (
+            "The events found, a row per channel, and whether there "
+            "are more than noise gives."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -129,6 +142,19 @@ NODE = {
             "description": (
                 "Whether there are more events than the band's own noise would give."
             ),
+            "answers": {
+                "beyond noise in k of n channels": (
+                    "There are more events than the "
+                    "band's own noise would give, in k "
+                    "of the n channels (0 of n: in "
+                    "none)."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "filtered": {
             "type": "RecordingSet",
@@ -181,6 +207,10 @@ NODE = {
                 },
             },
             "label": "Band preset",
+            "description": (
+                "Bands known for an organism; choosing one fills in the "
+                "band. Custom: set it yourself."
+            ),
         },
         "f_low_hz": {
             "type": "float",
@@ -188,6 +218,10 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Band: lowest frequency",
+            "description": (
+                "The slowest frequency of the band, in hertz (one cycle "
+                "every 1/f seconds)."
+            ),
         },
         "f_high_hz": {
             "type": "float",
@@ -195,6 +229,7 @@ NODE = {
             "min": 0.0,
             "unit": "Hz",
             "label": "Band: highest frequency",
+            "description": "The fastest frequency of the band, in hertz.",
         },
         "min_duration_s": {
             "type": "float",
@@ -202,6 +237,7 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Shortest event (0: from the band)",
+            "description": "The shortest event kept; 0: from the band.",
         },
         "max_duration_s": {
             "type": "float",
@@ -209,6 +245,7 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Longest event (0: from the band)",
+            "description": "The longest event kept; 0: from the band.",
         },
         "refractory_s": {
             "type": "float",
@@ -216,6 +253,9 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Least time between events (0: from the band)",
+            "description": (
+                "Two events closer than this count as one; 0: from the band."
+            ),
         },
         "sigma_block_s": {
             "type": "float",
@@ -223,18 +263,29 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Noise measured in blocks of (0: from the band)",
+            "description": (
+                "The noise is measured in blocks of this length; 0: from the band."
+            ),
         },
         "k_sigma": {
             "type": "float",
             "default": 4.0,
             "min": 1.0,
             "label": "Threshold, in robust sigmas of the band",
+            "description": (
+                "How far above the band's noise an event must rise, in "
+                "robust standard deviations."
+            ),
         },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -242,17 +293,30 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several channels (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "required_periods": {
             "type": "float",
             "default": 3.0,
             "min": 1.0,
             "label": "Slowest periods that must fit in a stretch",
+            "description": (
+                "A stretch must hold at least this many cycles of the "
+                "slowest frequency to be searched."
+            ),
         },
     },
     "guardrails": ["band.underdetermined", "fdr.default", "segments.declared"],

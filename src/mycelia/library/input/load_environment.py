@@ -23,6 +23,13 @@ NODE = {
     "id": "mycelia.input.load_environment",
     "name": "Load environment",
     "category": "Input",
+    "summary": {
+        "does": "Loads the environmental readings of a session.",
+        "when": (
+            "To set the activity beside temperature, humidity, pressure and light."
+        ),
+        "gives": "A table of readings over time.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {},
@@ -37,7 +44,12 @@ NODE = {
         }
     },
     "params": {
-        "session": {"type": "session", "required": True, "label": "Session"},
+        "session": {
+            "type": "session",
+            "required": True,
+            "label": "Session",
+            "description": "The session of the project to read.",
+        },
     },
 }
 

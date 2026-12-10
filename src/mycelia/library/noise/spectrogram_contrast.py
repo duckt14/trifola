@@ -33,6 +33,16 @@ NODE = {
     "id": "mycelia.noise.spectrogram_contrast",
     "name": "Row-by-row contrast",
     "category": "Time-frequency",
+    "summary": {
+        "does": (
+            "Compares a specimen's spectrogram with a control's, "
+            "frequency by frequency."
+        ),
+        "when": "To tell bouts of activity from what noise does.",
+        "gives": (
+            "How much more the specimen swings at each frequency, and what that means."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -63,6 +73,25 @@ NODE = {
                 "What the contrast says: bouts at one time scale, the "
                 "whole spectrum moving together, or nothing."
             ),
+            "answers": {
+                "bouts at one time scale": (
+                    "The specimen comes in bouts at one"
+                    " time scale, more than the "
+                    "control."
+                ),
+                "general modulation of activity": (
+                    "The specimen's whole spectrum rises and falls together."
+                ),
+                "nothing that noise does not explain": (
+                    "The specimen swings no more than the control."
+                ),
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -76,11 +105,16 @@ NODE = {
             "default": 9,
             "min": 1,
             "label": "Windows of smoothing",
+            "description": "How many windows are smoothed together before comparing.",
         },
         "check_power": {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["scipy", "pandas"],

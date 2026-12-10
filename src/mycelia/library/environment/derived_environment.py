@@ -60,6 +60,14 @@ NODE = {
     "id": "mycelia.environment.derived_environment",
     "name": "Derived environment",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Works out from the readings what they imply: vapour "
+            "pressure deficit, dew point, rates, daylight."
+        ),
+        "when": "Before any analysis that compares the activity with the conditions.",
+        "gives": "The readings with the new quantities, and a table of the days.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
@@ -93,11 +101,18 @@ NODE = {
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "rates": {
             "type": "str",
             "default": "temperature_c, humidity_pct",
             "label": "Rates of (separated by commas)",
+            "description": (
+                "Which readings to measure the rate of change of, separated by commas."
+            ),
         },
         "rate_span_s": {
             "type": "float",
@@ -105,6 +120,9 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Rate measured over",
+            "description": (
+                "Over how long a rate of change is measured. Longer: smoother rates."
+            ),
         },
         "max_gap_s": {
             "type": "float",
@@ -112,6 +130,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
         "light_threshold_lux": {
             "type": "float",
@@ -119,11 +142,16 @@ NODE = {
             "min": 0.0,
             "unit": "lx",
             "label": "Light threshold",
+            "description": "Above this light the lamp or the sun is counted as on.",
         },
         "location": {
             "type": "bool",
             "default": False,
             "label": "Location: compute the sun's position",
+            "description": (
+                "Compute the sun's elevation from the place below, for "
+                "sunrise and sunset."
+            ),
         },
         "latitude_deg": {
             "type": "float",
@@ -132,6 +160,7 @@ NODE = {
             "max": 90.0,
             "unit": "°",
             "label": "Latitude (north positive)",
+            "description": "Latitude of the place, in degrees: north positive.",
         },
         "longitude_deg": {
             "type": "float",
@@ -140,11 +169,16 @@ NODE = {
             "max": 180.0,
             "unit": "°",
             "label": "Longitude (east positive)",
+            "description": "Longitude of the place, in degrees: east positive.",
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the days (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "example": "example",

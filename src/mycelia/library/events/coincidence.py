@@ -42,6 +42,16 @@ NODE = {
     "id": "mycelia.events.coincidence",
     "name": "Coincidence",
     "category": "Events",
+    "summary": {
+        "does": (
+            "Checks whether events on different channels happen "
+            "together more often than by chance."
+        ),
+        "when": "When you want to know whether channels react as one.",
+        "gives": (
+            "A row per pair of channels, and whether they coincide beyond chance."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -70,6 +80,18 @@ NODE = {
                 "Whether events come together on several channels more "
                 "often than chance."
             ),
+            "answers": {
+                "together in k of n pairs": (
+                    "Events of k pairs of channels come"
+                    " together more often than chance."
+                ),
+                "more often than chance, but weakly": (
+                    "Some pairs come together slightly more often, too little to count."
+                ),
+                "no pair together more than chance": (
+                    "Events do not come together more often than chance."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -84,12 +106,17 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Together: within",
+            "description": "Two events this close in time count as together.",
         },
         "permutations": {
             "type": "int",
             "default": 500,
             "min": 10,
             "label": "Shifts for the null",
+            "description": (
+                "How many shuffled versions of the data make the chance "
+                "to beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -97,11 +124,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several pairs (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
     },
     "guardrails": ["fdr.default"],

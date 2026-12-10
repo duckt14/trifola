@@ -32,6 +32,11 @@ NODE = {
     "id": "mycelia.events.slow_events",
     "name": "Slow events",
     "category": "Events",
+    "summary": {
+        "does": "Finds slow events: changes of level that last minutes.",
+        "when": "When the activity of interest is slower than spikes.",
+        "gives": "Every event with its size, direction and duration, and a summary.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -64,6 +69,10 @@ NODE = {
             "default": 8.0,
             "min": 1.0,
             "label": "Robust sigmas",
+            "description": (
+                "How far above the noise a change must rise to count, in "
+                "robust standard deviations. Higher: fewer, surer events."
+            ),
         },
         "window_s": {
             "type": "float",
@@ -71,6 +80,7 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Window",
+            "description": "How long the detector looks on each side.",
         },
     },
     "requires": ["pandas"],

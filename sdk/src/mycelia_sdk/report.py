@@ -179,6 +179,7 @@ def section(
             "p": verdict.p,
             "statistic": verdict.statistic,
             "power_checked": verdict.power_checked,
+            "meaning": verdict.meaning,
         },
     }
     return ReportSection(

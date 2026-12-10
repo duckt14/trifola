@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
 from mycelia.engine import passive
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.prefs import GRID, EditorPrefs
-from mycelia.gui.patch.scene import PatchScene
+from mycelia.gui.patch.scene import PatchScene, summary_tip
 from mycelia.gui.theme import Theme
 from mycelia_sdk.declaration import Declaration
 
@@ -61,14 +61,17 @@ class NodeSearch(QFrame):
         layout.setContentsMargins(8, 8, 8, 8)
         self.field = QLineEdit()
         self.field.setPlaceholderText(
-            tr("Search nodes by name, category or identifier")
+            tr("Search nodes by name, category or what they do")
         )
         self.field.setAccessibleName(tr("Search nodes"))
         self.list = QListWidget()
-        self.list.setMinimumHeight(260)
+        self.list.setMinimumHeight(300)
+        self.list.setWordWrap(True)  # each node says what it does, on two lines
+        self.list.setSpacing(2)
+        self.list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         layout.addWidget(self.field)
         layout.addWidget(self.list)
-        self.resize(380, 330)
+        self.resize(460, 380)
         self.field.textChanged.connect(self.filter)
         self.field.returnPressed.connect(self._choose_current)
         self.list.itemActivated.connect(self._choose)
@@ -96,17 +99,26 @@ class NodeSearch(QFrame):
         )
 
     def filter(self, text: str) -> None:
-        """Show the nodes whose name, category or identifier hold every word."""
+        """Show the nodes that hold every word typed, with what each does.
+
+        A node is found by its name, category, identifier or three plain
+        lines; under its name the list says what it does.
+        """
         words = text.lower().split()
         self.list.clear()
         for declaration in self.catalogue.latest():
-            haystack = (
-                f"{declaration.name} {declaration.category} {declaration.id}".lower()
-            )
+            said = declaration.summary
+            haystack = " ".join(
+                [declaration.name, declaration.category, declaration.id, *said.values()]
+            ).lower()
             if all(w in haystack for w in words) and self._fits(declaration):
-                item = QListWidgetItem(f"{declaration.name}\n{declaration.category}")
+                does = said.get("does", "")
+                item = QListWidgetItem(
+                    f"{declaration.name}  ·  {declaration.category}"
+                    + (f"\n{does}" if does else "")
+                )
                 item.setData(Qt.ItemDataRole.UserRole, declaration)
-                item.setToolTip(declaration.id)
+                item.setToolTip(summary_tip(declaration))
                 self.list.addItem(item)
         if self.list.count():
             self.list.setCurrentRow(0)

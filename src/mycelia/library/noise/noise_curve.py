@@ -27,6 +27,13 @@ NODE = {
     "id": "mycelia.noise.allan_deviation",
     "name": "Allan deviation",
     "category": "Noise",
+    "summary": {
+        "does": (
+            "Measures how large the noise is at each time scale (Allan deviation)."
+        ),
+        "when": "To know the noise of the instrument and the specimen, and its kind.",
+        "gives": "A noise curve, with its slope: white noise, flicker or drift.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -50,6 +57,9 @@ NODE = {
             "type": "str",
             "default": "5, 10, 20, 30, 60, 120, 300, 600",
             "label": "Window lengths (s)",
+            "description": (
+                "The window lengths to measure, in seconds, separated by commas."
+            ),
         },
         "slope_from_s": {
             "type": "float",
@@ -57,12 +67,16 @@ NODE = {
             "min": 0.0,
             "unit": "s",
             "label": "Slope from this scale up",
+            "description": "The slope is measured from this window length up.",
         },
         "minimum_samples": {
             "type": "int",
             "default": 3000,
             "min": 10,
             "label": "Fewest samples to measure",
+            "description": (
+                "A recording with fewer samples than this is not measured."
+            ),
         },
     },
     "requires": ["pandas"],

@@ -82,6 +82,11 @@ NODE = {
     "id": "mycelia.rhythms.rhythm_search",
     "name": "Rhythm search",
     "category": "Rhythms",
+    "summary": {
+        "does": "Searches a whole range of periods for a rhythm.",
+        "when": "When you do not know whether there is a rhythm, or at what period.",
+        "gives": "The peaks of the spectrum, and whether any beats chance.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -135,6 +140,19 @@ NODE = {
             "description": (
                 "Whether there is a rhythm, at any period searched, beyond chance."
             ),
+            "answers": {
+                "a rhythm beyond the continuum in k of n channels": (
+                    "A rhythm stronger than the "
+                    "background of slow fluctuations "
+                    "would give, in k of the n "
+                    "channels."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -173,6 +191,9 @@ NODE = {
                 },
             },
             "label": "Preset",
+            "description": (
+                "Ranges of periods known in biology; choosing one fills in the range."
+            ),
         },
         "min_period_h": {
             "type": "float",
@@ -180,6 +201,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Shortest period",
+            "description": "The shortest period searched.",
         },
         "max_period_h": {
             "type": "float",
@@ -187,13 +209,24 @@ NODE = {
             "min": 0.0002,
             "unit": "h",
             "label": "Longest period",
+            "description": "The longest period searched.",
         },
-        "peaks": {"type": "int", "default": 5, "min": 1, "label": "Peaks reported"},
+        "peaks": {
+            "type": "int",
+            "default": 5,
+            "min": 1,
+            "label": "Peaks reported",
+            "description": "How many peaks are reported per channel.",
+        },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -201,11 +234,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several tests (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
     },
     "guardrails": [

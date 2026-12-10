@@ -49,6 +49,14 @@ NODE = {
     "id": "mycelia.motifs.motif_syntax",
     "name": "Motif syntax",
     "category": "Motifs",
+    "summary": {
+        "does": "Checks whether motifs, or states, follow one another in an order.",
+        "when": "After finding motifs or classes, to look for a grammar.",
+        "gives": (
+            "How often each succession happens against chance, and "
+            "whether there is an order."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -92,6 +100,14 @@ NODE = {
                 "Whether the motifs or states follow one another in an "
                 "order beyond chance."
             ),
+            "answers": {
+                "an order: k preferred and m avoided transitions": (
+                    "Some successions are preferred and some avoided, beyond chance."
+                ),
+                "no order beyond chance": (
+                    "Motifs follow one another in no order beyond chance."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -106,20 +122,36 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Longest pause (0: five times the median)",
+            "description": (
+                "A pause longer than this breaks a sequence; 0: five times the median."
+            ),
         },
         "shuffle_within": {
             "type": "choice",
             "default": "each day",
             "choices": ["each day", "the whole recording"],
             "label": "Shuffle within",
+            "description": (
+                "Shuffle the order within each day, or over the whole recording."
+            ),
         },
-        "shuffles": {"type": "int", "default": 999, "min": 99, "label": "Shuffles"},
+        "shuffles": {
+            "type": "int",
+            "default": 999,
+            "min": 99,
+            "label": "Shuffles",
+            "description": "How many shuffled orders make the chance to beat.",
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "power_check": "power",

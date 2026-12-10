@@ -22,6 +22,14 @@ NODE = {
     "id": "mycelia.noise.hourly_stationarity",
     "name": "Hourly stationarity",
     "category": "Noise",
+    "summary": {
+        "does": "Checks whether the noise stays the same from hour to hour.",
+        "when": "Before trusting any measure averaged over a long recording.",
+        "gives": (
+            "The noise hour by hour, and whether it changes more than"
+            " chance would give."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -44,6 +52,19 @@ NODE = {
             "type": "Verdict",
             "label": "Stationary",
             "description": "Whether the noise stays the same from hour to hour.",
+            "answers": {
+                "stationary": "The noise stays the same from hour to hour.",
+                "not stationary": (
+                    "The noise changes from hour to hour more than chance would give."
+                ),
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not applicable": "Too few whole hours to judge.",
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -57,11 +78,19 @@ NODE = {
             "default": 1.5,
             "min": 1.0,
             "label": "Scatter allowed, times the expected",
+            "description": (
+                "How much more than expected the hours may scatter and "
+                "still count as stable."
+            ),
         },
         "check_power": {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

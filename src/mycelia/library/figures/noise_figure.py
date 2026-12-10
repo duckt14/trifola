@@ -60,6 +60,15 @@ NODE = {
     "id": "mycelia.figures.noise_figure",
     "name": "Noise figure",
     "category": "Figures",
+    "summary": {
+        "does": "Puts everything known about the noise in one figure.",
+        "when": (
+            "To show how far the specimen stands above the instrument and the contact."
+        ),
+        "gives": (
+            "A figure of noise curves, with the pulses and reference amplitudes."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -105,18 +114,34 @@ NODE = {
             "type": "str",
             "default": "Expected spike (Adamatzky) = 30",
             "label": "Reference amplitudes (label = µV; one per line)",
+            "description": "Amplitudes to mark, one per line as label = µV.",
         },
         "band_of_interest_uv": {
             "type": "str",
             "default": "",
             "label": "Amplitude range of interest (µV, low, high)",
+            "description": "An amplitude range to shade, in µV, as low, high.",
         },
         "instrument_lines": {
             "type": "str",
             "default": "",
             "label": "The instrument (label = value; one per line)",
+            "description": (
+                "Facts about the instrument to print on the figure, one "
+                "per line as label = value."
+            ),
         },
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib", "scipy"],
     "guardrails": [],

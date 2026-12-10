@@ -17,13 +17,28 @@ NODE = {
     "id": "mycelia.reports.text_section",
     "name": "Text section",
     "category": "Reports",
+    "summary": {
+        "does": "A part of the report written by hand.",
+        "when": "To add notes, context or conclusions to a report.",
+        "gives": "A report section.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {},
     "outputs": {"section": {"type": "ReportSection", "label": "Report section"}},
     "params": {
-        "title": {"type": "str", "default": "Notes", "label": "Title"},
-        "text": {"type": "str", "default": "", "label": "Text"},
+        "title": {
+            "type": "str",
+            "default": "Notes",
+            "label": "Title",
+            "description": "The title of the section.",
+        },
+        "text": {
+            "type": "str",
+            "default": "",
+            "label": "Text",
+            "description": "The text; a blank line starts a new paragraph.",
+        },
     },
     "example": "example",
 }

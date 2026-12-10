@@ -35,6 +35,13 @@ NODE = {
     "id": "mycelia.events.scale_scan",
     "name": "Scale scan",
     "category": "Events",
+    "summary": {
+        "does": "Runs the change detector at many window lengths, to choose one.",
+        "when": (
+            "Before Level changes, when you do not know which window suits your signal."
+        ),
+        "gives": "How many events each window finds, and the window suggested.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -65,11 +72,18 @@ NODE = {
             "default": 6.0,
             "min": 1.0,
             "label": "Robust sigmas",
+            "description": (
+                "How far above the noise a change must rise to count, in "
+                "robust standard deviations. Higher: fewer, surer events."
+            ),
         },
         "scales": {
             "type": "str",
             "default": "5, 10, 20, 30, 60, 120, 300, 600",
             "label": "Window lengths (s)",
+            "description": (
+                "The window lengths to try, in seconds, separated by commas."
+            ),
         },
     },
     "requires": ["pandas"],

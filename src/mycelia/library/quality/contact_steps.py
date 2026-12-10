@@ -44,6 +44,11 @@ NODE = {
     "id": "mycelia.quality.contact_steps",
     "name": "Contact steps",
     "category": "Quality",
+    "summary": {
+        "does": "Finds abrupt jumps of the electrode contact, one by one.",
+        "when": "To see how stable the contact was, and when it moved.",
+        "gives": "Every step, with its time, size and direction.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -67,6 +72,10 @@ NODE = {
             "default": 8.0,
             "min": 1.0,
             "label": "Step: jump over this many robust sigmas",
+            "description": (
+                "A jump larger than this many robust standard deviations "
+                "counts as a step."
+            ),
         },
         "block_min": {
             "type": "float",
@@ -74,6 +83,7 @@ NODE = {
             "min": 1.0,
             "unit": "min",
             "label": "Noise measured over blocks of",
+            "description": "The noise is measured over blocks of this length.",
         },
         "small_uv": {
             "type": "float",
@@ -81,6 +91,7 @@ NODE = {
             "min": 0.0,
             "unit": "µV",
             "label": "A step smaller than this is small",
+            "description": "A step smaller than this is called small.",
         },
         "target_per_day": {
             "type": "float",
@@ -88,11 +99,19 @@ NODE = {
             "min": 0.0,
             "unit": "/day",
             "label": "Steps a day wanted (0: no proposal)",
+            "description": (
+                "Propose the threshold that gives about this many steps a"
+                " day; 0: no proposal."
+            ),
         },
         "zone": {
             "type": "str",
             "default": "",
             "label": "Time zone of the days (empty: the computer's)",
+            "description": (
+                "The time zone in which days and hours are counted; "
+                "empty: the computer's own."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

@@ -32,6 +32,11 @@ NODE = {
     "id": "mycelia.origin.duration_comparison",
     "name": "Duration comparison",
     "category": "Origin",
+    "summary": {
+        "does": "Compares how long the specimen's pulses last with a control's.",
+        "when": "To tell living activity from artefacts that look alike.",
+        "gives": "The comparison, for all pulses and for pulses of the same size.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -59,6 +64,23 @@ NODE = {
             "type": "Verdict",
             "label": "Same duration",
             "description": "Whether the specimen's pulses last like the control's.",
+            "answers": {
+                "different": (
+                    "The pulses last differently: they are not the same population."
+                ),
+                "not different": "The pulses last alike.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -73,11 +95,20 @@ NODE = {
             "min": 0.1,
             "max": 1.0,
             "label": "Common band up to this quantile",
+            "description": (
+                "Compare only events in the range of sizes both sides "
+                "share, up to this quantile, so that size does not decide"
+                " the answer."
+            ),
         },
         "check_power": {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

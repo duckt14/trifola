@@ -35,6 +35,14 @@ NODE = {
     "id": "mycelia.quality.remove_pulses",
     "name": "Remove pulses",
     "category": "Quality",
+    "summary": {
+        "does": (
+            "Makes a copy of the recording with its short pulses "
+            "replaced by the baseline."
+        ),
+        "when": "When pulses would disturb a measure of the slower activity.",
+        "gives": "The recording without pulses, and how much was replaced.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -63,6 +71,9 @@ NODE = {
             "default": 8.0,
             "min": 1.0,
             "label": "Robust sigmas",
+            "description": (
+                "How many robust standard deviations above the noise a pulse must rise."
+            ),
         },
         "threshold_uv": {
             "type": "float",
@@ -70,6 +81,9 @@ NODE = {
             "min": 0.0,
             "unit": "uV",
             "label": "Same amplitude for all (empty: sigmas)",
+            "description": (
+                "The same amplitude limit for all, in µV; empty: from the sigmas."
+            ),
         },
     },
     "requires": ["pandas"],

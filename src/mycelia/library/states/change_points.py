@@ -63,6 +63,14 @@ NODE = {
     "id": "mycelia.states.change_points",
     "name": "Change points",
     "category": "States",
+    "summary": {
+        "does": (
+            "Finds when the level changes for good, and whether the "
+            "environment changed then."
+        ),
+        "when": "When the organism seems to switch from one state to another.",
+        "gives": "The changes, the levels, and whether they beat chance.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -125,6 +133,12 @@ NODE = {
             "type": "Verdict",
             "label": "Verdict",
             "description": "Whether the level changes for good, beyond chance.",
+            "answers": {
+                "k changes of level": (
+                    "The level changes for good k times, beyond chance."
+                ),
+                "no change of level": "No lasting change of level beyond chance.",
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -139,6 +153,7 @@ NODE = {
             "min": 0.001,
             "unit": "h",
             "label": "Shortest stretch",
+            "description": "The shortest stretch between two changes.",
         },
         "max_changes": {
             "type": "int",
@@ -146,19 +161,37 @@ NODE = {
             "min": 1,
             "max": 20,
             "label": "Most changes",
+            "description": "The most changes looked for.",
         },
         "variables": {
             "type": "str",
             "default": "temperature_c, humidity_pct, light_lux",
             "label": "Environment variables (separated by commas)",
+            "description": (
+                "Which environmental readings to use, separated by "
+                "commas, by column name."
+            ),
         },
-        "surrogates": {"type": "int", "default": 199, "min": 19, "label": "Surrogates"},
+        "surrogates": {
+            "type": "int",
+            "default": 199,
+            "min": 19,
+            "label": "Surrogates",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
+        },
         "alpha": {
             "type": "float",
             "default": 0.05,
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

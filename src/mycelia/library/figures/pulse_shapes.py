@@ -74,6 +74,11 @@ NODE = {
     "id": "mycelia.figures.pulse_shapes",
     "name": "Pulse shapes",
     "category": "Figures",
+    "summary": {
+        "does": "Draws the specimen's pulses beside a control's.",
+        "when": "To see whether the specimen's pulses look like the control's.",
+        "gives": "A figure of pulse shapes.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -116,6 +121,7 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Shown before and after the peak",
+            "description": "How long is shown before and after each peak.",
         },
         "band_share": {
             "type": "float",
@@ -123,9 +129,31 @@ NODE = {
             "min": 0.1,
             "max": 1.0,
             "label": "Common band up to this quantile",
+            "description": (
+                "Compare only events in the range of sizes both sides "
+                "share, up to this quantile, so that size does not decide"
+                " the answer."
+            ),
         },
-        "seed": {"type": "int", "default": 20261012, "label": "Seed of the draw"},
-        "dpi": {"type": "int", "default": 300, "min": 50, "max": 1200, "label": "dpi"},
+        "seed": {
+            "type": "int",
+            "default": 20261012,
+            "label": "Seed of the draw",
+            "description": (
+                "Fixes the random draw, so the same run gives the same picture."
+            ),
+        },
+        "dpi": {
+            "type": "int",
+            "default": 300,
+            "min": 50,
+            "max": 1200,
+            "label": "dpi",
+            "description": (
+                "Dots per inch of the picture: 300 for print, 100 or 150 "
+                "for the screen."
+            ),
+        },
     },
     "requires": ["matplotlib", "scipy"],
     "guardrails": [],

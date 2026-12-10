@@ -56,6 +56,11 @@ NODE = {
     "id": "mycelia.events.event_shapes",
     "name": "Event shapes",
     "category": "Events",
+    "summary": {
+        "does": "Measures the shape of every event: peak, rise, decay, area, width.",
+        "when": "After finding events, to describe them or tell kinds apart.",
+        "gives": "The events with their measures, and the typical shape per channel.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -108,6 +113,7 @@ NODE = {
             "default": 3,
             "min": 2,
             "label": "Fewest samples to measure an event",
+            "description": "An event with fewer samples than this is not measured.",
         },
     },
     "guardrails": ["segments.declared"],

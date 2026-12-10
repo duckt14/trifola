@@ -49,6 +49,17 @@ NODE = {
     "id": "mycelia.environment.sensor_check",
     "name": "Sensor check",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Checks each environmental sensor: coverage, resolution, "
+            "range, time stuck at the top."
+        ),
+        "when": (
+            "Before using readings in an analysis, to leave out a "
+            "sensor that cannot be trusted."
+        ),
+        "gives": "A row per reading, and whether it can be used.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
@@ -72,12 +83,19 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Variables, separated by commas (empty: all)",
+            "description": (
+                "Which readings to check, separated by commas; empty: all."
+            ),
         },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "humidity_ceiling_pct": {
             "type": "float",
@@ -86,6 +104,7 @@ NODE = {
             "max": 100.0,
             "unit": "%",
             "label": "Humidity ceiling",
+            "description": "Humidity at or above this is taken as the sensor's top.",
         },
         "max_pinned": {
             "type": "float",
@@ -93,12 +112,19 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Most readings at the top",
+            "description": (
+                "A reading that sits at its top more than this share of "
+                "the time is left out."
+            ),
         },
         "min_steps": {
             "type": "float",
             "default": 10.0,
             "min": 1.0,
             "label": "Fewest steps of resolution",
+            "description": (
+                "A reading must take at least this many distinct values over its range."
+            ),
         },
     },
     "guardrails": ["environment.saturated"],

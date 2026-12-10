@@ -60,6 +60,14 @@ NODE = {
     "id": "mycelia.rhythms.harmonic_test",
     "name": "Harmonic or independent",
     "category": "Rhythms",
+    "summary": {
+        "does": (
+            "Tells whether a second peak of the spectrum is a "
+            "harmonic of the first or a rhythm of its own."
+        ),
+        "when": "When the spectrum shows two peaks, such as 24 h and 8 h.",
+        "gives": "Four tests per channel, and the answer.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -115,6 +123,19 @@ NODE = {
                 "Whether the second rhythm is a harmonic of the first or "
                 "a rhythm of its own."
             ),
+            "answers": {
+                "harmonic in k of n channels": (
+                    "The second rhythm is a harmonic of the main one: part of "
+                    "its shape, not a rhythm of its own."
+                ),
+                "independent in k of n channels": (
+                    "The second rhythm is a rhythm of its own."
+                ),
+                "undetermined in k of n channels": (
+                    "The tests disagree: neither clearly a harmonic nor clearly "
+                    "a rhythm of its own."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -129,6 +150,7 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Fundamental",
+            "description": "The period of the main rhythm.",
         },
         "candidate_h": {
             "type": "float",
@@ -136,12 +158,14 @@ NODE = {
             "min": 0.0001,
             "unit": "h",
             "label": "Candidate",
+            "description": "The period of the second peak.",
         },
         "window_cycles": {
             "type": "float",
             "default": 5.0,
             "min": 1.0,
             "label": "Window (cycles of the fundamental)",
+            "description": "How many cycles of the main rhythm each window holds.",
         },
         "harmonics": {
             "type": "int",
@@ -149,18 +173,26 @@ NODE = {
             "min": 1,
             "max": 20,
             "label": "Harmonics removed",
+            "description": (
+                "How many harmonics of the main rhythm are removed before testing."
+            ),
         },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "power_realisations": {
             "type": "int",
             "default": 12,
             "min": 0,
             "label": "Power realisations",
+            "description": "How many simulated rhythms check the test's power.",
         },
         "alpha": {
             "type": "float",
@@ -168,6 +200,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
     },
     "guardrails": ["rhythm.cycles", "segments.declared"],

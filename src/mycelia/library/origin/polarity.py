@@ -29,6 +29,11 @@ NODE = {
     "id": "mycelia.origin.polarity",
     "name": "Polarity",
     "category": "Origin",
+    "summary": {
+        "does": "Checks whether pulses prefer one direction, up or down.",
+        "when": "Artefacts often go both ways alike; living activity may not.",
+        "gives": "How many go up, and whether the share departs from half.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -50,6 +55,21 @@ NODE = {
             "type": "Verdict",
             "label": "Preferred direction",
             "description": "Whether the pulses prefer one direction.",
+            "answers": {
+                "preferred direction": "The pulses prefer one direction.",
+                "no preferred direction": "The pulses go up and down alike.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -62,6 +82,10 @@ NODE = {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas", "scipy"],

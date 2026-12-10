@@ -74,6 +74,20 @@ NODE = {
     "id": "mycelia.environment.joint_regression",
     "name": "Joint regression",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Takes all readings together and asks which one tells "
+            "something the others do not."
+        ),
+        "when": (
+            "When readings move together (warm days are dry) and you "
+            "want to tell them apart."
+        ),
+        "gives": (
+            "What the environment explains together, and what each "
+            "reading adds on its own."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -111,6 +125,18 @@ NODE = {
                 "Whether the environment, all variables together, "
                 "explains the activity beyond chance."
             ),
+            "answers": {
+                "beyond … in k of n channels": (
+                    "The environment explains the "
+                    "activity beyond chance in k of the"
+                    " n channels (0 of n: in none)."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -123,17 +149,28 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Variables, separated by commas (empty: all that vary)",
+            "description": (
+                "Which readings to use, separated by commas; empty: every"
+                " reading that varies."
+            ),
         },
         "lags_h": {
             "type": "str",
             "default": "0, 1, 3, 6",
             "label": "Delays, in hours, separated by commas",
+            "description": (
+                "The delays, in hours, at which each reading is allowed to act."
+            ),
         },
         "surrogates": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Surrogates for the null",
+            "description": (
+                "How many shuffled copies of the data make the chance to "
+                "beat. More: a finer p value, a longer run."
+            ),
         },
         "alpha": {
             "type": "float",
@@ -141,11 +178,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Significance (after correction)",
+            "description": (
+                "How small the chance must be to call a result real: 0.05"
+                " means less than one time in twenty by chance."
+            ),
         },
         "fdr": {
             "type": "bool",
             "default": True,
             "label": "Correct for several tests (Benjamini-Hochberg)",
+            "description": (
+                "With several tests at once, keep the share of false "
+                "findings under the significance (Benjamini-Hochberg). "
+                "Leave it on."
+            ),
         },
         "collinear_r2": {
             "type": "float",
@@ -153,12 +199,20 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Collinear when the others predict it at",
+            "description": (
+                "A reading the others predict this well is flagged: what "
+                "it adds cannot be told from theirs."
+            ),
         },
         "environment_node": {
             "type": "int",
             "default": 0,
             "min": 0,
             "label": "Environment node (0: the only one)",
+            "description": (
+                "Which environment to use when several are linked: 1 the "
+                "first, 2 the second; 0 when there is only one."
+            ),
         },
         "max_gap_s": {
             "type": "float",
@@ -166,6 +220,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
         "min_overlap": {
             "type": "float",
@@ -173,6 +232,10 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share of activity within the readings",
+            "description": (
+                "The least share of the activity that must fall within "
+                "the readings; below it the channel is not judged."
+            ),
         },
     },
     "guardrails": [

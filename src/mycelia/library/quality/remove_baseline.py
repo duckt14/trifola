@@ -45,6 +45,11 @@ NODE = {
     "id": "mycelia.quality.remove_baseline",
     "name": "Remove baseline",
     "category": "Quality",
+    "summary": {
+        "does": "Removes the slow drift of the electrodes.",
+        "when": "Before finding events or measuring activity.",
+        "gives": "The recording without its drift, and the drift itself.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -72,6 +77,10 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Slowest activity to keep",
+            "description": (
+                "The slowest activity you want to keep: the node warns if"
+                " the window is not longer."
+            ),
         },
         "window_h": {
             "type": "float",
@@ -79,6 +88,11 @@ NODE = {
             "min": 0.01,
             "unit": "h",
             "label": "Moving median window",
+            "description": (
+                "How slow a change must be to count as drift. Longer: "
+                "keeps slower activity, but follows the drift less "
+                "closely."
+            ),
         },
     },
     "guardrails": ["baseline.slow_family", "segments.declared"],

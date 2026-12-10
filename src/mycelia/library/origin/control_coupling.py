@@ -39,6 +39,11 @@ NODE = {
     "id": "mycelia.origin.control_coupling",
     "name": "Control coupling",
     "category": "Origin",
+    "summary": {
+        "does": "Checks whether a control is comparable with the specimen at all.",
+        "when": "Before comparing counts or sizes of events with a control.",
+        "gives": "Level and noise of both, and whether the control is fair.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -69,6 +74,16 @@ NODE = {
                 "Whether the control is comparable with the specimen, so "
                 "that comparisons with it hold."
             ),
+            "answers": {
+                "coupled": (
+                    "The control is comparable: same "
+                    "order of level, same kind of "
+                    "noise."
+                ),
+                "not coupled": (
+                    "The control is not comparable: comparisons with it do not decide."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",

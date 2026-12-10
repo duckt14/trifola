@@ -60,6 +60,18 @@ NODE = {
     "id": "mycelia.states.relaxation_dynamics",
     "name": "Relaxation dynamics",
     "category": "States",
+    "summary": {
+        "does": (
+            "Measures how the state moves: its level, how fast it "
+            "returns, how hard it is pushed."
+        ),
+        "when": (
+            "To describe the dynamics, or compare them between periods or conditions."
+        ),
+        "gives": (
+            "Level, return time and push per channel, and the fitted correlation."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -127,12 +139,16 @@ NODE = {
             "min": 0.001,
             "unit": "h",
             "label": "Longest lag fitted",
+            "description": "The longest delay fitted.",
         },
         "compare": {
             "type": "choice",
             "default": "none",
             "choices": ["none", "periods", "variable"],
             "label": "Compare",
+            "description": (
+                "Compare nothing, consecutive periods, or bands of a reading."
+            ),
         },
         "periods": {
             "type": "int",
@@ -140,16 +156,34 @@ NODE = {
             "min": 2,
             "max": 20,
             "label": "Periods",
+            "description": "Into how many consecutive periods the recording is cut.",
         },
-        "variable": {"type": "str", "default": "temperature_c", "label": "Variable"},
+        "variable": {
+            "type": "str",
+            "default": "temperature_c",
+            "label": "Variable",
+            "description": "The reading whose bands to compare.",
+        },
         "bands": {
             "type": "int",
             "default": 3,
             "min": 2,
             "max": 8,
             "label": "Bands of the variable",
+            "description": (
+                "Into how many bands of the reading the windows are sorted."
+            ),
         },
-        "bootstrap": {"type": "int", "default": 200, "min": 0, "label": "Bootstrap"},
+        "bootstrap": {
+            "type": "int",
+            "default": 200,
+            "min": 0,
+            "label": "Bootstrap",
+            "description": (
+                "How many resamplings give the uncertainty of the "
+                "estimates. More: steadier error bars, a longer run."
+            ),
+        },
     },
     "guardrails": ["segments.declared"],
     "example": "example",

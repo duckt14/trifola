@@ -50,6 +50,14 @@ NODE = {
     "id": "mycelia.motifs.motif_detector_export",
     "name": "Motif detector export",
     "category": "Motifs",
+    "summary": {
+        "does": "Turns motifs into detectors a small device can run.",
+        "when": "When you want a device to recognise motifs as they happen.",
+        "gives": (
+            "Templates and thresholds as a table and a JSON file, and"
+            " a check on a recording."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -107,11 +115,16 @@ NODE = {
             "type": "path",
             "default": "",
             "label": "Export folder (empty: only the node's own folder)",
+            "description": (
+                "Where to write the file for a device; empty: only the "
+                "node's own folder."
+            ),
         },
         "export_name": {
             "type": "str",
             "default": "motif_detector",
             "label": "Export name",
+            "description": "The name of the file written, without extension.",
         },
     },
     "example": "example",

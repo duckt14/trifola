@@ -91,3 +91,22 @@ def test_the_words_of_the_kit() -> None:
     assert plain.reading("leaf_wetness") == "leaf wetness"
     assert plain.periods([24.0, 24.3]) == "about 24 h"
     assert plain.periods([11.0, 25.0]) == "from 11 h to 25 h"
+
+
+def test_a_verdict_is_said_in_a_sentence() -> None:
+    """The worker gives each verdict, and its report section, the headline."""
+    from mycelia_sdk import ReportSection, Verdict
+    from mycelia_sdk.worker import with_meaning
+
+    verdict = Verdict("Poisson test", "excess", p=0.01)
+    section = ReportSection(
+        "Rates",
+        text="Counted.\nPoisson test: excess.",
+        meta={"verdict": {"question": "Poisson test", "outcome": "excess"}},
+    )
+    said = "A has more events than B, beyond chance"
+    out = with_meaning({"verdict": verdict, "section": section}, said)
+    assert out["verdict"].meaning == said and out["verdict"].outcome == "excess"
+    assert out["section"].meta["verdict"]["meaning"] == said
+    assert out["section"].text.endswith(f"{said}. (Poisson test: excess)")
+    assert with_meaning({"verdict": verdict}, "")["verdict"].meaning == ""

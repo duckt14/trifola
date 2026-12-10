@@ -30,6 +30,11 @@ NODE = {
     "id": "mycelia.input.gather_recordings",
     "name": "Gather recordings",
     "category": "Input",
+    "summary": {
+        "does": "Gathers recordings worked on separately into one set.",
+        "when": "After treating channels one by one, to analyse them together.",
+        "gives": "One set of recordings.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {

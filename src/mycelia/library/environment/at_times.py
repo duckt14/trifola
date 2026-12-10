@@ -35,6 +35,17 @@ NODE = {
     "id": "mycelia.environment.at_times",
     "name": "Environment at times",
     "category": "Environment",
+    "summary": {
+        "does": (
+            "Reads the environment at given moments: beside each "
+            "event, or each row of a table."
+        ),
+        "when": "When you want to know the conditions in which events happened.",
+        "gives": (
+            "The same events or table, with temperature, humidity and"
+            " light beside each."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -86,6 +97,11 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Never interpolate across more than",
+            "description": (
+                "Readings further apart than this are never joined by a "
+                "line: the instants between them count as without a "
+                "reading."
+            ),
         },
         "min_overlap": {
             "type": "float",
@@ -93,6 +109,11 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least share of instants with a reading",
+            "description": (
+                "The least share of instants that must find a reading; "
+                "below it the node warns that the environment covers too "
+                "little."
+            ),
         },
     },
     "guardrails": ["environment.overlap"],

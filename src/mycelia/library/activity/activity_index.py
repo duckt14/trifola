@@ -59,6 +59,14 @@ NODE = {
     "id": "mycelia.activity.activity_index",
     "name": "Activity index",
     "category": "Activity",
+    "summary": {
+        "does": "Turns a signal into one number per window: how active it is there.",
+        "when": (
+            "When you want activity over time, to compare with the "
+            "environment, find rhythms or states."
+        ),
+        "gives": "A table of windows with their activity, for every channel.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -115,6 +123,10 @@ NODE = {
                 "events per hour",
             ],
             "label": "Measure",
+            "description": (
+                "What 'active' means: the spread of the signal (robust), "
+                "its RMS, its level, or the number of events per hour."
+            ),
         },
         "window_s": {
             "type": "float",
@@ -122,6 +134,9 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Window",
+            "description": (
+                "How long each window is. Longer: smoother, fewer windows."
+            ),
         },
         "step_s": {
             "type": "float",
@@ -129,14 +144,30 @@ NODE = {
             "min": 1.0,
             "unit": "s",
             "label": "Step",
+            "description": (
+                "How far one window starts after the previous; equal to "
+                "the window: windows side by side, shorter: overlapping."
+            ),
         },
-        "detrend": {"type": "bool", "default": True, "label": "Remove a line first"},
+        "detrend": {
+            "type": "bool",
+            "default": True,
+            "label": "Remove a line first",
+            "description": (
+                "Take a straight line out of each window first, so a slow"
+                " slope does not count as activity."
+            ),
+        },
         "min_coverage": {
             "type": "float",
             "default": 0.9,
             "min": 0.0,
             "max": 1.0,
             "label": "Least share observed",
+            "description": (
+                "The least share of a window that must have samples; "
+                "emptier windows are left out."
+            ),
         },
     },
     "guardrails": ["segments.declared"],

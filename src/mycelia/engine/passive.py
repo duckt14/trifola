@@ -143,6 +143,21 @@ ROUTER_OUT = "A copy of what arrives at the input; one link each, one always fre
 VIEWER_IN = "The result to show inside the viewer, of any type."
 
 
+SUMMARIES = {
+    ROUTER: {
+        "does": "Passes what arrives at its input on to several links, unchanged.",
+        "when": "To tidy a patch where one result goes to many nodes.",
+        "gives": "Nothing new: the same value, on each of its outputs.",
+    },
+    VIEWER: {
+        "does": "Shows a result on the canvas, beside the patch.",
+        "when": "To keep an eye on a result while you work.",
+        "gives": "Nothing to link: it only shows.",
+    },
+}
+"""The three plain lines of the passive nodes."""
+
+
 def _base(node_id: str, name: str, doc: str, incoming: str) -> Declaration:
     return Declaration(
         id=node_id,
@@ -155,6 +170,7 @@ def _base(node_id: str, name: str, doc: str, incoming: str) -> Declaration:
         },
         outputs={},
         doc=doc,
+        summary=SUMMARIES[node_id],
     )
 
 

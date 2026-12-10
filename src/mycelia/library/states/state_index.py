@@ -58,6 +58,16 @@ NODE = {
     "id": "mycelia.states.state_index",
     "name": "State index",
     "category": "States",
+    "summary": {
+        "does": "Sums up the state in one number per window.",
+        "when": (
+            "When you want one simple measure of state, for analysis or a device."
+        ),
+        "gives": (
+            "The index over time, the weight of each feature, and "
+            "thresholds for a device."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -97,6 +107,10 @@ NODE = {
             "type": "str",
             "default": "",
             "label": "Features, separated by commas (empty: the spectral shape)",
+            "description": (
+                "Which features to use, separated by commas; empty: the "
+                "shape of the spectrum."
+            ),
         },
         "periods": {
             "type": "int",
@@ -104,6 +118,10 @@ NODE = {
             "min": 1,
             "max": 20,
             "label": "Periods",
+            "description": (
+                "Into how many periods the recording is cut to check the "
+                "index stays the same."
+            ),
         },
         "min_agreement": {
             "type": "float",
@@ -111,12 +129,14 @@ NODE = {
             "min": 0.0,
             "max": 1.0,
             "label": "Least agreement",
+            "description": "The index must agree at least this well between periods.",
         },
         "smoothing": {
             "type": "float",
             "default": 0.0,
             "min": 0.0,
             "label": "Smoothing (windows; 0: none)",
+            "description": "How many windows are smoothed together; 0: none.",
         },
         "quantiles": {
             "type": "int",
@@ -124,22 +144,28 @@ NODE = {
             "min": 4,
             "max": 1024,
             "label": "Quantiles for a device",
+            "description": "How many levels the index takes on a device.",
         },
         "shuffles": {
             "type": "int",
             "default": 200,
             "min": 0,
             "label": "Shuffles for the null",
+            "description": "How many shuffled orders make the chance to beat.",
         },
         "export_folder": {
             "type": "path",
             "default": "",
             "label": "Export folder (empty: do not write the JSON)",
+            "description": (
+                "Where to write the file for a device; empty: do not write it."
+            ),
         },
         "export_name": {
             "type": "str",
             "default": "state_index",
             "label": "Export name",
+            "description": "The name of the file written, without extension.",
         },
     },
     "guardrails": ["state.weights_unstable"],

@@ -24,6 +24,11 @@ NODE = {
     "id": "mycelia.quality.discard_transient",
     "name": "Discard transient",
     "category": "Quality",
+    "summary": {
+        "does": "Discards the first hours, while the electrodes settle.",
+        "when": "At the start of nearly every analysis.",
+        "gives": "The recording without its first hours.",
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
@@ -44,6 +49,7 @@ NODE = {
             "type": "bool",
             "default": True,
             "label": "Hours from the review sheet",
+            "description": "Take the hours to discard from the review sheet.",
         },
         "hours": {
             "type": "float",
@@ -51,12 +57,16 @@ NODE = {
             "min": 0.0,
             "unit": "h",
             "label": "Hours to discard (when not from the sheet)",
+            "description": "When not from the sheet: how many hours to discard.",
         },
         "minimum_samples": {
             "type": "int",
             "default": 100,
             "min": 1,
             "label": "Fewest samples that must remain",
+            "description": (
+                "Stop with a problem if fewer samples than this would remain."
+            ),
         },
     },
     "example": "example",

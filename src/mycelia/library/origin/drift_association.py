@@ -43,6 +43,13 @@ NODE = {
     "id": "mycelia.origin.drift_association",
     "name": "Drift association",
     "category": "Origin",
+    "summary": {
+        "does": "Checks whether the pulses come where the baseline slides.",
+        "when": "To rule out jolts of the electrode contact as the source of pulses.",
+        "gives": (
+            "How fast the baseline slides at the pulses against at random moments."
+        ),
+    },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
@@ -68,6 +75,25 @@ NODE = {
                 "Whether the pulses come where the baseline slides, as "
                 "jolts of the contact would."
             ),
+            "answers": {
+                "associated": (
+                    "The pulses come where the baseline"
+                    " slides, as jolts of the contact "
+                    "do."
+                ),
+                "not associated": "The pulses do not follow the drift.",
+                "inconclusive": (
+                    "Undecided: no effect was found, "
+                    "but the test was not shown able to"
+                    " find one of the size that "
+                    "matters."
+                ),
+                "not tested": (
+                    "Not tested: there was too little "
+                    "to test (too few events, cycles or"
+                    " windows)."
+                ),
+            },
         },
         "section": {
             "type": "ReportSection",
@@ -76,12 +102,29 @@ NODE = {
         },
     },
     "params": {
-        "draws": {"type": "int", "default": 4000, "min": 100, "label": "Random draws"},
-        "seed": {"type": "int", "default": 0, "label": "Seed of the draws"},
+        "draws": {
+            "type": "int",
+            "default": 4000,
+            "min": 100,
+            "label": "Random draws",
+            "description": "How many sets of random moments make the chance to beat.",
+        },
+        "seed": {
+            "type": "int",
+            "default": 0,
+            "label": "Seed of the draws",
+            "description": (
+                "Fixes the random draw, so the same run gives the same answer."
+            ),
+        },
         "check_power": {
             "type": "bool",
             "default": True,
             "label": "Run the power check with the test",
+            "description": (
+                "Also check that the test could have found an effect, so "
+                "that a 'no' is a real no and not a test too weak to see."
+            ),
         },
     },
     "requires": ["pandas"],
