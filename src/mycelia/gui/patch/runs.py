@@ -142,6 +142,14 @@ class RunController(QObject):
         self.cancel = threading.Event()
         cancel = self.cancel
 
+        def whole(plan: Plan) -> Plan:
+            if not target:
+                return plan
+            try:
+                return engine.plan(patch)
+            except Exception:  # another branch cannot run yet: the part will do
+                return plan
+
         def work() -> None:
             try:
                 plan = engine.plan(part)
@@ -153,7 +161,10 @@ class RunController(QObject):
                 self._emit(self.failed, str(problem), traceback.format_exc())
                 self._done()
                 return
-            self.last_plan = plan
+            # Run to here runs a part, but the patch is still the whole: the
+            # nodes outside the part keep their results (and their viewers
+            # do not fade), judged by the plan of the whole patch
+            self.last_plan = whole(plan)
             self._emit(self.started, plan)
             try:
                 result = engine.run(

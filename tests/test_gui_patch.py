@@ -347,7 +347,7 @@ def test_copy_paste_duplicate_delete(window: MainWindow, project: Path) -> None:
     assert section.document.patch.nodes == ()
     QApplication.clipboard().setText("hello")
     assert section.paste() == []
-    assert section.banner.isVisible()
+    assert section.banner.kind != "idle"
 
 
 def test_dropping_a_node_on_a_link_inserts_it(
@@ -456,7 +456,7 @@ def test_run_shows_states_preview_and_receipt(
     receipt = section.inspector.receipt.toPlainText()
     assert "Fingerprint" in receipt and "Computed" in receipt
     assert "Preview · Add" in preview.title.text()
-    assert "Run complete" in section.banner.text.text()
+    assert "Run complete" in section.banner.full
     # a second run takes everything from the cache
     assert section.run()
     settle(qtbot, window)
@@ -487,11 +487,12 @@ def test_problems_are_listed_before_running(
     section = window.patch
     section.add_node(node(window, "tests.basic.add"), QPointF(0, 0))
     section.probe()
-    qtbot.waitUntil(lambda: section.problems.isVisible(), timeout=WAIT_MS)
-    assert "required input 'a' is not linked" in section.problems.text.text()
+    qtbot.waitUntil(lambda: bool(section.cannot_run), timeout=WAIT_MS)
+    assert "required input 'a' is not linked" in section.banner.full
+    assert section.banner.height() == section.banner.HEIGHT  # never taller
     assert section.run()  # the run refuses, with the reasons
     settle(qtbot, window)
-    assert "could not start" in section.banner.text.text()
+    assert "could not start" in section.banner.full
 
 
 def test_stop_cancels_a_running_node(
@@ -511,7 +512,7 @@ def test_stop_cancels_a_running_node(
     section.stop()
     settle(qtbot, window)
     assert section.scene.statuses["slow"].state is State.CANCELLED
-    assert "stopped" in section.banner.text.text()
+    assert "stopped" in section.banner.full
 
 
 def test_auto_run_runs_after_a_change(
@@ -545,7 +546,7 @@ def test_reports_go_to_results(window: MainWindow, project: Path, qtbot: QtBot) 
     section.add_node(node(window, "tests.basic.tiny_report"), QPointF(0, 0))
     assert section.run()
     settle(qtbot, window)
-    assert "report(s) in Results" in section.banner.text.text()
+    assert "report(s) in Results" in section.banner.full
     assert window.results.list.count() == 1
     section.scene.select_keys(["tiny_report"])
     assert "All well." in section.preview.text.toPlainText()
@@ -568,7 +569,7 @@ def test_save_open_and_bundled_patches(window: MainWindow, project: Path) -> Non
     broken = project / "patches" / "broken.json"
     broken.write_text("{}", encoding="utf-8")
     assert not section.open_patch(broken)
-    assert section.banner.isVisible()
+    assert section.banner.kind == "problem"
     assert section.open_bundled(LIBRARY / "patches" / "full_analysis.json")
     assert (project / "patches" / "full_analysis.json").is_file()
     assert len(section.document.patch.nodes) == 51
@@ -583,7 +584,7 @@ def test_autosave_and_recovery(window: MainWindow, project: Path) -> None:
     window.state.close_project()
     window.project.open_folder(project)
     assert section.recovery_offer is not None
-    assert "never saved by you" in section.banner.text.text()
+    assert "never saved by you" in section.banner.full
     assert section.restore_recovery()
     assert len(section.document.patch.nodes) == 3 and section.document.dirty
     assert section.save_as("recovered")
@@ -1058,7 +1059,7 @@ def test_a_failure_says_what_why_and_what_to_do(
     assert section.run()
     settle(qtbot, window)
     # the banner names the node and offers the way to the explanation
-    assert "did not finish" in section.banner.text.text()
+    assert "did not finish" in section.banner.full
     assert section.banner.action.isVisible()
     section.banner.action.click()
     assert section.scene.selected_keys() == ["problem"]
@@ -1267,3 +1268,35 @@ def test_a_number_field_takes_the_wheel_only_once_chosen(
     )
     QApplication.sendEvent(spin, wheel)
     assert spin.value() == 5.0  # not chosen: the page scrolls instead
+
+
+def test_run_to_here_leaves_the_other_results_fresh(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    """Running one branch does not fade the viewer of another, already run."""
+    section = window.patch
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 300))
+    viewer = section.add_node(passive.VIEWER_DECLARATION, QPointF(400, 0))
+    assert viewer is not None
+    section.document.apply(
+        editing.add_link(
+            section.document.patch,
+            Link("constant", "value", viewer, passive.INPUT),
+            window.catalogue.lookup,
+        ),
+        "link",
+    )
+    assert section.run()
+    settle(qtbot, window)
+    item = section.scene.node_items[viewer]
+    assert isinstance(item, ViewerItem) and not item.faded
+    section.scene.select_keys(["constant_2"])
+    height = section.banner.height()
+    kinds: list[str] = []
+    section.runs.node_event.connect(lambda _e: kinds.append(section.banner.kind))
+    assert section.run_to_here()
+    settle(qtbot, window)
+    assert "info" in kinds  # it said the run was going on, in its place
+    assert not item.faded
+    assert section.banner.height() == height and "Run complete" in section.banner.full

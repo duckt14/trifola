@@ -6,6 +6,19 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — Run to here, and a canvas that stays still
+
+- **Run to here** no longer marks the other results out of date: the nodes
+  outside the part that ran keep their results, and their viewers do not
+  fade (the freshness of every node is judged on the plan of the whole
+  patch, the part only runs).
+- Above the canvas, one **status line** that is always there and always as
+  tall: quiet when there is nothing to say ("Ready…"), then "Running: 2 of
+  5 done…", "Run complete in 2.5 s.", or what went wrong with the way to
+  it. It no longer disappears and comes back with each run, so the canvas
+  under it never jumps; the reasons why the patch cannot run yet are said
+  in the same line (the first, and *See all* for the rest).
+
 ### Fixed — after R4.2 (Enrico's notes of 9 and 10 December)
 
 - Cancelling *Import session…* or *Import CSV files…* stays in Project: Data

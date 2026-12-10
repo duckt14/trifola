@@ -314,6 +314,8 @@ QFrame#banner {{ background: {t.caution_tint}; border-radius: 6px; }}
 QFrame#banner[kind="problem"] {{ background: {t.problem_tint}; }}
 QFrame#banner[kind="good"] {{ background: {t.good_tint}; }}
 QFrame#banner[kind="info"] {{ background: {t.accent_tint}; }}
+QFrame#banner[kind="idle"] {{ background: {t.raised}; }}
+QFrame#banner[kind="idle"] QLabel {{ color: {t.text_muted}; }}
 
 QLabel#badge {{ border-radius: 4px; padding: 1px 6px; font-size: 11px; font-weight: 600;
     background: {t.raised}; color: {t.text_muted}; border: 1px solid {t.line}; }}

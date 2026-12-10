@@ -170,6 +170,88 @@ class Banner(QFrame):
             self._callback()
 
 
+class ElidedLabel(QLabel):
+    """One line of text that ends in an ellipsis when it does not fit."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.full = ""
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+
+    def set_line(self, text: str) -> None:
+        """Show ``text``, cut to the width there is."""
+        self.full = text
+        self._fit()
+
+    def _fit(self) -> None:
+        metrics = self.fontMetrics()
+        width = max(20, self.width())
+        super().setText(
+            metrics.elidedText(self.full, Qt.TextElideMode.ElideRight, width)
+        )
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt's name
+        """Cut again at the new width."""
+        super().resizeEvent(event)
+        self._fit()
+
+
+class StatusStrip(QFrame):
+    """A line that is always there, in one place, saying what is going on.
+
+    Unlike :class:`Banner`, it never appears or disappears, and its text
+    keeps to one line (elided; the whole text is in its tooltip), so what
+    lies under it never moves: it is quiet when there is nothing to say
+    (:meth:`idle`), tinted while something runs, has run or went wrong.
+    """
+
+    HEIGHT = 34
+
+    def __init__(self, idle_text: str = "", parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("banner")
+        self.setFixedHeight(self.HEIGHT)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(10, 0, 6, 0)
+        self.text = ElidedLabel()
+        self.action = QPushButton()
+        self.action.setObjectName("link")
+        self.action.hide()
+        layout.addWidget(self.text, 1)
+        layout.addWidget(self.action)
+        self.idle_text = idle_text
+        self.full = ""
+        self.kind = "idle"
+        self._callback: Callable[[], object] | None = None
+        self.action.clicked.connect(self._act)
+        self.idle()
+
+    def show_message(
+        self,
+        text: str,
+        kind: str = "caution",
+        action: str = "",
+        callback: Callable[[], object] | None = None,
+    ) -> None:
+        """Say something; ``kind`` is info, good, caution or problem."""
+        self.kind = kind
+        restyle(self, kind=kind)
+        self.full = text
+        self.setToolTip(text if "\n" in text or len(text) > 80 else "")
+        self._callback = callback
+        self.action.setText(action)
+        self.action.setVisible(bool(action and callback))
+        self.text.set_line(text.split("\n", 1)[0])
+
+    def idle(self) -> None:
+        """Nothing to say: the quiet line, in its place."""
+        self.show_message(self.idle_text, "idle")
+
+    def _act(self) -> None:
+        if self._callback is not None:
+            self._callback()
+
+
 class Paragraph(QLabel):
     """Wrapped text that always gets the height it needs.
 

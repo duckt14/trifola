@@ -200,7 +200,7 @@ def test_a_too_long_comment_is_refused_in_words(
     patch = window.patch
     target = patch.document.patch.nodes[0].key
     patch.scene.comment_written(target, "x" * 200)
-    assert "160 characters" in patch.banner.text.text()
+    assert "160 characters" in patch.banner.full
     assert patch.document.patch.node(target).comment == ""  # type: ignore[union-attr]
 
 

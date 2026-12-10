@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QSplitter,
     QTextEdit,
+    QToolTip,
     QVBoxLayout,
     QWidget,
 )
@@ -69,7 +70,7 @@ from mycelia.gui.patch.scene import (
 from mycelia.gui.patch.view import NodeSearch, PatchView
 from mycelia.gui.state import AppState
 from mycelia.gui.theme import Theme, ThemeManager
-from mycelia.gui.widgets import Banner, button, label
+from mycelia.gui.widgets import StatusStrip, button, label
 from mycelia_sdk.declaration import Declaration
 
 AUTOSAVE_MS = 30_000
@@ -157,10 +158,16 @@ class PatchSection(QWidget):
         layout.addLayout(bar)
         banner_box = QVBoxLayout()
         banner_box.setContentsMargins(16, 0, 16, 6)
-        self.banner = Banner()
+        # one line, always there and always the same height: what is going
+        # on is said in it, and the canvas under it never moves
+        self.banner = StatusStrip(
+            tr(
+                "Ready. Run runs the whole patch; Run to here, what the selected "
+                "node needs."
+            )
+        )
         banner_box.addWidget(self.banner)
-        self.problems = Banner()
-        banner_box.addWidget(self.problems)
+        self.cannot_run: list[str] = []  # why the patch cannot be planned, if so
         layout.addLayout(banner_box)
 
         self.scene = PatchScene(
@@ -329,8 +336,8 @@ class PatchSection(QWidget):
             project.folder if project else None,
             project.manifest.get("environment") if project else None,
         )
-        self.banner.hide()
-        self.problems.hide()
+        self.banner.idle()
+        self.cannot_run = []
         self.setEnabled(project is not None)
         latest = self._latest_patch()
         if latest is not None:
@@ -412,7 +419,7 @@ class PatchSection(QWidget):
         except PatchError as problem:
             self.banner.show_message(str(problem), "problem")
             return False
-        self.banner.hide()
+        self.banner.idle()
         self.scene.set_statuses({})
         self.preview.show_folder(None, "")
         QTimer.singleShot(0, self.view, self.view.fit)
@@ -835,18 +842,32 @@ class PatchSection(QWidget):
     def _planned(self, plan: Any, problems: list[str]) -> None:
         if problems:
             self._refresh_viewers(stale=True)
-            shown = problems[:6]
-            more = len(problems) - len(shown)
-            text = tr("The patch cannot run yet:") + "\n• " + "\n• ".join(shown)
-            if more > 0:
-                text += "\n" + tr("…and {n} more.").format(n=more)
-            self.problems.show_message(text, "caution")
+            self.cannot_run = list(problems)
+            first = tr("The patch cannot run yet: {why}").format(why=problems[0])
+            text = first + "".join(f"\n• {p}" for p in problems[1:12])
+            self.banner.show_message(
+                text,
+                "caution",
+                tr("See all {n}").format(n=len(problems)) if len(problems) > 1 else "",
+                self._show_why_not,
+            )
             self.auto_pending = False
             return
-        self.problems.hide()
+        if self.cannot_run:
+            self.cannot_run = []
+            if self.banner.kind == "caution":
+                self.banner.idle()
         if self.auto_pending and not self.runs.busy and self.auto.isChecked():
             self.auto_pending = False
             self._run(None)
+
+    def _show_why_not(self) -> None:
+        """Every reason the patch cannot run yet, beside the strip."""
+        QToolTip.showText(
+            self.banner.action.mapToGlobal(self.banner.action.rect().bottomLeft()),
+            "\n".join(f"• {p}" for p in self.cannot_run),
+            self.banner.action,
+        )
 
     def _states(self, states: dict[str, State]) -> None:
         if self.runs.busy:
@@ -876,7 +897,8 @@ class PatchSection(QWidget):
         self._selection_changed()
 
     def _started(self, plan: Any) -> None:
-        self.banner.hide()
+        self.running = list(plan.order)
+        self._say_progress()
         self.scene.set_statuses(
             {**self.scene.statuses, **{k: NodeStatus(State.QUEUED) for k in plan.order}}
         )
@@ -892,6 +914,21 @@ class PatchSection(QWidget):
         )
         if event.state in (State.DONE, State.CACHED, State.WARNING):
             self._refresh_viewers()
+        self._say_progress()
+
+    def _say_progress(self) -> None:
+        """The strip while a run goes on: how far it has got."""
+        keys = getattr(self, "running", [])
+        ended = (State.DONE, State.CACHED, State.WARNING, State.FAILED, State.BLOCKED)
+        done = sum(
+            1 for k in keys if self.scene.statuses.get(k, NodeStatus()).state in ended
+        )
+        self.banner.show_message(
+            tr("Running: {done} of {n} done…").format(done=done, n=len(keys))
+            if len(keys) != 1
+            else tr("Running {key}…").format(key=keys[0]),
+            "info",
+        )
 
     def _finished(self, result: RunResult, reports: list[Exported]) -> None:
         for key, outcome in result.outcomes.items():
