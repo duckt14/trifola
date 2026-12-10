@@ -310,12 +310,10 @@ class MainWindow(QMainWindow):
         self.patch.add_node(declaration)  # type: ignore[arg-type]
 
     def _import(self) -> None:
-        self.show_section("data")
-        self.data.choose_import()
+        self.data.choose_import(lambda: self.show_section("data"))
 
     def _import_csv(self) -> None:
-        self.show_section("data")
-        self.data.choose_csv_import()
+        self.data.choose_csv_import(lambda: self.show_section("data"))
 
     def _confirm_sheet(self) -> None:
         if self.stack.currentWidget() is self.data and self.data.review.active():

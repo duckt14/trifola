@@ -25,7 +25,9 @@ from PySide6.QtCore import (
     QModelIndex,
     QPersistentModelIndex,
     Qt,
+    Signal,
 )
+from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
     QHBoxLayout,
@@ -146,6 +148,9 @@ PLOTS: dict[type, tuple[str, str, bool, bool]] = {
 class Preview(QWidget):
     """The output of the selected node."""
 
+    shown = Signal()
+    """The panel came into view: what it shows is looked up again then."""
+
     def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.theme = theme
@@ -265,6 +270,11 @@ class Preview(QWidget):
             self.pages.setCurrentWidget(self.empty)
             return
         self._show_pin()
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 - Qt's name
+        """Coming into view (its panel opened), show the selection's result."""
+        super().showEvent(event)
+        self.shown.emit()
 
     def choose_pin(self, pin: str) -> None:
         """Show one output among those of the node."""

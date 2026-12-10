@@ -25,15 +25,19 @@ pytest.importorskip("PySide6")
 pytest.importorskip("pytestqt")
 pytest.importorskip("pyqtgraph")
 
-from PySide6.QtCore import QPointF, Qt
+from PySide6.QtCore import QPoint, QPointF, Qt
+from PySide6.QtGui import QWheelEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QAbstractSpinBox,
     QApplication,
     QCheckBox,
     QComboBox,
+    QDoubleSpinBox,
+    QFileDialog,
     QLineEdit,
     QPlainTextEdit,
+    QScrollArea,
 )
 from pytestqt.qtbot import QtBot
 
@@ -47,9 +51,11 @@ from mycelia.gui import pages
 from mycelia.gui.app import create_application
 from mycelia.gui.pages import receipt_page
 from mycelia.gui.patch.inspector import Inspector, ParamField
+from mycelia.gui.patch.passive_items import Shown, ViewerItem
 from mycelia.gui.patch.scene import FOOTER, RESULT_LINE, NodeItem, PatchScene
-from mycelia.gui.rich import Html, RichView
+from mycelia.gui.rich import Html, RichView, grid
 from mycelia.gui.theme import Mode, ThemeManager
+from mycelia.gui.widgets import guarded
 from mycelia.gui.window import MainWindow
 from mycelia_sdk.declaration import Declaration
 
@@ -1145,3 +1151,119 @@ def test_the_log_wraps_to_the_panel(window: MainWindow, qtbot: QtBot) -> None:
     qtbot.wait(50)
     assert view.horizontalScrollBar().maximum() == 0
     assert "warning" in view.toPlainText() and "[info]" not in view.toPlainText()
+
+
+# --------------------------------------------- fixes after R4.2 (0041) --
+
+
+def test_cancelling_an_import_stays_in_the_project(
+    window: MainWindow, project: Path, monkeypatch: object
+) -> None:
+    monkeypatch.setattr(  # type: ignore[attr-defined]
+        QFileDialog, "getExistingDirectory", lambda *a, **k: ""
+    )
+    window.show_section("project")
+    window.project.import_requested()
+    assert window.stack.currentWidget() is window.project
+    window.project.import_csv_requested()
+    assert window.stack.currentWidget() is window.project
+    window._import()
+    assert window.stack.currentWidget() is window.project
+
+
+def test_a_viewer_page_that_does_not_fit_scrolls(
+    window: MainWindow, project: Path
+) -> None:
+    section = window.patch
+    key = section.add_node(passive.VIEWER_DECLARATION, QPointF(0, 0))
+    assert key is not None
+    item = section.scene.node_items[key]
+    assert isinstance(item, ViewerItem)
+    item.shown = Shown("page", html="".join(f"<p>line {k}</p>" for k in range(80)))
+    item._lay_out()
+    assert item.overflow() > 0
+    item.scroll_to(1e9)
+    assert item.scroll_y == item.overflow()  # never past the end
+    handle = item.scroll_handle()
+    assert handle.bottom() <= item.scroll_track().bottom() + 0.5
+    item.scroll_to(-50)
+    assert item.scroll_y == 0.0
+    item.shown = Shown("page", html="<p>short</p>")
+    item._lay_out()
+    assert item.overflow() == 0 and item.scroll_y == 0.0
+
+
+def test_the_preview_opened_after_a_run_shows_the_result(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    build_sum(window)
+    panel = section.panels.panels["preview"]
+    panel.close_panel()
+    section.scene.select_keys(["add"])
+    assert section.run()
+    settle(qtbot, window)
+    section.preview.show_folder(None, "add")  # as if it had missed the run
+    panel.open_panel()
+    qtbot.wait(50)
+    assert section.preview.pages.currentWidget() is not section.preview.empty
+
+
+def test_the_nodes_below_keep_their_distance(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    section = window.patch
+    section.add_node(node(window, "tests.basic.problem"), QPointF(0, 0))
+    section.add_node(node(window, "tests.basic.constant"), QPointF(0, 200))
+    section.add_node(node(window, "tests.basic.constant"), QPointF(600, 200))
+    scene = section.scene
+    scene.select_keys(["problem"])
+    section.inspector._set_param("how", "headline")
+    above, below, aside = (
+        scene.node_items[k] for k in ("problem", "constant", "constant_2")
+    )
+    gap = below.y() - (above.y() + above.height)
+    assert section.run()
+    settle(qtbot, window)
+    assert above.growth > 0
+    assert below.y() - (above.y() + above.height) == gap  # moved down with it
+    placed = section.document.patch.node("constant")
+    beside = section.document.patch.node("constant_2")
+    assert placed is not None and beside is not None
+    assert aside.y() == beside.position[1]  # not under it: stays
+    assert below.y() > placed.position[1]  # shown lower, kept where it was put
+    # the result goes (a setting changed): the node below goes back up
+    section.inspector._set_param("how", "problem")
+    qtbot.waitUntil(lambda: above.growth == 0, timeout=5000)
+    assert below.y() == placed.position[1]
+
+
+def test_the_columns_of_tables_of_one_kind_line_up(window: MainWindow) -> None:
+    text = grid(window.themes.theme, ["A", "B"], [["x", "y"]], widths=(30, 70))
+    assert text.count('width="30%"') == 2 and text.count('width="70%"') == 2
+    assert 'valign="top"' in text
+
+
+def test_a_number_field_takes_the_wheel_only_once_chosen(
+    window: MainWindow, qtbot: QtBot
+) -> None:
+    area = QScrollArea()
+    qtbot.addWidget(area)
+    spin = QDoubleSpinBox()
+    spin.setValue(5.0)
+    guarded(spin)
+    area.setWidget(spin)
+    area.show()
+    assert "arrows" in spin.toolTip()
+    wheel = QWheelEvent(
+        QPointF(5, 5),
+        QPointF(spin.mapToGlobal(QPoint(5, 5))),
+        QPoint(0, 0),
+        QPoint(0, 120),
+        Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier,
+        Qt.ScrollPhase.NoScrollPhase,
+        False,
+    )
+    QApplication.sendEvent(spin, wheel)
+    assert spin.value() == 5.0  # not chosen: the page scrolls instead

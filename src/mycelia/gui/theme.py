@@ -24,6 +24,8 @@ from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QApplication
 
+from mycelia.core import settings
+
 RESOURCES = Path(__file__).resolve().parent / "resources"
 LOGO = RESOURCES / "mycelia-logo.svg"
 FONT_FAMILY = "Inter"
@@ -203,6 +205,65 @@ def palette(theme: Theme) -> QPalette:
     return p
 
 
+CHEVRONS = {"up": "M2 7.5 L6 3.5 L10 7.5", "down": "M2 4.5 L6 8.5 L10 4.5"}
+"""The strokes of the arrows of a number field, on a 12-unit square."""
+
+
+def chevron(direction: str, colour: str) -> str:
+    """The file of a small arrow in a colour, for the stylesheet's url().
+
+    Qt draws a styled field's arrows from images only; they are written once
+    per colour into the settings' cache, and found there again.
+    """
+    folder = settings.settings_path().parent / "cache" / "icons"
+    path = folder / f"chevron-{direction}-{colour.lstrip('#')}.svg"
+    if not path.is_file():
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" '
+            'viewBox="0 0 12 12"><path d="' + CHEVRONS[direction] + '" fill="none" '
+            f'stroke="{colour}" stroke-width="1.6" stroke-linecap="round" '
+            'stroke-linejoin="round"/></svg>',
+            encoding="utf-8",
+        )
+    return path.as_posix()
+
+
+def spin_buttons(t: Theme) -> str:
+    """The arrows of number fields: inside the field, quiet, clearly arrows.
+
+    Two halves at the right end of the field, apart from the text by one
+    hairline, each with its chevron; the half under the pointer takes the
+    accent's tint, the arrow at the end of the range fades.
+    """
+    up, down = chevron("up", t.text_muted), chevron("down", t.text_muted)
+    up_hover, down_hover = chevron("up", t.accent), chevron("down", t.accent)
+    up_off, down_off = chevron("up", t.line_strong), chevron("down", t.line_strong)
+    return f"""
+QAbstractSpinBox {{ padding-left: 8px; padding-right: 24px; }}
+QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{
+    subcontrol-origin: border; width: 20px; background: transparent;
+    border: none; border-left: 1px solid {t.line}; }}
+QAbstractSpinBox::up-button {{ subcontrol-position: top right;
+    border-top-right-radius: 5px; margin: 1px 1px 0 0; }}
+QAbstractSpinBox::down-button {{ subcontrol-position: bottom right;
+    border-bottom-right-radius: 5px; margin: 0 1px 1px 0;
+    border-top: 1px solid {t.line}; }}
+QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover {{
+    background: {t.accent_tint}; }}
+QAbstractSpinBox::up-button:pressed, QAbstractSpinBox::down-button:pressed {{
+    background: {t.line}; }}
+QAbstractSpinBox::up-arrow {{ image: url("{up}"); width: 10px; height: 10px; }}
+QAbstractSpinBox::down-arrow {{ image: url("{down}"); width: 10px; height: 10px; }}
+QAbstractSpinBox::up-arrow:hover {{ image: url("{up_hover}"); }}
+QAbstractSpinBox::down-arrow:hover {{ image: url("{down_hover}"); }}
+QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {{
+    image: url("{up_off}"); }}
+QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {{
+    image: url("{down_off}"); }}
+"""
+
+
 def stylesheet(t: Theme, family: str) -> str:
     """The stylesheet of the whole program for one theme.
 
@@ -313,10 +374,14 @@ QProgressBar {{ border: none; border-radius: 3px; background: {t.line}; max-heig
     text-align: center; color: transparent; }}
 QProgressBar::chunk {{ background: {t.accent}; border-radius: 3px; }}
 QScrollArea {{ border: none; background: transparent; }}
-QScrollBar:vertical {{ background: transparent; width: 10px; }}
-QScrollBar::handle:vertical {{ background: {t.line_strong}; border-radius: 4px; min-height: 30px; }}
-QScrollBar:horizontal {{ background: transparent; height: 10px; }}
-QScrollBar::handle:horizontal {{ background: {t.line_strong}; border-radius: 4px; min-width: 30px; }}
+QScrollBar:vertical {{ background: transparent; width: 12px; margin: 0; }}
+QScrollBar::handle:vertical {{ background: {t.line_strong}; border-radius: 4px; min-height: 30px;
+    margin: 2px 2px 2px 2px; }}
+QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 0; }}
+QScrollBar::handle:horizontal {{ background: {t.line_strong}; border-radius: 4px; min-width: 30px;
+    margin: 2px 2px 2px 2px; }}
+QScrollBar::handle:hover, QScrollBar::handle:pressed {{ background: {t.text_faint}; }}
+QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
 QSplitter::handle {{ background: {t.line}; }}
 QSplitter::handle:horizontal {{ width: 1px; }}
@@ -334,7 +399,7 @@ QCheckBox::indicator:hover, QRadioButton::indicator:hover {{ border-color: {t.ac
 QCheckBox::indicator:checked {{ background: {t.accent}; border-color: {t.accent}; image: none; }}
 QRadioButton::indicator:checked {{ background: {t.surface}; border: 4px solid {t.accent}; width: 8px; height: 8px; }}
 QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: {t.raised}; border-color: {t.line}; }}
-"""
+""" + spin_buttons(t)
 
 
 class ThemeManager(QObject):

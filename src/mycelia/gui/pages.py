@@ -544,9 +544,10 @@ def type_badge(theme: Theme, type_name: str) -> str:
         round(ground.green() + (colour.green() - ground.green()) * k),
         round(ground.blue() + (colour.blue() - ground.blue()) * k),
     )
+    title = esc(type_title(type_name)).replace(" ", "&nbsp;")  # never on two lines
     return (
         f'<span style="background-color:{tint.name()}; color:{colour.name()}; '
-        f'font-weight:600;">&nbsp;{esc(type_title(type_name))}&nbsp;</span>'
+        f'font-weight:600;">&nbsp;{title}&nbsp;</span>'
     )
 
 
@@ -609,6 +610,12 @@ def _range(param: Param) -> str:
     return f"{low} … {high}"
 
 
+PIN_COLUMNS = (30, 20, 50)
+"""Shares of the width, in percent, of the columns of a node's pins: name,
+type, what it takes or gives. The parameters' first column has the same
+width, so that the tables of a node's page line up."""
+
+
 def node_page(theme: Theme, d: Declaration) -> Html:
     """A node's documentation, from its declaration and its docstring."""
     page = Html(theme)
@@ -625,6 +632,7 @@ def node_page(theme: Theme, d: Declaration) -> Html:
             [tr("Input"), tr("Type"), tr("What it takes")],
             _pins(theme, d.inputs, False),
             escape=False,
+            widths=PIN_COLUMNS,
         )
     else:
         page.para(tr("None: this node starts a patch."), "muted")
@@ -633,6 +641,7 @@ def node_page(theme: Theme, d: Declaration) -> Html:
         page.table(
             [tr("Output"), tr("Type"), tr("What it gives")],
             _pins(theme, d.outputs, True),
+            widths=PIN_COLUMNS,
             escape=False,
         )
     else:
@@ -658,7 +667,12 @@ def node_page(theme: Theme, d: Declaration) -> Html:
                     + "</span>"
                 )
             rows.append([_named(param.label or name, name), line])
-        page.table([tr("Parameter"), tr("How it is set")], rows, escape=False)
+        page.table(
+            [tr("Parameter"), tr("How it is set")],
+            rows,
+            escape=False,
+            widths=(PIN_COLUMNS[0], 100 - PIN_COLUMNS[0]),
+        )
     if d.guardrails:
         page.heading(tr("Guardrails"), 2)
         for rule_id in d.guardrails:
@@ -751,7 +765,12 @@ def receipt_page(theme: Theme, outcome: Any, planned: Any, folder: Path | None) 
                 )
             rows.append([esc(label), text])
         if rows:
-            page.table([tr("Setting"), tr("Value")], rows, escape=False)
+            page.table(
+                [tr("Setting"), tr("Value")],
+                rows,
+                escape=False,
+                widths=(PIN_COLUMNS[0], 100 - PIN_COLUMNS[0]),
+            )
         else:
             page.para(tr("This node has no parameters."), "muted")
         sessions = getattr(planned, "sessions", {}) or {}
@@ -873,6 +892,7 @@ def types_page(theme: Theme, declarations: list[Declaration]) -> Html:
                 ]
             ],
             escape=False,
+            widths=(50, 50),
         )
     unused = [TYPES[n].title for n in TYPES if n not in used and n != passive.ANY]
     if unused:

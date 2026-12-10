@@ -30,7 +30,7 @@ from PySide6.QtWidgets import (
 
 from mycelia.core.checks import Role
 from mycelia.core.review import Field, Origin, ReviewError, ReviewSheet
-from mycelia.gui.widgets import Banner, Card, badge, button, label, restyle
+from mycelia.gui.widgets import Banner, Card, badge, button, guarded, label, restyle
 
 
 def tr(text: str) -> str:
@@ -126,7 +126,9 @@ class ReviewPanel(QWidget):
         self.sheet: ReviewSheet | None = None
         self._loading = False
         outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
+        # a little room on the right: the sheet's scroll bar is never on the
+        # very edge of the window, where a window manager may take the drag
+        outer.setContentsMargins(0, 0, 4, 0)
         outer.setSpacing(0)
         # the title row stays put and usable: the sheet below scrolls, and is
         # what is switched off when there is nothing to review
@@ -173,6 +175,8 @@ class ReviewPanel(QWidget):
         self.transient.setSuffix(" h")
         self.transient.setKeyboardTracking(False)
         self.transient.valueChanged.connect(self._transient_chosen)
+        guarded(self.transient)
+        guarded(self.role)
         self.transient_card.control_area.addWidget(self.transient)
 
         self.windows_card = FieldCard("excluded", tr("Excluded windows"))

@@ -4,9 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QEvent, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt
 from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
+    QAbstractScrollArea,
+    QAbstractSpinBox,
+    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -15,6 +18,49 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+
+
+class WheelGuard(QObject):
+    """Lets the wheel scroll the page over a field that has not been chosen.
+
+    Turning the wheel to read down a panel must not change the values it
+    passes over; a field takes the wheel once clicked (it has the focus).
+    """
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802
+        """Pass the wheel to the page around a field that is not chosen."""
+        if event.type() != QEvent.Type.Wheel or not isinstance(watched, QWidget):
+            return False
+        if watched.hasFocus():
+            return False
+        area = watched.parentWidget()
+        while area is not None and not isinstance(area, QAbstractScrollArea):
+            area = area.parentWidget()
+        if area is not None:
+            QCoreApplication.sendEvent(area.verticalScrollBar(), event)
+        return True
+
+
+WHEEL_GUARD = WheelGuard()
+
+
+def guarded(field: QAbstractSpinBox | QComboBox) -> QAbstractSpinBox | QComboBox:
+    """A field the wheel changes only once chosen; a number field says how.
+
+    The arrows of a number field step its value up and down; its tooltip
+    says so, with the other ways of changing it.
+    """
+    field.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+    field.installEventFilter(WHEEL_GUARD)
+    if isinstance(field, QAbstractSpinBox):
+        tip = QCoreApplication.translate(
+            "widgets",
+            "Type a value, or step it with the arrows on the right (up: more, "
+            "down: less); once the field is chosen, the arrow keys and the "
+            "wheel step it too.",
+        )
+        field.setToolTip(field.toolTip() + "\n\n" + tip if field.toolTip() else tip)
+    return field
 
 
 def restyle(widget: QWidget, **properties: object) -> None:

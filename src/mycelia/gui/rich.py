@@ -144,9 +144,10 @@ class Html:
         rows: Sequence[Sequence[str]],
         right: Sequence[int] = (),
         escape: bool = True,
+        widths: Sequence[int] = (),
     ) -> Html:
-        """A table with a header and alternate rows."""
-        self.parts.append(grid(self.theme, headers, rows, right, escape))
+        """A table with a header and alternate rows (see :func:`grid`)."""
+        self.parts.append(grid(self.theme, headers, rows, right, escape, widths))
         return self
 
     def callout(
@@ -281,22 +282,32 @@ def grid(
     rows: Sequence[Sequence[str]],
     right: Sequence[int] = (),
     escape: bool = True,
+    widths: Sequence[int] = (),
 ) -> str:
-    """A table with a header line and alternate rows."""
+    """A table with a header line and alternate rows.
+
+    ``widths`` fixes each column's share of the width, in percent, so that
+    tables of the same kind line up whatever their text (the columns of a
+    node's inputs, outputs and parameters, the pages of pin types); without
+    it the columns follow their contents. Cells start at the top, so rows of
+    several lines read across.
+    """
 
     def align(i: int) -> str:
-        return ' align="right"' if i in right else ""
+        side = ' align="right"' if i in right else ' align="left"'
+        return side + (f' width="{widths[i]}%"' if i < len(widths) else "")
 
     head = "".join(
-        f'<th{align(i)} style="padding:6px 8px; border-bottom:1px solid '
-        f'{theme.line_strong};">{esc(h)}</th>'
+        f'<th{align(i)} valign="bottom" style="padding:6px 8px; '
+        f'border-bottom:1px solid {theme.line_strong};">{esc(h)}</th>'
         for i, h in enumerate(headers)
     )
     body = []
     for n, row in enumerate(rows):
         shade = f' bgcolor="{theme.raised}"' if n % 2 else ""
         cells = "".join(
-            f'<td{align(i)} style="padding:5px 8px;">{esc(c) if escape else c}</td>'
+            f'<td{align(i)} valign="top" style="padding:5px 8px;">'
+            f"{esc(c) if escape else c}</td>"
             for i, c in enumerate(row)
         )
         body.append(f"<tr{shade}>{cells}</tr>")

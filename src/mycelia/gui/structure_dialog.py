@@ -52,7 +52,15 @@ from mycelia.core.structure import ENVIRONMENT_UNITS, ROLES, Found, Place, Struc
 from mycelia.gui import icons
 from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import Theme
-from mycelia.gui.widgets import Banner, button, duration, label, number, rule
+from mycelia.gui.widgets import (
+    Banner,
+    button,
+    duration,
+    guarded,
+    label,
+    number,
+    rule,
+)
 
 PLACES = {
     Place.PROJECT: QCoreApplication.translate("StructureDialog", "this project"),
@@ -392,6 +400,7 @@ class StructureDialog(QDialog):
             check.toggled.connect(self._changed)
         for spin in (self.skip_rows, self.rate, self.pause):
             spin.valueChanged.connect(self._changed)
+            guarded(spin)
         self.signal_list.itemChanged.connect(self._changed)
         self.parts_table.itemChanged.connect(self._part_edited)
 

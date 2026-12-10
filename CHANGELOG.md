@@ -6,6 +6,32 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — after R4.2 (Enrico's notes of 9 and 10 December)
+
+- Cancelling *Import session…* or *Import CSV files…* stays in Project: Data
+  comes forward only once a folder is chosen (and, for CSV files, once the
+  guided import is accepted).
+- The review sheet's scroll bar keeps clear of the window's edge; scroll
+  bars are a little wider, with a handle that darkens under the pointer.
+- A viewer whose page does not fit scrolls: with the wheel over it, or with
+  the scroll bar it shows at its right edge (drag the handle, or click the
+  track for a page).
+- The preview looks up the selected node's result when its panel opens, so
+  a result that came while it was folded shows at once.
+- When a node grows to show its result, the nodes under it come down by as
+  much and keep their distance; they go back up when the result goes. The
+  patch keeps the places you gave: only the drawing moves.
+- Tables of one kind have the same columns whatever their text: a node's
+  inputs, outputs and parameters (in the library and the inspector) line up
+  with one another, and so do the tables of Help, Pin types. Cells start at
+  the top; a type's name never breaks over two lines.
+- Number fields have arrows that read as arrows: two halves inside the
+  field, apart from the text by a hairline, each with its chevron, tinted
+  under the pointer, faded at the end of the range; the tooltip says what
+  they do. A number or choice field takes the wheel only once chosen, so
+  reading down a panel with the wheel no longer changes the values it
+  passes over.
+
 ### Changed — R4.2, types and pins explained
 
 - **Every pin says what it carries**: the 385 pins of the library have a

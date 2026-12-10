@@ -664,27 +664,39 @@ class DataSection(QWidget):
 
     # ------------------------------------------------------------ import --
 
-    def choose_import(self) -> None:
-        """Ask for a session folder and import it."""
+    def choose_import(self, then: Callable[[], None] | None = None) -> None:
+        """Ask for a session folder and import it.
+
+        ``then`` runs only once a folder is chosen (another section brings
+        Data forward with it); cancelling leaves everything where it was.
+        """
         if self.state.project is None or self.importing:
             return
         folder = QFileDialog.getExistingDirectory(
             self, tr("Choose a USNEA session, or a week of the station")
         )
         if folder:
+            if then is not None:
+                then()
             self.import_folder(Path(folder))
 
-    def choose_csv_import(self) -> None:
-        """Ask for a folder of CSV files and open the guided import on it."""
+    def choose_csv_import(self, then: Callable[[], None] | None = None) -> None:
+        """Ask for a folder of CSV files and open the guided import on it.
+
+        ``then`` runs only when the guided import is accepted, as for
+        :meth:`choose_import`.
+        """
         if self.state.project is None or self.importing:
             return
         folder = QFileDialog.getExistingDirectory(
             self, tr("Choose a folder of CSV files")
         )
         if folder:
-            self.start_csv_import(Path(folder))
+            self.start_csv_import(Path(folder), then)
 
-    def start_csv_import(self, folder: Path) -> StructureDialog | None:
+    def start_csv_import(
+        self, folder: Path, then: Callable[[], None] | None = None
+    ) -> StructureDialog | None:
         """Open the guided import on a folder; it imports when accepted."""
         project = self.state.project
         if project is None:
@@ -698,6 +710,8 @@ class DataSection(QWidget):
             outcome = dialog.outcome
             if outcome is None:
                 return
+            if then is not None:
+                then()
             self._import(
                 outcome.session_name,
                 lambda: project.import_session(

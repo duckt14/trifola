@@ -41,7 +41,7 @@ from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.rich import RichView
 from mycelia.gui.theme import LIGHT, Theme
-from mycelia.gui.widgets import Banner, label
+from mycelia.gui.widgets import Banner, guarded, label
 from mycelia_sdk.declaration import Declaration, Param, coerce
 from mycelia_sdk.guardrails import RULES
 
@@ -128,6 +128,7 @@ class ParamField(QWidget):
                 combo.addItem(str(choice), choice)
             combo.setCurrentIndex(max(0, combo.findData(value)))
             combo.activated.connect(lambda i: self.edited.emit(name, combo.itemData(i)))
+            guarded(combo)
             return combo
         if param.type in ("float", "int"):
             spin: QDoubleSpinBox | QSpinBox
@@ -151,6 +152,7 @@ class ParamField(QWidget):
             if value is not None:
                 spin.setValue(value)
             spin.valueChanged.connect(lambda v: self.edited.emit(name, v))
+            guarded(spin)
             return spin
         line = QLineEdit("" if value is None else str(value))
         line.editingFinished.connect(lambda: self.edited.emit(name, line.text()))
@@ -211,6 +213,7 @@ class Inspector(QWidget):
         self.seed.setKeyboardTracking(False)
         self.seed.setToolTip(tr("Every node that draws random numbers starts from it"))
         self.seed.valueChanged.connect(self._set_seed)
+        guarded(self.seed)
         form.addRow(tr("Name"), self.patch_name)
         form.addRow(tr("Seed"), self.seed)
         patch_layout.addLayout(form)

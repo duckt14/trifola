@@ -484,14 +484,12 @@ class ProjectSection(QWidget):
             self.problem.show_message(str(problem), "problem")
 
     def import_requested(self) -> None:
-        """Import a session, through the Data section."""
-        self.state.navigate.emit("data")
-        self.data.choose_import()
+        """Import a session; Data comes forward once a folder is chosen."""
+        self.data.choose_import(lambda: self.state.navigate.emit("data"))
 
     def import_csv_requested(self) -> None:
-        """Import a folder of CSV files, through the Data section."""
-        self.state.navigate.emit("data")
-        self.data.choose_csv_import()
+        """Import a folder of CSV files; Data comes forward once accepted."""
+        self.data.choose_csv_import(lambda: self.state.navigate.emit("data"))
 
     def locate(self, name: str) -> None:
         """Locate a session that was moved (the outcome shows in Data)."""

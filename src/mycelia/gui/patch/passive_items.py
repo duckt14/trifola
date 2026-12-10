@@ -40,6 +40,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QGraphicsSceneMouseEvent,
+    QGraphicsSceneWheelEvent,
     QStyleOptionGraphicsItem,
     QWidget,
 )
@@ -71,6 +72,8 @@ VIEWER_MIN = (180.0, 120.0)
 VIEWER_HEADER = 30.0
 VIEWER_PAD = 10.0
 HANDLE = 12.0
+SCROLL_BAR = 6.0
+"""Width of the scroll bar of a viewer whose page does not fit."""
 PLOT_POINTS = 600  # a plot on the canvas keeps the shape, not every sample
 _TOKEN = re.compile(r'width="\{\{W:(\d+):(\d+)\}\}"')
 
@@ -113,6 +116,11 @@ class RouterItem(NodeItem):
     def width(self) -> float:
         """How wide the pill is."""
         return ROUTER_WIDTH
+
+    @property
+    def growth(self) -> float:
+        """It shows no result under a state: it never grows."""
+        return 0.0
 
     @property
     def height(self) -> float:
@@ -294,6 +302,8 @@ class ViewerItem(NodeItem):
             self.faded = False
             self.resizing = False
             self.text_document = QTextDocument()
+            self.scroll_y = 0.0
+            self.scrolling: float | None = None  # where a drag of the bar began
         super().rebuild(entry, declaration)
         for (_name, out), pin in self.pins.items():
             if not out:
@@ -311,6 +321,11 @@ class ViewerItem(NodeItem):
     def width(self) -> float:
         """How wide the sheet is."""
         return getattr(self, "size", VIEWER_SIZE)[0]
+
+    @property
+    def growth(self) -> float:
+        """It shows no result under a state: it never grows."""
+        return 0.0
 
     @property
     def height(self) -> float:
@@ -342,6 +357,7 @@ class ViewerItem(NodeItem):
             self.update()
             return
         self.source = (folder, pin)
+        self.scroll_y = 0.0
         try:
             descriptors = json.loads((folder / "outputs.json").read_text("utf-8"))
             descriptor = descriptors[pin]
@@ -357,6 +373,61 @@ class ViewerItem(NodeItem):
             )
         self._lay_out()
         self.update()
+
+    # --------------------------------------------------------- scrolling --
+
+    def content_area(self) -> QRectF:
+        """Where the result is drawn, under the header."""
+        w, h = self.size
+        return QRectF(
+            VIEWER_PAD,
+            VIEWER_HEADER + 6,
+            w - 2 * VIEWER_PAD,
+            h - VIEWER_HEADER - 6 - VIEWER_PAD,
+        )
+
+    def overflow(self) -> float:
+        """How much of a page does not fit: what the scroll bar runs over."""
+        if self.shown.kind not in ("page", "problem"):
+            return 0.0
+        tall = self.text_document.size().height()
+        return max(0.0, tall - self.content_area().height())
+
+    def scroll_track(self) -> QRectF:
+        """The scroll bar's track, along the right edge of the content."""
+        area = self.content_area()
+        return QRectF(
+            self.size[0] - SCROLL_BAR - 3, area.top(), SCROLL_BAR, area.height()
+        )
+
+    def scroll_handle(self) -> QRectF:
+        """The part of the track that stands for what is in view."""
+        track, extra = self.scroll_track(), self.overflow()
+        if extra <= 0:
+            return QRectF()
+        seen = track.height() / (track.height() + extra)
+        tall = max(24.0, track.height() * seen)
+        top = track.top() + (track.height() - tall) * (self.scroll_y / extra)
+        return QRectF(track.left(), top, track.width(), tall)
+
+    def scroll_to(self, y: float) -> None:
+        """Show the page from ``y`` down, within what there is."""
+        y = min(max(0.0, y), self.overflow())
+        if y != self.scroll_y:
+            self.scroll_y = y
+            self.update()
+
+    def wheelEvent(self, event: QGraphicsSceneWheelEvent) -> None:  # noqa: N802
+        """The wheel scrolls a page that does not fit; otherwise it pans."""
+        if self.overflow() <= 0 or not self.content_area().contains(event.pos()):
+            event.ignore()
+            return
+        before = self.scroll_y
+        self.scroll_to(self.scroll_y - event.delta() / 120.0 * 40.0)
+        if self.scroll_y == before:
+            event.ignore()  # at an end: let the canvas move instead
+            return
+        event.accept()
 
     def forget(self) -> None:
         """Show nothing (nothing reaches the viewer)."""
@@ -382,7 +453,7 @@ class ViewerItem(NodeItem):
         font = QFont(self._scene.font_family)
         font.setPixelSize(12)
         document.setDefaultFont(font)
-        width = max(40.0, self.width - 2 * VIEWER_PAD)
+        width = max(40.0, self.width - 2 * VIEWER_PAD - SCROLL_BAR - 4)
         if self.shown.kind in ("page", "problem"):
             body = _TOKEN.sub(lambda m: _sized(m, width), self.shown.html)
             if self.source is not None:
@@ -391,6 +462,7 @@ class ViewerItem(NodeItem):
         else:
             document.setHtml("")
         document.setTextWidth(width)
+        self.scroll_y = min(getattr(self, "scroll_y", 0.0), self.overflow())
 
     # ----------------------------------------------------------- drawing --
 
@@ -433,12 +505,7 @@ class ViewerItem(NodeItem):
         painter.setPen(QColor(t.text_faint))
         key_width = QFontMetricsF(small).horizontalAdvance(self.key)
         painter.drawText(QPointF(w - 12 - key_width, 19), self.key)
-        area = QRectF(
-            VIEWER_PAD,
-            VIEWER_HEADER + 6,
-            w - 2 * VIEWER_PAD,
-            h - VIEWER_HEADER - 6 - VIEWER_PAD,
-        )
+        area = self.content_area()
         painter.save()
         painter.setClipRect(area.adjusted(-2, -2, 2, 2))
         if self.faded:
@@ -447,6 +514,14 @@ class ViewerItem(NodeItem):
         painter.restore()
         if self.faded:
             self._out_of_date(painter, area, t, small)
+        if self.overflow() > 0:
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(t.raised))
+            painter.drawRoundedRect(self.scroll_track(), 3, 3)
+            painter.setBrush(
+                QColor(t.accent if self.scrolling is not None else t.line_strong)
+            )
+            painter.drawRoundedRect(self.scroll_handle(), 3, 3)
         painter.setPen(QPen(QColor(t.text_faint), 1.2))
         for k in (4.0, 8.0):
             painter.drawLine(QPointF(w - k, h - 2), QPointF(w - 2, h - k))
@@ -495,7 +570,7 @@ class ViewerItem(NodeItem):
             self._plot(painter, area.adjusted(0, 0, 0, -16), t)
             self._caption(painter, area, t, small)
             return
-        painter.translate(area.topLeft())
+        painter.translate(area.topLeft() - QPointF(0, self.scroll_y))
         context = QAbstractTextDocumentLayout.PaintContext()
         palette = QPalette()
         palette.setColor(QPalette.ColorRole.Text, QColor(t.text))
@@ -569,7 +644,19 @@ class ViewerItem(NodeItem):
     # ---------------------------------------------------------- gestures --
 
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
-        """Press on the corner to resize, anywhere else as on any node."""
+        """Resize from the corner, scroll from the bar, else as on any node."""
+        if self.overflow() > 0 and self.scroll_track().adjusted(-3, 0, 3, 0).contains(
+            event.pos()
+        ):
+            handle = self.scroll_handle()
+            if not handle.contains(event.pos()):  # a click on the track: a page
+                page = self.content_area().height() * 0.9
+                below = event.pos().y() > handle.center().y()
+                self.scroll_to(self.scroll_y + (page if below else -page))
+            self.scrolling = event.pos().y() - self.scroll_handle().top()
+            self.update()
+            event.accept()
+            return
         w, h = self.size
         self.resizing = QRectF(w - HANDLE, h - HANDLE, HANDLE, HANDLE).contains(
             event.pos()
@@ -581,7 +668,14 @@ class ViewerItem(NodeItem):
         super().mousePressEvent(event)
 
     def mouseMoveEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
-        """Resize from the corner, or move."""
+        """Resize from the corner, drag the scroll bar, or move."""
+        if self.scrolling is not None:
+            track, handle = self.scroll_track(), self.scroll_handle()
+            room = track.height() - handle.height()
+            top = event.pos().y() - self.scrolling - track.top()
+            self.scroll_to(self.overflow() * top / room if room > 0 else 0.0)
+            event.accept()
+            return
         if self.resizing:
             self.prepareGeometryChange()
             corner = self._scene.placed(event.pos())
@@ -593,6 +687,11 @@ class ViewerItem(NodeItem):
 
     def mouseReleaseEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         """Save a new size; otherwise as on any node."""
+        if self.scrolling is not None:
+            self.scrolling = None
+            self.update()
+            event.accept()
+            return
         if self.resizing:
             self.resizing = False
             self._scene.hand_moving = False

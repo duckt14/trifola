@@ -371,9 +371,19 @@ class NodeItem(QGraphicsObject):
         return path
 
     @property
+    def width(self) -> float:
+        """The node's width on the canvas."""
+        return NODE_WIDTH
+
+    @property
     def height(self) -> float:
         """The node's height on the canvas: taller while it shows a result."""
         return HEADER + ROW * self.rows + self.footer_height
+
+    @property
+    def growth(self) -> float:
+        """How much taller the node is than without a result under its state."""
+        return self.footer_height - FOOTER
 
     @property
     def footer_height(self) -> float:
@@ -517,13 +527,15 @@ class NodeItem(QGraphicsObject):
             lines = wrapped(
                 status.message, QFontMetricsF(small), NODE_WIDTH - 24, RESULT_LINES
             )
-        if len(lines) != len(self.result_lines):
+        grows = len(lines) != len(self.result_lines)
+        if grows:
             self.prepareGeometryChange()
         self.status = status
         self.result_lines = lines
         self._tip()
         self.update()
-        self._scene.node_moving(self)  # links stay where they are; frames redraw
+        if grows:
+            self._scene.make_room()  # the nodes below keep their distance
 
     def _tip(self) -> None:
         """The node's name, and its result or its problem in full."""
@@ -561,6 +573,8 @@ class NodeItem(QGraphicsObject):
         self._scene.hand_moving = False
         if self.pressed_at is not None and self.pos() != self.pressed_at:
             self._scene.nodes_dropped(self)
+        else:
+            self._scene.make_room()  # a result may have come while it was held
         self.pressed_at = None
 
     def mouseDoubleClickEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
@@ -786,6 +800,7 @@ class PatchScene(QGraphicsScene):
         super().__init__(parent)
         self.prefs = prefs or EditorPrefs()
         self.hand_moving = False  # a node or frame is being dragged by hand
+        self.lift: dict[str, float] = {}  # how far each node is lowered (make_room)
         self.document = document
         self.catalogue = catalogue
         self.theme = theme
@@ -890,6 +905,7 @@ class PatchScene(QGraphicsScene):
         for node_item in self.node_items.values():
             for pin in node_item.pins.values():
                 pin.update()
+        self.make_room()
 
     def pin_item(self, key: str, pin: str, output: bool) -> PinItem | None:
         """The item of a pin, if drawn."""
@@ -966,6 +982,54 @@ class PatchScene(QGraphicsScene):
         self.document.apply(patch, text, merge)
         return True
 
+    def make_room(self) -> None:
+        """Keep every node clear of the results shown by the nodes above it.
+
+        A node shows its result under its state and grows taller; the nodes
+        below it (those whose width overlaps it) come down by as much, so
+        that the distance between them stays what it was. This is a matter
+        of drawing only: the patch keeps the places the person gave, and
+        when the result goes (a setting changed) the nodes go back up. A
+        node's place on the canvas is its place in the patch plus its lift.
+        """
+        if self.hand_moving:
+            return  # never under the hand; the drop asks again
+        items = sorted(
+            self.node_items.values(),
+            key=lambda i: (i.entry.position[1], i.entry.position[0]),
+        )
+        lift: dict[str, float] = {}
+        for k, item in enumerate(items):
+            x, y = item.entry.position
+            lowest = 0.0
+            for above in items[:k]:
+                ax, ay = above.entry.position
+                beside = ax < x + item.width and ax + above.width > x
+                if beside and ay + above.height - above.growth <= y + 0.5:
+                    lowest = max(lowest, lift[above.key] + above.growth)
+            lift[item.key] = lowest
+            target = QPointF(x, y + lowest)
+            if item.pos() != target:
+                item.setPos(target)
+                self.node_moving(item)
+        self.lift = lift
+
+    def place_in_patch(self, item: NodeItem) -> tuple[float, float]:
+        """Where a node shown where it is now goes in the patch: its lift off.
+
+        The lift is worked out from the nodes that stay, as it will be once
+        the node is put down (see :meth:`make_room`).
+        """
+        x, y = item.pos().x(), item.pos().y()
+        lowest = 0.0
+        for other in self.node_items.values():
+            if other is item or other.isSelected():
+                continue
+            beside = other.x() < x + item.width and other.x() + other.width > x
+            if beside and other.y() + other.height <= y + 0.5:
+                lowest = max(lowest, self.lift.get(other.key, 0.0) + other.growth)
+        return self.place(x), self.place(y - lowest)  # on the grid, if it snaps
+
     def node_moving(self, item: NodeItem) -> None:
         """Keep the links of a moving node attached."""
         for link in self.link_items:
@@ -975,7 +1039,7 @@ class PatchScene(QGraphicsScene):
     def nodes_dropped(self, item: NodeItem) -> None:
         """A drag ended: snap, save the new places, maybe insert on a link."""
         moved = {
-            i.key: (self.place(i.pos().x()), self.place(i.pos().y()))
+            i.key: self.place_in_patch(i)
             for i in self.node_items.values()
             if i.isSelected() or i is item
         }
@@ -1008,7 +1072,7 @@ class PatchScene(QGraphicsScene):
     def frame_changed(self, frame: FrameItem, carried: list[NodeItem]) -> None:
         """A frame moved or was resized: save it, and the nodes it carried."""
         rect = frame.rect()
-        moved = {n.key: (n.pos().x(), n.pos().y()) for n in carried}
+        moved = {n.key: self.place_in_patch(n) for n in carried}
 
         def change(patch: Patch) -> Patch:
             return editing.move_nodes(

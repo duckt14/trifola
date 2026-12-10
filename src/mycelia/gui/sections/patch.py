@@ -214,6 +214,8 @@ class PatchSection(QWidget):
         self.document.changed.connect(self._patch_changed)
         self.document.file_changed.connect(self._show_title)
         self.scene.selectionChanged.connect(self._selection_changed)
+        # a result that came while the preview was folded shows when it opens
+        self.preview.shown.connect(self._selection_changed)
         self.scene.refused.connect(lambda why: self.banner.show_message(why, "caution"))
         self.scene.search_requested.connect(self._search_from_pin)
         self.scene.frame_rename_requested.connect(self._rename_frame)
