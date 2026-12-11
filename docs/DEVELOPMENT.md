@@ -95,14 +95,32 @@ uv run mycelia structure list
 uv run mycelia import path/to/folder --structure october_2026_recorder --project ~/MYCELIA/ottobre --name october
 ```
 
+## Patch templates
+
+The templates in `src/mycelia/library/patches/` are written by
+`tests/support/templates.py`: each answers one question, its steps in comment
+frames whose text says what the nodes do and why, and `view["template"]` is
+its card in the gallery (title, theme, question, what it needs and gives,
+the roles it starts from, and the parameters the gallery fills in, in
+`slots`). After changing the builder:
+
+```
+cd tests && uv run python -m support.templates
+```
+
+`tests/test_templates.py` checks that the files match, that every link fits,
+and that each template runs on the October session.
+
 ## Running a patch
 
 ```
-uv run mycelia run full_analysis --project ~/MYCELIA/ottobre --set load.session=october
+uv run mycelia run noise_and_instrument --project ~/MYCELIA/ottobre --set load.session=october
 ```
 
-`full_analysis` is the bundled October analysis on library nodes; a patch
-file can be given instead. Paths in parameters are relative to the project. Results already
+`noise_and_instrument` is one of the bundled templates (the gallery in the
+Patch section shows them all); a patch file can be given instead, such as
+`tests/support/patches/full_analysis.json`, the whole October analysis on
+library nodes, kept with the tests. Paths in parameters are relative to the project. Results already
 computed are reused from `cache/`; reports are copied into `results/`, and a
 record of the run goes into `logs/`. Ctrl-C stops the running nodes cleanly.
 
@@ -152,8 +170,8 @@ To try the editor on the October analysis:
    `~/MYCELIA/october-data`: the bundled structure *October 2026 recorder*
    is offered; write `october` as the session's name and *Import*.
 3. In *Data*, look at and confirm each review sheet.
-4. *Patch → From the library → full_analysis*; select the node `load` and
-   choose the session `october`.
+4. *Patch → From a template…*: choose a card (for example *Noise and the
+   instrument*), then the session `october`; the patch opens filled in.
 5. *Run* (Ctrl+R). Select a node to see its output under the canvas and its
    receipt in the inspector; the report goes to *Results*.
 

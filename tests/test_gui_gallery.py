@@ -1,0 +1,173 @@
+"""The template gallery and frames that explain a step, in the real window.
+
+The gallery shows a card for every template, grouped by theme; choosing one
+asks for the session and the role of each channel it compares, warns when
+the session has no recording of a role, and opens the patch filled in. The
+October session gives the roles of a real import.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("PySide6")
+pytest.importorskip("pytestqt")
+
+from pytestqt.qtbot import QtBot
+
+from mycelia.cli.commands import bundled_patches
+from mycelia.engine import editing
+from mycelia.engine.patch import Patch
+from mycelia.gui.app import create_application
+from mycelia.gui.patch import gallery
+from mycelia.gui.patch.gallery import SessionRoles, TemplateGallery
+from mycelia.gui.patch.scene import FrameItem
+from mycelia.gui.sections.patch import FrameDialog
+from mycelia.gui.theme import Mode, ThemeManager
+from mycelia.gui.window import MainWindow
+from support import templates
+from support.regression import ARCHIVE, SESSION, october_project
+
+OCTOBER = SessionRoles(
+    SESSION, {"living specimen": 1, "shorted input": 1, "inert substrate": 1}
+)
+ALONE = SessionRoles("alone", {"living specimen": 2})
+
+
+@pytest.fixture
+def window(qtbot: QtBot) -> Iterator[MainWindow]:
+    application = create_application()
+    themes = ThemeManager(application, Mode.LIGHT)
+    themes.apply()
+    main = MainWindow(themes)
+    qtbot.addWidget(main)
+    main.show()
+    yield main
+    main.patch.shutdown()
+    main.tasks.wait()
+
+
+def test_the_gallery_lists_the_templates_by_theme() -> None:
+    found = gallery.templates(bundled_patches())
+    assert [t.name for t in found] == [t.__name__ for t in templates.TEMPLATES]
+    first = found[0]
+    assert first.title == "First look" and first.theme == "The recording"
+    assert first.needs_text() == "a session"
+    assert found[2].needs_text() == "a session and a control channel"
+    assert first.steps == len(editing.frames(Patch.load(first.path)))
+    assert first.size_text().endswith(f"{first.nodes} nodes")
+    # a bundled patch without a card is not a template
+    assert gallery.templates({"plain": Path(__file__)}) == []
+
+
+def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
+    found = gallery.templates(bundled_patches())
+    dialog = TemplateGallery(found, [ALONE, OCTOBER])
+    qtbot.addWidget(dialog)
+    headings = [c.template.theme for c in dialog.cards]
+    assert headings == ["The recording"] * 3 + ["Events"]
+    pulses = next(c for c in dialog.cards if c.template.name == "pulses")
+    pulses.use.click()
+    assert dialog.pages.currentIndex() == 1
+    assert set(dialog.role_boxes) == {"specimen", "control"}
+    assert dialog.roles() == {
+        "specimen": "living specimen",
+        "control": "inert substrate",
+    }
+    # the first session has no control: a warning, but the patch can open
+    assert dialog.current_session() == ALONE
+    assert not dialog.warning.isHidden()
+    assert "control (inert substrate)" in dialog.warning.text.text()
+    assert dialog.open_button.isEnabled()
+    dialog.session.setCurrentIndex(1)
+    assert dialog.warning.isHidden()
+    assert "1\u00a0inert substrate" in dialog.present.text()
+    control = dialog.role_boxes["control"]
+    control.setCurrentIndex(control.findData("shorted input"))
+    patch = dialog.patch()
+    assert patch is not None
+    assert patch.node("load").params["session"] == SESSION  # type: ignore[union-attr]
+    assert patch.node("pick_control").params["role"] == "shorted input"  # type: ignore[union-attr]
+    assert patch.node("pick_specimen").params["role"] == "living specimen"  # type: ignore[union-attr]
+    # back to the cards, then a template without a control: one role only
+    dialog.back()
+    assert dialog.pages.currentIndex() == 0
+    dialog.cards[0].use.click()
+    assert set(dialog.role_boxes) == {"specimen"}
+    assert dialog.form.rowCount() == 2
+
+
+def test_a_project_without_sessions_cannot_open_a_template(qtbot: QtBot) -> None:
+    dialog = TemplateGallery(gallery.templates(bundled_patches()), [])
+    qtbot.addWidget(dialog)
+    dialog.cards[0].use.click()
+    assert not dialog.open_button.isEnabled()
+    assert "no session" in dialog.present.text()
+    assert dialog.patch() is None
+
+
+@pytest.mark.skipif(not ARCHIVE.is_file(), reason="the October recordings are not here")
+def test_the_roles_of_a_real_session(tmp_path: Path) -> None:
+    project = october_project(tmp_path)
+    assert gallery.session_roles(project) == [
+        SessionRoles(
+            SESSION, {"living specimen": 1, "shorted input": 1, "inert substrate": 1}
+        )
+    ]
+
+
+def test_the_gallery_opens_the_patch_in_the_project(
+    window: MainWindow, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    folder = tmp_path / "project"
+    window.project.create_folder(folder)
+    window.show_section("patch")
+    section = window.patch
+    dialog = section.gallery()
+    assert dialog is not None and dialog.sessions == []
+    chosen = gallery.templates(bundled_patches())[1]
+    filled = gallery.filled(chosen, "october", {"specimen": "living specimen"})
+
+    class Chosen:
+        def __init__(self, *_args: object) -> None:
+            self.chosen = chosen
+
+        def exec(self) -> int:
+            return 1
+
+        def patch(self) -> Patch:
+            return filled
+
+    monkeypatch.setattr(section, "gallery", lambda: Chosen())
+    section.open_gallery()
+    saved = folder / "patches" / "cleaning.json"
+    assert saved.is_file()
+    assert section.document.path == saved
+    opened = section.document.patch
+    assert opened.node("load").params["session"] == "october"  # type: ignore[union-attr]
+    assert len(editing.frames(opened)) == chosen.steps
+    assert section.banner.kind == "info"
+
+
+def test_a_frame_keeps_its_text(window: MainWindow, tmp_path: Path) -> None:
+    patch, frame_id = editing.add_frame(Patch("p", ()), "Step", (0, 0, 300, 200))
+    patch = editing.change_frame(patch, frame_id, text="Why this step.")
+    again = Patch.from_json(patch.to_json())
+    assert editing.frames(again)[0].text == "Why this step."
+    # an empty text is not written
+    plain = editing.change_frame(patch, frame_id, text="")
+    assert "text" not in plain.view["frames"][0]
+    folder = tmp_path / "project"
+    window.project.create_folder(folder)
+    window.show_section("patch")
+    section = window.patch
+    section.document.replace(patch, None)
+    items = [i for i in section.scene.items() if isinstance(i, FrameItem)]
+    assert len(items) == 1 and items[0].frame.text == "Why this step."
+    dialog = FrameDialog("Step", "Why this step.")
+    dialog.title.setText(" New title ")
+    dialog.text.setPlainText("Another reason.\n")
+    assert dialog.values() == ("New title", "Another reason.")

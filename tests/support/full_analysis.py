@@ -1,10 +1,10 @@
-"""How the bundled patch ``full_analysis`` is built.
+"""How the test patch ``full_analysis`` is built.
 
 The October analysis, rebuilt on library nodes: a session with a living
 specimen, a shorted input and electrodes in an inert substrate, analysed as
 ``analisi_completa`` analysed the October recordings (integrity, noise,
 spectra, spectrogram, events, pulses and their origin, the five figures, the
-report). The JSON in the library is what this module writes; a test checks
+report). The JSON beside it (``patches/``) is what this module writes; a test checks
 that the two never drift apart.
 
 Regenerate it with::
@@ -23,7 +23,9 @@ from mycelia.engine.editing import arrange
 from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia.engine.registry import Registry
 
-PATH = LIBRARY / "patches" / "full_analysis.json"
+PATH = Path(__file__).parent / "patches" / "full_analysis.json"
+"""Kept with the tests: it checks the library against the October analysis;
+the templates in the library are what people start from."""
 
 ROLES = {
     "specimen": "living specimen",
@@ -191,7 +193,7 @@ def text() -> str:
 
 
 def main() -> None:
-    """Write the bundled patch."""
+    """Write the test patch."""
     PATH.parent.mkdir(parents=True, exist_ok=True)
     PATH.write_text(text(), encoding="utf-8")
     print(f"wrote {Path(PATH).name}")

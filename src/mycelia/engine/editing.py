@@ -51,6 +51,8 @@ class Frame:
     id: str
     title: str
     rect: tuple[float, float, float, float]
+    text: str = ""
+    """What the step in the frame does and why, under the title."""
 
 
 @dataclass(frozen=True)
@@ -563,7 +565,14 @@ def frames(patch: Patch) -> list[Frame]:
     for raw in patch.view.get("frames", []):
         try:
             x, y, w, h = (float(v) for v in raw["rect"])
-            found.append(Frame(str(raw["id"]), str(raw.get("title", "")), (x, y, w, h)))
+            found.append(
+                Frame(
+                    str(raw["id"]),
+                    str(raw.get("title", "")),
+                    (x, y, w, h),
+                    str(raw.get("text", "")),
+                )
+            )
         except (KeyError, TypeError, ValueError):
             continue
     return found
@@ -572,7 +581,15 @@ def frames(patch: Patch) -> list[Frame]:
 def _with_frames(patch: Patch, items: list[Frame]) -> Patch:
     view = {
         **patch.view,
-        "frames": [{"id": f.id, "title": f.title, "rect": list(f.rect)} for f in items],
+        "frames": [
+            {
+                "id": f.id,
+                "title": f.title,
+                "rect": list(f.rect),
+                **({"text": f.text} if f.text else {}),
+            }
+            for f in items
+        ],
     }
     return replace(patch, view=view)
 
@@ -594,8 +611,9 @@ def change_frame(
     frame_id: str,
     title: str | None = None,
     rect: tuple[float, float, float, float] | None = None,
+    text: str | None = None,
 ) -> Patch:
-    """A copy where a frame has another title or place."""
+    """A copy where a frame has another title, place or text."""
     return _with_frames(
         patch,
         [
@@ -603,6 +621,7 @@ def change_frame(
                 f,
                 title=f.title if title is None else title,
                 rect=f.rect if rect is None else rect,
+                text=f.text if text is None else text,
             )
             if f.id == frame_id
             else f

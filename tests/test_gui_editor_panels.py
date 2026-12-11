@@ -33,6 +33,7 @@ from mycelia.gui.patch.prefs import (
 )
 from mycelia.gui.theme import Mode, ThemeManager
 from mycelia.gui.window import MainWindow
+from support import full_analysis
 
 
 def make_window(qtbot: QtBot) -> MainWindow:
@@ -55,7 +56,7 @@ def window(qtbot: QtBot) -> Iterator[MainWindow]:
 
 def open_full_analysis(window: MainWindow, tmp_path: Path) -> None:
     window.project.create_folder(tmp_path / "project")
-    assert window.patch.open_bundled(window.catalogue.bundled()["full_analysis"])
+    assert window.patch.open_bundled(full_analysis.PATH)
     assert window.patch.scene.link_items
 
 

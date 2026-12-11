@@ -1,0 +1,394 @@
+"""The gallery of patch templates: choose a question, then a session.
+
+Each bundled patch that carries a card in ``view["template"]`` is shown as a
+card, grouped by theme: the question it answers, what it needs, what it
+gives, how many steps and nodes. Choosing one leads to a second, short step:
+the session to analyse and, where the template compares channels, the role
+of each one, with a warning when the session has no channel of that role.
+The patch then opens filled in and ready to run.
+
+The card's ``slots`` say which parameters the choices fill: ``session`` the
+session, every other slot the role chosen for it.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtWidgets import (
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QGridLayout,
+    QHBoxLayout,
+    QScrollArea,
+    QStackedWidget,
+    QVBoxLayout,
+    QWidget,
+)
+
+from mycelia.core.project import Project
+from mycelia.engine.patch import Patch
+from mycelia.gui.widgets import Banner, Card, button, label
+
+THEMES = (
+    "The recording",
+    "Events",
+    "Surroundings",
+    "Rhythms",
+    "States",
+    "Motifs",
+    "Long campaigns",
+)
+"""The order of the gallery's groups; a theme not listed comes after them."""
+
+NEEDS = {
+    "session": "a session",
+    "control": "a control channel",
+    "environment": "environment readings",
+}
+"""How the gallery says what a template needs."""
+
+SLOT_TITLES = {"specimen": "Specimen", "control": "Control"}
+
+ROLES = (
+    "living specimen",
+    "shorted input",
+    "inert substrate",
+    "killed specimen",
+    "environment",
+    "other",
+)
+"""The roles a review sheet can give a recording."""
+
+
+def tr(text: str) -> str:
+    """Translate a text of this module."""
+    return QCoreApplication.translate("TemplateGallery", text)
+
+
+@dataclass(frozen=True)
+class Template:
+    """A bundled patch with a card: what the gallery shows of it."""
+
+    name: str
+    path: Path
+    card: dict[str, Any]
+    steps: int
+    nodes: int
+
+    @property
+    def title(self) -> str:
+        """The card's title, or the patch's name."""
+        return str(self.card.get("title") or self.name)
+
+    @property
+    def theme(self) -> str:
+        """The group the card goes in."""
+        return str(self.card.get("theme") or "")
+
+    @property
+    def needs(self) -> list[str]:
+        """What the template needs: always a session, perhaps more."""
+        return list(self.card.get("needs") or ["session"])
+
+    def needs_text(self) -> str:
+        """``a session and a control channel``."""
+        parts = [tr(NEEDS.get(n, n)) for n in self.needs]
+        if len(parts) <= 1:
+            return "".join(parts)
+        return ", ".join(parts[:-1]) + tr(" and ") + parts[-1]
+
+    def size_text(self) -> str:
+        """``5 steps, 12 nodes``."""
+        return tr("{steps} steps, {nodes} nodes").format(
+            steps=self.steps, nodes=self.nodes
+        )
+
+
+def templates(bundled: dict[str, Path]) -> list[Template]:
+    """The bundled patches that are templates, in the gallery's order."""
+    found = []
+    for name, path in bundled.items():
+        try:
+            document = json.loads(path.read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        view = document.get("view") or {}
+        card = view.get("template")
+        if not isinstance(card, dict):
+            continue
+        found.append(
+            Template(
+                name,
+                path,
+                card,
+                steps=len(view.get("frames") or []),
+                nodes=len(document.get("nodes") or []),
+            )
+        )
+
+    def place(t: Template) -> tuple[int, int, str]:
+        theme = THEMES.index(t.theme) if t.theme in THEMES else len(THEMES)
+        return theme, int(t.card.get("order", 0)), t.title
+
+    return sorted(found, key=place)
+
+
+@dataclass
+class SessionRoles:
+    """The roles present in a session, with how many recordings have each."""
+
+    name: str
+    counts: dict[str, int] = field(default_factory=dict)
+
+
+def session_roles(project: Project) -> list[SessionRoles]:
+    """Every session of the project, with the roles its sheets give."""
+    found = []
+    for entry in project.sessions():
+        name = str(entry.get("name", ""))
+        if not name:
+            continue
+        counts: dict[str, int] = {}
+        for node in sorted(int(n) for n in entry.get("recordings", {})):
+            sheet = project.sheet(name, node)
+            role = "other"
+            if sheet is not None and "role" in sheet.current.fields:
+                role = str(sheet.current.fields["role"].value)
+            counts[role] = counts.get(role, 0) + 1
+        found.append(SessionRoles(name, counts))
+    return found
+
+
+def filled(template: Template, session: str, roles: dict[str, str]) -> Patch:
+    """The template's patch with the choices written into its slots."""
+    patch = Patch.load(template.path)
+    slots: dict[str, list[list[str]]] = template.card.get("slots") or {}
+    for slot, places in slots.items():
+        value = session if slot == "session" else roles.get(slot)
+        if value is None:
+            continue
+        for key, param in places:
+            patch = patch.with_params(key, **{param: value})
+    return patch
+
+
+class TemplateCard(Card):
+    """One template in the gallery."""
+
+    def __init__(self, template: Template, gallery: TemplateGallery) -> None:
+        super().__init__(spacing=4)
+        self.template = template
+        self.body.addWidget(label(template.title, "subheading"))
+        question = label(str(template.card.get("question", "")), wrap=True)
+        self.body.addWidget(question)
+        gives = label(
+            tr("Gives: {gives}").format(gives=template.card.get("gives", "")),
+            "caption",
+            wrap=True,
+        )
+        self.body.addWidget(gives)
+        needs = label(
+            tr("Needs {needs}. {size}.").format(
+                needs=template.needs_text(), size=template.size_text()
+            ),
+            "faint",
+            wrap=True,
+        )
+        self.body.addWidget(needs)
+        self.body.addStretch(1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        self.use = button(tr("Use…"), clicked=lambda: gallery.choose(template))
+        row.addWidget(self.use)
+        self.body.addLayout(row)
+
+
+class TemplateGallery(QDialog):
+    """Choose a template, then the session it analyses."""
+
+    def __init__(
+        self,
+        found: list[Template],
+        sessions: list[SessionRoles],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("Start from a template"))
+        self.sessions = sessions
+        self.chosen: Template | None = None
+        self.cards: list[TemplateCard] = []
+        layout = QVBoxLayout(self)
+        self.pages = QStackedWidget()
+        layout.addWidget(self.pages)
+        self.pages.addWidget(self._gallery_page(found))
+        self.pages.addWidget(self._session_page())
+        self.resize(820, 640)
+
+    # ---------------------------------------------------------- gallery --
+
+    def _gallery_page(self, found: list[Template]) -> QWidget:
+        page = QWidget()
+        column = QVBoxLayout(page)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.addWidget(label(tr("Start from a template"), "title"))
+        column.addWidget(
+            label(
+                tr(
+                    "Each template answers one question, step by step: its frames "
+                    "say what each step does and why. Choose one, then the "
+                    "session to analyse; the patch opens ready to run, and you "
+                    "can change any of it."
+                ),
+                "muted",
+                wrap=True,
+            )
+        )
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        inner = QWidget()
+        groups = QVBoxLayout(inner)
+        groups.setContentsMargins(0, 8, 12, 8)
+        groups.setSpacing(8)
+        theme = None
+        grid: QGridLayout | None = None
+        count = 0
+        for template in found:
+            if template.theme != theme or grid is None:
+                theme = template.theme
+                groups.addWidget(label(tr(theme) if theme else tr("Other"), "heading"))
+                grid = QGridLayout()
+                grid.setHorizontalSpacing(10)
+                grid.setVerticalSpacing(10)
+                grid.setColumnStretch(0, 1)
+                grid.setColumnStretch(1, 1)
+                groups.addLayout(grid)
+                count = 0
+            card = TemplateCard(template, self)
+            self.cards.append(card)
+            grid.addWidget(card, count // 2, count % 2)
+            count += 1
+        if not found:
+            groups.addWidget(label(tr("No templates are installed."), "muted"))
+        groups.addStretch(1)
+        scroll.setWidget(inner)
+        column.addWidget(scroll, 1)
+        row = QHBoxLayout()
+        row.addStretch(1)
+        row.addWidget(button(tr("Cancel"), clicked=self.reject))
+        column.addLayout(row)
+        return page
+
+    # ---------------------------------------------------------- session --
+
+    def _session_page(self) -> QWidget:
+        page = QWidget()
+        column = QVBoxLayout(page)
+        column.setContentsMargins(0, 0, 0, 0)
+        self.chosen_title = label("", "title")
+        column.addWidget(self.chosen_title)
+        self.chosen_question = label("", "muted", wrap=True)
+        column.addWidget(self.chosen_question)
+        column.addSpacing(8)
+        self.form = QFormLayout()
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
+        self.session = QComboBox()
+        for entry in self.sessions:
+            self.session.addItem(entry.name)
+        self.session.currentIndexChanged.connect(self._session_changed)
+        self.form.addRow(tr("Session"), self.session)
+        self.role_boxes: dict[str, QComboBox] = {}
+        column.addLayout(self.form)
+        self.present = label("", "caption", wrap=True)
+        column.addWidget(self.present)
+        self.warning = Banner()
+        column.addWidget(self.warning)
+        column.addStretch(1)
+        row = QHBoxLayout()
+        row.addWidget(button(tr("Back"), clicked=self.back))
+        row.addStretch(1)
+        row.addWidget(button(tr("Cancel"), clicked=self.reject))
+        self.open_button = button(tr("Open the patch"), primary=True)
+        self.open_button.clicked.connect(self.accept)
+        row.addWidget(self.open_button)
+        column.addLayout(row)
+        return page
+
+    def choose(self, template: Template) -> None:
+        """Go on to the second step for ``template``."""
+        self.chosen = template
+        self.chosen_title.setText(template.title)
+        self.chosen_question.setText(str(template.card.get("question", "")))
+        for box in self.role_boxes.values():
+            self.form.removeRow(box)
+        self.role_boxes = {}
+        roles: dict[str, str] = template.card.get("roles") or {}
+        for slot, role in roles.items():
+            box = QComboBox()
+            for name in ROLES:
+                box.addItem(tr(name), name)
+            box.setCurrentIndex(max(0, box.findData(role)))
+            box.currentIndexChanged.connect(self._session_changed)
+            self.role_boxes[slot] = box
+            self.form.addRow(tr(SLOT_TITLES.get(slot, slot.capitalize())), box)
+        self._session_changed()
+        self.pages.setCurrentIndex(1)
+
+    def back(self) -> None:
+        """Back to the cards."""
+        self.pages.setCurrentIndex(0)
+
+    def _session_changed(self) -> None:
+        entry = self.current_session()
+        if entry is None:
+            self.present.setText(
+                tr("The project has no session yet: import one in Sessions first.")
+            )
+            self.warning.hide()
+            self.open_button.setEnabled(False)
+            return
+        listed = [
+            tr("{count}\u00a0{role}").format(count=n, role=tr(r))
+            for r, n in sorted(entry.counts.items())
+        ]
+        self.present.setText(
+            tr("In this session: {roles}.").format(roles=", ".join(listed) or "—")
+        )
+        missing = [
+            tr(SLOT_TITLES.get(slot, slot)).lower() + f" ({tr(role)})"
+            for slot, role in self.roles().items()
+            if entry.counts.get(role, 0) == 0
+        ]
+        if missing:
+            self.warning.show_message(
+                tr(
+                    "The session has no recording for: {missing}. The patch "
+                    "opens, but the nodes that need it will stop until you "
+                    "choose a role the session has."
+                ).format(missing=", ".join(missing))
+            )
+        else:
+            self.warning.hide()
+        self.open_button.setEnabled(True)
+
+    def current_session(self) -> SessionRoles | None:
+        """The session chosen, if the project has any."""
+        index = self.session.currentIndex()
+        return self.sessions[index] if 0 <= index < len(self.sessions) else None
+
+    def roles(self) -> dict[str, str]:
+        """The role chosen for each slot."""
+        return {slot: str(box.currentData()) for slot, box in self.role_boxes.items()}
+
+    def patch(self) -> Patch | None:
+        """The patch, filled in, once the dialog was accepted."""
+        entry = self.current_session()
+        if self.chosen is None or entry is None:
+            return None
+        return filled(self.chosen, entry.name, self.roles())

@@ -32,14 +32,14 @@ from PySide6.QtWidgets import (
     QApplication,
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QHBoxLayout,
     QInputDialog,
     QLineEdit,
-    QMenu,
     QMessageBox,
     QPlainTextEdit,
-    QPushButton,
     QSplitter,
     QTextEdit,
     QToolTip,
@@ -54,7 +54,9 @@ from mycelia.engine.reports import Exported
 from mycelia.engine.runner import NodeEvent, RunResult, State
 from mycelia.gui.catalogue import NodeCatalogue
 from mycelia.gui.panels import Panel, PanelGroup
+from mycelia.gui.patch import gallery
 from mycelia.gui.patch.document import PatchDocument
+from mycelia.gui.patch.gallery import TemplateGallery
 from mycelia.gui.patch.inspector import Inspector
 from mycelia.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NOTE_SIZE
 from mycelia.gui.patch.prefs import EditorPrefs, EditorSettings
@@ -87,6 +89,33 @@ def patch_file_name(name: str) -> str:
     """A file name for a patch called ``name``."""
     cleaned = "".join(c if c.isalnum() or c in "-_" else "_" for c in name.strip())
     return (cleaned or "patch") + ".json"
+
+
+class FrameDialog(QDialog):
+    """The title of a comment frame, and the text that explains its step."""
+
+    def __init__(self, title: str, text: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("Comment frame"))
+        layout = QVBoxLayout(self)
+        layout.addWidget(label(tr("Title"), "label"))
+        self.title = QLineEdit(title)
+        layout.addWidget(self.title)
+        layout.addWidget(label(tr("What this step does, and why"), "label"))
+        self.text = QPlainTextEdit(text)
+        self.text.setMinimumHeight(110)
+        layout.addWidget(self.text)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+        )
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout.addWidget(buttons)
+        self.resize(460, 280)
+
+    def values(self) -> tuple[str, str]:
+        """The title and the text, as written."""
+        return self.title.text().strip(), self.text.toPlainText().strip()
 
 
 class PatchSection(QWidget):
@@ -122,11 +151,9 @@ class PatchSection(QWidget):
         bar.addSpacing(12)
         bar.addWidget(button(tr("New"), clicked=self.new_patch))
         bar.addWidget(button(tr("Open…"), clicked=self.choose_open))
-        self.bundled = QPushButton(tr("From the library"))
-        self.bundled_menu = QMenu(self.bundled)
-        self.bundled.setMenu(self.bundled_menu)
+        self.bundled = button(tr("From a template…"), clicked=self.open_gallery)
         self.bundled.setToolTip(
-            tr("Copy a patch that comes with MYCELIA into the project")
+            tr("Start from a patch that answers one question, step by step")
         )
         bar.addWidget(self.bundled)
         bar.addWidget(button(tr("Save"), clicked=self.save))
@@ -248,7 +275,6 @@ class PatchSection(QWidget):
         state.project_changed.connect(self._project_changed)
         themes.changed.connect(self._theme_changed)
         self.editor.changed.connect(self._prefs_changed)
-        self._fill_bundled()
         self._project_changed()
         app = QApplication.instance()
         if app is not None:
@@ -361,13 +387,6 @@ class PatchSection(QWidget):
         )
         return found[0] if found else None
 
-    def _fill_bundled(self) -> None:
-        self.bundled_menu.clear()
-        for name, path in sorted(self.catalogue.bundled().items()):
-            action = self.bundled_menu.addAction(name)
-            action.triggered.connect(lambda _c=False, p=path: self.open_bundled(p))
-        self.bundled.setEnabled(not self.bundled_menu.isEmpty())
-
     # ------------------------------------------------------------ files --
 
     def _show_title(self) -> None:
@@ -425,10 +444,40 @@ class PatchSection(QWidget):
         QTimer.singleShot(0, self.view, self.view.fit)
         return True
 
-    def open_bundled(self, source: Path) -> bool:
-        """Copy a bundled patch into the project and open the copy."""
+    def gallery(self) -> TemplateGallery | None:
+        """The template gallery for the open project (None without one)."""
+        project = self.state.project
+        if project is None:
+            return None
+        try:
+            sessions = gallery.session_roles(project)
+        except (OSError, ValueError):
+            sessions = []
+        found = gallery.templates(self.catalogue.bundled())
+        return TemplateGallery(found, sessions, self)
+
+    def open_gallery(self) -> None:
+        """Choose a template and a session; open the patch filled in."""
+        if not self.confirm_discard():
+            return
+        dialog = self.gallery()
+        if dialog is None or dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        patch, chosen = dialog.patch(), dialog.chosen
+        if patch is not None and chosen is not None:
+            self.open_bundled(chosen.path, patch, ask=False)
+
+    def open_bundled(
+        self, source: Path, patch: Patch | None = None, ask: bool = True
+    ) -> bool:
+        """Copy a bundled patch into the project and open the copy.
+
+        ``patch``, made from the bundled one (a template filled in), is what
+        is copied when given; ``ask`` is False when unsaved changes were
+        already dealt with.
+        """
         folder = self.patches_folder
-        if folder is None or not self.confirm_discard():
+        if folder is None or (ask and not self.confirm_discard()):
             return False
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / source.name
@@ -437,16 +486,19 @@ class PatchSection(QWidget):
             target = folder / f"{source.stem}_{number}.json"
             number += 1
         try:
-            Patch.load(source).save(target)
+            copy = patch or Patch.load(source)
+            copy.save(target)
         except (PatchError, OSError) as problem:
             self.banner.show_message(str(problem), "problem")
             return False
+        card = copy.view.get("template")
+        name = card.get("title", source.stem) if isinstance(card, dict) else ""
         opened = self.open_patch(target)
         if opened:
             self.banner.show_message(
                 tr(
                     "A copy of '{name}' is now in the project's patches: {file}."
-                ).format(name=source.stem, file=target.name),
+                ).format(name=name or source.stem, file=target.name),
                 "info",
             )
         return opened
@@ -645,13 +697,12 @@ class PatchSection(QWidget):
         )
         if frame is None:
             return
-        title, ok = QInputDialog.getText(
-            self, tr("Rename frame"), tr("Title of the frame:"), text=frame.title
-        )
-        if ok:
+        dialog = FrameDialog(frame.title, frame.text, self)
+        if dialog.exec():
+            title, text = dialog.values()
             self.scene.edit(
-                lambda p: editing.change_frame(p, frame_id, title=title),
-                tr("Rename frame"),
+                lambda p: editing.change_frame(p, frame_id, title=title, text=text),
+                tr("Change frame"),
             )
 
     def arrange(self) -> None:

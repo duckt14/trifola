@@ -6,9 +6,8 @@
 Runs headless. The test nodes of ``tests/support/nodes`` are copied into the
 project's own ``nodes/`` folder, so runs take a fraction of a second; the
 exit criterion (the October analysis built by hand in the editor, now the
-bundled ``full_analysis``) is checked against the bundled patch, and its
-fingerprints against those of the bundled patch on the imported October
-session.
+test patch ``full_analysis``) is checked against that patch, and its
+fingerprints against those of that patch on the imported October session.
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ from PySide6.QtWidgets import (
 )
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli.commands import LIBRARY, registry_for
+from mycelia.cli.commands import registry_for
 from mycelia.core import structure
 from mycelia.core.project import Project
 from mycelia.engine import editing, passive
@@ -58,6 +57,7 @@ from mycelia.gui.theme import Mode, ThemeManager
 from mycelia.gui.widgets import guarded
 from mycelia.gui.window import MainWindow
 from mycelia_sdk.declaration import Declaration
+from support import full_analysis
 
 NODES = Path(__file__).parent / "support" / "nodes"
 ARCHIVE = Path(__file__).parent / "regression" / "october" / "recordings.tar.xz"
@@ -570,7 +570,7 @@ def test_save_open_and_bundled_patches(window: MainWindow, project: Path) -> Non
     broken.write_text("{}", encoding="utf-8")
     assert not section.open_patch(broken)
     assert section.banner.kind == "problem"
-    assert section.open_bundled(LIBRARY / "patches" / "full_analysis.json")
+    assert section.open_bundled(full_analysis.PATH)
     assert (project / "patches" / "full_analysis.json").is_file()
     assert len(section.document.patch.nodes) == 51
 
@@ -652,7 +652,7 @@ def test_unreadable_nodes_are_listed_with_the_reason(
 
 def build_october_by_hand(window: MainWindow, session: str = "") -> Patch:
     """``full_analysis`` made in the editor, node by node, link by link."""
-    bundled = Patch.load(LIBRARY / "patches" / "full_analysis.json")
+    bundled = Patch.load(full_analysis.PATH)
     if session:
         bundled = bundled.with_params("load", session=session)
     section = window.patch
@@ -960,7 +960,7 @@ def test_a_preset_fills_its_fields_in_one_step(
 def test_tab_opens_the_search_whatever_has_the_focus(
     qtbot: QtBot, window: MainWindow, project: Path
 ) -> None:
-    """Enrico's report: after a click on *From the library*, Tab moved the focus."""
+    """Enrico's report: after a click on *From a template…*, Tab moved the focus."""
     section = window.patch
     section.bundled.setFocus()
     qtbot.keyClick(section.bundled, Qt.Key.Key_Tab)  # type: ignore[no-untyped-call]

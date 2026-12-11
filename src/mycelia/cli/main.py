@@ -80,7 +80,7 @@ def _build_parser() -> argparse.ArgumentParser:
             "Run a patch in a project. Results already computed with the same "
             "inputs are taken from the project's cache; reports are copied into "
             "results/. PATCH is a patch file or the name of a bundled patch "
-            "(for example full_analysis)."
+            "(for example first_look)."
         ),
     )
     runner.add_argument("patch", help="patch file, or name of a bundled patch")

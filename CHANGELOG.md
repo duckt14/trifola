@@ -6,6 +6,29 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — patch templates, the first four
+
+- **From a template…** in the Patch section opens a gallery of templates,
+  grouped by theme: each card says the question it answers, what it needs
+  (a session, a control channel), what it gives, and how many steps and
+  nodes it has. *Use…* leads to one short step: the session to analyse and
+  the role of each channel (specimen, control), with a warning when the
+  session has no recording of a role. The patch opens in the project filled
+  in, ready to run.
+- The first four templates: **First look** (what was recorded and how much
+  of it can be used), **Cleaning** (keeping only the organism), **Noise and
+  the instrument** (how far the specimen stands above the instrument alone)
+  and **Pulses** (are there pulses, and are they the organism's).
+- **Comment frames explain their step**: a frame has a text under its
+  title, written in the dialog that a double-click opens ("What this step
+  does, and why"). Every step of the templates is a frame with its text.
+
+### Changed
+
+- `full_analysis` is no longer offered in the library: it stays with the
+  tests (`tests/support/patches/full_analysis.json`), which check the
+  library against the October analysis with it.
+
 ### Changed — R4.3, nodes and parameters explained
 
 - **Three plain lines for every node**: *What it does*, *When to use it*,

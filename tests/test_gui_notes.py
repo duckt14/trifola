@@ -26,6 +26,7 @@ from mycelia.gui.app import create_application
 from mycelia.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NoteItem
 from mycelia.gui.theme import DARK, Mode, ThemeManager
 from mycelia.gui.window import MainWindow
+from support import full_analysis
 
 
 @pytest.fixture
@@ -40,9 +41,7 @@ def window(qtbot: QtBot, tmp_path: Path) -> Iterator[MainWindow]:
     main_window.activateWindow()
     main_window.project.create_folder(tmp_path / "project")
     main_window.show_section("patch")
-    assert main_window.patch.open_bundled(
-        main_window.catalogue.bundled()["full_analysis"]
-    )
+    assert main_window.patch.open_bundled(full_analysis.PATH)
     yield main_window
     main_window.tasks.wait()
 

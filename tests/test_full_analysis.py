@@ -3,7 +3,7 @@
 Everything is done as a person would do it in the program: the October
 folders are imported into a project with the bundled input structure, the
 review sheets are confirmed (an hour to settle for the specimen and the
-electrodes, as in October), and the bundled patch ``full_analysis`` runs
+electrodes, as in October), and the test patch ``full_analysis`` runs
 through the real engine, unchanged but for the session it loads. The report,
 written in Italian, must give the October key numbers row for row and value
 for value; the one difference is explained below.
@@ -120,9 +120,9 @@ def expected_rows() -> list[tuple[str, str]]:
     return rows
 
 
-def test_the_bundled_patch_is_what_the_builder_writes() -> None:
+def test_the_test_patch_is_what_the_builder_writes() -> None:
     assert full_analysis.PATH.read_text("utf-8") == full_analysis.text()
-    assert bundled_patches()["full_analysis"] == full_analysis.PATH
+    assert "full_analysis" not in bundled_patches()  # a test, not a template
     patch = Patch.load(full_analysis.PATH)
     report = [link for link in patch.links if link.target == "report"]
     assert sum(1 for k in report if k.target_pin == "figures") == 5

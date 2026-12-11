@@ -698,7 +698,7 @@ class FrameItem(QGraphicsObject):
         self.last = self.pos()
         self.resizing = False
         self.pressed_at: QPointF | None = None
-        self.setToolTip(tr("Comment frame: double-click to rename"))
+        self.setToolTip(tr("Comment frame: double-click to change its title and text"))
 
     def boundingRect(self) -> QRectF:  # noqa: N802 - Qt's name
         return QRectF(-1, -1, self.size[0] + 2, self.size[1] + 2)
@@ -732,10 +732,24 @@ class FrameItem(QGraphicsObject):
         painter.setFont(font)
         painter.setPen(QColor(t.text_muted))
         painter.drawText(QPointF(12, 20), self.frame.title or tr("Untitled frame"))
+        if self.frame.text:
+            body = QFont(self._scene.font_family)
+            body.setPixelSize(12)
+            painter.setFont(body)
+            painter.setPen(QColor(t.text_muted))
+            painter.drawText(
+                self.text_rect(),
+                int(Qt.TextFlag.TextWordWrap | Qt.AlignmentFlag.AlignLeft),
+                self.frame.text,
+            )
         painter.setPen(QPen(QColor(t.text_faint), 1.2))
         w, h = self.size
         for k in (4.0, 8.0):
             painter.drawLine(QPointF(w - k, h - 2), QPointF(w - 2, h - k))
+
+    def text_rect(self) -> QRectF:
+        """Where the frame's text goes: under the title, across the frame."""
+        return QRectF(12, 28, max(40.0, self.size[0] - 24), max(0.0, self.size[1] - 36))
 
     def mousePressEvent(self, event: QGraphicsSceneMouseEvent) -> None:  # noqa: N802
         w, h = self.size
