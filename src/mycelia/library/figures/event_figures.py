@@ -73,7 +73,7 @@ NODE = {
         "when": "To look at what was detected, not only count it.",
         "gives": "A figure, and the median shapes it shows.",
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "events": {
@@ -407,12 +407,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         )
     names = [n for n in signals if (frame["channel"] == n).any()]
     if not names:
-        raise Problem(
-            f"{events.label} holds no event.",
-            why="There is nothing to draw.",
-            fix="Lower the threshold of the node that found them, or use a "
-            "longer recording.",
-        )
+        return nothing_to_draw(events, ctx, int(params["dpi"]))
     if len(names) > MAX_CHANNELS:
         raise Problem(
             f"{len(names)} channels are too many for one figure.",
@@ -450,7 +445,14 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         panels.append((name, offsets, traces, kinds, len(mine)))
     every = [p[2] for p in panels if len(p[2])]
     top = (
-        max(float(np.nanpercentile(np.abs(np.concatenate(every)), 99.5)), 1e-9)
+        max(
+            float(
+                np.nanpercentile(
+                    np.abs(np.concatenate([np.ravel(e) for e in every])), 99.5
+                )
+            ),
+            1e-9,
+        )
         if every
         else 1.0
     )
@@ -574,6 +576,42 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             shapes,
             {"offset_s": "s", "median_uv": "µV", "q25_uv": "µV", "q75_uv": "µV"},
             label=events.label,
+        ),
+    }
+
+
+SHAPE_TABLE = ("channel", "direction", "offset_s", "median_uv", "q25_uv", "q75_uv")
+SHAPE_UNITS = {"offset_s": "s", "median_uv": "µV", "q25_uv": "µV", "q75_uv": "µV"}
+
+
+def nothing_to_draw(events: Events, ctx: Context, dpi: int) -> dict[str, Any]:
+    """A figure that says no event was found: none is an answer too."""
+    with drawing(16.0, 2.4) as (figure, family):
+        figure.text(
+            0.5,
+            0.6,
+            f"{events.label}: no event to draw",
+            ha="center",
+            va="center",
+            fontsize=15,
+            family=family,
+        )
+        figure.text(
+            0.5,
+            0.35,
+            "The node that searched found none. To look for smaller ones, lower "
+            "its threshold.",
+            ha="center",
+            va="center",
+            fontsize=11,
+            color="0.4",
+        )
+        result = save(figure, ctx, "event_figures", "The shape of the events", dpi)
+    ctx.headline(f"No event to draw: {events.label} holds none")
+    return {
+        "figure": result,
+        "shapes": Table.of(
+            pd.DataFrame(columns=list(SHAPE_TABLE)), SHAPE_UNITS, label=events.label
         ),
     }
 

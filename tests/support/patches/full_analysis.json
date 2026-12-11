@@ -31,7 +31,7 @@
     {
       "key": "settle_specimen",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
@@ -43,14 +43,14 @@
     {
       "key": "hour_specimen",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": false,
         "hours": 1.0
       },
       "position": [
         592.0,
-        128.0
+        144.0
       ]
     },
     {
@@ -60,7 +60,7 @@
       "params": {},
       "position": [
         1144.0,
-        144.0
+        0.0
       ]
     },
     {
@@ -148,26 +148,26 @@
     {
       "key": "settle_shorted",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
       "position": [
         592.0,
-        248.0
+        288.0
       ]
     },
     {
       "key": "hour_shorted",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": false,
         "hours": 1.0
       },
       "position": [
         592.0,
-        368.0
+        440.0
       ]
     },
     {
@@ -196,8 +196,8 @@
       "version": "1.0.0",
       "params": {},
       "position": [
-        1952.0,
-        704.0
+        2208.0,
+        0.0
       ]
     },
     {
@@ -247,7 +247,7 @@
       "params": {},
       "position": [
         2208.0,
-        504.0
+        696.0
       ]
     },
     {
@@ -265,26 +265,26 @@
     {
       "key": "settle_substrate",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
       "position": [
         592.0,
-        496.0
+        584.0
       ]
     },
     {
       "key": "hour_substrate",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": false,
         "hours": 1.0
       },
       "position": [
         592.0,
-        624.0
+        728.0
       ]
     },
     {
@@ -393,8 +393,8 @@
       "version": "1.0.0",
       "params": {},
       "position": [
-        2208.0,
-        0.0
+        1952.0,
+        704.0
       ]
     },
     {
@@ -444,7 +444,7 @@
       "params": {},
       "position": [
         1400.0,
-        0.0
+        144.0
       ]
     },
     {
@@ -454,7 +454,7 @@
       "params": {},
       "position": [
         1144.0,
-        0.0
+        192.0
       ]
     },
     {
@@ -504,7 +504,7 @@
       "params": {},
       "position": [
         1400.0,
-        144.0
+        0.0
       ]
     },
     {
@@ -524,7 +524,7 @@
       "params": {},
       "position": [
         2208.0,
-        648.0
+        504.0
       ]
     },
     {

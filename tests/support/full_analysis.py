@@ -15,6 +15,7 @@ Regenerate it with::
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -176,8 +177,13 @@ def build() -> Patch:
     ):
         link(figure, "figure", "report", "figures")
 
-    patch = Patch("full_analysis", tuple(nodes), tuple(links))
     registry = Registry([LIBRARY])
+    # each node at the version installed, as the editor would add it
+    nodes = [
+        replace(n, version=registry.resolve(n.node, n.version).declaration.version)
+        for n in nodes
+    ]
+    patch = Patch("full_analysis", tuple(nodes), tuple(links))
 
     def height(entry: PatchNode) -> float:
         declaration = registry.resolve(entry.node, entry.version).declaration

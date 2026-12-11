@@ -79,3 +79,23 @@ def write_day(
                     + "\n"
                 )
     return day
+
+
+def days_with_environment(week: Path, days: int = 3, rate: float = 1.0) -> Path:
+    """Whole days in a row, four channels and the environment every minute.
+
+    Made up (noise, a temperature that climbs through each day): long enough
+    for the environment nodes to test something, quick to write and import.
+    """
+    offset = 1_764_424_920.0
+    for k in range(days):
+        write_day(
+            week,
+            f"2025-12-{k + 2:02d}",
+            1000.0 + k * 86400,
+            offset,
+            hours=24.0,
+            rate=rate,
+            seed=k,
+        )
+    return week

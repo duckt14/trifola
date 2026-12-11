@@ -61,7 +61,7 @@ NODE = {
         "when": "After finding events, to describe them or tell kinds apart.",
         "gives": "The events with their measures, and the typical shape per channel.",
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "events": {
@@ -223,7 +223,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         record["shape_status"] = status
         record["segment"] = int(index[min(a, len(index) - 1)])
         rows.append(record)
-    shapes = pd.concat([frame.reset_index(drop=True), pd.DataFrame(rows)], axis=1)
+    measures = pd.DataFrame(rows, columns=[*SHAPE_COLUMNS, "shape_status", "segment"])
+    shapes = pd.concat([frame.reset_index(drop=True), measures], axis=1)
     shapes = shapes.sort_values(["channel", "t_start"], kind="stable")
     group = shapes.groupby("channel", sort=False)
     shapes["isi_prev_s"] = shapes["t_start"] - group["t_start"].shift(1)

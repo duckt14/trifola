@@ -43,7 +43,7 @@
     {
       "key": "settle_specimen",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
@@ -55,13 +55,13 @@
     {
       "key": "settle_control",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
       "position": [
         344.0,
-        433.0
+        455.0
       ]
     },
     {
@@ -147,7 +147,7 @@
     {
       "key": "shapes",
       "node": "mycelia.events.event_shapes",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "params": {},
       "position": [
         1624.0,
@@ -167,7 +167,7 @@
     {
       "key": "event_figure",
       "node": "mycelia.figures.event_figures",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "params": {},
       "position": [
         1624.0,

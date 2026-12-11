@@ -31,7 +31,7 @@
     {
       "key": "settle_specimen",
       "node": "mycelia.quality.discard_transient",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {
         "from_sheet": true
       },
@@ -43,11 +43,11 @@
     {
       "key": "exclude",
       "node": "mycelia.quality.exclude_windows",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {},
       "position": [
         344.0,
-        385.0
+        407.0
       ]
     },
     {

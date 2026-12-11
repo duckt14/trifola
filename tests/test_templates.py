@@ -9,11 +9,13 @@ gallery fills in) and whose frames explain its steps. They are written by
 from __future__ import annotations
 
 import itertools
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 
 from mycelia.cli.commands import LIBRARY, bundled_patches, registry_for
+from mycelia.core.project import Project
 from mycelia.engine import editing
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.registry import Registry
@@ -21,10 +23,9 @@ from mycelia.engine.runner import Engine
 from mycelia_sdk.declaration import Declaration
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project
+from support.station import days_with_environment, reference_week
 
-october_data = pytest.mark.skipif(
-    not ARCHIVE.is_file(), reason="the October recordings are not here"
-)
+WHEN = datetime(2026, 11, 30, 12, tzinfo=UTC)
 
 
 def test_the_templates_are_what_the_builder_writes() -> None:
@@ -71,17 +72,53 @@ def test_a_template_explains_itself(name: str) -> None:
 
 
 @pytest.fixture(scope="module")
-def october(tmp_path_factory: pytest.TempPathFactory) -> Engine:
+def engines(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[Engine, str]]:
+    """An engine on each session the templates run on, by kind."""
     root = tmp_path_factory.mktemp("templates")
-    project = october_project(root, {"carpoforo": 3600.0, "elettrodi": 3600.0})
-    return Engine(project.folder, registry_for(project.folder), workers=4)
+    found = {}
+    if ARCHIVE.is_file():
+        project = october_project(
+            root / "october", {"carpoforo": 3600.0, "elettrodi": 3600.0}
+        )
+        found["october"] = (project, SESSION)
+    # the station's reference day: four electrodes on one logger, one clock
+    week = reference_week(root / "station")
+    project = Project.create(root / "station" / "project", "Station")
+    project.import_session(week, when=WHEN)
+    found["station"] = (project, week.name)
+    # three made-up days with the environment every minute
+    week = days_with_environment(root / "days" / "03_week")
+    project = Project.create(root / "days" / "project", "Days")
+    project.import_session(week, when=WHEN)
+    found["days"] = (project, week.name)
+    return {
+        kind: (Engine(p.folder, registry_for(p.folder), workers=4), session)
+        for kind, (p, session) in found.items()
+    }
 
 
-@october_data
+RUNS_ON = {"propagation": "station", "environment": "days"}
+"""Where each template runs in the tests; October for the others. October's
+channels were not recorded on one clock, and it has no environment."""
+
+
+def ready(name: str, session: str) -> Patch:
+    """A template filled in as the gallery would, for ``session``."""
+    patch = Patch.load(bundled_patches()[name])
+    for key, param in patch.view["template"]["slots"]["session"]:
+        patch = patch.with_params(key, **{param: session})
+    return patch
+
+
 @pytest.mark.parametrize("name", [t.__name__ for t in templates.TEMPLATES])
-def test_a_template_runs_on_a_real_session(name: str, october: Engine) -> None:
-    patch = Patch.load(bundled_patches()[name]).with_params("load", session=SESSION)
-    result = october.run(october.plan(patch))
+def test_a_template_runs_on_a_real_session(
+    name: str, engines: dict[str, tuple[Engine, str]]
+) -> None:
+    kind = RUNS_ON.get(name, "october")
+    if kind not in engines:
+        pytest.skip("the October recordings are not here")
+    engine, session = engines[kind]
+    result = engine.run(engine.plan(ready(name, session)))
     stopped = {k: o.error for k, o in result.outcomes.items() if o.error}
     assert result.ok, stopped
     assert result.outcomes["report"].headline.startswith("Report written")

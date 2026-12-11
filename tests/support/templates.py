@@ -102,8 +102,9 @@ def lay_out(template: Template, registry: Registry) -> Patch:
         heights = [top] * step.columns
         for key, identifier, params, column in step.nodes:
             left = x + PAD + column * (NODE_WIDTH + COLUMN_GAP)
+            version = registry.resolve(identifier, "1.0.0").declaration.version
             nodes.append(
-                PatchNode(key, identifier, "1.0.0", params, (left, heights[column]))
+                PatchNode(key, identifier, version, params, (left, heights[column]))
             )
             tall = HEADER + ROW * rows_of(registry, identifier) + FOOTER
             heights[column] += tall + GAP + 3 * 15.0  # room for a result
@@ -142,27 +143,30 @@ CONTROL_TEXT = {
 """What the first frame says of the control, by the role it starts from."""
 
 
-def choose(t: Template, control: bool) -> None:
-    """The first step of every template: the session, and its channels."""
+def choose(t: Template, control: bool = False, text: str = "") -> Step:
+    """The first step of every template: the session, and its channels.
+
+    A recording is picked for every role of the card (``pick_<slot>``);
+    ``text`` replaces what the frame says of the controls.
+    """
+    roles: dict[str, str] = t.card["roles"]
+    controls = [slot for slot in roles if slot != "specimen"]
+    if not text and controls:
+        text = (
+            CONTROL_TEXT[roles[controls[0]]]
+            + " If your control is another channel, choose its role."
+        )
     step = t.step(
         "Choose the recording",
         "Load session reads every channel of the session with its review "
         "sheet. Select recordings keeps the channel of the role named; change "
-        "the role to look at another channel."
-        + (
-            CONTROL_TEXT[t.card["roles"]["control"]]
-            + " If your control is another channel, choose its role."
-            if control
-            else ""
-        ),
+        "the role to look at another channel." + (" " + text.strip() if text else ""),
     )
     step.node("load", "input.load_session", session="")
-    step.node("pick_specimen", "input.select_recordings", role="living specimen")
-    t.link("load", "recordings", "pick_specimen", "recordings")
-    if control:
-        role = t.card["roles"]["control"]
-        step.node("pick_control", "input.select_recordings", role=role)
-        t.link("load", "recordings", "pick_control", "recordings")
+    for slot, role in roles.items():
+        step.node(f"pick_{slot}", "input.select_recordings", role=role)
+        t.link("load", "recordings", f"pick_{slot}", "recordings")
+    return step
 
 
 def settle(t: Template, control: bool) -> None:
@@ -185,16 +189,27 @@ def card(
     gives: str,
     needs: list[str],
     control: str = "shorted input",
+    controls: dict[str, str] | None = None,
+    least: dict[str, int] | None = None,
+    sessions: list[str] | None = None,
 ) -> dict[str, Any]:
+    """A template's card in the gallery.
+
+    ``controls`` names the control slots and their roles when there are
+    several; ``least`` the fewest recordings of a slot's role the template
+    needs; ``sessions`` the other nodes whose ``session`` the gallery fills.
+    """
     roles = {"specimen": "living specimen"}
-    slots: dict[str, list[list[str]]] = {
-        "session": [["load", "session"]],
-        "specimen": [["pick_specimen", "role"]],
-    }
-    if "control" in needs:
+    if controls:
+        roles.update(controls)
+    elif "control" in needs:
         roles["control"] = control
-        slots["control"] = [["pick_control", "role"]]
-    return {
+    slots: dict[str, list[list[str]]] = {
+        "session": [["load", "session"]] + [[k, "session"] for k in sessions or []],
+    }
+    for slot in roles:
+        slots[slot] = [[f"pick_{slot}", "role"]]
+    found = {
         "title": title,
         "theme": theme,
         "order": order,
@@ -204,6 +219,9 @@ def card(
         "roles": roles,
         "slots": slots,
     }
+    if least:
+        found["least"] = least
+    return found
 
 
 def first_look() -> Template:
@@ -513,7 +531,406 @@ def pulses() -> Template:
     return t
 
 
-TEMPLATES = (first_look, cleaning, noise_and_instrument, pulses)
+def prepared(t: Template, slots: list[str], many: bool = False) -> dict[str, str]:
+    """A step that takes the settling and the excluded windows out.
+
+    Returns, by slot, the key of the node whose output is the prepared
+    recording (pin ``recording``, or ``recordings`` with ``many``).
+    """
+    step = t.step(
+        "Let it settle, leave out what you marked",
+        "The first hours after placing the electrodes are their settling, not "
+        "the organism: Discard transient takes them out, for as long as the "
+        "review sheet says. Exclude windows leaves out what you marked in the "
+        "sheet (a watering, a knock)."
+        + (" On a set, each channel follows its own sheet." if many else ""),
+    )
+    pin = "recordings" if many else "recording"
+    found = {}
+    for slot in slots:
+        step.node(f"settle_{slot}", "quality.discard_transient", from_sheet=True)
+        t.link(f"pick_{slot}", "selected" if many else "first", f"settle_{slot}", pin)
+        step.node(f"windows_{slot}", "quality.exclude_windows", column=1)
+        t.link(f"settle_{slot}", pin, f"windows_{slot}", pin)
+        found[slot] = f"windows_{slot}"
+    return found
+
+
+def slow_events() -> Template:
+    t = Template(
+        "slow_events",
+        card(
+            "Slow events and level changes",
+            "Events",
+            5,
+            "Does the level move slowly, and does it come back?",
+            "The slow events and their shapes, the changes of level told apart "
+            "into pulses that return and steps that stay, the jumps of the "
+            "contact to rule out, figures and a report.",
+            [],
+        ),
+    )
+    choose(t)
+    ready = prepared(t, ["specimen"])["specimen"]
+    step = t.step(
+        "Set the pulses aside",
+        "Large brief pulses can be taken for changes of level. Remove pulses "
+        "makes a copy with the short pulses replaced by the baseline; the slow "
+        "detectors work on that copy.",
+    )
+    step.node("no_pulses", "quality.remove_pulses")
+    t.link(ready, "recording", "no_pulses", "recording")
+    step = t.step(
+        "Slow events",
+        "Slow events finds changes of level that last minutes, well above the "
+        "noise. Event shapes measures each one: size, rise, decay, width.",
+    )
+    step.node("slow", "events.slow_events")
+    t.link("no_pulses", "recording", "slow", "recording")
+    step.node("shapes", "events.event_shapes")
+    t.link("slow", "events", "shapes", "events")
+    t.link("no_pulses", "recording", "shapes", "recording")
+    step = t.step(
+        "Does it come back?",
+        "A pulse returns to where it was, a step stays. Scale scan tries the "
+        "detector at many window lengths and suggests one; Level changes uses "
+        "it and tells the two apart.",
+    )
+    step.node("scan", "events.scale_scan")
+    t.link("no_pulses", "recording", "scan", "recording")
+    step.node("changes", "events.level_changes")
+    t.link("no_pulses", "recording", "changes", "recording")
+    t.link("scan", "suggestion", "changes", "suggestion")
+    step = t.step(
+        "Or the contact?",
+        "A step can be the electrode moving, not the organism. Contact steps "
+        "finds the abrupt jumps of the contact: compare their times with the "
+        "steps found before.",
+    )
+    step.node("contact", "quality.contact_steps")
+    t.link(ready, "recording", "contact", "recording")
+    step = t.step(
+        "Look at them",
+        "Event figures draws every slow event, Signal strips the signal they "
+        "come from.",
+    )
+    step.node("event_figure", "figures.event_figures")
+    t.link("slow", "events", "event_figure", "events")
+    t.link("no_pulses", "recording", "event_figure", "recording")
+    step.node("strips", "figures.signal_strips")
+    t.link(ready, "recording", "strips", "specimen")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "no_pulses",
+            "slow",
+            "shapes",
+            "changes",
+            "contact",
+        ],
+        ["event_figure", "strips"],
+    )
+    return t
+
+
+def propagation() -> Template:
+    t = Template(
+        "propagation",
+        card(
+            "Propagation",
+            "Events",
+            6,
+            "Does activity travel from one electrode to another?",
+            "The delays between every pair of channels and whether they beat "
+            "chance, whether events come together on several channels, a "
+            "figure and a report.",
+            ["channels"],
+            least={"specimen": 2},
+        ),
+    )
+    choose(
+        t,
+        text="Here every channel of the role is kept, as a set: at least two "
+        "electrodes on one organism.",
+    )
+    ready = prepared(t, ["specimen"], many=True)["specimen"]
+    step = t.step(
+        "Delays between channels",
+        "Propagation filters every channel to one band and measures, pair by "
+        "pair, the delay at which they agree best, against shuffled copies. "
+        "Write the electrodes' positions to get a speed; choose a preset or "
+        "set the band for your organism. A delay of zero on every pair is what "
+        "interference reaching all electrodes at once looks like: when the "
+        "channels share their sample times (one converter), Common mode can "
+        "take it out first.",
+    )
+    step.node("delays", "events.propagation")
+    t.link(ready, "recordings", "delays", "recordings")
+    step = t.step(
+        "Together on several channels?",
+        "Band events finds events in the same band on every channel; "
+        "Coincidence asks whether channels have them together more often "
+        "than chance would.",
+    )
+    step.node("band", "events.band_events")
+    t.link(ready, "recordings", "band", "recordings")
+    step.node("together", "events.coincidence")
+    t.link("band", "events", "together", "events")
+    step = t.step(
+        "Look at them",
+        "Event figures draws the events of every channel.",
+    )
+    step.node("event_figure", "figures.event_figures")
+    t.link("band", "events", "event_figure", "events")
+    t.link(ready, "recordings", "event_figure", "recordings")
+    t.report(
+        ["settle_specimen", "windows_specimen", "delays", "band", "together"],
+        ["event_figure"],
+    )
+    return t
+
+
+def origin() -> Template:
+    t = Template(
+        "origin",
+        card(
+            "Is it the organism?",
+            "Events",
+            7,
+            "Does the signal come from the organism, or from the instrument "
+            "and the electrodes?",
+            "The specimen against the instrument alone and against the "
+            "electrodes without the organism: whether the comparisons are fair, "
+            "noise at every scale, pulses size for size, the marks artefacts "
+            "leave, figures and a report.",
+            ["control"],
+            controls={"instrument": "shorted input", "substrate": "inert substrate"},
+        ),
+    )
+    choose(
+        t,
+        text="Two controls: the instrument alone (a shorted input) and the "
+        "electrodes in the substrate without the organism. What either records "
+        "too is not the organism's; if yours are other channels, choose their "
+        "roles.",
+    )
+    ready = prepared(t, ["specimen", "instrument", "substrate"])
+    specimen, instrument, substrate = (
+        ready["specimen"],
+        ready["instrument"],
+        ready["substrate"],
+    )
+    step = t.step(
+        "Fair comparisons?",
+        "Control coupling checks that each control has the same order of "
+        "level and the same kind of noise as the specimen: otherwise comparing "
+        "them says little.",
+    )
+    for slot in ("instrument", "substrate"):
+        step.node(f"coupling_{slot}", "origin.control_coupling")
+        t.link(specimen, "recording", f"coupling_{slot}", "specimen")
+        t.link(ready[slot], "recording", f"coupling_{slot}", "control")
+    step = t.step(
+        "Above the instrument?",
+        "Allan deviation measures the noise of each channel at every window "
+        "length; Specimen over instrument says how many times larger the "
+        "specimen's is, scale by scale.",
+    )
+    for slot in ("specimen", "instrument", "substrate"):
+        step.node(f"curve_{slot}", "noise.allan_deviation")
+        t.link(ready[slot], "recording", f"curve_{slot}", "recording")
+    step.node("over", "noise.over_instrument")
+    t.link("curve_specimen", "curve", "over", "specimen")
+    t.link("curve_instrument", "curve", "over", "instrument")
+    step = t.step(
+        "Unlike the electrodes?",
+        "The spectrogram of the specimen against that of the electrodes "
+        "without the organism: Row-by-row contrast says whether the specimen "
+        "swings more, and at which time scale.",
+    )
+    for slot in ("specimen", "substrate"):
+        step.node(f"spectrogram_{slot}", "noise.spectrogram")
+        t.link(ready[slot], "recording", f"spectrogram_{slot}", "recording")
+    step.node("contrast", "noise.spectrogram_contrast")
+    t.link("spectrogram_specimen", "map", "contrast", "specimen")
+    t.link("spectrogram_substrate", "map", "contrast", "control")
+    step = t.step(
+        "More pulses, size for size?",
+        "Short pulses finds the pulses of each channel at its own threshold; "
+        "Counts at a common amplitude compares the specimen with each control "
+        "size for size, so the noise does not decide.",
+    )
+    for slot in ("specimen", "instrument", "substrate"):
+        step.node(f"pulses_{slot}", "events.short_pulses")
+        t.link(ready[slot], "recording", f"pulses_{slot}", "recording")
+    for slot in ("instrument", "substrate"):
+        step.node(f"common_{slot}", "statistics.common_amplitude", column=1)
+        t.link("pulses_specimen", "pulses", f"common_{slot}", "a")
+        t.link(f"pulses_{slot}", "pulses", f"common_{slot}", "b")
+    step = t.step(
+        "The marks of artefacts",
+        "Artefacts often go both ways alike, last like the electrodes' own "
+        "pulses, or come where the baseline slides. Polarity, Polarity "
+        "comparison, Duration comparison and Drift association look at each.",
+    )
+    step.node("polarity", "origin.polarity")
+    t.link("pulses_specimen", "pulses", "polarity", "events")
+    step.node("polarities", "origin.polarity_comparison")
+    step.node("durations", "origin.duration_comparison")
+    for key in ("polarities", "durations"):
+        t.link("pulses_specimen", "pulses", key, "specimen")
+        t.link("pulses_substrate", "pulses", key, "control")
+    step.node("drift", "origin.drift_association")
+    t.link(specimen, "recording", "drift", "recording")
+    t.link("pulses_specimen", "pulses", "drift", "pulses")
+    step = t.step(
+        "Figures",
+        "The three signals together, the three noise curves with the pulses, "
+        "and the specimen's pulses beside the electrodes'.",
+    )
+    step.node("strips", "figures.signal_strips")
+    t.link(specimen, "recording", "strips", "specimen")
+    t.link(instrument, "recording", "strips", "instrument")
+    t.link(substrate, "recording", "strips", "substrate")
+    step.node("noise_figure", "figures.noise_figure")
+    t.link("curve_specimen", "curve", "noise_figure", "specimen")
+    t.link("curve_instrument", "curve", "noise_figure", "instrument")
+    t.link("curve_substrate", "curve", "noise_figure", "substrate")
+    t.link("pulses_specimen", "pulses", "noise_figure", "specimen_pulses")
+    t.link("pulses_instrument", "pulses", "noise_figure", "instrument_pulses")
+    step.node("pulse_figure", "figures.pulse_shapes")
+    t.link(specimen, "recording", "pulse_figure", "specimen")
+    t.link("pulses_specimen", "pulses", "pulse_figure", "specimen_pulses")
+    t.link(substrate, "recording", "pulse_figure", "control")
+    t.link("pulses_substrate", "pulses", "pulse_figure", "control_pulses")
+    t.link("pulses_instrument", "pulses", "pulse_figure", "instrument_pulses")
+    t.report(
+        [
+            "coupling_instrument",
+            "coupling_substrate",
+            "curve_specimen",
+            "over",
+            "contrast",
+            "pulses_specimen",
+            "common_instrument",
+            "common_substrate",
+            "polarity",
+            "polarities",
+            "durations",
+            "drift",
+        ],
+        ["strips", "noise_figure", "pulse_figure"],
+    )
+    return t
+
+
+def environment() -> Template:
+    t = Template(
+        "environment",
+        card(
+            "The environment",
+            "Surroundings",
+            8,
+            "Does the activity follow temperature, humidity, pressure or light?",
+            "The sensors checked, the activity beside each reading with its "
+            "delay, which reading tells something the others do not, whether "
+            "the good blocks were kept in other conditions, the activity left "
+            "once the environment is taken out, and a report.",
+            ["environment"],
+            sessions=["environment"],
+        ),
+    )
+    step = choose(
+        t,
+        text="Load environment reads the readings of the same session: "
+        "temperature, humidity, pressure, light.",
+    )
+    step.node("environment", "input.load_environment", session="")
+    ready = prepared(t, ["specimen"])["specimen"]
+    step = t.step(
+        "Can the sensors be trusted?",
+        "Sensor check looks at each reading: coverage, resolution, time stuck "
+        "at its top. Leave out a reading it flags (Variables, in the nodes "
+        "that follow). Derived environment adds what the readings imply: "
+        "vapour pressure deficit, dew point, rates of change, light on or off.",
+    )
+    step.node("sensors", "environment.sensor_check")
+    t.link("environment", "environment", "sensors", "environment")
+    step.node("derived", "environment.derived_environment")
+    t.link("environment", "environment", "derived", "environment")
+    step = t.step(
+        "Activity over time",
+        "Activity index turns the signal into one number per ten minutes: how "
+        "active it is there. The environment is compared with this.",
+    )
+    step.node("activity", "activity.activity_index")
+    t.link(ready, "recording", "activity", "recording")
+    step = t.step(
+        "Does it follow the environment?",
+        "Environmental coupling asks, reading by reading, whether the "
+        "activity follows it and with what delay, against shuffled copies. "
+        "Readings move together (warm days are dry): Joint regression asks "
+        "which one tells something the others do not.",
+    )
+    for key, identifier in (
+        ("coupling", "environment.environmental_coupling"),
+        ("joint", "environment.joint_regression"),
+    ):
+        step.node(key, identifier)
+        t.link("activity", "activity", key, "activity")
+        t.link("derived", "environment", key, "environment")
+    step = t.step(
+        "Kept in other conditions?",
+        "If the blocks set aside as bad were warmer, or darker, the good ones "
+        "are not a fair sample. Block quality judges each half hour, At times "
+        "reads the environment beside each block, Selection bias compares "
+        "the kept with the set aside.",
+    )
+    step.node("blocks", "quality.block_quality")
+    t.link(ready, "recording", "blocks", "recording")
+    step.node("at_blocks", "environment.at_times")
+    t.link("blocks", "blocks", "at_blocks", "table")
+    t.link("derived", "environment", "at_blocks", "environment")
+    step.node("bias", "quality.selection_bias")
+    t.link("at_blocks", "table", "bias", "blocks")
+    step = t.step(
+        "What the environment does not explain",
+        "Remove environment takes away the part of the activity that "
+        "temperature explains (change Variables for other readings): what is "
+        "left is what the organism does beyond following the conditions, for "
+        "the rhythms and states templates.",
+    )
+    step.node("left", "environment.remove_environment")
+    t.link("activity", "activity", "left", "activity")
+    t.link("derived", "environment", "left", "environment")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "sensors",
+            "derived",
+            "activity",
+            "coupling",
+            "joint",
+            "bias",
+            "left",
+        ],
+        [],
+    )
+    return t
+
+
+TEMPLATES = (
+    first_look,
+    cleaning,
+    noise_and_instrument,
+    pulses,
+    slow_events,
+    propagation,
+    origin,
+    environment,
+)
 """Every template, in the order of the gallery."""
 
 

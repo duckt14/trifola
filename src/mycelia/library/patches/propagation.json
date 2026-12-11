@@ -1,0 +1,350 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.2",
+  "name": "propagation",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        288.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        459.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        288.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "mycelia.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        288.0
+      ]
+    },
+    {
+      "key": "delays",
+      "node": "mycelia.events.propagation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        288.0
+      ]
+    },
+    {
+      "key": "band",
+      "node": "mycelia.events.band_events",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        288.0
+      ]
+    },
+    {
+      "key": "together",
+      "node": "mycelia.events.coincidence",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        547.0
+      ]
+    },
+    {
+      "key": "event_figure",
+      "node": "mycelia.figures.event_figures",
+      "version": "1.0.1",
+      "params": {},
+      "position": [
+        1560.0,
+        288.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Propagation"
+      },
+      "position": [
+        1880.0,
+        288.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "selected"
+      ],
+      "to": [
+        "settle_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recordings"
+      ],
+      "to": [
+        "windows_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recordings"
+      ],
+      "to": [
+        "delays",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recordings"
+      ],
+      "to": [
+        "band",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "band",
+        "events"
+      ],
+      "to": [
+        "together",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "band",
+        "events"
+      ],
+      "to": [
+        "event_figure",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recordings"
+      ],
+      "to": [
+        "event_figure",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "delays",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "band",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "together",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "event_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Propagation",
+      "theme": "Events",
+      "order": 6,
+      "question": "Does activity travel from one electrode to another?",
+      "gives": "The delays between every pair of channels and whether they beat chance, whether events come together on several channels, a figure and a report.",
+      "needs": [
+        "session",
+        "channels"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      },
+      "least": {
+        "specimen": 2
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          746.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. Here every channel of the role is kept, as a set: at least two electrodes on one organism."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          746.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock). On a set, each channel follows its own sheet."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Delays between channels",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          746.0
+        ],
+        "text": "Propagation filters every channel to one band and measures, pair by pair, the delay at which they agree best, against shuffled copies. Write the electrodes' positions to get a speed; choose a preset or set the band for your organism. A delay of zero on every pair is what interference reaching all electrodes at once looks like: when the channels share their sample times (one converter), Common mode can take it out first."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Together on several channels?",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          746.0
+        ],
+        "text": "Band events finds events in the same band on every channel; Coincidence asks whether channels have them together more often than chance would."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Look at them",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          746.0
+        ],
+        "text": "Event figures draws the events of every channel."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · Report",
+        "rect": [
+          1856.0,
+          0.0,
+          264.0,
+          746.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

@@ -47,12 +47,14 @@
 
 "Settling time discarded: {label}": "Assestamento scartato: {label}",
 "{hours:.2f} h discarded at the start ({source}); {kept} of {total} samples kept.": "{hours:.2f} h scartate in testa ({source}); tenuti {kept} campioni su {total}.",
+"{label}: {hours:.2f} h discarded at the start ({source}); {kept} of {total} samples kept.": "{label}: {hours:.2f} h scartate in testa ({source}); tenuti {kept} campioni su {total}.",
 "from the review sheet": "dalla scheda di verifica",
 "as set on the node": "come impostato sul nodo",
 "{label}: hours discarded at the start": "{label}: ore scartate in testa",
 
 "Windows excluded: {label}": "Finestre escluse: {label}",
 "{count} window(s) excluded by the review sheet, {samples} samples out.": "Finestre escluse dalla scheda di verifica: {count}, campioni tolti: {samples}.",
+"{label}: {count} window(s) excluded by the review sheet, {samples} samples out.": "{label}: finestre escluse dalla scheda di verifica: {count}, campioni tolti: {samples}.",
 "From {start:.0f} s to {end:.0f} s, {samples} samples: {reason}": "Da {start:.0f} s a {end:.0f} s, {samples} campioni: {reason}",
 "{label}: windows excluded": "{label}: finestre escluse",
 

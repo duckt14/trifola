@@ -6,6 +6,36 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — patch templates, four more
+
+- **Slow events and level changes** (does the level move slowly, and does
+  it come back?), **Propagation** (does activity travel from one electrode
+  to another?), **Is it the organism?** (the specimen against the
+  instrument alone and against the electrodes without the organism) and
+  **The environment** (does the activity follow temperature, humidity,
+  pressure or light?).
+- The gallery warns too when a session has fewer channels of a role than a
+  template needs (Propagation: two specimens) or no environmental readings
+  (The environment), and says whether the session has them. Templates with
+  two controls ask for both (instrument and substrate).
+
+### Changed
+
+- **Discard transient** and **Exclude windows** (1.1.0) also take a whole
+  set of recordings, each following its own review sheet. By default the
+  set keeps sharing its sample times, as nodes comparing channels sample by
+  sample need: every recording starts after the longest settling, and every
+  window marked on one leaves all of them (*On a set: the same start for
+  all*, *On a set: every window from every recording*).
+
+### Fixed
+
+- **Event shapes** (1.0.1) stopped with a fault when it was given no events; it now
+  gives an empty table.
+- **Event figures** (1.0.1) stopped with a fault when the channels' events were cut
+  to slightly different lengths, and with a problem when there was no
+  event: it now draws a figure that says none was found.
+
 ### Added — patch templates, the first four
 
 - **From a template…** in the Patch section opens a gallery of templates,

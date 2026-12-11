@@ -14,7 +14,7 @@ from mycelia.cli.commands import LIBRARY, registry_for
 from mycelia.core.project import Project
 from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia.engine.runner import Engine, State
-from mycelia_sdk import AllanCurve, Context, Spectrum
+from mycelia_sdk import AllanCurve, Context, RecordingSet, Spectrum
 from mycelia_sdk.check import check_node
 from mycelia_sdk.series import Segment, recording_from_arrays
 from mycelia_sdk.values import decode
@@ -65,6 +65,49 @@ def test_discard_from_the_sheet_and_exclude_windows() -> None:
         )
     out, _ = run_node("quality/segments.py", {"recording": windows})
     assert out["segments"].data.num_rows == 2
+
+
+def test_discard_and_exclude_on_a_set_follow_each_sheet() -> None:
+    t = np.arange(36000) * 0.2
+    first = recording_from_arrays(t, np.zeros(len(t)), label="a", transient_s=600.0)
+    second = recording_from_arrays(
+        t,
+        np.zeros(len(t)),
+        label="b",
+        transient_s=1200.0,
+        excluded=[[3000.0, 3100.0, "watered"]],
+    )
+    both = RecordingSet((first, second))
+    # by default the set keeps sharing its sample times: the latest start,
+    # every window from every recording
+    out, ctx = run_node("quality/discard_transient.py", {"recordings": both})
+    a, b = out["recordings"].recordings
+    assert "recording" not in out
+    assert (a.column("t")[0], b.column("t")[0]) == (1200.0, 1200.0)
+    assert ctx.headline_text.startswith("2 recordings start together")
+    out, ctx = run_node("quality/exclude_windows.py", {"recordings": out["recordings"]})
+    a, b = out["recordings"].recordings
+    assert np.array_equal(a.column("t"), b.column("t"))
+    assert [s.after for s in a.segments][-1] == "excluded"
+    assert ctx.headline_text.startswith("1 window excluded from all 2 recordings")
+    # each on its own sheet
+    out, ctx = run_node(
+        "quality/discard_transient.py", {"recordings": both}, {"same_start": False}
+    )
+    a, b = out["recordings"].recordings
+    assert (a.column("t")[0], b.column("t")[0]) == (600.0, 1200.0)
+    assert "from 2 recordings" in ctx.headline_text
+    out, ctx = run_node(
+        "quality/exclude_windows.py", {"recordings": both}, {"together": False}
+    )
+    a, b = out["recordings"].recordings
+    assert len(a.segments) == 1 and [s.after for s in b.segments][-1] == "excluded"
+    assert ctx.headline_text.startswith("1 window excluded from 1 of 2 recordings")
+    for node in ("quality/discard_transient.py", "quality/exclude_windows.py"):
+        with pytest.raises(ValueError, match="one recording or one set"):
+            run_node(node, {"recording": first, "recordings": both})
+        with pytest.raises(ValueError, match="Nothing is linked"):
+            run_node(node, {})
 
 
 def test_power_checks_do_not_pass_by_accident(tmp_path: Path) -> None:

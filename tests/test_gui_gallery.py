@@ -9,6 +9,7 @@ October session gives the roles of a real import.
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ pytest.importorskip("pytestqt")
 from pytestqt.qtbot import QtBot
 
 from mycelia.cli.commands import bundled_patches
+from mycelia.core.project import Project
 from mycelia.engine import editing
 from mycelia.engine.patch import Patch
 from mycelia.gui.app import create_application
@@ -30,11 +32,12 @@ from mycelia.gui.theme import Mode, ThemeManager
 from mycelia.gui.window import MainWindow
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project
+from support.station import days_with_environment
 
 OCTOBER = SessionRoles(
     SESSION, {"living specimen": 1, "shorted input": 1, "inert substrate": 1}
 )
-ALONE = SessionRoles("alone", {"living specimen": 2})
+ALONE = SessionRoles("alone", {"living specimen": 2}, environment=True)
 
 
 @pytest.fixture
@@ -68,7 +71,7 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
     dialog = TemplateGallery(found, [ALONE, OCTOBER])
     qtbot.addWidget(dialog)
     headings = [c.template.theme for c in dialog.cards]
-    assert headings == ["The recording"] * 3 + ["Events"]
+    assert headings == ["The recording"] * 3 + ["Events"] * 4 + ["Surroundings"]
     pulses = next(c for c in dialog.cards if c.template.name == "pulses")
     pulses.use.click()
     assert dialog.pages.currentIndex() == 1
@@ -80,11 +83,12 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
     # the first session has no control: a warning, but the patch can open
     assert dialog.current_session() == ALONE
     assert not dialog.warning.isHidden()
-    assert "control (inert substrate)" in dialog.warning.text.text()
+    assert "lacks: control (inert substrate)." in dialog.warning.text.text()
     assert dialog.open_button.isEnabled()
     dialog.session.setCurrentIndex(1)
     assert dialog.warning.isHidden()
     assert "1\u00a0inert substrate" in dialog.present.text()
+    assert dialog.present.text().endswith("No environmental readings.")
     control = dialog.role_boxes["control"]
     control.setCurrentIndex(control.findData("shorted input"))
     patch = dialog.patch()
@@ -98,6 +102,29 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
     dialog.cards[0].use.click()
     assert set(dialog.role_boxes) == {"specimen"}
     assert dialog.form.rowCount() == 2
+    # origin: two controls
+    card = next(c for c in dialog.cards if c.template.name == "origin")
+    card.use.click()
+    assert dialog.roles() == {
+        "specimen": "living specimen",
+        "instrument": "shorted input",
+        "substrate": "inert substrate",
+    }
+    assert dialog.warning.isHidden()  # October has all three
+    # propagation: at least two specimens; environment: readings
+    card = next(c for c in dialog.cards if c.template.name == "propagation")
+    card.use.click()
+    assert "specimen (living specimen: 2 needed, 1 found)" in dialog.warning.text.text()
+    dialog.session.setCurrentIndex(0)
+    assert dialog.warning.isHidden()
+    card = next(c for c in dialog.cards if c.template.name == "environment")
+    card.use.click()
+    assert dialog.warning.isHidden()
+    dialog.session.setCurrentIndex(1)
+    assert "environmental readings" in dialog.warning.text.text()
+    patch = dialog.patch()
+    assert patch is not None
+    assert patch.node("environment").params["session"] == SESSION  # type: ignore[union-attr]
 
 
 def test_a_project_without_sessions_cannot_open_a_template(qtbot: QtBot) -> None:
@@ -117,6 +144,16 @@ def test_the_roles_of_a_real_session(tmp_path: Path) -> None:
             SESSION, {"living specimen": 1, "shorted input": 1, "inert substrate": 1}
         )
     ]
+
+
+def test_a_session_with_environment_is_seen(tmp_path: Path) -> None:
+    week = days_with_environment(tmp_path / "data" / "03_week", days=1, rate=0.2)
+    project = Project.create(tmp_path / "project", "Days")
+    project.import_session(week, when=datetime(2026, 11, 30, 12, tzinfo=UTC))
+    [found] = gallery.session_roles(project)
+    assert found.environment and found.counts == {"living specimen": 4}
+    assert gallery.has_environment({"files": {"ambiente.csv": "x"}})
+    assert not gallery.has_environment({"files": {"nodo_01/campioni.csv": "x"}})
 
 
 def test_the_gallery_opens_the_patch_in_the_project(

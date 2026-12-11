@@ -8,7 +8,9 @@ of each one, with a warning when the session has no channel of that role.
 The patch then opens filled in and ready to run.
 
 The card's ``slots`` say which parameters the choices fill: ``session`` the
-session, every other slot the role chosen for it.
+session, every other slot the role chosen for it. ``least`` gives the fewest
+recordings a slot's role must have, and a ``needs`` of ``environment`` asks
+for environmental readings: the gallery warns when the session falls short.
 """
 
 from __future__ import annotations
@@ -49,11 +51,17 @@ THEMES = (
 NEEDS = {
     "session": "a session",
     "control": "a control channel",
-    "environment": "environment readings",
+    "channels": "several channels of the specimen",
+    "environment": "environmental readings",
 }
 """How the gallery says what a template needs."""
 
-SLOT_TITLES = {"specimen": "Specimen", "control": "Control"}
+SLOT_TITLES = {
+    "specimen": "Specimen",
+    "control": "Control",
+    "instrument": "Instrument",
+    "substrate": "Substrate",
+}
 
 ROLES = (
     "living specimen",
@@ -145,6 +153,7 @@ class SessionRoles:
 
     name: str
     counts: dict[str, int] = field(default_factory=dict)
+    environment: bool = False
 
 
 def session_roles(project: Project) -> list[SessionRoles]:
@@ -161,8 +170,15 @@ def session_roles(project: Project) -> list[SessionRoles]:
             if sheet is not None and "role" in sheet.current.fields:
                 role = str(sheet.current.fields["role"].value)
             counts[role] = counts.get(role, 0) + 1
-        found.append(SessionRoles(name, counts))
+        found.append(SessionRoles(name, counts, has_environment(entry)))
     return found
+
+
+def has_environment(entry: dict[str, Any]) -> bool:
+    """Whether a session was imported with environmental readings."""
+    if entry.get("environment"):
+        return True  # read by an input structure, or the station's
+    return any(Path(name).name == "ambiente.csv" for name in entry.get("files", {}))
 
 
 def filled(template: Template, session: str, roles: dict[str, str]) -> Patch:
@@ -359,18 +375,38 @@ class TemplateGallery(QDialog):
         ]
         self.present.setText(
             tr("In this session: {roles}.").format(roles=", ".join(listed) or "—")
+            + " "
+            + (
+                tr("With environmental readings.")
+                if entry.environment
+                else tr("No environmental readings.")
+            )
         )
-        missing = [
-            tr(SLOT_TITLES.get(slot, slot)).lower() + f" ({tr(role)})"
-            for slot, role in self.roles().items()
-            if entry.counts.get(role, 0) == 0
-        ]
+        least: dict[str, int] = (
+            (self.chosen.card.get("least") or {}) if self.chosen else {}
+        )
+        missing = []
+        for slot, role in self.roles().items():
+            need = int(least.get(slot, 1))
+            have = entry.counts.get(role, 0)
+            if have >= need:
+                continue
+            title = tr(SLOT_TITLES.get(slot, slot)).lower()
+            missing.append(
+                f"{title} ({tr(role)})"
+                if need == 1
+                else tr("{title} ({role}: {need} needed, {have} found)").format(
+                    title=title, role=tr(role), need=need, have=have
+                )
+            )
+        if self.chosen and "environment" in self.chosen.needs and not entry.environment:
+            missing.append(tr("environmental readings"))
         if missing:
             self.warning.show_message(
                 tr(
-                    "The session has no recording for: {missing}. The patch "
-                    "opens, but the nodes that need it will stop until you "
-                    "choose a role the session has."
+                    "This session lacks: {missing}. The patch opens, but the "
+                    "nodes that need it will stop until you choose another "
+                    "session or a role it has."
                 ).format(missing=", ".join(missing))
             )
         else:
