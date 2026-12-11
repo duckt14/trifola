@@ -68,7 +68,7 @@ NODE = {
             "the families are distinct."
         ),
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "shapes": {
@@ -401,13 +401,21 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     """Gather the motifs into families and test the partition."""
     shapes = inputs["shapes"]
     shapes = shapes if isinstance(shapes, list) else [shapes]
-    motifs, signatures, mode = gather(shapes)
-    if len(motifs) < LEAST_MOTIFS:
+    if all(table.data.num_rows == 0 for table in shapes):
         raise Problem(
-            f"{len(motifs)} motifs are too few to look for families.",
-            why=f"Families need at least {LEAST_MOTIFS} motifs to be told from chance.",
-            fix="Link the shapes of more channels or more lengths.",
+            "No motif is linked.",
+            why="The shapes linked hold no motif: the search found none.",
+            fix="Look for motifs with other settings, or in a longer recording.",
         )
+    motifs, signatures, mode = gather(shapes)
+    if not len(motifs):
+        raise Problem(
+            "No motif is linked.",
+            why="The shapes linked hold no motif: the search found none.",
+            fix="Look for motifs with other settings, or in a longer recording.",
+        )
+    if len(motifs) < LEAST_MOTIFS:
+        return each_alone(motifs, shapes, inputs, params, ctx)
     if params["k_max"] < params["k_min"]:
         raise Problem(
             "Most families is smaller than Fewest families.",
@@ -449,19 +457,8 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             }
         )
     summary_frame = pd.DataFrame(summary)
-    occurrences = inputs.get("occurrences") or []
-    occurrences = occurrences if isinstance(occurrences, list) else [occurrences]
     family_of = dict(zip(motifs["motif"], motifs["family"], strict=True))
-    spots = (
-        pd.concat([e.data.to_pandas() for e in occurrences], ignore_index=True)
-        if occurrences
-        else pd.DataFrame(columns=["channel", "motif", "t_start", "t_end"])
-    )
-    if len(spots) and "motif" in spots:
-        spots["family"] = spots["motif"].map(family_of)
-        unknown = spots["family"].isna().sum()
-        if unknown:
-            ctx.log(f"{unknown} occurrences belong to motifs not among the shapes")
+    spots = labelled(inputs, family_of, ctx)
     outcome = f"{best} families" if best else "a continuum of forms, not families"
     words = (
         say("{k} families", k=best)
@@ -541,6 +538,106 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             motifs, {"duration_s": "s"}, label=label, k=chosen, valid=bool(best)
         ),
         "summary": Table.of(summary_frame, {"median_duration_s": "s"}, label=label),
+        "partitions": Table.of(partitions, label=label),
+        "occurrences": Events.of(spots, label=label, method="motif families"),
+        "verdict": verdict,
+        "section": section,
+    }
+
+
+def labelled(
+    inputs: dict[str, Any], family_of: dict[Any, Any], ctx: Context
+) -> pd.DataFrame:
+    """The occurrences linked, each with the family of its motif."""
+    occurrences = inputs.get("occurrences") or []
+    occurrences = occurrences if isinstance(occurrences, list) else [occurrences]
+    spots = (
+        pd.concat([e.data.to_pandas() for e in occurrences], ignore_index=True)
+        if occurrences
+        else pd.DataFrame(columns=["channel", "motif", "t_start", "t_end"])
+    )
+    if len(spots) and "motif" in spots:
+        spots["family"] = spots["motif"].map(family_of)
+        unknown = spots["family"].isna().sum()
+        if unknown:
+            ctx.log(f"{unknown} occurrences belong to motifs not among the shapes")
+    return spots
+
+
+def each_alone(
+    motifs: pd.DataFrame,
+    shapes: list[Table],
+    inputs: dict[str, Any],
+    params: dict[str, Any],
+    ctx: Context,
+) -> dict[str, Any]:
+    """Too few motifs to test families: each is handed on as its own.
+
+    Finding few motifs is an answer, not a fault: what follows (context,
+    order, detectors) still works on them, one family each.
+    """
+    motifs = motifs.copy()
+    motifs["family"] = np.arange(1, len(motifs) + 1)
+    motifs["distance_to_medoid"] = 0.0
+    summary = pd.DataFrame(
+        {
+            "family": motifs["family"],
+            "members": 1,
+            "channels": motifs["channel"].astype(str),
+            "median_duration_s": motifs["duration_s"].astype(float),
+            "medoid": motifs["motif"],
+            "cohesion": 0.0,
+        }
+    )
+    spots = labelled(
+        inputs, dict(zip(motifs["motif"], motifs["family"], strict=True)), ctx
+    )
+    outcome = "not tested: too few motifs"
+    verdict = Verdict(
+        test="average linkage on warped signatures; not run",
+        outcome=outcome,
+        caveats=(
+            f"{len(motifs)} motif(s): families need at least {LEAST_MOTIFS} to be "
+            "told from chance",
+        ),
+    )
+    label = shapes[0].label if len(shapes) == 1 else f"{len(shapes)} tables of shapes"
+    words = say("not tested: too few motifs")
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Motif families: {label}", label=label),
+        subject=label,
+        paragraphs=[
+            say(
+                "{n} motif(s) found: families need at least {least} to be told "
+                "from chance, so each is kept as a family of its own.",
+                n=len(motifs),
+                least=LEAST_MOTIFS,
+            )
+        ],
+        numbers=[number(say("Families"), words, key=True)],
+        verdict=verdict,
+    )
+    ctx.log(outcome)
+    ctx.headline(
+        f"Too few motifs to look for families ({len(motifs)}, at least "
+        f"{LEAST_MOTIFS} needed): each is kept as a family of its own"
+    )
+    partitions = pd.DataFrame(
+        columns=["k", "silhouette", "null_p95", "p", "stability", "smallest", "valid"]
+    )
+    return {
+        "families": Table.of(
+            motifs,
+            {"duration_s": "s"},
+            label=label,
+            k=len(motifs),
+            valid=False,
+            alone=True,
+        ),
+        "summary": Table.of(summary, {"median_duration_s": "s"}, label=label),
         "partitions": Table.of(partitions, label=label),
         "occurrences": Events.of(spots, label=label, method="motif families"),
         "verdict": verdict,

@@ -451,10 +451,11 @@ class PatchSection(QWidget):
             return None
         try:
             sessions = gallery.session_roles(project)
+            campaigns = gallery.campaign_roles(project, sessions)
         except (OSError, ValueError):
-            sessions = []
+            sessions, campaigns = [], []
         found = gallery.templates(self.catalogue.bundled())
-        return TemplateGallery(found, sessions, self)
+        return TemplateGallery(found, sessions, self, campaigns)
 
     def open_gallery(self) -> None:
         """Choose a template and a session; open the patch filled in."""

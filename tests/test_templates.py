@@ -20,6 +20,7 @@ from mycelia.engine import editing
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.registry import Registry
 from mycelia.engine.runner import Engine
+from mycelia.gui.patch import gallery
 from mycelia_sdk.declaration import Declaration
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project
@@ -91,6 +92,19 @@ def engines(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[Engine,
     project = Project.create(root / "days" / "project", "Days")
     project.import_session(week, when=WHEN)
     found["days"] = (project, week.name)
+    # three made-up days a sample a second: the trains of pulses are short
+    week = days_with_environment(root / "pulses" / "04_week", days=3)
+    project = Project.create(root / "pulses" / "project", "Pulses")
+    project.import_session(week, when=WHEN)
+    found["pulses"] = (project, week.name)
+    # the same two weeks as two sessions of one campaign
+    project = Project.create(root / "campaign" / "project", "Campaign")
+    for name, first in (("05_week", 0), ("06_week", 7)):
+        week = days_with_environment(
+            root / "campaign" / name, days=7, rate=0.2, first=first
+        )
+        project.import_session(week, when=WHEN)  # proposes the campaigns
+    found["campaign"] = (project, "")
     return {
         kind: (Engine(p.folder, registry_for(p.folder), workers=4), session)
         for kind, (p, session) in found.items()
@@ -104,6 +118,10 @@ RUNS_ON = {
     "rhythms": "days",
     "phase": "days",
     "states": "days",
+    "states_in_time": "days",
+    "signal_motifs": "days",
+    "sequence_motifs": "pulses",
+    "long_campaign": "campaign",
 }
 """Where each template runs in the tests; October for the others. October's
 channels were not recorded on one clock, it has no environment, and its ten
@@ -126,7 +144,25 @@ def test_a_template_runs_on_a_real_session(
     if kind not in engines:
         pytest.skip("the October recordings are not here")
     engine, session = engines[kind]
-    result = engine.run(engine.plan(ready(name, session)))
+    if kind == "campaign":
+        project = Project.open(engine.project)
+        [campaign] = gallery.campaign_roles(project, gallery.session_roles(project))
+        template = next(
+            t for t in gallery.templates(bundled_patches()) if t.name == name
+        )
+        patch = gallery.filled(
+            template,
+            campaign.sessions[0],
+            {"specimen": "living specimen"},
+            campaign.sessions,
+        )
+        assert [n.key for n in patch.nodes if n.node.endswith("load_session")] == [
+            "load",
+            "load_2",
+        ]
+    else:
+        patch = ready(name, session)
+    result = engine.run(engine.plan(patch))
     stopped = {k: o.error for k, o in result.outcomes.items() if o.error}
     assert result.ok, stopped
     assert result.outcomes["report"].headline.startswith("Report written")

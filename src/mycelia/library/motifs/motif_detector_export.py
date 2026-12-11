@@ -58,7 +58,7 @@ NODE = {
             " a check on a recording."
         ),
     },
-    "version": "1.0.0",
+    "version": "1.0.1",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "motifs": {
@@ -177,7 +177,7 @@ def detectors_of(
                 why="One detector is kept per family, read from that table.",
                 fix="Link the Families output of Motif families.",
             )
-        if not families.meta.get("valid", True):
+        if not families.meta.get("valid", True) and not families.meta.get("alone"):
             raise Problem(
                 "The families were not confirmed.",
                 why="Motif families found a continuum of forms, not families: one "

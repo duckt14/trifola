@@ -57,7 +57,7 @@ NODE = {
             "whether there is an order."
         ),
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "occurrences": {
@@ -411,13 +411,9 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
         seq = from_classes(classes)
         label = classes.label
     transitions = int(seq.follow.sum())
+    things = "states" if classes is not None else "motifs"
     if seq.k < 2 or transitions < LEAST_TRANSITIONS:
-        raise Problem(
-            f"{seq.k} symbols and {transitions} transitions are too few for a syntax.",
-            why=f"A syntax needs at least two symbols and {LEAST_TRANSITIONS} "
-            "transitions between them.",
-            fix="Use a longer recording, or more families (or classes).",
-        )
+        return too_short(seq.k, transitions, label, things, params, ctx)
     rng = np.random.default_rng(ctx.seed)
     table, summary = examine(seq, params, rng)
     summary["longest_pause_h"] = pause_h
@@ -502,7 +498,7 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     ctx.log(outcome)
     ctx.headline(
-        f"The motifs follow an order: {plain.counted(len(preferred), 'succession')} "
+        f"The {things} follow an order: {plain.counted(len(preferred), 'succession')} "
         f"preferred and {len(avoided)} avoided, beyond chance"
         + (
             "; the order reaches back more than one step"
@@ -510,12 +506,83 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             else ""
         )
         if ordered
-        else "The motifs follow one another in no order beyond chance"
+        else f"The {things} follow one another in no order beyond chance"
     )
     return {
         "transitions": Table.of(table, label=label),
         "summary": Table.of(
             pd.DataFrame([summary]), {"longest_pause_h": "h"}, label=label
+        ),
+        "verdict": verdict,
+        "section": section,
+    }
+
+
+TRANSITION_COLUMNS = (
+    "before",
+    "after",
+    "count",
+    "expected",
+    "ratio",
+    "p_more",
+    "p_less",
+    "q_more",
+    "q_less",
+    "kind",
+)
+
+
+def too_short(
+    symbols: int,
+    transitions: int,
+    label: str,
+    things: str,
+    params: dict[str, Any],
+    ctx: Context,
+) -> dict[str, Any]:
+    """Too few kinds or too few transitions: no order to test, and it says so.
+
+    One kind of motif, or a short sequence, is an answer, not a fault: the
+    node hands on empty tables and a verdict that says why nothing was tested.
+    """
+    why = (
+        f"only {symbols} kind of {things[:-1]}"
+        if symbols < 2
+        else f"{transitions} transitions, at least {LEAST_TRANSITIONS} needed"
+    )
+    outcome = "not tested: too few symbols or transitions"
+    verdict = Verdict(
+        test="transitions against the symbols shuffled within days; not run",
+        outcome=outcome,
+        caveats=(f"{symbols} symbols and {transitions} transitions",),
+    )
+    section = report_section(
+        ctx,
+        NODE,
+        params,
+        say("Motif syntax: {label}", label=label),
+        subject=label,
+        paragraphs=[
+            say(
+                "{n} symbols and {transitions} transitions: an order needs at "
+                "least two symbols and {least} transitions, so none was tested.",
+                n=symbols,
+                transitions=transitions,
+                least=LEAST_TRANSITIONS,
+            )
+        ],
+        numbers=[number(say("Order"), say("not tested"), key=True)],
+        verdict=verdict,
+    )
+    ctx.log(outcome)
+    ctx.headline(f"No order to look for: {why}")
+    return {
+        "transitions": Table.of(
+            pd.DataFrame(columns=list(TRANSITION_COLUMNS)), label=label
+        ),
+        "summary": Table.of(
+            pd.DataFrame([{"symbols": symbols, "transitions": transitions}]),
+            label=label,
         ),
         "verdict": verdict,
         "section": section,

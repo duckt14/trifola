@@ -1217,6 +1217,285 @@ def states() -> Template:
     return t
 
 
+def states_in_time() -> Template:
+    t = Template(
+        "states_in_time",
+        card(
+            "States in time",
+            "States",
+            13,
+            "When does the organism change state for good, does one state "
+            "follow another in an order, and did the environment change then?",
+            "The lasting changes of level and of the environment at the same "
+            "moments, the states window by window and the order they follow, "
+            "how the dynamics differ between warm and cold, and a report.",
+            ["environment"],
+            sessions=["environment"],
+        ),
+    )
+    with_environment(
+        t,
+        "Load environment reads the readings of the same session: a change of "
+        "state is set beside them. Lasting changes need days.",
+    )
+    ready = prepared(t, ["specimen"])["specimen"]
+    activity_step(t, ready)
+    step = t.step(
+        "Changes for good",
+        "Change points finds when the level of activity changes and stays "
+        "changed (at least a day apart), against shuffled copies, and whether "
+        "the environment changed at the same moments.",
+    )
+    step.node("changes", "states.change_points")
+    t.link("activity", "activity", "changes", "activity")
+    t.link("environment", "environment", "changes", "environment")
+    step = t.step(
+        "States, and their order",
+        "State features describes every hour; State classes asks whether it "
+        "falls into states. Motif syntax then asks whether the states follow "
+        "one another in an order, beyond shuffles within each day.",
+    )
+    step.node("features", "states.state_features")
+    t.link(ready, "recording", "features", "recording")
+    t.link("environment", "environment", "features", "environment")
+    step.node("classes", "states.state_classes")
+    t.link("features", "features", "classes", "features")
+    step.node("order", "motifs.motif_syntax", column=1)
+    t.link("classes", "classes", "order", "classes")
+    step = t.step(
+        "Warm and cold",
+        "Relaxation dynamics measures how fast the activity returns to its "
+        "level and how hard it is pushed, in bands of temperature: does the "
+        "organism move differently when warm? Change Variable for another "
+        "reading.",
+    )
+    step.node("relaxation", "states.relaxation_dynamics", compare="variable")
+    t.link("activity", "activity", "relaxation", "activity")
+    t.link("environment", "environment", "relaxation", "environment")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "activity",
+            "changes",
+            "features",
+            "classes",
+            "order",
+            "relaxation",
+        ],
+        [],
+    )
+    return t
+
+
+def motif_steps(t: Template, found: str, source: tuple[str, str] | None) -> None:
+    """Families, context, order and detectors of the motifs ``found`` gave."""
+    step = t.step(
+        "Families of motifs",
+        "Motif families gathers the motifs that resemble each other, in shape "
+        "and in duration, and asks whether the families are real: stable on "
+        "resampling, beyond a random cloud of shapes.",
+    )
+    step.node("families", "motifs.motif_families")
+    t.link(found, "shapes", "families", "shapes")
+    t.link(found, "occurrences", "families", "occurrences")
+    step = t.step(
+        "When, and in what order?",
+        "Motif context asks whether a family prefers an hour of the day, "
+        "against the same occurrences shifted in time. Motif syntax asks "
+        "whether families follow one another in an order, beyond shuffles "
+        "within each day.",
+    )
+    step.node("context", "motifs.motif_context")
+    t.link("families", "occurrences", "context", "occurrences")
+    step.node("syntax", "motifs.motif_syntax")
+    t.link("families", "occurrences", "syntax", "occurrences")
+    step = t.step(
+        "Detectors for a device",
+        "Motif detector export turns each family into a detector a small "
+        "device can run as the signal arrives"
+        + (", and tries it on this recording." if source else ".")
+        + " Write a folder in Export folder to get the file.",
+    )
+    step.node("detectors", "motifs.motif_detector_export")
+    t.link(found, "motifs", "detectors", "motifs")
+    t.link("families", "families", "detectors", "families")
+    if source is not None:
+        t.link(source[0], source[1], "detectors", source[1])
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            found,
+            "families",
+            "context",
+            "syntax",
+            "detectors",
+        ],
+        [],
+    )
+
+
+def signal_motifs() -> Template:
+    t = Template(
+        "signal_motifs",
+        card(
+            "Motifs in the signal",
+            "Motifs",
+            14,
+            "Does the organism repeat the same shape of activity?",
+            "The shapes that return beyond chance, gathered into families, the "
+            "hours they prefer and the order they follow, detectors for a "
+            "device, and a report.",
+            [],
+        ),
+    )
+    choose(t, text="Motifs of hours need days of recording.")
+    ready = prepared(t, ["specimen"])["specimen"]
+    activity_step(t, ready, "Motifs are looked for in this.")
+    step = t.step(
+        "Shapes that return",
+        "Motif search looks for pieces of one to twelve hours whose shape "
+        "returns at least four times, and keeps those that beat shuffled "
+        "copies of the activity.",
+    )
+    step.node("search", "motifs.motif_search")
+    t.link("activity", "activity", "search", "activity")
+    motif_steps(t, "search", ("activity", "activity"))
+    return t
+
+
+def sequence_motifs() -> Template:
+    t = Template(
+        "sequence_motifs",
+        card(
+            "Motifs in trains of pulses",
+            "Motifs",
+            15,
+            "Do the pulses come in rhythms that return?",
+            "The patterns of intervals between pulses that return beyond "
+            "chance, gathered into families, the hours they prefer and the "
+            "order they follow, detectors for a device, and a report.",
+            [],
+        ),
+    )
+    choose(t)
+    ready = prepared(t, ["specimen"])["specimen"]
+    step = t.step(
+        "The pulses",
+        "Short pulses finds the pulses: their times make the train whose "
+        "rhythms are looked at. Steps or slow events can be linked instead.",
+    )
+    step.node("pulses", "events.short_pulses")
+    t.link(ready, "recording", "pulses", "recording")
+    step = t.step(
+        "Rhythms that return",
+        "Event sequence motifs looks for patterns of three to twelve intervals "
+        "that return, at any tempo, and keeps those that beat shuffled trains. "
+        "Intervals across a gap of the recording are left out.",
+    )
+    step.node("search", "motifs.event_sequence_motifs")
+    t.link("pulses", "pulses", "search", "events")
+    t.link(ready, "recording", "search", "signals")
+    motif_steps(t, "search", None)  # detectors of intervals read events
+    return t
+
+
+def long_campaign() -> Template:
+    t = Template(
+        "long_campaign",
+        card(
+            "Long campaigns",
+            "Long campaigns",
+            16,
+            "Over weeks of recording, across sessions: does the organism "
+            "change state, does its rhythm hold, do its dynamics change?",
+            "The sessions joined into one recording per electrode, the "
+            "coverage day by day and the gaps, the lasting changes and the "
+            "environment's, the rhythm week by week, the dynamics period by "
+            "period, and a report.",
+            ["campaign", "environment"],
+            sessions=["environment"],
+        ),
+    )
+    t.card["repeat"] = ["load", "environment"]
+    step = t.step(
+        "Join the sessions",
+        "One Load session and one Load environment for each session of the "
+        "campaign, in time order (the gallery adds them). Join sessions makes "
+        "one recording per electrode, by name; between sessions nothing is "
+        "taken as continuous, and each sheet's settling becomes a window to "
+        "leave out.",
+    )
+    step.node("load", "input.load_session", session="")
+    step.node("environment", "input.load_environment", session="", column=1)
+    step = t.step(
+        "Choose the recording",
+        "Select recordings keeps the joined channel of the role named. "
+        "Exclude windows leaves out each session's settling and the windows "
+        "marked in the sheets.",
+    )
+    step.node("join", "input.join_sessions")
+    t.link("load", "recordings", "join", "recordings")
+    t.link("environment", "environment", "join", "environments")
+    step.node("pick_specimen", "input.select_recordings", role="living specimen")
+    t.link("join", "recordings", "pick_specimen", "recordings")
+    step.node("windows_specimen", "quality.exclude_windows", column=1)
+    t.link("pick_specimen", "first", "windows_specimen", "recording")
+    ready = "windows_specimen"
+    step = t.step(
+        "Coverage and gaps",
+        "Block quality judges each half hour; Continuity shows the coverage "
+        "day by day and every gap, between sessions too.",
+    )
+    step.node("blocks", "quality.block_quality")
+    t.link(ready, "recording", "blocks", "recording")
+    step.node("continuity", "quality.continuity")
+    t.link(ready, "recording", "continuity", "recording")
+    t.link("blocks", "blocks", "continuity", "blocks")
+    activity_step(t, ready)
+    step = t.step(
+        "Changes for good",
+        "Change points finds when the level of activity changes and stays "
+        "changed, and whether the environment changed at the same moments.",
+    )
+    step.node("changes", "states.change_points")
+    t.link("activity", "activity", "changes", "activity")
+    t.link("join", "environment", "changes", "environment")
+    step = t.step(
+        "The rhythm week by week",
+        "Phase over time follows the daily rhythm in windows of ten cycles: "
+        "does its phase hold, drift or jump? Phase tracker follows its size "
+        "and phase as it strengthens or fades.",
+    )
+    step.node("cycles", "rhythms.phase_over_time")
+    step.node("tracker", "rhythms.phase_tracker")
+    for key in ("cycles", "tracker"):
+        t.link("activity", "activity", key, "activity")
+    step = t.step(
+        "Dynamics period by period",
+        "Relaxation dynamics cuts the campaign into consecutive periods and "
+        "compares how fast the activity returns to its level in each.",
+    )
+    step.node("relaxation", "states.relaxation_dynamics", compare="periods")
+    t.link("activity", "activity", "relaxation", "activity")
+    t.report(
+        [
+            "join",
+            "windows_specimen",
+            "blocks",
+            "continuity",
+            "activity",
+            "changes",
+            "cycles",
+            "tracker",
+            "relaxation",
+        ],
+        [],
+    )
+    return t
+
+
 TEMPLATES = (
     first_look,
     cleaning,
@@ -1230,6 +1509,10 @@ TEMPLATES = (
     rhythms,
     phase,
     states,
+    states_in_time,
+    signal_motifs,
+    sequence_motifs,
+    long_campaign,
 )
 """Every template, in the order of the gallery."""
 

@@ -43,13 +43,15 @@ def write_day(
     seed: int = 0,
     spread: Callable[[np.ndarray], np.ndarray] | None = None,
     weather: Callable[[float], dict[str, float]] | None = None,
+    spikes: Callable[[np.ndarray, float], np.ndarray] | None = None,
 ) -> Path:
     """A day folder: samples on the logger's clock, and the environment.
 
     ``offset_s`` is the wall clock minus the logger's clock; ``None`` writes
     no environmental line (the time must then come from the file name).
     ``spread`` scales the noise at each wall-clock instant, ``weather`` gives
-    the readings at one (both made up, for a rhythm to find).
+    the readings at one, ``spikes`` what to add at each instant, given the
+    sample interval (all made up, for a rhythm or a motif to find).
     """
     day = week / date
     day.mkdir(parents=True, exist_ok=True)
@@ -57,9 +59,11 @@ def write_day(
     n = int(hours * 3600 * rate)
     clock_ns = (clock_start_s * 1e9 + np.arange(n) * 1e9 / rate).astype(np.int64)
     noise = rng.normal(0.0, 0.002, (n, channels))
+    wall = clock_ns / 1e9 + (offset_s or 0.0)
     if spread is not None:
-        wall = clock_ns / 1e9 + (offset_s or 0.0)
         noise *= spread(wall)[:, None]
+    if spikes is not None:
+        noise += spikes(wall, 1.0 / rate)[:, None]
     values = np.round((0.01 + noise) / STEP_V) * STEP_V
     header = "timestamp_ns," + ",".join(f"channel_{c}" for c in range(channels))
     lines = [header] + [
@@ -116,15 +120,45 @@ def daily_weather(wall: float) -> dict[str, float]:
     }
 
 
-def days_with_environment(week: Path, days: int = 3, rate: float = 1.0) -> Path:
+TRAIN_S = (0.0, 60.0, 180.0, 240.0, 420.0)
+"""The times of the pulses of one train, from its first."""
+
+
+SLOT_S = 1200.0
+"""One stray pulse in each twenty minutes, at a place that looks random."""
+
+
+def pulse_trains(wall: np.ndarray, step_s: float) -> np.ndarray:
+    """Stray pulses, and a train of five with the same rhythm every three hours.
+
+    The stray pulses fall at a made-up but fixed place in each slot of
+    twenty minutes, so that every day written gives the same ones.
+    """
+    out = np.zeros(len(wall))
+    phase = (wall - 1800.0) % (3 * 3600.0)
+    for at in TRAIN_S:
+        out[np.abs(phase - at) < step_s / 2] = 0.06
+    slot = np.floor(wall / SLOT_S)
+    place = np.modf(np.abs(np.sin(slot * 12.9898)) * 43758.5453)[0] * (SLOT_S - 600)
+    stray = np.abs(wall - (slot * SLOT_S + 300 + place)) < step_s / 2
+    out[stray & (np.abs(phase - 120) > 900)] = 0.05
+    return out
+
+
+def days_with_environment(
+    week: Path, days: int = 3, rate: float = 1.0, first: int = 0
+) -> Path:
     """Whole days in a row, four channels and the environment every minute.
 
     Made up: noise whose size follows the day, light, warmth and damp that
-    follow it too. Long enough for the environment and rhythm nodes to test
-    something, quick to write and import.
+    follow it too, and a train of pulses with the same rhythm every three
+    hours. Long enough for the environment and rhythm nodes to test
+    something, quick to write and import. ``first`` is the number of days
+    after 2 December 2025 the first one comes (a later session of the same
+    campaign).
     """
     offset = 1_764_424_920.0
-    for k in range(days):
+    for k in range(first, first + days):
         day = k + 2
         write_day(
             week,
@@ -136,5 +170,6 @@ def days_with_environment(week: Path, days: int = 3, rate: float = 1.0) -> Path:
             seed=k,
             spread=daily_spread,
             weather=daily_weather,
+            spikes=pulse_trains,
         )
     return week

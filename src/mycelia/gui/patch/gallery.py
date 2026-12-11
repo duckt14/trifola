@@ -11,12 +11,16 @@ The card's ``slots`` say which parameters the choices fill: ``session`` the
 session, every other slot the role chosen for it. ``least`` gives the fewest
 recordings a slot's role must have, and a ``needs`` of ``environment`` asks
 for environmental readings: the gallery warns when the session falls short.
+
+A ``needs`` of ``campaign`` asks for a campaign instead of a session: the
+nodes named in ``repeat`` (a session's loading) are copied once for each
+session of the campaign, in time order, with their links.
 """
 
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -34,7 +38,8 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.core.project import Project
-from mycelia.engine.patch import Patch
+from mycelia.engine import editing
+from mycelia.engine.patch import Link, Patch
 from mycelia.gui.widgets import Banner, Card, button, label
 
 THEMES = (
@@ -52,6 +57,7 @@ NEEDS = {
     "session": "a session",
     "control": "a control channel",
     "channels": "several channels of the specimen",
+    "campaign": "a campaign of several sessions",
     "environment": "environmental readings",
 }
 """How the gallery says what a template needs."""
@@ -104,9 +110,15 @@ class Template:
         """What the template needs: always a session, perhaps more."""
         return list(self.card.get("needs") or ["session"])
 
+    @property
+    def campaign(self) -> bool:
+        """Whether the template joins the sessions of a campaign."""
+        return "campaign" in self.needs
+
     def needs_text(self) -> str:
         """``a session and a control channel``."""
-        parts = [tr(NEEDS.get(n, n)) for n in self.needs]
+        needs = [n for n in self.needs if not (self.campaign and n == "session")]
+        parts = [tr(NEEDS.get(n, n)) for n in needs]
         if len(parts) <= 1:
             return "".join(parts)
         return ", ".join(parts[:-1]) + tr(" and ") + parts[-1]
@@ -154,6 +166,8 @@ class SessionRoles:
     name: str
     counts: dict[str, int] = field(default_factory=dict)
     environment: bool = False
+    sessions: tuple[str, ...] = ()
+    """For a campaign, its sessions in time order (empty for a session)."""
 
 
 def session_roles(project: Project) -> list[SessionRoles]:
@@ -174,6 +188,49 @@ def session_roles(project: Project) -> list[SessionRoles]:
     return found
 
 
+def campaign_roles(
+    project: Project, sessions: list[SessionRoles]
+) -> list[SessionRoles]:
+    """Every campaign of more than one session, with the roles of them all.
+
+    Campaigns through the same sessions (the electrodes of one organism, or
+    organisms recorded together) are offered once, under all their names:
+    the template joins whole sessions.
+    """
+    known = {s.name: s for s in sessions}
+    found: list[SessionRoles] = []
+    for campaign in project.campaigns().campaigns:
+        names: list[str] = []
+        for member in sorted(campaign.members, key=lambda m: m.start_t):
+            if member.session not in names:
+                names.append(member.session)
+        if len(names) < 2:
+            continue
+        counts: dict[str, int] = {}
+        for name in names:
+            for role, n in known.get(name, SessionRoles(name)).counts.items():
+                counts[role] = max(counts.get(role, 0), n)
+        same = next((f for f in found if f.sessions == tuple(names)), None)
+        if same is not None:  # electrodes followed through the same sessions
+            same.name = f"{same.name}, {campaign.name}"
+            continue
+        found.append(
+            SessionRoles(
+                campaign.name,
+                counts,
+                all(known.get(n, SessionRoles(n)).environment for n in names),
+                tuple(names),
+            )
+        )
+    for entry in found:
+        parts = entry.name.split(", ")
+        if len(parts) > 3:
+            entry.name = ", ".join(parts[:2]) + tr(" and {n} more").format(
+                n=len(parts) - 2
+            )
+    return found
+
+
 def has_environment(entry: dict[str, Any]) -> bool:
     """Whether a session was imported with environmental readings."""
     if entry.get("environment"):
@@ -181,9 +238,21 @@ def has_environment(entry: dict[str, Any]) -> bool:
     return any(Path(name).name == "ambiente.csv" for name in entry.get("files", {}))
 
 
-def filled(template: Template, session: str, roles: dict[str, str]) -> Patch:
-    """The template's patch with the choices written into its slots."""
+def filled(
+    template: Template,
+    session: str,
+    roles: dict[str, str],
+    sessions: tuple[str, ...] = (),
+) -> Patch:
+    """The template's patch with the choices written into its slots.
+
+    ``sessions``, for a campaign, are its sessions: the first is ``session``,
+    and the template's ``repeat`` nodes are copied for each of the others.
+    """
     patch = Patch.load(template.path)
+    if sessions:
+        patch = repeated(patch, template.card, sessions)
+        session = sessions[0]
     slots: dict[str, list[list[str]]] = template.card.get("slots") or {}
     for slot, places in slots.items():
         value = session if slot == "session" else roles.get(slot)
@@ -192,6 +261,49 @@ def filled(template: Template, session: str, roles: dict[str, str]) -> Patch:
         for key, param in places:
             patch = patch.with_params(key, **{param: value})
     return patch
+
+
+ROW_STEP = 150.0
+"""How far below each other the copies of a session's loading are put."""
+
+
+def repeated(patch: Patch, card: dict[str, Any], sessions: tuple[str, ...]) -> Patch:
+    """The ``repeat`` nodes once for each session, each loading its own."""
+    keys: list[str] = list(card.get("repeat") or [])
+    originals = {n.key: n for n in patch.nodes if n.key in keys}
+    nodes = list(patch.nodes)
+    links = list(patch.links)
+    for k, session in enumerate(sessions[1:], start=2):
+        for key, node in originals.items():
+            x, y = node.position
+            params = {**node.params, "session": session}
+            nodes.append(
+                replace(
+                    node,
+                    key=f"{key}_{k}",
+                    params=params,
+                    position=(x, y + ROW_STEP * (k - 1)),
+                )
+            )
+        for link in patch.links:
+            if link.source in originals and link.target not in originals:
+                links.append(
+                    Link(
+                        f"{link.source}_{k}",
+                        link.source_pin,
+                        link.target,
+                        link.target_pin,
+                    )
+                )
+    grown = replace(patch, nodes=tuple(nodes), links=tuple(links))
+    lowest = max((n.position[1] for n in nodes), default=0.0) + ROW_STEP
+    shown = editing.frames(grown)
+    bottom = max((f.rect[1] + f.rect[3] for f in shown), default=lowest)
+    extra = max(0.0, lowest - bottom)  # frames grow only if the copies need it
+    for frame in shown:
+        x, y, w, h = frame.rect
+        grown = editing.change_frame(grown, frame.id, rect=(x, y, w, h + extra))
+    return grown
 
 
 class TemplateCard(Card):
@@ -233,10 +345,14 @@ class TemplateGallery(QDialog):
         found: list[Template],
         sessions: list[SessionRoles],
         parent: QWidget | None = None,
+        campaigns: list[SessionRoles] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("Start from a template"))
         self.sessions = sessions
+        self.campaigns = campaigns or []
+        self.choices = sessions
+        """What the first box offers: the sessions, or the campaigns."""
         self.chosen: Template | None = None
         self.cards: list[TemplateCard] = []
         layout = QVBoxLayout(self)
@@ -315,8 +431,7 @@ class TemplateGallery(QDialog):
         self.form = QFormLayout()
         self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.DontWrapRows)
         self.session = QComboBox()
-        for entry in self.sessions:
-            self.session.addItem(entry.name)
+        self._offer(self.sessions)
         self.session.currentIndexChanged.connect(self._session_changed)
         self.form.addRow(tr("Session"), self.session)
         self.role_boxes: dict[str, QComboBox] = {}
@@ -336,8 +451,27 @@ class TemplateGallery(QDialog):
         column.addLayout(row)
         return page
 
+    def _offer(self, choices: list[SessionRoles]) -> None:
+        self.choices = choices
+        self.session.blockSignals(True)
+        self.session.clear()
+        for entry in choices:
+            self.session.addItem(
+                tr("{name} ({count} sessions)").format(
+                    name=entry.name, count=len(entry.sessions)
+                )
+                if entry.sessions
+                else entry.name
+            )
+        self.session.blockSignals(False)
+
     def choose(self, template: Template) -> None:
         """Go on to the second step for ``template``."""
+        if self.chosen is None or self.chosen.campaign != template.campaign:
+            self._offer(self.campaigns if template.campaign else self.sessions)
+        field = self.form.labelForField(self.session)
+        if field is not None:
+            field.setText(tr("Campaign") if template.campaign else tr("Session"))  # type: ignore[attr-defined]
         self.chosen = template
         self.chosen_title.setText(template.title)
         self.chosen_question.setText(str(template.card.get("question", "")))
@@ -364,7 +498,12 @@ class TemplateGallery(QDialog):
         entry = self.current_session()
         if entry is None:
             self.present.setText(
-                tr("The project has no session yet: import one in Sessions first.")
+                tr(
+                    "The project has no campaign of several sessions yet: link "
+                    "the sessions of one organism in Data first."
+                )
+                if self.chosen is not None and self.chosen.campaign
+                else tr("The project has no session yet: import one in Sessions first.")
             )
             self.warning.hide()
             self.open_button.setEnabled(False)
@@ -374,7 +513,11 @@ class TemplateGallery(QDialog):
             for r, n in sorted(entry.counts.items())
         ]
         self.present.setText(
-            tr("In this session: {roles}.").format(roles=", ".join(listed) or "—")
+            (
+                tr("In its sessions: {roles}.")
+                if entry.sessions
+                else tr("In this session: {roles}.")
+            ).format(roles=", ".join(listed) or "—")
             + " "
             + (
                 tr("With environmental readings.")
@@ -416,7 +559,7 @@ class TemplateGallery(QDialog):
     def current_session(self) -> SessionRoles | None:
         """The session chosen, if the project has any."""
         index = self.session.currentIndex()
-        return self.sessions[index] if 0 <= index < len(self.sessions) else None
+        return self.choices[index] if 0 <= index < len(self.choices) else None
 
     def roles(self) -> dict[str, str]:
         """The role chosen for each slot."""
@@ -427,4 +570,4 @@ class TemplateGallery(QDialog):
         entry = self.current_session()
         if self.chosen is None or entry is None:
             return None
-        return filled(self.chosen, entry.name, self.roles())
+        return filled(self.chosen, entry.name, self.roles(), entry.sessions)

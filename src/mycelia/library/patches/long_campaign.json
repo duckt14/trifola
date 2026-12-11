@@ -1,0 +1,500 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.2",
+  "name": "long_campaign",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        160.0
+      ]
+    },
+    {
+      "key": "environment",
+      "node": "mycelia.input.load_environment",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        280.0,
+        160.0
+      ]
+    },
+    {
+      "key": "join",
+      "node": "mycelia.input.join_sessions",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        600.0,
+        160.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        600.0,
+        375.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "mycelia.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        856.0,
+        160.0
+      ]
+    },
+    {
+      "key": "blocks",
+      "node": "mycelia.quality.block_quality",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1176.0,
+        160.0
+      ]
+    },
+    {
+      "key": "continuity",
+      "node": "mycelia.quality.continuity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1176.0,
+        353.0
+      ]
+    },
+    {
+      "key": "activity",
+      "node": "mycelia.activity.activity_index",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1496.0,
+        160.0
+      ]
+    },
+    {
+      "key": "changes",
+      "node": "mycelia.states.change_points",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1816.0,
+        160.0
+      ]
+    },
+    {
+      "key": "cycles",
+      "node": "mycelia.rhythms.phase_over_time",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2136.0,
+        160.0
+      ]
+    },
+    {
+      "key": "tracker",
+      "node": "mycelia.rhythms.phase_tracker",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2136.0,
+        419.0
+      ]
+    },
+    {
+      "key": "relaxation",
+      "node": "mycelia.states.relaxation_dynamics",
+      "version": "1.0.0",
+      "params": {
+        "compare": "periods"
+      },
+      "position": [
+        2456.0,
+        160.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Long campaigns"
+      },
+      "position": [
+        2776.0,
+        160.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "join",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "environment",
+        "environment"
+      ],
+      "to": [
+        "join",
+        "environments"
+      ]
+    },
+    {
+      "from": [
+        "join",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "blocks",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "continuity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "blocks",
+        "blocks"
+      ],
+      "to": [
+        "continuity",
+        "blocks"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "activity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "changes",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "join",
+        "environment"
+      ],
+      "to": [
+        "changes",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "cycles",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "tracker",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "relaxation",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "join",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "blocks",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "continuity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "changes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "cycles",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "tracker",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "relaxation",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Long campaigns",
+      "theme": "Long campaigns",
+      "order": 16,
+      "question": "Over weeks of recording, across sessions: does the organism change state, does its rhythm hold, do its dynamics change?",
+      "gives": "The sessions joined into one recording per electrode, the coverage day by day and the gaps, the lasting changes and the environment's, the rhythm week by week, the dynamics period by period, and a report.",
+      "needs": [
+        "session",
+        "campaign",
+        "environment"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ],
+          [
+            "environment",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      },
+      "repeat": [
+        "load",
+        "environment"
+      ]
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Join the sessions",
+        "rect": [
+          0.0,
+          0.0,
+          520.0,
+          640.0
+        ],
+        "text": "One Load session and one Load environment for each session of the campaign, in time order (the gallery adds them). Join sessions makes one recording per electrode, by name; between sessions nothing is taken as continuous, and each sheet's settling becomes a window to leave out."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Choose the recording",
+        "rect": [
+          576.0,
+          0.0,
+          520.0,
+          640.0
+        ],
+        "text": "Select recordings keeps the joined channel of the role named. Exclude windows leaves out each session's settling and the windows marked in the sheets."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Coverage and gaps",
+        "rect": [
+          1152.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Block quality judges each half hour; Continuity shows the coverage day by day and every gap, between sessions too."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Activity over time",
+        "rect": [
+          1472.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Activity index turns the signal into one number per ten minutes: how active it is there."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Changes for good",
+        "rect": [
+          1792.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Change points finds when the level of activity changes and stays changed, and whether the environment changed at the same moments."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · The rhythm week by week",
+        "rect": [
+          2112.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Phase over time follows the daily rhythm in windows of ten cycles: does its phase hold, drift or jump? Phase tracker follows its size and phase as it strengthens or fades."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Dynamics period by period",
+        "rect": [
+          2432.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Relaxation dynamics cuts the campaign into consecutive periods and compares how fast the activity returns to its level in each."
+      },
+      {
+        "id": "frame_8",
+        "title": "8 · Report",
+        "rect": [
+          2752.0,
+          0.0,
+          264.0,
+          640.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

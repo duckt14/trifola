@@ -257,6 +257,37 @@ def test_families_label_the_occurrences() -> None:
     assert labelled["family"].notna().all()
 
 
+def test_too_few_motifs_are_each_a_family_of_their_own() -> None:
+    from mycelia.library.motifs import motif_families
+
+    shapes = motif_families.synthetic("families", 2)
+    frame = shapes.data.to_pandas()
+    few = frame[frame["motif"].isin(frame["motif"].unique()[:2])]
+    names = few["motif"].unique()
+    spots = Events.of(
+        {
+            "channel": [n.split(":")[0] for n in names],
+            "motif": list(names),
+            "t_start": [0.0, 100.0],
+            "t_end": [50.0, 150.0],
+        },
+        label="spots",
+    )
+    out, ctx = run_node(
+        "motifs/motif_families.py",
+        {
+            "shapes": [Table.of(few, shapes.units, **shapes.meta)],
+            "occurrences": [spots],
+        },
+    )
+    families = out["families"].data.to_pandas()
+    assert sorted(families["family"].unique()) == [1, 2]
+    assert not out["families"].meta["valid"]
+    assert out["verdict"].outcome == "not tested: too few motifs"
+    assert ctx.headline_text.startswith("Too few motifs to look for families (2")
+    assert out["occurrences"].data.to_pandas()["family"].tolist() == [1, 2]
+
+
 def test_shapes_of_two_kinds_are_refused() -> None:
     from mycelia.library.motifs import motif_families
 
@@ -423,6 +454,19 @@ def test_occurrences_or_classes_but_not_both() -> None:
         )
 
 
+def test_one_kind_of_motif_has_no_order_to_test() -> None:
+    from mycelia.library.motifs import motif_syntax
+
+    frame = motif_syntax.synthetic(True, 1).data.to_pandas()
+    one = frame[frame["family"] == frame["family"].iloc[0]]
+    out, ctx = run_node(
+        "motifs/motif_syntax.py", {"occurrences": [Events.of(one, label="one")]}
+    )
+    assert out["verdict"].outcome.startswith("not tested")
+    assert out["transitions"].data.num_rows == 0
+    assert ctx.headline_text == "No order to look for: only 1 kind of motif"
+
+
 def test_syntax_power_holds() -> None:
     from mycelia.library.motifs import motif_syntax
 
@@ -430,6 +474,39 @@ def test_syntax_power_holds() -> None:
 
 
 # ------------------------------------------------------------- 6f.2: export --
+
+
+def test_a_motif_alone_is_its_own_detector(tmp_path: Path) -> None:
+    from mycelia.library.motifs import motif_search
+
+    activity = motif_search.synthetic(True, 1)
+    found, _ = run_node(
+        "motifs/motif_search.py",
+        {"activity": activity},
+        {
+            "shortest_h": 6.0,
+            "longest_h": 6.0,
+            "lengths": 1,
+            "motifs_per_length": 1,
+            "surrogates": 39,
+        },
+    )
+    families, _ = run_node(
+        "motifs/motif_families.py",
+        {"shapes": [found["shapes"]], "occurrences": [found["occurrences"]]},
+    )
+    assert families["families"].meta["alone"]
+    out, _ = run_node(
+        "motifs/motif_detector_export.py",
+        {
+            "motifs": [found["motifs"]],
+            "families": families["families"],
+            "activity": activity,
+        },
+        {},
+        tmp_path,
+    )
+    assert out["detectors"].data.num_rows == 1
 
 
 def test_detectors_fire_where_the_search_found_the_motif(tmp_path: Path) -> None:

@@ -528,5 +528,8 @@
 "Motif detector export: {label}": "Esportazione dei rilevatori di motivi: {label}",
 "{detector} on {series}: {count} detections, {rate:.2f} a day.": "{detector} su {series}: {count} rilevamenti, {rate:.2f} al giorno.",
 "on a series": "su una serie",
-"on intervals": "su intervalli"
+"on intervals": "su intervalli",
+"not tested: too few motifs": "non verificato: troppo pochi motivi",
+"{n} motif(s) found: families need at least {least} to be told from chance, so each is kept as a family of its own.": "Motivi trovati: {n}; per distinguere famiglie dal caso ne servono almeno {least}, quindi ognuno resta una famiglia a sé.",
+"{n} symbols and {transitions} transitions: an order needs at least two symbols and {least} transitions, so none was tested.": "Simboli: {n}, transizioni: {transitions}; per un ordine servono almeno due simboli e {least} transizioni, quindi non \u00e8 stato verificato."
 }

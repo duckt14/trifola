@@ -76,7 +76,9 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
         + ["Events"] * 4
         + ["Surroundings"] * 2
         + ["Rhythms"] * 2
-        + ["States"]
+        + ["States"] * 2
+        + ["Motifs"] * 2
+        + ["Long campaigns"]
     )
     pulses = next(c for c in dialog.cards if c.template.name == "pulses")
     pulses.use.click()
@@ -131,6 +133,55 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
     patch = dialog.patch()
     assert patch is not None
     assert patch.node("environment").params["session"] == SESSION  # type: ignore[union-attr]
+
+
+def test_a_campaign_template_asks_for_a_campaign(qtbot: QtBot) -> None:
+    found = gallery.templates(bundled_patches())
+    joined = SessionRoles(
+        "Monstera, Ficus", {"living specimen": 2}, True, ("week_1", "week_2")
+    )
+    dialog = TemplateGallery(found, [ALONE, OCTOBER], campaigns=[joined])
+    qtbot.addWidget(dialog)
+    campaign = next(c for c in dialog.cards if c.template.name == "long_campaign")
+    assert "a campaign of several sessions" in campaign.template.needs_text()
+    assert not campaign.template.needs_text().startswith("a session")
+    campaign.use.click()
+    assert dialog.form.labelForField(dialog.session).text() == "Campaign"  # type: ignore[attr-defined]
+    assert dialog.session.itemText(0) == "Monstera, Ficus (2 sessions)"
+    assert dialog.present.text().startswith("In its sessions: 2\u00a0living specimen.")
+    assert dialog.warning.isHidden()
+    patch = dialog.patch()
+    assert patch is not None
+    loads = {n.key: n.params["session"] for n in patch.nodes if "session" in n.params}
+    assert loads == {
+        "load": "week_1",
+        "environment": "week_1",
+        "load_2": "week_2",
+        "environment_2": "week_2",
+    }
+    into_join = sorted(k.source for k in patch.links if k.target == "join")
+    assert into_join == ["environment", "environment_2", "load", "load_2"]
+    # the copies sit inside the first frame, grown to hold them
+    first = editing.frames(patch)[0]
+    copy = patch.node("load_2")
+    assert copy is not None
+    assert first.rect[1] + first.rect[3] > copy.position[1] + 100
+    # back to a session template: sessions again
+    dialog.back()
+    dialog.cards[0].use.click()
+    assert dialog.form.labelForField(dialog.session).text() == "Session"  # type: ignore[attr-defined]
+    assert dialog.session.count() == 2
+
+
+def test_campaigns_through_the_same_sessions_are_offered_once(tmp_path: Path) -> None:
+    project = Project.create(tmp_path / "project", "Campaign")
+    for name, first in (("05_week", 0), ("06_week", 1)):
+        week = days_with_environment(tmp_path / name, days=1, rate=0.2, first=first)
+        project.import_session(week, when=datetime(2026, 11, 30, 12, tzinfo=UTC))
+    [campaign] = gallery.campaign_roles(project, gallery.session_roles(project))
+    assert campaign.sessions == ("05_week", "06_week")
+    assert campaign.name == "node 1, node 2 and 2 more"
+    assert campaign.environment and campaign.counts == {"living specimen": 4}
 
 
 def test_a_project_without_sessions_cannot_open_a_template(qtbot: QtBot) -> None:

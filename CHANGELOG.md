@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — patch templates, the last four
+
+- **States in time** (lasting changes and the environment's at the same
+  moments, the order states follow, the dynamics warm and cold), **Motifs
+  in the signal** and **Motifs in trains of pulses** (motifs, their
+  families, the hours they prefer, the order they follow, detectors for a
+  device), **Long campaigns** (sessions joined, coverage and gaps, lasting
+  changes, the rhythm week by week, the dynamics period by period). The
+  gallery now holds all sixteen templates.
+- For **Long campaigns** the gallery asks for a campaign instead of a
+  session (campaigns through the same sessions are offered once, under all
+  their names) and the patch opens with a Load session and a Load
+  environment for each of its sessions, in time order, joined.
+
+### Changed
+
+- **Motif families** (1.1.0): fewer than six motifs are no longer a stop;
+  each is handed on as a family of its own, and the verdict says the
+  families were not tested. **Motif syntax** (1.1.0): one kind of motif or
+  state, or too few transitions, gives "No order to look for" instead of a
+  stop, and the headline says *states* when it reads classes of states.
+  **Motif detector export** (1.0.1) accepts those families, one detector
+  per motif.
+
 ### Added — patch templates, four more again
 
 - **Responses to events** (does the organism respond when the light comes
