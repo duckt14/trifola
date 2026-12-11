@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — patch templates, four more again
+
+- **Responses to events** (does the organism respond when the light comes
+  on, the sun rises, the air dries?), **Rhythms** (is there a rhythm, at
+  what period, and what does one turn look like?), **Phase and the clock**
+  (does the daily rhythm keep time, and with what?) and **States and a
+  device index** (distinct states or a continuum, and one number for a
+  small device).
+
 ### Added — patch templates, four more
 
 - **Slow events and level changes** (does the level move slowly, and does

@@ -1,0 +1,377 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.2",
+  "name": "states",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        176.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        347.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        176.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "mycelia.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        176.0
+      ]
+    },
+    {
+      "key": "features",
+      "node": "mycelia.states.state_features",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        176.0
+      ]
+    },
+    {
+      "key": "classes",
+      "node": "mycelia.states.state_classes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        176.0
+      ]
+    },
+    {
+      "key": "index",
+      "node": "mycelia.states.state_index",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        176.0
+      ]
+    },
+    {
+      "key": "relaxation",
+      "node": "mycelia.states.relaxation_dynamics",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        176.0
+      ]
+    },
+    {
+      "key": "recurrence",
+      "node": "mycelia.states.recurrence",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        413.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "States and a device index"
+      },
+      "position": [
+        2200.0,
+        176.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "features",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "features",
+        "features"
+      ],
+      "to": [
+        "classes",
+        "features"
+      ]
+    },
+    {
+      "from": [
+        "features",
+        "features"
+      ],
+      "to": [
+        "index",
+        "features"
+      ]
+    },
+    {
+      "from": [
+        "index",
+        "index"
+      ],
+      "to": [
+        "relaxation",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "index",
+        "index"
+      ],
+      "to": [
+        "recurrence",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "features",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "classes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "index",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "relaxation",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "recurrence",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "States and a device index",
+      "theme": "States",
+      "order": 12,
+      "question": "Does the organism pass through distinct states, and can one number follow them on a small device?",
+      "gives": "The signal described window by window, whether it falls into states or a continuum, one index of state with its weights and a file for a device, how the state moves and returns, and a report.",
+      "needs": [
+        "session"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          612.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Describe each window",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "State features describes every hour of signal with a set of numbers: the shape of its spectrum, its spread, its trend. Choose a preset, or set the bands for your organism."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Distinct states?",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "State classes tries two to six classes and asks whether they are real (stable on resampling, beyond a random cloud) or whether the activity is a continuum."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · One number for the state",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "State index sums up the state in one number per window and checks that it stays the same from period to period. Write a folder in Export folder to get the file a device (such as an ESP32) reads."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · How the state moves",
+        "rect": [
+          1856.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "Relaxation dynamics measures how fast the index returns to its level and how hard it is pushed; Recurrence asks whether it comes back along the same paths, beyond chance."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Report",
+        "rect": [
+          2176.0,
+          0.0,
+          264.0,
+          612.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

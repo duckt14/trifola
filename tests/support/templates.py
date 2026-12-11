@@ -921,6 +921,302 @@ def environment() -> Template:
     return t
 
 
+def with_environment(t: Template, text: str) -> Step:
+    """The first step, with the session's environment loaded beside it."""
+    step = choose(t, text=text)
+    step.node("environment", "input.load_environment", session="")
+    return step
+
+
+def activity_step(t: Template, ready: str, text: str = "") -> None:
+    step = t.step(
+        "Activity over time",
+        "Activity index turns the signal into one number per ten minutes: how "
+        "active it is there." + (" " + text if text else ""),
+    )
+    step.node("activity", "activity.activity_index")
+    t.link(ready, "recording", "activity", "recording")
+
+
+def responses() -> Template:
+    t = Template(
+        "responses",
+        card(
+            "Responses to events",
+            "Surroundings",
+            9,
+            "Does the organism respond when something happens: the light comes "
+            "on, the sun rises, the air dries?",
+            "The moments the environment changes, the activity around each "
+            "one against chance, its curve before and after, and a report.",
+            ["environment"],
+            sessions=["environment"],
+        ),
+    )
+    with_environment(
+        t,
+        "Load environment reads the readings of the same session: the events "
+        "are found in them.",
+    )
+    ready = prepared(t, ["specimen"])["specimen"]
+    activity_step(t, ready, "The responses are looked for in this.")
+    step = t.step(
+        "When does something happen?",
+        "Environmental transitions finds the moments a reading changes state "
+        "and stays there: here the light coming on and going off. Choose "
+        "another preset (sunrise and sunset, air leaving saturation) or a "
+        "reading and threshold of your own. Any events can be looked around "
+        "instead, such as pulses.",
+    )
+    step.node(
+        "transitions",
+        "environment.environmental_transitions",
+        preset="light on and off",
+    )
+    t.link("environment", "environment", "transitions", "environment")
+    step = t.step(
+        "A response beyond chance?",
+        "Response around events averages the activity in the hours before and "
+        "after each event, from the level just before, and compares it with "
+        "moments drawn at random. When the activity has a daily rhythm, "
+        "choose 'same hour, other days' in Chance: daily events would "
+        "otherwise seem to cause what the rhythm does anyway.",
+    )
+    step.node("response", "environment.response_around_events")
+    t.link("activity", "activity", "response", "activity")
+    t.link("transitions", "events", "response", "events")
+    step = t.step(
+        "In what conditions?",
+        "At times reads every reading at each event: the conditions in which "
+        "the organism responded, or did not.",
+    )
+    step.node("conditions", "environment.at_times")
+    t.link("environment", "environment", "conditions", "environment")
+    t.link("transitions", "events", "conditions", "events")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "activity",
+            "transitions",
+            "response",
+            "conditions",
+        ],
+        [],
+    )
+    return t
+
+
+def rhythms() -> Template:
+    t = Template(
+        "rhythms",
+        card(
+            "Rhythms",
+            "Rhythms",
+            10,
+            "Is there a rhythm, at what period, and what does one turn of it "
+            "look like?",
+            "The periods found beyond chance, whether a second peak is a rhythm "
+            "or a harmonic, the fit of a daily rhythm with its uncertainty, its "
+            "average cycle, a rhythm hidden in noise, and a report.",
+            [],
+        ),
+    )
+    choose(t, text="A rhythm needs several of its periods: a daily one, days.")
+    ready = prepared(t, ["specimen"])["specimen"]
+    activity_step(t, ready, "Rhythms are looked for in this.")
+    step = t.step(
+        "Is there a rhythm?",
+        "Rhythm search scans periods from one hour to three days and keeps "
+        "the peaks that beat shuffled copies. Harmonic test asks whether a "
+        "second peak (8 h beside 24 h) is a rhythm of its own or the shape of "
+        "the first: set the two periods to those found.",
+    )
+    step.node("search", "rhythms.rhythm_search")
+    step.node("harmonic", "rhythms.harmonic_test")
+    for key in ("search", "harmonic"):
+        t.link("activity", "activity", key, "activity")
+    step = t.step(
+        "The daily rhythm",
+        "Rhythm fit fits a rhythm near 24 hours, with its size, its peak hour "
+        "and their uncertainty; set another period if the search found one. "
+        "Average cycle shows what one turn looks like, at the period fitted.",
+    )
+    step.node("fit", "rhythms.rhythm_fit")
+    t.link("activity", "activity", "fit", "activity")
+    step.node("cycle", "rhythms.average_cycle")
+    t.link("activity", "activity", "cycle", "activity")
+    t.link("fit", "channels", "cycle", "periods")
+    step = t.step(
+        "Hidden in the noise?",
+        "Latent oscillator estimates an oscillation that may lie behind the "
+        "activity even when the spectrum shows no clear peak.",
+    )
+    step.node("latent", "states.latent_oscillator")
+    t.link("activity", "activity", "latent", "activity")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "activity",
+            "search",
+            "harmonic",
+            "fit",
+            "cycle",
+            "latent",
+        ],
+        [],
+    )
+    return t
+
+
+def phase() -> Template:
+    t = Template(
+        "phase",
+        card(
+            "Phase and the clock",
+            "Rhythms",
+            11,
+            "Does the daily rhythm keep time, and with what: the clock, the "
+            "sunrise, the warmth?",
+            "The rhythm cycle by cycle (steady, drifting or jumping), its size "
+            "and phase moment by moment, what it keeps time with, whether its "
+            "period holds at every temperature, whether warmer swings make it "
+            "larger, and a report.",
+            ["environment"],
+            sessions=["environment"],
+        ),
+    )
+    with_environment(
+        t,
+        "Load environment reads the readings of the same session. The rhythm "
+        "needs many cycles: ten days or more.",
+    )
+    ready = prepared(t, ["specimen"])["specimen"]
+    activity_step(t, ready)
+    step = t.step(
+        "Days, sunrise and sunset",
+        "Derived environment works out day by day what the readings imply. "
+        "For sunrise and sunset, turn on Location and give the place; "
+        "without it the light the sensor saw stands in.",
+    )
+    step.node("derived", "environment.derived_environment")
+    t.link("environment", "environment", "derived", "environment")
+    step = t.step(
+        "Does it keep time?",
+        "Phase over time follows the rhythm cycle by cycle: is its phase "
+        "steady, drifting or jumping? Phase tracker follows its size and "
+        "phase moment by moment, as it strengthens or fades.",
+    )
+    step.node("cycles", "rhythms.phase_over_time")
+    step.node("tracker", "rhythms.phase_tracker")
+    for key in ("cycles", "tracker"):
+        t.link("activity", "activity", key, "activity")
+    step = t.step(
+        "What does it keep time with?",
+        "Phase anchors compares the peak of each cycle with the clock, the "
+        "sunrise, the sunset and the warmest moment of the day: the one it "
+        "holds closest to sets it.",
+    )
+    step.node("anchors", "rhythms.phase_anchors")
+    t.link("cycles", "cycles", "anchors", "cycles")
+    t.link("derived", "days", "anchors", "days")
+    t.link("derived", "environment", "anchors", "environment")
+    step = t.step(
+        "Does the warmth change it?",
+        "A clock keeps its period whether warm or cold: Period by condition "
+        "compares the period in bands of temperature. Amplitude coupling asks "
+        "whether the rhythm grows on days with a wider swing of temperature.",
+    )
+    step.node("compensation", "rhythms.period_by_condition")
+    t.link("cycles", "cycles", "compensation", "cycles")
+    t.link("derived", "environment", "compensation", "condition")
+    step.node("amplitude", "rhythms.amplitude_coupling")
+    t.link("activity", "activity", "amplitude", "activity")
+    t.link("derived", "environment", "amplitude", "environment")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "activity",
+            "derived",
+            "cycles",
+            "tracker",
+            "anchors",
+            "compensation",
+            "amplitude",
+        ],
+        [],
+    )
+    return t
+
+
+def states() -> Template:
+    t = Template(
+        "states",
+        card(
+            "States and a device index",
+            "States",
+            12,
+            "Does the organism pass through distinct states, and can one number "
+            "follow them on a small device?",
+            "The signal described window by window, whether it falls into "
+            "states or a continuum, one index of state with its weights and a "
+            "file for a device, how the state moves and returns, and a report.",
+            [],
+        ),
+    )
+    choose(t)
+    ready = prepared(t, ["specimen"])["specimen"]
+    step = t.step(
+        "Describe each window",
+        "State features describes every hour of signal with a set of "
+        "numbers: the shape of its spectrum, its spread, its trend. Choose a "
+        "preset, or set the bands for your organism.",
+    )
+    step.node("features", "states.state_features")
+    t.link(ready, "recording", "features", "recording")
+    step = t.step(
+        "Distinct states?",
+        "State classes tries two to six classes and asks whether they are "
+        "real (stable on resampling, beyond a random cloud) or whether the "
+        "activity is a continuum.",
+    )
+    step.node("classes", "states.state_classes")
+    t.link("features", "features", "classes", "features")
+    step = t.step(
+        "One number for the state",
+        "State index sums up the state in one number per window and checks "
+        "that it stays the same from period to period. Write a folder in "
+        "Export folder to get the file a device (such as an ESP32) reads.",
+    )
+    step.node("index", "states.state_index")
+    t.link("features", "features", "index", "features")
+    step = t.step(
+        "How the state moves",
+        "Relaxation dynamics measures how fast the index returns to its "
+        "level and how hard it is pushed; Recurrence asks whether it comes "
+        "back along the same paths, beyond chance.",
+    )
+    step.node("relaxation", "states.relaxation_dynamics")
+    step.node("recurrence", "states.recurrence")
+    for key in ("relaxation", "recurrence"):
+        t.link("index", "index", key, "activity")
+    t.report(
+        [
+            "settle_specimen",
+            "windows_specimen",
+            "features",
+            "classes",
+            "index",
+            "relaxation",
+            "recurrence",
+        ],
+        [],
+    )
+    return t
+
+
 TEMPLATES = (
     first_look,
     cleaning,
@@ -930,6 +1226,10 @@ TEMPLATES = (
     propagation,
     origin,
     environment,
+    responses,
+    rhythms,
+    phase,
+    states,
 )
 """Every template, in the order of the gallery."""
 

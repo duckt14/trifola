@@ -110,8 +110,9 @@ cd tests && uv run python -m support.templates
 
 `tests/test_templates.py` checks that the files match, that every link fits,
 and that each template runs: on the October session, on the station's
-reference day (propagation, four electrodes on one clock) or on three
-made-up station days with the environment (`support/station.py`).
+reference day (propagation, four electrodes on one clock) or on two
+made-up station weeks with a daily rhythm and the environment
+(`support/station.py`).
 
 ## Running a patch
 

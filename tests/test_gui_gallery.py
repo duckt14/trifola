@@ -71,7 +71,13 @@ def test_choosing_a_template_and_a_session(qtbot: QtBot) -> None:
     dialog = TemplateGallery(found, [ALONE, OCTOBER])
     qtbot.addWidget(dialog)
     headings = [c.template.theme for c in dialog.cards]
-    assert headings == ["The recording"] * 3 + ["Events"] * 4 + ["Surroundings"]
+    assert headings == (
+        ["The recording"] * 3
+        + ["Events"] * 4
+        + ["Surroundings"] * 2
+        + ["Rhythms"] * 2
+        + ["States"]
+    )
     pulses = next(c for c in dialog.cards if c.template.name == "pulses")
     pulses.use.click()
     assert dialog.pages.currentIndex() == 1

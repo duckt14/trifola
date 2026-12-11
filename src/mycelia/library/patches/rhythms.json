@@ -1,0 +1,417 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.2",
+  "name": "rhythms",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        192.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        363.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        192.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "mycelia.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        192.0
+      ]
+    },
+    {
+      "key": "activity",
+      "node": "mycelia.activity.activity_index",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        192.0
+      ]
+    },
+    {
+      "key": "search",
+      "node": "mycelia.rhythms.rhythm_search",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        192.0
+      ]
+    },
+    {
+      "key": "harmonic",
+      "node": "mycelia.rhythms.harmonic_test",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        429.0
+      ]
+    },
+    {
+      "key": "fit",
+      "node": "mycelia.rhythms.rhythm_fit",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        192.0
+      ]
+    },
+    {
+      "key": "cycle",
+      "node": "mycelia.rhythms.average_cycle",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        407.0
+      ]
+    },
+    {
+      "key": "latent",
+      "node": "mycelia.states.latent_oscillator",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        192.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Rhythms"
+      },
+      "position": [
+        2200.0,
+        192.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "activity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "search",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "harmonic",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "fit",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "cycle",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "fit",
+        "channels"
+      ],
+      "to": [
+        "cycle",
+        "periods"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "latent",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "harmonic",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "fit",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "cycle",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "latent",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Rhythms",
+      "theme": "Rhythms",
+      "order": 10,
+      "question": "Is there a rhythm, at what period, and what does one turn of it look like?",
+      "gives": "The periods found beyond chance, whether a second peak is a rhythm or a harmonic, the fit of a daily rhythm with its uncertainty, its average cycle, a rhythm hidden in noise, and a report.",
+      "needs": [
+        "session"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. A rhythm needs several of its periods: a daily one, days."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          650.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Activity over time",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Activity index turns the signal into one number per ten minutes: how active it is there. Rhythms are looked for in this."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Is there a rhythm?",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Rhythm search scans periods from one hour to three days and keeps the peaks that beat shuffled copies. Harmonic test asks whether a second peak (8 h beside 24 h) is a rhythm of its own or the shape of the first: set the two periods to those found."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · The daily rhythm",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Rhythm fit fits a rhythm near 24 hours, with its size, its peak hour and their uncertainty; set another period if the search found one. Average cycle shows what one turn looks like, at the period fitted."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · Hidden in the noise?",
+        "rect": [
+          1856.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Latent oscillator estimates an oscillation that may lie behind the activity even when the spectrum shows no clear peak."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Report",
+        "rect": [
+          2176.0,
+          0.0,
+          264.0,
+          650.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

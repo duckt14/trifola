@@ -86,8 +86,8 @@ def engines(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[Engine,
     project = Project.create(root / "station" / "project", "Station")
     project.import_session(week, when=WHEN)
     found["station"] = (project, week.name)
-    # three made-up days with the environment every minute
-    week = days_with_environment(root / "days" / "03_week")
+    # two made-up weeks with a daily rhythm and the environment every minute
+    week = days_with_environment(root / "days" / "03_week", days=14, rate=0.2)
     project = Project.create(root / "days" / "project", "Days")
     project.import_session(week, when=WHEN)
     found["days"] = (project, week.name)
@@ -97,9 +97,17 @@ def engines(tmp_path_factory: pytest.TempPathFactory) -> dict[str, tuple[Engine,
     }
 
 
-RUNS_ON = {"propagation": "station", "environment": "days"}
+RUNS_ON = {
+    "propagation": "station",
+    "environment": "days",
+    "responses": "days",
+    "rhythms": "days",
+    "phase": "days",
+    "states": "days",
+}
 """Where each template runs in the tests; October for the others. October's
-channels were not recorded on one clock, and it has no environment."""
+channels were not recorded on one clock, it has no environment, and its ten
+hours hold no daily rhythm."""
 
 
 def ready(name: str, session: str) -> Patch:

@@ -1,0 +1,505 @@
+{
+  "format": "mycelia-patch",
+  "revision": "1.2",
+  "name": "phase",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "mycelia.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        208.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "mycelia.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        379.0
+      ]
+    },
+    {
+      "key": "environment",
+      "node": "mycelia.input.load_environment",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        572.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "mycelia.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        208.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "mycelia.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        208.0
+      ]
+    },
+    {
+      "key": "activity",
+      "node": "mycelia.activity.activity_index",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        208.0
+      ]
+    },
+    {
+      "key": "derived",
+      "node": "mycelia.environment.derived_environment",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        208.0
+      ]
+    },
+    {
+      "key": "cycles",
+      "node": "mycelia.rhythms.phase_over_time",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        208.0
+      ]
+    },
+    {
+      "key": "tracker",
+      "node": "mycelia.rhythms.phase_tracker",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        467.0
+      ]
+    },
+    {
+      "key": "anchors",
+      "node": "mycelia.rhythms.phase_anchors",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        208.0
+      ]
+    },
+    {
+      "key": "compensation",
+      "node": "mycelia.rhythms.period_by_condition",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2200.0,
+        208.0
+      ]
+    },
+    {
+      "key": "amplitude",
+      "node": "mycelia.rhythms.amplitude_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2200.0,
+        445.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "mycelia.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Phase and the clock"
+      },
+      "position": [
+        2520.0,
+        208.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "activity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "environment",
+        "environment"
+      ],
+      "to": [
+        "derived",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "cycles",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "tracker",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "cycles",
+        "cycles"
+      ],
+      "to": [
+        "anchors",
+        "cycles"
+      ]
+    },
+    {
+      "from": [
+        "derived",
+        "days"
+      ],
+      "to": [
+        "anchors",
+        "days"
+      ]
+    },
+    {
+      "from": [
+        "derived",
+        "environment"
+      ],
+      "to": [
+        "anchors",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "cycles",
+        "cycles"
+      ],
+      "to": [
+        "compensation",
+        "cycles"
+      ]
+    },
+    {
+      "from": [
+        "derived",
+        "environment"
+      ],
+      "to": [
+        "compensation",
+        "condition"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "amplitude",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "derived",
+        "environment"
+      ],
+      "to": [
+        "amplitude",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "derived",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "cycles",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "tracker",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "anchors",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "compensation",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "amplitude",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Phase and the clock",
+      "theme": "Rhythms",
+      "order": 11,
+      "question": "Does the daily rhythm keep time, and with what: the clock, the sunrise, the warmth?",
+      "gives": "The rhythm cycle by cycle (steady, drifting or jumping), its size and phase moment by moment, what it keeps time with, whether its period holds at every temperature, whether warmer swings make it larger, and a report.",
+      "needs": [
+        "session",
+        "environment"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ],
+          [
+            "environment",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. Load environment reads the readings of the same session. The rhythm needs many cycles: ten days or more."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          727.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Activity over time",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Activity index turns the signal into one number per ten minutes: how active it is there."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Days, sunrise and sunset",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Derived environment works out day by day what the readings imply. For sunrise and sunset, turn on Location and give the place; without it the light the sensor saw stands in."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Does it keep time?",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Phase over time follows the rhythm cycle by cycle: is its phase steady, drifting or jumping? Phase tracker follows its size and phase moment by moment, as it strengthens or fades."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · What does it keep time with?",
+        "rect": [
+          1856.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Phase anchors compares the peak of each cycle with the clock, the sunrise, the sunset and the warmest moment of the day: the one it holds closest to sets it."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Does the warmth change it?",
+        "rect": [
+          2176.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "A clock keeps its period whether warm or cold: Period by condition compares the period in bands of temperature. Amplitude coupling asks whether the rhythm grows on days with a wider swing of temperature."
+      },
+      {
+        "id": "frame_8",
+        "title": "8 · Report",
+        "rect": [
+          2496.0,
+          0.0,
+          264.0,
+          727.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}
