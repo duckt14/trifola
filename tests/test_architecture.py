@@ -109,6 +109,31 @@ def test_every_subpackage_has_a_rule() -> None:
     assert subpackages <= set(FORBIDDEN), sorted(subpackages - set(FORBIDDEN))
 
 
+HEADLESS_TESTS = sorted(
+    p
+    for p in [
+        *(ROOT / "tests").rglob("*.py"),
+        *(ROOT / "sdk" / "tests").rglob("*.py"),
+    ]
+    if not p.name.startswith("test_gui")
+)
+"""The tests that run where the interface is not installed (the headless job
+of CI): every one but those of the interface, which skip themselves."""
+
+
+@pytest.mark.parametrize("path", HEADLESS_TESTS, ids=lambda p: str(p.relative_to(ROOT)))
+def test_tests_without_the_interface_do_not_import_it(path: Path) -> None:
+    # tests/test_templates.py once imported the gallery, and with it Qt: the
+    # headless job failed to collect it
+    names = _imports(path.read_text(), "tests", is_package=False)
+    assert [n for n in names if _violates(n, (*QT, "mycelia.gui"))] == []
+
+
+def test_the_headless_check_sees_an_import_of_the_interface() -> None:
+    names = _imports("from mycelia.gui.patch import gallery", "tests", False)
+    assert any(_violates(n, (*QT, "mycelia.gui")) for n in names)
+
+
 # ------------------------------------------------------------ power check --
 # The checker must be shown able to find a violation before its silence on
 # the real code means anything.

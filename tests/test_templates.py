@@ -17,10 +17,10 @@ import pytest
 from mycelia.cli.commands import LIBRARY, bundled_patches, registry_for
 from mycelia.core.project import Project
 from mycelia.engine import editing
+from mycelia.engine import templates as gallery
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.engine.registry import Registry
 from mycelia.engine.runner import Engine
-from mycelia.gui.patch import gallery
 from mycelia_sdk.declaration import Declaration
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project

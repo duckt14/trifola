@@ -58,10 +58,10 @@ def test_the_gallery_lists_the_templates_by_theme() -> None:
     assert [t.name for t in found] == [t.__name__ for t in templates.TEMPLATES]
     first = found[0]
     assert first.title == "First look" and first.theme == "The recording"
-    assert first.needs_text() == "a session"
-    assert found[2].needs_text() == "a session and a control channel"
+    assert gallery.needs_text(first) == "a session"
+    assert gallery.needs_text(found[2]) == "a session and a control channel"
     assert first.steps == len(editing.frames(Patch.load(first.path)))
-    assert first.size_text().endswith(f"{first.nodes} nodes")
+    assert gallery.size_text(first).endswith(f"{first.nodes} nodes")
     # a bundled patch without a card is not a template
     assert gallery.templates({"plain": Path(__file__)}) == []
 
@@ -143,8 +143,8 @@ def test_a_campaign_template_asks_for_a_campaign(qtbot: QtBot) -> None:
     dialog = TemplateGallery(found, [ALONE, OCTOBER], campaigns=[joined])
     qtbot.addWidget(dialog)
     campaign = next(c for c in dialog.cards if c.template.name == "long_campaign")
-    assert "a campaign of several sessions" in campaign.template.needs_text()
-    assert not campaign.template.needs_text().startswith("a session")
+    assert "a campaign of several sessions" in gallery.needs_text(campaign.template)
+    assert not gallery.needs_text(campaign.template).startswith("a session")
     campaign.use.click()
     assert dialog.form.labelForField(dialog.session).text() == "Campaign"  # type: ignore[attr-defined]
     assert dialog.session.itemText(0) == "Monstera, Ficus (2 sessions)"
@@ -180,7 +180,9 @@ def test_campaigns_through_the_same_sessions_are_offered_once(tmp_path: Path) ->
         project.import_session(week, when=datetime(2026, 11, 30, 12, tzinfo=UTC))
     [campaign] = gallery.campaign_roles(project, gallery.session_roles(project))
     assert campaign.sessions == ("05_week", "06_week")
-    assert campaign.name == "node 1, node 2 and 2 more"
+    assert campaign.name == "node 1, node 2, node 3, node 4"
+    assert gallery.short_names(campaign.name) == "node 1, node 2 and 2 more"
+    assert gallery.short_names("a, b, c") == "a, b, c"
     assert campaign.environment and campaign.counts == {"living specimen": 4}
 
 

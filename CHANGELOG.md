@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — the run without the interface
+
+- The tests failed to collect where the interface is not installed (the
+  headless job of CI): `tests/test_templates.py` imported the gallery, and
+  with it Qt. What the templates need without the interface (reading them,
+  the roles of sessions and campaigns, filling them in) moved to
+  `mycelia.engine.templates`; the gallery shows it. A test now checks that
+  no test outside the interface's own imports the interface.
+
 ### Added — patch templates, the last four
 
 - **States in time** (lasting changes and the environment's at the same
