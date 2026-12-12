@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — open sharing, 2 of 3: open packages
+
+- `mycelia share create` writes an **open package** anyone can read without
+  MYCELIA: the signals in microvolts with UTC times (CSV, Parquet or both),
+  plain tables of sessions, recordings, segments, organisms and
+  environmental readings, a `README.md` in words, a Croissant 1.1
+  description (`croissant.json`) and the SHA-256 of every file
+  (`SHA256SUMS`). `docs/SHARING.md` describes it file by file.
+- The person sharing chooses the licence (CC BY 4.0 or CC0), how precisely
+  the place is said (not at all by default; in words; to about 10 km or
+  1 km; exactly), every name and note that leaves (`mycelia share texts`
+  lists them; a file of replacements changes or removes them), and whether
+  the original files go too, as provenance.
+- Nothing leaves while an organism is undescribed, an author is missing, or
+  the place's detail lacks what it needs: the refusal says what to do.
+- The review sheets' judgements travel apart from the data, saying who
+  decided each one (the checks or a person), when and why.
+- `mycelia share verify` checks a package's files; `mycelia import` (and
+  **Import session…** in Data) reads a package back, after checking every
+  file: its sessions, with what it says of each recording proposed in the
+  new review sheets, and the organisms' descriptions.
+
 ### Added — open sharing, 1 of 3: what each campaign records
 
 - **Describe the organism…** in a campaign of the Data section: what it is

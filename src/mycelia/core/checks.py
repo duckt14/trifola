@@ -427,9 +427,16 @@ def check_deduced_gaps(recording: Recording, base: CheckResult) -> CheckResult:
 
 
 def propose_role(
-    recording: Recording, is_organism: bool, from_structure: bool = False
+    recording: Recording,
+    is_organism: bool,
+    from_structure: bool = False,
+    proposer: str = "the input structure",
 ) -> tuple[CheckResult, Role, str, bool, tuple[tuple[float, float, str], ...]]:
-    """Propose a role from the manifest or input structure, and noise-test marks."""
+    """Propose a role from the manifest or input structure, and noise-test marks.
+
+    ``proposer`` names, in words, what proposes the role of a session read
+    without a manifest: the input structure, or the shared package.
+    """
     samples = recording.samples
     quality = samples["quality"].to_numpy(dtype=np.int64)
     words = samples["config_word"]
@@ -441,11 +448,11 @@ def propose_role(
     if from_structure:
         declared = recording.declared_role
         role, why = (
-            (Role(declared), "the input structure proposes it.")
+            (Role(declared), f"{proposer} proposes it.")
             if declared
             else (
                 Role.LIVING_SPECIMEN,
-                "the input structure proposes no role, so it is taken as a living "
+                f"{proposer} proposes no role, so it is taken as a living "
                 "specimen until you say otherwise.",
             )
         )
@@ -737,11 +744,17 @@ def run_checks(session: Session) -> dict[int, RecordingChecks]:
     for number, recording in session.recordings.items():
         notices = session_wide + [n for n in session.notices if n.node == number]
         from_structure = session.manifest is None
+        proposer = (
+            "the shared package"
+            if session.importer == "package"
+            else "the input structure"
+        )
         node = None if from_structure else session.manifest.node(number)  # type: ignore[union-attr]
         role_result, role, why, uncertain, windows = propose_role(
             recording,
             from_structure or (node is not None and node.is_organism),
             from_structure,
+            proposer,
         )
         transient_result, transient_s, confidence, transient_why = estimate_transient(
             recording
@@ -752,7 +765,9 @@ def run_checks(session: Session) -> dict[int, RecordingChecks]:
                 _from_notices(
                     "completeness",
                     notices,
-                    "Every file the input structure matches was read.",
+                    "Every file the input structure matches was read."
+                    if session.importer != "package"
+                    else "Every file of the shared package was read, and checked.",
                 ),
                 _from_notices(
                     "order", notices, "Samples in order, without duplicates."

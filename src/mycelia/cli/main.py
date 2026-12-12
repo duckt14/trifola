@@ -20,9 +20,9 @@ from pathlib import Path
 
 import mycelia_sdk
 from mycelia import __version__
-from mycelia.cli import commands, organisms
+from mycelia.cli import commands, organisms, share
 from mycelia.cli.report import import_report, session_report
-from mycelia.core import revisions, structure
+from mycelia.core import package, revisions, structure
 from mycelia.core.checks import Status, run_checks
 from mycelia.core.project import Project, ProjectError
 from mycelia.core.structure import StructureError
@@ -54,15 +54,18 @@ def _build_parser() -> argparse.ArgumentParser:
         "import",
         help="Read and check a session; with --project, link it to a project.",
         description=(
-            "Read a USNEA session, or a folder of CSV files with --structure, and "
-            "run the automatic checks. Without --project nothing is written. With "
-            "--project the session is linked to that project (created if the "
-            "folder is empty or absent): the samples are cached, a review sheet is "
-            "proposed for each recording, and each recording is proposed for a "
-            "campaign. Nothing is confirmed for you."
+            "Read a USNEA session, an open package someone shared (every session "
+            "in it, checked against its fingerprints), or a folder of CSV files "
+            "with --structure, and run the automatic checks. Without --project "
+            "nothing is written. With --project the session is linked to that "
+            "project (created if the folder is empty or absent): the samples "
+            "are cached, a review sheet is proposed for each recording, and each "
+            "recording is proposed for a campaign. Nothing is confirmed for you."
         ),
     )
-    importer.add_argument("session", type=Path, help="the session folder")
+    importer.add_argument(
+        "session", type=Path, help="the session folder, or an open package"
+    )
     importer.add_argument("--project", type=Path, help="the project folder")
     importer.add_argument(
         "--structure",
@@ -125,6 +128,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     proposed.add_argument("folder", type=Path)
     organisms.add_parser(commands)
+    share.add_parser(commands)
     node = commands.add_parser("node", help="Work with node files.")
     node_commands = node.add_subparsers(
         dest="node_command", metavar="action", required=True
@@ -210,6 +214,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.force,
             arguments.quiet,
         )
+    if arguments.command == "share":
+        return share.run(arguments)
     if arguments.command == "organism":
         return organisms.run(arguments)
     if arguments.command == "node":
@@ -241,6 +247,8 @@ def _import(
             if structure_name is not None
             else None
         )
+        if found is None and package.looks_like(session):
+            return _import_package(session, project, all_notices)
         if project is None:
             read = (
                 read_session(session)
@@ -259,6 +267,35 @@ def _import(
             print(import_report(report, project, all_notices))
             failed = any(r.checks.worst is Status.FAILED for r in report.recordings)
     except (SessionReadError, ProjectError, StructureError) as problem:
+        print(f"mycelia import: {problem}", file=sys.stderr)
+        return EXIT_REFUSED
+    return EXIT_CHECKS_FAILED if failed else EXIT_OK
+
+
+def _import_package(folder: Path, project: Path | None, all_notices: bool) -> int:
+    """Read (and with a project, import) every session of an open package."""
+    try:
+        if project is None:
+            package.check(folder)
+            failed = False
+            for name in package.sessions_in(folder):
+                read = package.read_package_session(folder, name)
+                checks = run_checks(read)
+                print(session_report(read, checks, all_notices))
+                failed |= any(c.worst is Status.FAILED for c in checks.values())
+        else:
+            reports = Project.open_or_create(project).import_package(folder)
+            for report in reports:
+                print(import_report(report, project, all_notices))
+            failed = any(
+                r.checks.worst is Status.FAILED for t in reports for r in t.recordings
+            )
+            print(
+                "What the package says of each recording (role, settling, windows, "
+                "note) is proposed in its review sheet: confirm or change it in "
+                "Data."
+            )
+    except (package.PackageError, ProjectError) as problem:
         print(f"mycelia import: {problem}", file=sys.stderr)
         return EXIT_REFUSED
     return EXIT_CHECKS_FAILED if failed else EXIT_OK

@@ -464,3 +464,36 @@ def test_describing_a_campaign_s_organism(
     assert campaigns is not None
     item = campaigns.child(0)
     assert item is not None and item.text(1) == "Proposed"
+
+
+def test_an_open_package_is_imported_with_what_it_says(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    from mycelia.engine import sharing
+
+    source = Project.create(tmp_path / "source")
+    source.import_session(session)
+    source.describe(
+        "Monstera",
+        kind="plant",
+        scientific_name="Monstera deliciosa",
+        electrode_material="Ag/AgCl discs",
+        electrode_placement="two discs on one leaf",
+    )
+    out = tmp_path / "package"
+    sharing.write_package(
+        source,
+        sharing.SharePlan(title="T", authors=(sharing.Author("Ada"),)),
+        out,
+    )
+    window.project.create_folder(tmp_path / "project")
+    window.show_section("data")
+    window.data.import_folder(out)
+    idle(qtbot, window)
+    project = window.state.project
+    assert project is not None
+    assert project.entry(NAME)["importer"] == "package"
+    assert project.organisms().get("Monstera").complete
+    assert window.data.banner.text.text().startswith(
+        "Imported 1 session(s) from an open package"
+    )

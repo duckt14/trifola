@@ -274,6 +274,14 @@ class Session:
             return (
                 f"{self.origin.title}: its day folders, read as the station wrote them"
             )
+        if self.origin is not None and self.origin.importer == "package":
+            written = self.origin.document.get("written_by", "")
+            first = self.origin.document.get("format", "")
+            return (
+                "an open package"
+                + (f" written by {written}" if written else "")
+                + (f"; originally {first}" if first else "")
+            )
         if self.origin is not None:
             return (
                 f"CSV files read with the input structure '{self.origin.title}' "

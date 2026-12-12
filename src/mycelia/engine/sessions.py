@@ -119,7 +119,12 @@ def instrument_of(session: Session, core: CoreRecording) -> dict[str, Any]:
     return {k: v for k, v in found.items() if v is not None}
 
 
-def _segment_index(recording: CoreRecording) -> np.ndarray:
+def segment_index(recording: CoreRecording) -> np.ndarray:
+    """The segment each sample belongs to, by its position in the table.
+
+    Raises:
+        SessionInputError: If a sample belongs to no segment.
+    """
     samples = recording.samples
     boot = samples["boot"].to_numpy()
     number = samples["sample"].to_numpy()
@@ -150,7 +155,7 @@ def to_kit(project: Project, session_name: str) -> RecordingSet:
         def field(name: str, default: Any, fields: Any = fields) -> Any:
             return fields[name].value if name in fields else default
 
-        index = _segment_index(core)
+        index = segment_index(core)
         order = np.lexsort(
             (core.samples["sample"].to_numpy(), core.samples["boot"].to_numpy())
         )
@@ -208,7 +213,7 @@ def to_kit(project: Project, session_name: str) -> RecordingSet:
             "review_version": sheet.version if sheet is not None else None,
             "source": f"USNEA session {session_name}, node {node}",
         }
-        if session.origin is not None and session.importer == "station":
+        if session.origin is not None and session.importer in ("station", "package"):
             meta["source"] = f"session {session_name} ({label}), {session.described}"
         elif session.origin is not None:
             meta["source"] = (

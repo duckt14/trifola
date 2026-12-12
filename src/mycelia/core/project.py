@@ -22,7 +22,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Any
 
-from mycelia.core import fingerprint, revisions, station, tables
+from mycelia.core import fingerprint, package, revisions, station, tables
 from mycelia.core.cache import SampleCache
 from mycelia.core.campaign import Campaigns, Match
 from mycelia.core.checks import RecordingChecks, run_checks
@@ -268,7 +268,14 @@ class Project:
             mycelia.core.usnea.SessionReadError: If the session must not be read.
         """
         if structure is None:
-            if not (Path(path) / MANIFEST).is_file() and station.looks_like(Path(path)):
+            if package.looks_like(Path(path)):
+                try:
+                    session = package.read_package_session(path, name)
+                except package.PackageError as problem:
+                    raise ProjectError(str(problem)) from None
+            elif not (Path(path) / MANIFEST).is_file() and station.looks_like(
+                Path(path)
+            ):
                 session = station.read_station_session(path, name)
             else:
                 session = read_session(path)
@@ -352,6 +359,110 @@ class Project:
             session, tuple(recordings), matches, changed, first_import=previous is None
         )
 
+    def import_package(
+        self, folder: Path, when: datetime | None = None
+    ) -> list[ImportReport]:
+        """Import every session of an open package, with what it says of them.
+
+        The package is checked first. Each session is imported under its name
+        in the package; the judgements of its review sheets (role, settling,
+        excluded windows, note) are proposed in the new sheets, each saying
+        who decided it and when, to be confirmed or changed here; the
+        organisms' descriptions fill those this project does not have yet.
+
+        Raises:
+            ProjectError: If the folder is not a package, it changed since it
+                was written, or a session of the same name came from
+                elsewhere.
+        """
+        folder = Path(folder)
+        try:
+            names = package.sessions_in(folder)
+            package.check(folder)
+        except package.PackageError as problem:
+            raise ProjectError(str(problem)) from None
+        known = {str(e["name"]): e for e in self.sessions()}
+        clashes = [
+            n
+            for n in names
+            if n in known
+            and not (
+                _importer(known[n]) == package.IMPORTER
+                and self.session_path(known[n]).resolve() == folder.resolve()
+            )
+        ]
+        if clashes:
+            raise ProjectError(
+                "this project already has a session named "
+                + ", ".join(repr(c) for c in clashes)
+                + ", not from this package: rename it before importing"
+            )
+        reports = []
+        for name in names:
+            report = self.import_session(folder, when, name=name)
+            reports.append(report)
+            given = package.judgements(folder, name)
+            for item in report.recordings:
+                if item.sheet_state == SheetState.KEPT:
+                    continue  # a sheet kept from an earlier import is the user's
+                values = given.get(item.node)
+                if values is None:
+                    continue
+                values.setdefault("excluded", [])
+                sheet = item.sheet
+                for field in ("role", "transient_s", "excluded", "note"):
+                    if field not in values:
+                        continue
+                    current = sheet.current.fields[field].value
+                    wanted = values[field]
+                    if field == "excluded":
+                        wanted = [list(w) for w in wanted]
+                        current = [list(w) for w in current]
+                    if wanted == current and field not in values.get("by_person", ()):
+                        continue  # the checks here agree with the checks there
+                    said = values["said"].get(field, "")
+                    sheet = sheet.correct(
+                        field,
+                        wanted,
+                        reason="as in the shared package"
+                        + (f", {said}" if said else ""),
+                        when=when,
+                    )
+                self.save_sheet(sheet)
+        organisms = self.organisms()
+        campaigns = self.campaigns()
+        for row in package.organisms(folder):
+            name = row.get("organism", "")
+            if campaigns.get(name) is None or organisms.get(name).complete:
+                continue
+            values = {
+                k: row.get(k, "")
+                for k in (
+                    "kind",
+                    "scientific_name",
+                    "description",
+                    "common_name",
+                    "electrode_material",
+                    "electrode_placement",
+                    "substrate",
+                    "origin",
+                    "conditions",
+                    "notes",
+                )
+            }
+            try:
+                organism = Organism(
+                    name,
+                    unidentified=row.get("unidentified") == "yes",
+                    updated_at=row.get("described_at", ""),
+                    **values,
+                )
+            except OrganismError:
+                continue
+            organisms = organisms.put(organism)
+        self.save_organisms(organisms)
+        return reports
+
     def import_again(self, name: str, when: datetime | None = None) -> ImportReport:
         """Import a linked session again, as it was imported the first time.
 
@@ -365,7 +476,7 @@ class Project:
         entry = self.entry(name)
         structure = _structure_of(entry)
         folder = self.session_path(entry)
-        if _importer(entry) == station.IMPORTER:
+        if _importer(entry) in (station.IMPORTER, package.IMPORTER):
             return self.import_session(folder, when, name=name)
         if structure is None:
             return self.import_session(folder, when)
@@ -506,6 +617,7 @@ class Project:
             what = {
                 "usnea": "a USNEA session",
                 station.IMPORTER: "a folder of the station's days",
+                package.IMPORTER: "the open package the session came from",
             }.get(_importer(entry), "a folder of the session's CSV files")
             raise ProjectError(f"{folder} is not {what}")
         changed = _differing(
@@ -547,6 +659,8 @@ class Project:
         def again() -> Session:
             if kind == station.IMPORTER:
                 return station.read_station_session(folder, name, zone)
+            if kind == package.IMPORTER:
+                return package.read_package_session(folder, name)
             if structure is None:
                 return read_session(folder)
             return tables.read_table_session(folder, structure, name)
@@ -567,6 +681,8 @@ class Project:
             readings[int(node)] = frame
         if kind == station.IMPORTER:
             return station.reopen_station_session(folder, name, zone, samples, readings)
+        if kind == package.IMPORTER:
+            return package.read_package_session(folder, name, samples, readings)
         assert structure is not None
         return tables.reopen_table_session(folder, structure, name, samples, readings)
 
@@ -665,7 +781,7 @@ def _structure_of(entry: dict[str, Any]) -> Structure | None:
     Raises:
         ProjectError: If the stored structure can no longer be used.
     """
-    if _importer(entry) in ("usnea", station.IMPORTER):
+    if _importer(entry) in ("usnea", station.IMPORTER, package.IMPORTER):
         return None
     try:
         structure, _, _ = parse(entry.get("structure"), f"session {entry['name']}")
@@ -681,6 +797,8 @@ def _is_session(folder: Path, entry: dict[str, Any]) -> bool:
         return (folder / MANIFEST).is_file()
     if kind == station.IMPORTER:
         return station.looks_like(folder)
+    if kind == package.IMPORTER:
+        return package.looks_like(folder)
     return folder.is_dir()
 
 
@@ -719,6 +837,9 @@ def _relative(target: Path, base: Path) -> str:
 
 def _file_fingerprints(session: Session) -> dict[str, str]:
     """Fingerprints of the files that determine what the reader returns."""
+    if session.importer == package.IMPORTER:
+        names = package.files_of(session.path, session.name)
+        return {n: fingerprint.of_file(session.path / n) for n in names}
     if session.manifest is None:
         names = sorted({f for r in session.recordings.values() for f in r.files})
         return {n: fingerprint.of_file(session.path / n) for n in names}

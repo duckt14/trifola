@@ -164,5 +164,6 @@ def describe(organism: Organism) -> str:
             value = "yes" if value else "no"
         lines.append(f"  {title:<{width}}  {value or '—'}")
     lines.append("")
-    lines.append(needs(organism).capitalize() + ".")
+    text = needs(organism)
+    lines.append(text[:1].upper() + text[1:] + ".")
     return "\n".join(lines)

@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from mycelia.core import package
 from mycelia.core.campaign import Campaign, CampaignError
 from mycelia.core.model import Session
 from mycelia.core.organisms import MISSING_WORDS, Organism, OrganismError, Organisms
@@ -785,7 +786,36 @@ class DataSection(QWidget):
         project = self.state.project
         if project is None:
             return
+        if package.looks_like(folder):
+            self.importing = True
+            self.import_button.setEnabled(False)
+            self.csv_button.setEnabled(False)
+            self.banner.show_message(
+                tr("Checking and importing the package {name}…").format(
+                    name=folder.name
+                ),
+                "info",
+            )
+            self.tasks.run(
+                tr("Importing {name}").format(name=folder.name),
+                lambda: project.import_package(folder),
+                self._imported_package,
+                self._import_failed,
+            )
+            return
         self._import(folder.name, lambda: project.import_session(folder))
+
+    def _imported_package(self, reports: list[ImportReport]) -> None:
+        for report in reports:
+            self._imported(report)
+        self.banner.show_message(
+            tr(
+                "Imported {n} session(s) from an open package: every file checked "
+                "against its fingerprint. What the package says of each recording "
+                "is proposed in its review sheet, for you to confirm or change."
+            ).format(n=len(reports)),
+            "good",
+        )
 
     def import_again(self, name: str) -> None:
         """Import a linked session again, the way it was first imported."""
