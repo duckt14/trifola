@@ -21,6 +21,7 @@ from typing import Any
 
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
+    QDialog,
     QFileDialog,
     QHBoxLayout,
     QHeaderView,
@@ -36,9 +37,11 @@ from PySide6.QtWidgets import (
 
 from mycelia.core.campaign import Campaign, CampaignError
 from mycelia.core.model import Session
+from mycelia.core.organisms import MISSING_WORDS, Organism, OrganismError, Organisms
 from mycelia.core.project import ImportReport, SessionCheck, SessionStatus
 from mycelia.core.review import ReviewSheet
 from mycelia.gui import icons, pages
+from mycelia.gui.organism import OrganismDialog
 from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.plots import RecordingPlots
 from mycelia.gui.review_panel import ReviewPanel
@@ -317,9 +320,10 @@ class RecordingView(QWidget):
 
 
 class CampaignView(QWidget):
-    """One campaign: its members, the gaps between them, their confirmation."""
+    """One campaign: its organism, members, gaps, their confirmation."""
 
     confirm_requested = Signal(str, int)
+    describe_requested = Signal(str)
 
     def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -330,6 +334,26 @@ class CampaignView(QWidget):
         self.subtitle = label("", "muted", wrap=True)
         layout.addWidget(self.title)
         layout.addWidget(self.subtitle)
+        layout.addWidget(label(tr("Organism"), "heading"))
+        organism = QHBoxLayout()
+        column = QVBoxLayout()
+        self.organism_title = label("", "subheading", wrap=True)
+        self.organism_state = label("", "caption", wrap=True)
+        column.addWidget(self.organism_title)
+        column.addWidget(self.organism_state)
+        organism.addLayout(column, 1)
+        self.describe = button(
+            tr("Describe the organism…"),
+            clicked=lambda: self.describe_requested.emit(self.title.text()),
+        )
+        self.describe.setToolTip(
+            tr(
+                "What it is and how the electrodes touch it: needed to share the "
+                "recordings of this campaign"
+            )
+        )
+        organism.addWidget(self.describe, 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(organism)
         layout.addWidget(label(tr("Members"), "heading"))
         self.members = table(
             [
@@ -362,9 +386,24 @@ class CampaignView(QWidget):
         layout.addWidget(self.gaps, 1)
         self.members.currentItemChanged.connect(self._selected)
 
-    def show_campaign(self, campaign: Campaign) -> None:
-        """Show a campaign."""
+    def show_campaign(
+        self, campaign: Campaign, organism: Organism | None = None
+    ) -> None:
+        """Show a campaign, with the description of what it records."""
         self.title.setText(campaign.name)
+        organism = organism or Organism(campaign.name)
+        missing = organism.missing()
+        if organism.kind or organism.scientific_name:
+            self.organism_title.setText(organism.title())
+        else:
+            self.organism_title.setText(tr("Not described yet"))
+        self.organism_state.setText(
+            tr("Ready to share.")
+            if not missing
+            else tr("Needed to share: {what}.").format(
+                what="; ".join(tr(MISSING_WORDS[m]) for m in missing)
+            )
+        )
         state = (
             tr("all links confirmed")
             if campaign.confirmed
@@ -557,6 +596,7 @@ class DataSection(QWidget):
             lambda windows: self.review.correct("excluded", windows)
         )
         self.campaign.confirm_requested.connect(self._confirm_link)
+        self.campaign.describe_requested.connect(self._describe)
         state.project_changed.connect(self.refresh)
         state.sessions_changed.connect(self.refresh)
         state.campaigns_changed.connect(self.refresh)
@@ -616,13 +656,30 @@ class DataSection(QWidget):
         campaigns_root = QTreeWidgetItem([tr("Campaigns"), ""])
         campaigns_root.setFlags(Qt.ItemFlag.ItemIsEnabled)
         self.tree.addTopLevelItem(campaigns_root)
+        try:
+            organisms = project.organisms()
+        except OrganismError as problem:
+            self.banner.show_message(str(problem), "problem")
+            organisms = Organisms()
         for campaign in project.campaigns().campaigns:
             words, shape = (
                 (tr("Confirmed"), "good")
                 if campaign.confirmed
                 else (tr("Proposed"), "caution")
             )
+            if not organisms.get(campaign.name).complete:
+                words += " · " + tr("to describe")
+                shape = "caution"
             item = QTreeWidgetItem([campaign.name, words])
+            item.setToolTip(
+                1,
+                tr("Links: {links}. Organism: {organism}.").format(
+                    links=tr("all confirmed") if campaign.confirmed else tr("proposed"),
+                    organism=tr("described")
+                    if organisms.get(campaign.name).complete
+                    else tr("still to describe before sharing"),
+                ),
+            )
             item.setIcon(1, icons.icon(shape, theme))
             item.setData(0, ROLE, (CAMPAIGN, campaign.name))
             campaigns_root.addChild(item)
@@ -933,8 +990,48 @@ class DataSection(QWidget):
         self.current = None
         self.banner.hide()
         self.review.show_sheet(None)
-        self.campaign.show_campaign(campaign)
+        self.campaign.show_campaign(campaign, self._organism(name))
         self.pages.setCurrentWidget(self.campaign)
+
+    def _organism(self, name: str) -> Organism:
+        project = self.state.project
+        if project is None:
+            return Organism(name)
+        try:
+            return project.organisms().get(name)
+        except OrganismError as problem:
+            self.banner.show_message(str(problem), "problem")
+            return Organism(name)
+
+    def describe_organism(self, name: str) -> OrganismDialog | None:
+        """The window that describes a campaign's organism (not yet shown)."""
+        if self.state.project is None:
+            return None
+        return OrganismDialog(self._organism(name), self)
+
+    def _describe(self, name: str) -> None:
+        project = self.state.project
+        dialog = self.describe_organism(name)
+        if project is None or dialog is None:
+            return
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return
+        self.save_organism(dialog.result_organism())
+
+    def save_organism(self, organism: Organism) -> None:
+        """Write a campaign's description and show it."""
+        project = self.state.project
+        if project is None:
+            return
+        try:
+            project.save_organisms(project.organisms().put(organism))
+        except (OrganismError, OSError) as problem:
+            self.banner.show_message(str(problem), "problem")
+            return
+        campaign = project.campaigns().get(organism.campaign)
+        if campaign is not None:
+            self.campaign.show_campaign(campaign, organism)
+        self.state.campaigns_changed.emit()
 
     def _confirm_link(self, session: str, node: int) -> None:
         project = self.state.project
@@ -948,7 +1045,7 @@ class DataSection(QWidget):
         project.save_campaigns(campaigns)
         target = campaigns.containing(session, node)
         if target is not None:
-            self.campaign.show_campaign(target)
+            self.campaign.show_campaign(target, self._organism(target.name))
         self.state.campaigns_changed.emit()
 
     # ------------------------------------------------------------- theme --

@@ -27,6 +27,7 @@ from mycelia.core.cache import SampleCache
 from mycelia.core.campaign import Campaigns, Match
 from mycelia.core.checks import RecordingChecks, run_checks
 from mycelia.core.model import Session
+from mycelia.core.organisms import Organism, OrganismError, Organisms
 from mycelia.core.review import ReviewError, ReviewSheet
 from mycelia.core.revisions import Revision
 from mycelia.core.structure import Found, Place, Structure, StructureError, parse
@@ -586,6 +587,28 @@ class Project:
     def save_campaigns(self, campaigns: Campaigns) -> None:
         """Write ``campaigns.json``."""
         campaigns.save(self.folder / "campaigns.json")
+
+    def organisms(self) -> Organisms:
+        """What each campaign records (a project of an older build has none)."""
+        return Organisms.load(self.folder / "organisms.json")
+
+    def save_organisms(self, organisms: Organisms) -> None:
+        """Write ``organisms.json``."""
+        organisms.save(self.folder / "organisms.json")
+
+    def describe(self, campaign: str, **values: Any) -> Organism:
+        """Write some fields of a campaign's description, and return it.
+
+        Raises:
+            mycelia.core.organisms.OrganismError: If there is no such
+                campaign, or a field or kind is unknown.
+        """
+        if self.campaigns().get(campaign) is None:
+            raise OrganismError(f"there is no campaign {campaign!r}")
+        organisms = self.organisms()
+        organism = organisms.get(campaign).changed(**values)
+        self.save_organisms(organisms.put(organism))
+        return organism
 
     def runs(self, limit: int = 50) -> list[dict[str, Any]]:
         """The records of the latest runs, newest first."""

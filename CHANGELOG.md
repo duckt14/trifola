@@ -6,6 +6,21 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — open sharing, 1 of 3: what each campaign records
+
+- **Describe the organism…** in a campaign of the Data section: what it is
+  (a fungus, a plant, a lichen, a slime mould… or no organism, for a
+  control), its scientific name (or *not identified yet* with a
+  description), how the electrodes touch it, and, if wanted, its common
+  name, substrate, origin, conditions and notes. Every field has a line
+  saying what to write; the window says as you type whether the
+  description is ready for sharing or what it still needs. The campaign
+  and its line in the list show it too ("to describe").
+- `mycelia organism list | show | set` does the same from the command line.
+- Descriptions are kept in the project's `organisms.json`
+  (`mycelia-organisms` 1.0), one per campaign, and will go with the
+  recordings whenever they are shared.
+
 ### Fixed — the run without the interface
 
 - The tests failed to collect where the interface is not installed (the

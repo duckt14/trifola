@@ -138,6 +138,9 @@ REVIEW = Revision(1, 0)
 CAMPAIGN = Revision(1, 0)
 """MYCELIA's ``campaigns.json``."""
 
+ORGANISMS = Revision(1, 0)
+"""MYCELIA's ``organisms.json``: what each campaign records."""
+
 SESSIONS = Revision(1, 1)
 """MYCELIA's ``sessions.json``: the sessions a project links to.
 
@@ -157,6 +160,7 @@ KNOWN: dict[str, Revision] = {
     "mycelia-preset": PRESET,
     "mycelia-review": REVIEW,
     "mycelia-campaigns": CAMPAIGN,
+    "mycelia-organisms": ORGANISMS,
     "mycelia-sessions": SESSIONS,
     "mycelia-import": IMPORT,
     "mycelia-input-structure": STRUCTURE,

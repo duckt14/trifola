@@ -422,3 +422,45 @@ def test_wrapped_texts_get_the_height_they_need(window: MainWindow) -> None:
     assert words.minimumHeight() > words.fontMetrics().height()  # two lines at least
     empty = window.results.no_project.text
     assert empty.minimumHeight() >= empty.heightForWidth(empty.width())
+
+
+def test_describing_a_campaign_s_organism(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    import_fixture(qtbot, window, tmp_path, session)
+    data = window.data
+    campaigns = data.tree.topLevelItem(data.tree.topLevelItemCount() - 1)
+    assert campaigns is not None
+    item = campaigns.child(0)
+    assert item is not None and item.text(1).endswith("· to describe")
+    data._show_campaign("Monstera")
+    view = data.campaign
+    assert view.organism_title.text() == "Not described yet"
+    assert view.organism_state.text().startswith("Needed to share: what it is")
+    dialog = data.describe_organism("Monstera")
+    assert dialog is not None
+    qtbot.addWidget(dialog)
+    assert dialog.state.text().startswith("Still needed to share: what it is")
+    dialog.kind.setCurrentIndex(dialog.kind.findData("plant"))
+    dialog.unidentified.setChecked(True)
+    assert not dialog.description_row.isHidden()
+    assert not dialog.name_row.isEnabled()
+    dialog.description.setPlainText("a climbing aroid with split leaves")
+    dialog.electrode_material.setText("Ag/AgCl discs")
+    dialog.electrode_placement.setPlainText("two discs on one leaf")
+    assert dialog.state.text() == "Ready to share."
+    # a control: no name to give
+    dialog.kind.setCurrentIndex(dialog.kind.findData("none"))
+    assert not dialog.unidentified.isEnabled() and dialog.description_row.isHidden()
+    dialog.kind.setCurrentIndex(dialog.kind.findData("plant"))
+    data.save_organism(dialog.result_organism())
+    project = window.state.project
+    assert project is not None
+    saved = project.organisms().get("Monstera")
+    assert saved.unidentified and saved.electrode_material == "Ag/AgCl discs"
+    assert view.organism_title.text() == "not identified yet (plant)"
+    assert view.organism_state.text() == "Ready to share."
+    campaigns = data.tree.topLevelItem(data.tree.topLevelItemCount() - 1)
+    assert campaigns is not None
+    item = campaigns.child(0)
+    assert item is not None and item.text(1) == "Proposed"

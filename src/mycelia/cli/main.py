@@ -2,7 +2,8 @@
 
 ``info`` shows versions and formats; ``import`` reads and checks a USNEA
 session, or a folder of CSV files with an input structure; ``structure``
-lists and checks input structures; ``run`` runs a patch with the engine;
+lists and checks input structures; ``organism`` describes what each
+campaign records; ``run`` runs a patch with the engine;
 ``node check`` checks a node; ``env`` lists and checks the Python
 environments that can run nodes.
 """
@@ -19,7 +20,7 @@ from pathlib import Path
 
 import mycelia_sdk
 from mycelia import __version__
-from mycelia.cli import commands
+from mycelia.cli import commands, organisms
 from mycelia.cli.report import import_report, session_report
 from mycelia.core import revisions, structure
 from mycelia.core.checks import Status, run_checks
@@ -123,6 +124,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Propose an input structure for a folder of CSV files, with the reasons.",
     )
     proposed.add_argument("folder", type=Path)
+    organisms.add_parser(commands)
     node = commands.add_parser("node", help="Work with node files.")
     node_commands = node.add_subparsers(
         dest="node_command", metavar="action", required=True
@@ -208,6 +210,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             arguments.force,
             arguments.quiet,
         )
+    if arguments.command == "organism":
+        return organisms.run(arguments)
     if arguments.command == "node":
         return commands.check_node_file(arguments.file, arguments.python)
     if arguments.env_command == "list":
