@@ -18,8 +18,10 @@ mycelia share create --project PROJECT --out PACKAGE --title "…" --author "Nam
 mycelia share verify PACKAGE
 ```
 
-and reads one back with **Import session…** or `mycelia import PACKAGE
---project PROJECT`.
+and reads one back with **Import a package…** (its `.zip`, or
+`mycelia-package.json` in its folder), **Import session…** (its folder), or
+`mycelia import PACKAGE --project PROJECT` (either). A `.zip` is unpacked
+into the project's `received/` folder first.
 
 ## What the person sharing decides
 

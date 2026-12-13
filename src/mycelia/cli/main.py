@@ -15,6 +15,7 @@ import importlib.util
 import json
 import platform
 import sys
+import tempfile
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -64,7 +65,9 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     importer.add_argument(
-        "session", type=Path, help="the session folder, or an open package"
+        "session",
+        type=Path,
+        help="the session folder, or an open package (its folder or its .zip)",
     )
     importer.add_argument("--project", type=Path, help="the project folder")
     importer.add_argument(
@@ -247,7 +250,9 @@ def _import(
             if structure_name is not None
             else None
         )
-        if found is None and package.looks_like(session):
+        if found is None and (
+            package.looks_like(session) or package.is_archive(session)
+        ):
             return _import_package(session, project, all_notices)
         if project is None:
             read = (
@@ -273,8 +278,17 @@ def _import(
 
 
 def _import_package(folder: Path, project: Path | None, all_notices: bool) -> int:
-    """Read (and with a project, import) every session of an open package."""
+    """Read (and with a project, import) every session of an open package.
+
+    A ``.zip`` is unpacked into the project (``received``) or, without a
+    project, into a temporary folder that goes away afterwards.
+    """
     try:
+        if project is None and package.is_archive(folder):
+            with tempfile.TemporaryDirectory() as unpacked:
+                return _import_package(
+                    package.unpack(folder, Path(unpacked)), None, all_notices
+                )
         if project is None:
             package.check(folder)
             failed = False

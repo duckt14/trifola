@@ -6,6 +6,16 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — reading packages back
+
+- A package whose signals were written only as Parquet could not be read
+  back: its environmental readings were looked for as CSV.
+- A package received as a `.zip` can be imported as it is: **Import a
+  package…** in Data (or `mycelia import PACKAGE.zip`) unpacks it into the
+  project's `received/` folder, refusing an archive that names a file
+  outside its own folder; the same zip again reuses its folder.
+- **Import session…** says that it opens shared packages too.
+
 ### Added — open sharing, 3 of 3: the guided window
 
 - **Share…** in the Data section shares recordings as an open package, one

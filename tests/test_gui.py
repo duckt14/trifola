@@ -626,3 +626,33 @@ def test_sharing_step_by_step(
     again.package_name.setText(target.name)
     again.next()
     assert again.strip.full.endswith("exists and is not empty: choose another name.")
+
+
+def test_a_package_s_zip_is_imported_from_data(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    from mycelia.engine import sharing
+
+    source = Project.create(tmp_path / "source")
+    source.import_session(session)
+    source.describe(
+        "Monstera",
+        kind="plant",
+        scientific_name="Monstera deliciosa",
+        electrode_material="Ag/AgCl discs",
+        electrode_placement="two discs on one leaf",
+    )
+    out = tmp_path / "package"
+    sharing.write_package(
+        source, sharing.SharePlan(title="T", authors=(sharing.Author("Ada"),)), out
+    )
+    archive = sharing.zip_package(out)
+    window.project.create_folder(tmp_path / "project")
+    window.show_section("data")
+    assert window.data.package_button.isEnabled()
+    assert "open package" in window.data.import_button.toolTip()
+    window.data.import_folder(archive)
+    idle(qtbot, window)
+    project = window.state.project
+    assert project is not None and project.entry(NAME)["importer"] == "package"
+    assert (project.folder / "received" / "package").is_dir()

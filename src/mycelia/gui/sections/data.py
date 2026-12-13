@@ -499,7 +499,19 @@ class DataSection(QWidget):
             tr("Import session…"), primary=True, clicked=self.choose_import
         )
         self.import_button.setToolTip(
-            tr("A USNEA session, or a week of the monitoring station (Ctrl+I)")
+            tr(
+                "A USNEA session, a week of the monitoring station, or the folder "
+                "of an open package someone shared (Ctrl+I)"
+            )
+        )
+        self.package_button = button(
+            tr("Import a package…"), clicked=self.choose_package
+        )
+        self.package_button.setToolTip(
+            tr(
+                "An open package someone shared, as its .zip or its folder: every "
+                "file is checked before anything is imported"
+            )
         )
         self.csv_button = button(
             tr("Import CSV files…"), clicked=self.choose_csv_import
@@ -522,6 +534,7 @@ class DataSection(QWidget):
         buttons = QHBoxLayout()
         buttons.addWidget(self.import_button)
         buttons.addWidget(self.csv_button)
+        buttons.addWidget(self.package_button)
         buttons.addStretch(1)
         buttons.addWidget(self.share_button)
         side_layout.addLayout(buttons)
@@ -625,6 +638,7 @@ class DataSection(QWidget):
         self.tree.clear()
         self.import_button.setEnabled(project is not None and not self.importing)
         self.csv_button.setEnabled(project is not None and not self.importing)
+        self.package_button.setEnabled(project is not None and not self.importing)
         self.share_button.setEnabled(project is not None and bool(project.sessions()))
         if project is None:
             self.tree.blockSignals(False)
@@ -742,12 +756,30 @@ class DataSection(QWidget):
         if self.state.project is None or self.importing:
             return
         folder = QFileDialog.getExistingDirectory(
-            self, tr("Choose a USNEA session, or a week of the station")
+            self,
+            tr("Choose a USNEA session, a week of the station, or an open package"),
         )
         if folder:
             if then is not None:
                 then()
             self.import_folder(Path(folder))
+
+    def choose_package(self) -> None:
+        """Ask for an open package (its .zip, or the marker in its folder)."""
+        if self.state.project is None or self.importing:
+            return
+        chosen, _kind = QFileDialog.getOpenFileName(
+            self,
+            tr(
+                "Choose an open package: its .zip, or mycelia-package.json in "
+                "its folder"
+            ),
+            "",
+            tr("Open packages (*.zip mycelia-package.json)"),
+        )
+        if chosen:
+            path = Path(chosen)
+            self.import_folder(path.parent if path.name == package.MARKER else path)
 
     def choose_csv_import(self, then: Callable[[], None] | None = None) -> None:
         """Ask for a folder of CSV files and open the guided import on it.
@@ -812,10 +844,11 @@ class DataSection(QWidget):
         project = self.state.project
         if project is None:
             return
-        if package.looks_like(folder):
+        if package.looks_like(folder) or package.is_archive(folder):
             self.importing = True
             self.import_button.setEnabled(False)
             self.csv_button.setEnabled(False)
+            self.package_button.setEnabled(False)
             self.banner.show_message(
                 tr("Checking and importing the package {name}…").format(
                     name=folder.name
@@ -854,6 +887,7 @@ class DataSection(QWidget):
         self.importing = True
         self.import_button.setEnabled(False)
         self.csv_button.setEnabled(False)
+        self.package_button.setEnabled(False)
         self.banner.show_message(tr("Importing {name}…").format(name=name), "info")
         self.tasks.run(
             tr("Importing {name}").format(name=name),
@@ -892,6 +926,7 @@ class DataSection(QWidget):
         self.importing = False
         self.import_button.setEnabled(self.state.project is not None)
         self.csv_button.setEnabled(self.state.project is not None)
+        self.package_button.setEnabled(self.state.project is not None)
         self.banner.show_message(
             tr("The session could not be imported: {why}").format(why=message),
             "problem",

@@ -52,6 +52,8 @@ FOLDERS = (
     "structures",
 )
 GITIGNORE = "cache/\nlogs/\n"
+RECEIVED = "received"
+"""Where packages received as a ``.zip`` are unpacked, inside the project."""
 
 
 class ProjectError(ValueError):
@@ -364,6 +366,9 @@ class Project:
     ) -> list[ImportReport]:
         """Import every session of an open package, with what it says of them.
 
+        ``folder`` may also be the package's ``.zip``: it is unpacked first
+        into the project's ``received`` folder, and imported from there.
+
         The package is checked first. Each session is imported under its name
         in the package; the judgements of its review sheets (role, settling,
         excluded windows, note) are proposed in the new sheets, each saying
@@ -377,6 +382,8 @@ class Project:
         """
         folder = Path(folder)
         try:
+            if package.is_archive(folder):
+                folder = package.unpack(folder, self.folder / RECEIVED)
             names = package.sessions_in(folder)
             package.check(folder)
         except package.PackageError as problem:

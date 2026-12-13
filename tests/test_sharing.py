@@ -592,3 +592,70 @@ def test_the_command_line_imports_a_package(
     assert status in (0, 2)
     assert "is proposed in its review sheet" in capsys.readouterr().out
     assert package.sessions_in(out) == [SESSION]
+
+
+def test_a_package_of_parquet_only_reads_back(project: Project, tmp_path: Path) -> None:
+    describe_all(project)
+    out = tmp_path / "package"
+    sharing.write_package(project, plan(formats=("parquet",)), out, when=WHEN)
+    assert all(p.parent == out for p in out.rglob("*.csv"))  # only the tables
+    other = Project.create(tmp_path / "other")
+    other.import_package(out)
+    session = other.open_session(SESSION)
+    original = project.open_session(SESSION)
+    assert np.array_equal(
+        session.recordings[1].samples["value_uv"].to_numpy(),
+        original.recordings[1].samples["value_uv"].to_numpy(),
+    )
+    assert np.allclose(
+        session.environment[100].data["temperature_c"].to_numpy(dtype=float),
+        original.environment[100].data["temperature_c"].to_numpy(dtype=float),
+        equal_nan=True,
+    )
+    assert f"environment/{SESSION}/node_100.parquet" in package.files_of(out, SESSION)
+
+
+def test_a_package_received_as_a_zip(project: Project, tmp_path: Path) -> None:
+    describe_all(project)
+    out = tmp_path / "sent" / "package"
+    sharing.write_package(project, plan(), out, when=WHEN)
+    archive = sharing.zip_package(out)
+    other = Project.create(tmp_path / "other")
+    [report] = other.import_package(archive)
+    unpacked = other.folder / "received" / "package"
+    assert report.session.path == unpacked and sharing.verify_package(unpacked).ok
+    # the same zip again: the same folder, the sheets kept
+    [again] = other.import_package(archive)
+    assert again.session.path == unpacked
+    assert not (other.folder / "received" / "package_2").exists()
+    # a zip that holds no package, or names a file outside its folder
+    stray = tmp_path / "stray.zip"
+    with zipfile.ZipFile(stray, "w") as written:
+        written.writestr("notes.txt", "nothing")
+    with pytest.raises(ProjectError, match="holds no package MYCELIA can open"):
+        other.import_package(stray)
+    evil = tmp_path / "evil.zip"
+    with zipfile.ZipFile(evil, "w") as written:
+        written.writestr("pkg/mycelia-package.json", "{}")
+        written.writestr("pkg/../../outside.txt", "no")
+    with pytest.raises(ProjectError, match="names a file outside its package"):
+        other.import_package(evil)
+    assert not (tmp_path / "outside.txt").exists()
+    broken = tmp_path / "broken.zip"
+    broken.write_text("not a zip", "utf-8")
+    with pytest.raises(ProjectError, match="is not a zip file"):
+        other.import_package(broken)
+
+
+def test_the_command_line_reads_a_zip(
+    project: Project, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    describe_all(project)
+    out = tmp_path / "package"
+    sharing.write_package(project, plan(), out, when=WHEN)
+    archive = sharing.zip_package(out)
+    assert main(["import", str(archive)]) in (0, 2)
+    assert SESSION in capsys.readouterr().out
+    status = main(["import", str(archive), "--project", str(tmp_path / "other")])
+    assert status in (0, 2)
+    assert (tmp_path / "other" / "received" / "package" / "SHA256SUMS").is_file()

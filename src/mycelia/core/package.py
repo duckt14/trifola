@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -54,6 +55,11 @@ class PackageError(ValueError):
 def looks_like(folder: Path) -> bool:
     """Whether a folder is an open package MYCELIA wrote."""
     return (Path(folder) / MARKER).is_file()
+
+
+def is_archive(path: Path) -> bool:
+    """Whether a path is a ``.zip`` file, as packages are sent."""
+    return Path(path).is_file() and Path(path).suffix.lower() == ".zip"
 
 
 def marker(folder: Path) -> dict[str, Any]:
@@ -125,6 +131,64 @@ def check(folder: Path) -> None:
             "the package is not as it was written (" + "; ".join(parts) + "): ask "
             "whoever shared it for a new copy"
         )
+
+
+def unpack(archive: Path, into: Path) -> Path:
+    """Unpack a package sent as a ``.zip`` into a new folder under ``into``.
+
+    The package's own folder inside the archive keeps its name (``_2``,
+    ``_3``… if one is already there, unless it is the same package, whose
+    folder is used again). Nothing is written outside ``into``.
+
+    Raises:
+        PackageError: If the file is not a zip, holds no package, or names
+            a file outside its own folder.
+    """
+    archive = Path(archive)
+    try:
+        opened = zipfile.ZipFile(archive)
+    except (OSError, zipfile.BadZipFile) as problem:
+        raise PackageError(f"{archive.name} is not a zip file: {problem}") from None
+    with opened:
+        names = [n for n in opened.namelist() if not n.endswith("/")]
+        markers = [n for n in names if n.rsplit("/", 1)[-1] == MARKER]
+        if len(markers) != 1:
+            raise PackageError(
+                f"{archive.name} holds no package MYCELIA can open"
+                if not markers
+                else f"{archive.name} holds {len(markers)} packages: unpack it by hand"
+            )
+        root = markers[0].rpartition("/")[0]
+        prefix = f"{root}/" if root else ""
+        for name in names:
+            parts = Path(name).parts
+            if name.startswith("/") or ".." in parts or not name.startswith(prefix):
+                raise PackageError(
+                    f"{archive.name} names a file outside its package ({name}): "
+                    "it is not opened"
+                )
+        base = root.rsplit("/", 1)[-1] if root else archive.stem
+        listing = (
+            opened.read(prefix + CHECKSUMS) if prefix + CHECKSUMS in names else b""
+        )
+        target = Path(into) / base
+        number = 2
+        while target.exists():
+            same = (target / CHECKSUMS).is_file() and (
+                (target / CHECKSUMS).read_bytes() == listing
+            )
+            if same:
+                return target
+            target = Path(into) / f"{base}_{number}"
+            number += 1
+        target.mkdir(parents=True)
+        for name in names:
+            destination = target / name[len(prefix) :]
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            with opened.open(name) as source, destination.open("wb") as written:
+                while block := source.read(1 << 20):
+                    written.write(block)
+    return target
 
 
 def _entry(folder: Path, name: str | None) -> dict[str, Any]:
@@ -267,14 +331,30 @@ def roles(folder: Path, session: str) -> dict[int, str]:
     return found
 
 
+def _environment_file(folder: Path, slug: str, node: int) -> Path:
+    """An environmental node's file: CSV if the package has one, else Parquet."""
+    base = Path(folder) / "environment" / slug / f"node_{node:02d}"
+    csv = base.with_suffix(".csv")
+    return csv if csv.is_file() else base.with_suffix(".parquet")
+
+
+def _read_environment(path: Path) -> pd.DataFrame:
+    if path.suffix == ".parquet":
+        data = pd.read_parquet(path).drop(columns=["time_utc"], errors="ignore")
+    else:
+        data = pd.read_csv(path, usecols=lambda c: c != "time_utc")
+    data.insert(1, "t_node_us", np.zeros(len(data), dtype=np.int64))
+    return data.reindex(columns=list(ENVIRONMENT_COLUMNS))
+
+
 def files_of(folder: Path, session: str) -> list[str]:
     """The files of the package that make one session, and the tables."""
     described = _described(Path(folder), session)
     names = [_signal_file(row) for _, row in described.recordings.iterrows()]
     slug = str(_entry(Path(folder), session).get("folder", session))
     names += [
-        p.relative_to(folder).as_posix()
-        for p in sorted((Path(folder) / "environment" / slug).glob("node_*.csv"))
+        _environment_file(Path(folder), slug, int(node)).relative_to(folder).as_posix()
+        for node in described.environment["node"]
     ]
     return sorted(
         {*names, "recordings.csv", "segments.csv", "annotations.csv", "organisms.csv"}
@@ -349,12 +429,7 @@ def read_package_session(
         if readings is not None and node in readings:
             data = readings[node]
         else:
-            data = pd.read_csv(
-                path / "environment" / slug / f"node_{node:02d}.csv",
-                usecols=lambda c: c != "time_utc",
-            )
-            data.insert(1, "t_node_us", np.zeros(len(data), dtype=np.int64))
-            data = data.reindex(columns=list(ENVIRONMENT_COLUMNS))
+            data = _read_environment(_environment_file(path, slug, node))
         environment[node] = EnvironmentSeries(
             node=node, sensors=tuple(str(row["sensors"]).split()), data=data
         )
