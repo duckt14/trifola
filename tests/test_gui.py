@@ -20,7 +20,7 @@ pytest.importorskip("pytestqt")
 pytest.importorskip("pyqtgraph")
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem
+from PySide6.QtWidgets import QApplication, QCheckBox, QTreeWidget, QTreeWidgetItem
 from pytestqt.qtbot import QtBot
 
 from mycelia.core import settings, structure
@@ -497,3 +497,132 @@ def test_an_open_package_is_imported_with_what_it_says(
     assert window.data.banner.text.text().startswith(
         "Imported 1 session(s) from an open package"
     )
+
+
+def test_sharing_step_by_step(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
+) -> None:
+    from mycelia.engine import sharing
+    from mycelia.gui.share import STEPS
+
+    import_fixture(qtbot, window, tmp_path, session)
+    data = window.data
+    assert data.share_button.isEnabled()
+    share = data.share_window()
+    assert share is not None
+    qtbot.addWidget(share)
+
+    def step() -> str:
+        return STEPS[share.step]
+
+    # 1 what: a title is needed
+    assert step() == "What to share" and not share.back_button.isEnabled()
+    share.title.setText("")
+    share.next()
+    assert step() == "What to share"
+    assert share.strip.full == "Give the package a title."
+    share.title.setText("A Monstera's day")
+    share.next()
+    # 2 organisms: nothing goes on until each is described
+    assert step() == "Organisms"
+    assert share.organisms.rowCount() == 1
+    item = share.organisms.item(0, 1)
+    assert item is not None and item.text().startswith("Needed: what it is")
+    share.next()
+    assert step() == "Organisms" and share.strip.full == "Describe first: Monstera."
+    described = share.describe_window("Monstera")
+    qtbot.addWidget(described)
+    described.kind.setCurrentIndex(described.kind.findData("plant"))
+    described.scientific_name.setText("Monstera deliciosa")
+    described.electrode_material.setText("Ag/AgCl discs")
+    described.electrode_placement.setPlainText("two discs on one leaf")
+    share.save_organism(described.result_organism())
+    item = share.organisms.item(0, 1)
+    assert item is not None
+    assert item.text() == "Ready: Monstera deliciosa (plant)"
+    share.next()
+    # 3 authors and licence
+    assert step() == "Authors and licence"
+    share.next()
+    assert share.strip.full.startswith("Name at least one author")
+    author = share.authors.item(0, 0)
+    assert author is not None
+    author.setText("Ada Lovelace")
+    cc0 = next(
+        b for b in share.licences.buttons() if b.property("licence") == "cc0-1.0"
+    )
+    cc0.setChecked(True)
+    share.next()
+    # 4 place: none by default; each level asks for what it needs
+    assert step() == "Place"
+    assert share.chosen_place().level == "none"
+    assert share.place_preview.text() == "What leaves: nothing about the place."
+    near = next(b for b in share.levels.buttons() if b.property("level") == "1km")
+    near.setChecked(True)
+    share.next()
+    assert step() == "Place" and share.strip.full.startswith("Write the latitude")
+    share.latitude.setText("45,0378")
+    share.longitude.setText("7.5512")
+    assert "latitude 45.04, longitude 7.55" in share.place_preview.text()
+    share.next()
+    # 5 names and notes, read in the background
+    assert step() == "Names and notes"
+    window.tasks.wait()
+    assert share.text_table.rowCount() == len(share.texts) > 0
+    keys = [t.key for t in share.texts]
+    row = keys.index(f"session/{NAME}")
+    renamed = share.text_table.item(row, 1)
+    assert renamed is not None
+    renamed.setText("kitchen day")
+    notes = keys.index("organism/Monstera")
+    out = share.text_table.cellWidget(notes, 2)
+    assert isinstance(out, QCheckBox)
+    out.setChecked(True)
+    assert share.chosen_texts() == {
+        f"session/{NAME}": "kitchen day",
+        "organism/Monstera": "",
+    }
+    share.next()
+    # 6 files
+    assert step() == "Files"
+    share.parent_folder.setText(str(tmp_path))
+    share.package_name.setText("")
+    share.go(share.step)  # a name is proposed for the folder chosen
+    assert share.package_name.text().startswith("A_Monstera_s_day_20")
+    share.next()
+    # 7 review
+    assert step() == "Review" and share.next_button.text() == "Write the package"
+    summary = share.summary.text()
+    assert "Ada Lovelace" in summary and "CC0" in summary
+    assert "latitude 45.04, longitude 7.55 (to about 1 km)" in summary
+    assert "1 changed, 1 left out" in summary
+    share.next()
+    # 8 written and checked
+    assert step() == "Writing"
+    window.tasks.wait()
+    assert share.report is not None
+    target = share.target()
+    assert sharing.verify_package(target).ok
+    assert target.with_suffix(".zip").is_file()
+    assert "Every file checks against its SHA-256." in share.outcome.text()
+    assert (target / "signals" / "kitchen_day" / "node_01.csv").is_file()
+    recordings = (target / "recordings.csv").read_text("utf-8")
+    assert "organism 1" in recordings and "Monstera" not in recordings
+    assert share.close_button.text() == "Close" and not share.back_button.isEnabled()
+    # the authors and the licence are remembered; the place is not
+    assert settings.get("sharing") == {
+        "authors": [["Ada Lovelace", ""]],
+        "licence": "cc0-1.0",
+    }
+    again = data.share_window()
+    assert again is not None
+    qtbot.addWidget(again)
+    first = again.authors.item(0, 0)
+    assert first is not None and first.text() == "Ada Lovelace"
+    assert again.chosen_place().level == "none"
+    # a folder that is not empty is refused before anything is written
+    again.go(STEPS.index("Files"))
+    again.parent_folder.setText(str(tmp_path))
+    again.package_name.setText(target.name)
+    again.next()
+    assert again.strip.full.endswith("exists and is not empty: choose another name.")

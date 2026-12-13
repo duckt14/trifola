@@ -142,6 +142,14 @@ def test_the_place_is_rounded_as_chosen() -> None:
     assert near["geo"]["longitude"] == 7.6 and "name" not in near
     close = Place("1km", "", 45.0378, 7.5512).shared()
     assert close is not None and close["geo"]["latitude"] == 45.04
+    # half written (a latitude, no longitude yet): no coordinates leave
+    halfway = Place("10km", "", 45.05, 7.55).shared()
+    assert halfway is not None and halfway["geo"]["latitude"] == 45.1
+    assert halfway["geo"]["longitude"] == 7.6  # as people round, not as floats do
+    assert Place("1km", "Piedmont", 45.0, None).shared() == {
+        "@type": "sc:Place",
+        "name": "Piedmont",
+    }
     exact = Place("exact", "", 45.0378, 7.5512).shared()
     assert exact is not None and exact["geo"]["longitude"] == 7.5512
     assert Author.parse("Ada Lovelace") == Author("Ada Lovelace", "")
@@ -494,7 +502,7 @@ def test_the_instrument_s_clock_and_structure_travel(tmp_path: Path) -> None:
     out = tmp_path / "package"
     sharing.write_package(project, plan(originals=True), out, when=WHEN)
     name = project.sessions()[0]["name"]
-    slug = sharing._slug(name)
+    slug = sharing.slug(name)
     assert (out / "provenance" / slug / "input_structure.json").is_file()
     signal = pd.read_csv(next((out / "signals" / slug).glob("*.csv")), nrows=3)
     assert list(signal.columns) == [

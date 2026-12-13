@@ -37,6 +37,7 @@ import zipfile
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Any
 
@@ -227,18 +228,30 @@ class Place:
         found: dict[str, Any] = {"@type": "sc:Place"}
         if self.name.strip():
             found["name"] = self.name.strip()
-        if self.level in ("10km", "1km", "exact") and self.latitude is not None:
-            assert self.longitude is not None
+        if (
+            self.level in ("10km", "1km", "exact")
+            and self.latitude is not None
+            and self.longitude is not None
+        ):
             digits = DECIMALS.get(self.level)
             latitude, longitude = self.latitude, self.longitude
             if digits is not None:
-                latitude, longitude = round(latitude, digits), round(longitude, digits)
+                latitude, longitude = (
+                    _rounded(latitude, digits),
+                    _rounded(longitude, digits),
+                )
             found["geo"] = {
                 "@type": "sc:GeoCoordinates",
                 "latitude": latitude,
                 "longitude": longitude,
             }
         return found
+
+
+def _rounded(value: float, digits: int) -> float:
+    """Rounded half away from zero, as people round: 7.55 to 7.6, not 7.5."""
+    step = Decimal(1).scaleb(-digits)
+    return float(Decimal(str(value)).quantize(step, rounding=ROUND_HALF_UP))
 
 
 @dataclass(frozen=True)
@@ -563,7 +576,7 @@ def _utc_one(t: float | None) -> str:
     return str(_utc(np.array([t]))[0])
 
 
-def _slug(text: str) -> str:
+def slug(text: str) -> str:
     """A file name from a name: letters, digits, ``-``, ``_`` and ``.`` only."""
     cleaned = re.sub(r"[^A-Za-z0-9._-]+", "_", text.strip()).strip("._") or "unnamed"
     return cleaned[:80]
@@ -678,7 +691,7 @@ def write_package(
             raise SharingError(f"session {session_name}: {problem}") from None
         shown = names.name("session", session_name, "session")
         shown_sessions.append(shown)
-        slug = _slug(shown)
+        folder_name = slug(shown)
         first: float | None = None
         last: float | None = None
         for node, recording in sorted(session.recordings.items()):
@@ -693,7 +706,7 @@ def write_package(
             frame, segments = _signal_frame(recording)
             files = []
             for kind in plan.formats:
-                relative = f"signals/{slug}/node_{node:02d}.{kind}"
+                relative = f"signals/{folder_name}/node_{node:02d}.{kind}"
                 _write_signal(frame, folder / relative, kind)
                 signal_files[kind].append(relative)
                 files.append(relative)
@@ -756,7 +769,7 @@ def write_package(
                 columns=["t_unix", "time_utc", *ENVIRONMENT_READINGS]
             )
             for kind in plan.formats:
-                relative = f"environment/{slug}/node_{env_node:02d}.{kind}"
+                relative = f"environment/{folder_name}/node_{env_node:02d}.{kind}"
                 _write_signal(data, folder / relative, kind)
                 environment_files[kind].append(relative)
             rows_environment.append(
@@ -784,7 +797,7 @@ def write_package(
         if last is not None:
             end_all = last if end_all is None else max(end_all, last)
         if plan.originals:
-            warnings.extend(_originals(project, session_name, slug, folder))
+            warnings.extend(_originals(project, session_name, folder_name, folder))
 
     rows_organisms = []
     for campaign in campaigns:
@@ -843,7 +856,7 @@ def write_package(
                 "revision": str(revisions.PACKAGE),
                 "written_by": f"MYCELIA {__version__}",
                 "written_at": moment.isoformat(),
-                "sessions": [{"name": s, "folder": _slug(s)} for s in shown_sessions],
+                "sessions": [{"name": s, "folder": slug(s)} for s in shown_sessions],
                 "formats": list(plan.formats),
             },
             indent=2,
@@ -1023,11 +1036,11 @@ def _annotate(
         )
 
 
-def _originals(project: Project, session: str, slug: str, folder: Path) -> list[str]:
+def _originals(project: Project, session: str, on_disk: str, folder: Path) -> list[str]:
     """Copy a session's original files, and its input structure if any."""
     entry = project.entry(session)
     source = project.session_path(entry)
-    target = folder / "provenance" / slug
+    target = folder / "provenance" / on_disk
     copied = 0
     for name in sorted(entry.get("files", {})):
         path = source / name

@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — open sharing, 3 of 3: the guided window
+
+- **Share…** in the Data section shares recordings as an open package, one
+  choice per step, each explained in plain words: what to share (sessions,
+  title), the organisms (each described, from the window itself if
+  needed), the authors and the licence, the place (not shared by default;
+  the window shows exactly what would leave), every name and note (change
+  it, or leave it out), the files (CSV, Parquet or both; the original
+  files, with what that means; a .zip), then a review of everything that
+  will leave. Nothing is written before the last step; the package is then
+  checked against its fingerprints, and the window says where it is.
+- The authors and the licence chosen are remembered for the next time; the
+  place never is.
+
+### Fixed
+
+- A place whose coordinates were half written (a latitude, no longitude
+  yet) stopped the package's description; coordinates are now rounded as
+  people round them (7.55 to 7.6).
+
 ### Added — open sharing, 2 of 3: open packages
 
 - `mycelia share create` writes an **open package** anyone can read without

@@ -47,6 +47,7 @@ from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.plots import RecordingPlots
 from mycelia.gui.review_panel import ReviewPanel
 from mycelia.gui.rich import Html, RichView
+from mycelia.gui.share import ShareWindow
 from mycelia.gui.state import AppState
 from mycelia.gui.structure_dialog import StructureDialog
 from mycelia.gui.tasks import Tasks
@@ -509,11 +510,20 @@ class DataSection(QWidget):
                 "structure (Ctrl+Shift+I)"
             )
         )
+        self.share_button = button(tr("Share…"), clicked=self.choose_share)
+        self.share_button.setToolTip(
+            tr(
+                "Write recordings as an open package anyone can read, without "
+                "MYCELIA: you choose the licence, the place's detail, and every "
+                "name and note that leaves"
+            )
+        )
         side_layout.addLayout(head)
         buttons = QHBoxLayout()
         buttons.addWidget(self.import_button)
         buttons.addWidget(self.csv_button)
         buttons.addStretch(1)
+        buttons.addWidget(self.share_button)
         side_layout.addLayout(buttons)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([tr("Recording"), tr("Sheet")])
@@ -615,6 +625,7 @@ class DataSection(QWidget):
         self.tree.clear()
         self.import_button.setEnabled(project is not None and not self.importing)
         self.csv_button.setEnabled(project is not None and not self.importing)
+        self.share_button.setEnabled(project is not None and bool(project.sessions()))
         if project is None:
             self.tree.blockSignals(False)
             self.current = None
@@ -780,6 +791,21 @@ class DataSection(QWidget):
         dialog.accepted.connect(accepted)
         dialog.open()
         return dialog
+
+    def share_window(self) -> ShareWindow | None:
+        """The guided window that shares recordings (not yet shown)."""
+        project = self.state.project
+        if project is None:
+            return None
+        return ShareWindow(
+            project, self.tasks, self, described=self.state.campaigns_changed.emit
+        )
+
+    def choose_share(self) -> None:
+        """Share recordings as an open package, step by step."""
+        window = self.share_window()
+        if window is not None:
+            window.exec()
 
     def import_folder(self, folder: Path) -> None:
         """Import a session folder in the background."""

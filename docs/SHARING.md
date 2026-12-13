@@ -6,8 +6,10 @@ the recordings nor the input structure that read them: the signals are in
 microvolts, the times in UTC, every table is plain CSV, and every file is
 described in words (`README.md`) and for machines (`croissant.json`).
 
-MYCELIA writes a package from the command line (a guided window in the Data
-section follows):
+MYCELIA writes a package with **Share…** in the Data section, a guided
+window that asks one thing per step (what to share, the organisms, the
+authors and licence, the place, the names and notes, the files) and shows
+everything that will leave before writing it; or from the command line:
 
 ```
 mycelia organism list --project PROJECT          # what is still to describe
