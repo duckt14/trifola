@@ -133,8 +133,11 @@ def check(folder: Path) -> None:
         )
 
 
-def unpack(archive: Path, into: Path) -> Path:
+def unpack(archive: Path, into: Path, marker: str = MARKER) -> Path:
     """Unpack a package sent as a ``.zip`` into a new folder under ``into``.
+
+    ``marker`` is the file that says what the package is (a catalogue's is
+    ``catalogue.json``); the archive must hold exactly one.
 
     The package's own folder inside the archive keeps its name (``_2``,
     ``_3``… if one is already there, unless it is the same package, whose
@@ -151,7 +154,7 @@ def unpack(archive: Path, into: Path) -> Path:
         raise PackageError(f"{archive.name} is not a zip file: {problem}") from None
     with opened:
         names = [n for n in opened.namelist() if not n.endswith("/")]
-        markers = [n for n in names if n.rsplit("/", 1)[-1] == MARKER]
+        markers = [n for n in names if n.rsplit("/", 1)[-1] == marker]
         if len(markers) != 1:
             raise PackageError(
                 f"{archive.name} holds no package MYCELIA can open"

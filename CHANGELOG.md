@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the catalogue of motifs, 1 of 3: catalogues
+
+- **Catalogues of motifs** ([docs/CATALOGUE.md](docs/CATALOGUE.md)) keep the
+  families of motifs found beyond chance, outside every project: your own
+  catalogue and those received from others, consulted together. An entry
+  holds the organism (kind, genus, species, or not identified yet), the
+  method it was computed with (only entries computed the same way are
+  compared), its prototype and how much its members vary, the test against
+  chance, its context and provenance.
+- An entry is never overwritten: a change (name, notes, retiring it) adds a
+  version with its reason, and every version stays. Sightings, later
+  matches in new data, add up without changing the entry, and say in words
+  how far it holds: *found once*, *found again in the same organism*, *seen
+  in 4 organisms of Schizophyllum commune, by 2 people*.
+- `mycelia catalogue list | show | export | import | retire`: a catalogue
+  leaves as a package anyone can read (plain tables, README, licence,
+  Croissant 1.1, SHA-256 of every file) and is received read-only, with who
+  shared it. `mycelia catalogue example` writes a made-up catalogue to try
+  the commands.
+
 ### Fixed — reading packages back
 
 - A package whose signals were written only as Parquet could not be read

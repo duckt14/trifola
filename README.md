@@ -18,6 +18,10 @@ figures and reports — for a single session or for a campaign of months.
   anyone can read without MYCELIA: microvolts, UTC times, plain tables, a
   Croissant 1.1 description and a SHA-256 for every file; the licence, the
   place's detail and every name and note are the sharer's choice.
+- **A catalogue of motifs.** Families of motifs found beyond chance are
+  [catalogued](docs/CATALOGUE.md) with their organism, method, prototype and
+  provenance, compared only when computed the same way, and shared as open
+  packages; later sightings say how far each one holds.
 - **Import and review.** An automatic check of every session proposes a review
   sheet; a person confirms or corrects it before results count as reviewed.
 - **Node patches.** Analyses are graphs of nodes with typed pins. Pins of

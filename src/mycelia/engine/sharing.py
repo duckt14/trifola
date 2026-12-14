@@ -582,7 +582,8 @@ def slug(text: str) -> str:
     return cleaned[:80]
 
 
-def _sha256(path: Path) -> str:
+def sha256(path: Path) -> str:
+    """The SHA-256 of a file, as ``sha256sum`` prints it."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -877,7 +878,7 @@ def write_package(
         if p.is_file() and p.name not in (CROISSANT, CHECKSUMS)
     )
     written = {
-        name: WrittenFile(name, (folder / name).stat().st_size, _sha256(folder / name))
+        name: WrittenFile(name, (folder / name).stat().st_size, sha256(folder / name))
         for name in listed
     }
     croissant = _croissant(
@@ -894,7 +895,7 @@ def write_package(
         json.dumps(croissant, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
     written[CROISSANT] = WrittenFile(
-        CROISSANT, (folder / CROISSANT).stat().st_size, _sha256(folder / CROISSANT)
+        CROISSANT, (folder / CROISSANT).stat().st_size, sha256(folder / CROISSANT)
     )
     (folder / CHECKSUMS).write_text(
         "".join(
@@ -1565,7 +1566,7 @@ def verify_package(folder: Path) -> Verification:
         path = folder / name
         if not path.is_file():
             missing.append(name)
-        elif _sha256(path) != digest:
+        elif sha256(path) != digest:
             wrong.append(name)
     present = {
         p.relative_to(folder).as_posix()

@@ -1,0 +1,127 @@
+# Catalogues of motifs
+
+A catalogue keeps the motifs an organism repeats, so that what is found in one
+project can be compared with what was found before: by the same person in
+other organisms, or by other people who study the same species. Its purpose
+is scientific: each entry says exactly what was found, how, in what, by whom,
+and why it is not chance, and how far it has held since.
+
+This page describes catalogues as delivered so far: their files, their rules
+and the command line. The nodes that propose entries and look for them in new
+data, and the Catalogue section of the interface, come next.
+
+## What a catalogue holds
+
+An **entry** is a family of motifs found beyond chance (by *Motif families*,
+or by *Event sequence motifs* for rhythms). It holds:
+
+| Part | What it says |
+| --- | --- |
+| Name and kind | A name a person gives; `shape` (of a series) or `rhythm` (of intervals between events). |
+| Organism | Its kind (fungus, plant, lichen…), genus and species, or *not identified yet* with a description: taken from the campaign's description (`mycelia organism`). |
+| Method | The node that found it and its major version, what counted as alike (`shape`, `centred`, `raw`, `ratios`), the series it was found in, the points of the signature. |
+| Prototype | The family's typical member (its medoid), how far members lie from it point by point, the shortest, median and longest member, how many motifs and occurrences. |
+| Against chance | The test, its outcome and its p value, as the node said them. |
+| Context | An hour or a condition it prefers, if one was found. |
+| Detector | What *Motif detector export* gives a device for it, if exported. |
+| Provenance | Who found it, when, in which project, organism and sessions, and where the data can be had if they were shared as a package. |
+| Status | `catalogued`, or `retired` with the reason. |
+
+A **sighting** is a later match of a new motif with an entry: when, in which
+organism and sessions, how close it came (the distance the method measures),
+how often chance comes as close (p), and who saw it.
+
+## The rules
+
+- **Only what a person reviewed is catalogued.** Nodes propose; a person
+  decides. Any family found against chance may be catalogued: whether a motif
+  is real is shown by sightings, not decided in advance.
+- **Entries are compared only when computed the same way.** The method is
+  part of the entry; two methods compare when the node, its major version,
+  the comparison, the series and the points are all the same. A shape found
+  in an activity index is not compared with one found in a state index.
+- **Matches never change an entry.** They add sightings.
+- **An entry is never overwritten.** Renaming it, adding a note, giving the
+  address of its data, retiring it: each adds a version, with the reason, and
+  every version stays. A retired entry stays too, marked. What was found
+  (organism, method, prototype, evidence) cannot be changed: a new finding is
+  a new entry.
+- **The closest organisms first.** A new motif is compared with entries of
+  the same species, then of the same genus, then of the same kind. Only
+  sightings in the same species (in the same genus, for an entry known only
+  by its genus) count towards how far an entry holds.
+- **How far it holds is said in words, not as a score:** *found once, not yet
+  seen again*; *found again in the same organism (3 sessions)*; *seen in 4
+  organisms of Schizophyllum commune, in 9 sessions, by 2 people*.
+
+## Where catalogues live
+
+Catalogues live outside projects, beside MYCELIA's settings (on Linux
+`~/.config/mycelia/catalogues/`, on macOS
+`~/Library/Application Support/MYCELIA/catalogues/`; `MYCELIA_SETTINGS` moves
+both):
+
+```
+catalogues/
+  mine/                     your own catalogue, made with its first entry
+    catalogue.json
+    entries/<id>.json       one entry, every version
+    sightings/<id>.json     the sightings of an entry
+  received/<name>/          each catalogue received, as it came, read-only
+```
+
+Several catalogues are consulted at once: yours and every one received.
+Received catalogues are kept exactly as they came, with who shared them and
+when; you cannot change them. Receiving the same catalogue again (a newer
+copy, same id) replaces the earlier copy; your own is never replaced.
+
+Every file says what it is (`"format"`) and its revision (`"revision"`):
+`mycelia-catalogue`, `mycelia-catalogue-entry` and
+`mycelia-catalogue-sightings`, revision 1.0. A later minor revision reads
+here; a later major revision is refused with a request to update MYCELIA.
+
+## Sharing a catalogue
+
+`mycelia catalogue export` writes a catalogue as a package, as recordings
+are ([SHARING.md](SHARING.md)): the catalogue's own files, plus
+
+| File | What it holds |
+| --- | --- |
+| `entries.csv` | One row per entry as it is now: organism, method (as one key: equal keys compare), durations, members, test, provenance, credibility. |
+| `prototypes.csv` | Each prototype point by point, with its spread. |
+| `versions.csv` | Every version of every entry, and why it changed. |
+| `sightings.csv` | Every sighting recorded in the catalogue. |
+| `README.md` | The catalogue in words, entry by entry. |
+| `LICENSE.txt` | CC BY 4.0 (others credit you) or CC0 1.0 (no condition). |
+| `croissant.json` | Croissant 1.1: the four tables as record sets. |
+| `SHA256SUMS` | The fingerprint of every file: `sha256sum -c SHA256SUMS`. |
+
+Your catalogue, called *My catalogue* at home, leaves as *Catalogue of*
+followed by its authors. Each entry can give the address of the package of
+its data (`package` in its provenance), so that anyone can look at the
+recordings it was found in.
+
+## The command line
+
+```
+mycelia catalogue list [--catalogue NAME] [--retired]
+mycelia catalogue show ENTRY [--catalogue NAME]
+mycelia catalogue export --out FOLDER --author "Name <https://orcid.org/...>"
+                         [--catalogue NAME] [--licence cc-by-4.0|cc0-1.0] [--zip]
+mycelia catalogue import FOLDER-OR-ZIP
+mycelia catalogue retire ENTRY --because "why"
+mycelia catalogue example (--out FOLDER | --mine)
+```
+
+An entry is named by its id or by its first eight characters. When the same
+start names entries of two catalogues, `--catalogue` (`mine`, or a
+catalogue's name or id) says which. `retire` acts only on your own
+catalogue.
+
+`example` writes a catalogue of three made-up entries (two shapes of
+*Schizophyllum commune* and a rhythm of an unidentified lichen) and one
+sighting, to try the commands before anything is catalogued: as a package
+with `--out` (then `import` it), or into your own catalogue with `--mine`.
+Their names begin with *Example* and their notes say they are not findings.
+To keep your real catalogue clean, try `--mine` with `MYCELIA_SETTINGS`
+pointing to a scratch folder.
