@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import shutil
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -61,6 +62,8 @@ def session_token(project: Project, name: str) -> str:
     ]
     parts += [f"file {k}={v}" for k, v in sorted(entry.get("files", {}).items())]
     for node in sorted(int(n) for n in entry.get("recordings", {})):
+        campaign, taxon = organism_of(project, name, node)
+        parts.append(f"organism {node}={campaign}|{json.dumps(taxon, sort_keys=True)}")
         sheet = project.sheet(name, node)
         if sheet is None:
             parts.append(f"sheet {node} none")
@@ -69,10 +72,31 @@ def session_token(project: Project, name: str) -> str:
     return fingerprint.combine(parts)
 
 
-PREPARATION = "2"
+PREPARATION = "3"
 """Version of how a session is made ready for the kit. It enters the token:
 raise it whenever :func:`to_kit` can hand the nodes something different for
-the same session (2: the instrument's configuration and its own clock)."""
+the same session (2: the instrument's configuration and its own clock; 3:
+each recording's campaign and organism)."""
+
+
+def organism_of(
+    project: Project, session: str, node: int
+) -> tuple[str, dict[str, Any]]:
+    """The campaign a recording belongs to, and its organism as a taxon.
+
+    The taxon (``kind``, ``genus``, ``species``, ``unidentified``,
+    ``description``) comes from the campaign's description; it is empty while
+    the campaign is not described (no kind given).
+    """
+    from mycelia.core.catalogue import Taxon
+
+    found = project.campaigns().containing(session, node)
+    if found is None:
+        return "", {}
+    organism = project.organisms().get(found.name)
+    if not organism.kind:
+        return found.name, {}
+    return found.name, asdict(Taxon.of(organism))
 
 
 def instrument_of(session: Session, core: CoreRecording) -> dict[str, Any]:
@@ -192,10 +216,13 @@ def to_kit(project: Project, session_name: str) -> RecordingSet:
             step = float(np.median(np.diff(t)))
             rate = 1.0 / step if step > 0 else None
         label = core.point or core.organism or f"node {node}"
+        campaign, taxon = organism_of(project, session_name, node)
         meta = {
             "label": label,
             "role": field("role", "other"),
             "organism": core.organism,
+            "campaign": campaign,
+            "taxon": taxon,
             "node": node,
             "point": core.point,
             "mac": core.mac,

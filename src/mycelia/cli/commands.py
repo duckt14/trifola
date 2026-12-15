@@ -157,6 +157,14 @@ def run_patch(
     exported = export_reports(result, project.folder)
     for path in exported:
         print(f"Report: {path}")
+    from mycelia.engine import catalogue_proposals
+
+    proposed = catalogue_proposals.collect(result, project.folder)
+    if proposed:
+        print(
+            f"Catalogue: {len(proposed)} new proposal(s), waiting for you: "
+            f"mycelia catalogue proposals --project {project.folder}"
+        )
     if result.cancelled:
         return EXIT_CANCELLED
     return EXIT_OK if result.ok else EXIT_FAILED

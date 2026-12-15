@@ -152,11 +152,14 @@ def type_description(name: str) -> str:
 _CUSTOM = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*\.[A-Z][A-Za-z0-9]*$")
 
 PARAM_TYPES: frozenset[str] = frozenset(
-    {"float", "int", "bool", "str", "choice", "path", "session"}
+    {"float", "int", "bool", "str", "choice", "path", "session", "catalogue"}
 )
 """The types a parameter may have. A ``session`` is the name of a session
 linked to the project: the engine hands the node that session, ready to read
-with :func:`mycelia_sdk.series.load_session`."""
+with :func:`mycelia_sdk.series.load_session`. A ``catalogue`` names catalogues
+of motifs (``all``, ``mine``, or one catalogue's name): the engine hands the
+node a copy of them, ready to read with
+:func:`mycelia_sdk.catalogue.load_catalogues`."""
 
 
 def is_known_type(name: str) -> bool:

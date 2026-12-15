@@ -74,6 +74,8 @@ class PlannedNode:
     overrides: dict[str, str] = field(default_factory=dict)
     sessions: dict[str, tuple[str, str]] = field(default_factory=dict)
     """``session`` parameters: name -> (session name, content token)."""
+    catalogues: dict[str, tuple[str, str]] = field(default_factory=dict)
+    """``catalogue`` parameters: name -> (the value chosen, content token)."""
 
 
 @dataclass
@@ -197,6 +199,7 @@ def build_plan(
             if planned.note:
                 notes.append(f"{entry.key}: {planned.note}")
             _resolve_sessions(planned, base, tokens, problems)
+            _resolve_catalogues(planned, problems)
             nodes[entry.key] = planned
 
     for link in patch.links:
@@ -272,6 +275,24 @@ def _resolve_sessions(
                 problems.append(f"{node.key}: '{name}': {problem}")
                 continue
         node.sessions[name] = (session, tokens[session])
+
+
+def _resolve_catalogues(node: PlannedNode, problems: list[str]) -> None:
+    """Give each ``catalogue`` parameter the token of the catalogues' content."""
+    wanted = {
+        name: str(node.params.get(name) or "all")
+        for name, param in node.declaration.params.items()
+        if param.type == "catalogue"
+    }
+    if not wanted:
+        return
+    from mycelia.engine.catalogue_input import CatalogueError, chosen, token
+
+    for name, choice in wanted.items():
+        try:
+            node.catalogues[name] = (choice, token(chosen(choice)))
+        except CatalogueError as problem:
+            problems.append(f"{node.key}: '{name}': {problem}")
 
 
 def _plan_node(
@@ -361,6 +382,8 @@ def _fingerprints(plan: Plan, base: Path, review_versions: dict[str, int]) -> No
         ]
         for name, (session, token) in sorted(node.sessions.items()):
             parts.append(f"session {name}={session}:{token}")
+        for name, (choice, token) in sorted(node.catalogues.items()):
+            parts.append(f"catalogue {name}={choice}:{token}")
         if node.overrides:  # absent when none, so older fingerprints stay valid
             parts.append(f"overrides {canonical_params(node.overrides)}")
         for name, param in sorted(declaration.params.items()):

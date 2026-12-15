@@ -531,5 +531,21 @@
 "on intervals": "su intervalli",
 "not tested: too few motifs": "non verificato: troppo pochi motivi",
 "{n} motif(s) found: families need at least {least} to be told from chance, so each is kept as a family of its own.": "Motivi trovati: {n}; per distinguere famiglie dal caso ne servono almeno {least}, quindi ognuno resta una famiglia a sé.",
-"{n} symbols and {transitions} transitions: an order needs at least two symbols and {least} transitions, so none was tested.": "Simboli: {n}, transizioni: {transitions}; per un ordine servono almeno due simboli e {least} transizioni, quindi non \u00e8 stato verificato."
+"{n} symbols and {transitions} transitions: an order needs at least two symbols and {least} transitions, so none was tested.": "Simboli: {n}, transizioni: {transitions}; per un ordine servono almeno due simboli e {least} transizioni, quindi non \u00e8 stato verificato.",
+"Families compared: {families}, with the entries of the catalogues chosen ({entries} entries in {catalogues} catalogues), for {organism} found as {series}: {comparisons} comparisons, each against {n} random forms with the same spectrum.": "Famiglie confrontate: {families}, con le voci dei cataloghi scelti ({entries} voci in {catalogues} cataloghi), per {organism} trovate come {series}: {comparisons} confronti, ciascuno contro {n} forme casuali con lo stesso spettro.",
+"Catalogue match: {label}": "Confronto con il catalogo: {label}",
+"Family {family} matches '{entry}' of {catalogue} (same {level}): distance {d:.3g}, q = {q:.3g}.": "La famiglia {family} corrisponde a '{entry}' di {catalogue} (stesso livello: {level}): distanza {d:.3g}, q = {q:.3g}.",
+"Not compared with the catalogue: {needs}.": "Non confrontato con il catalogo: {needs}.",
+"Seen before": "Già visti",
+"not compared": "non confrontato",
+"species": "specie",
+"genus": "genere",
+"kind": "regno",
+"No family to propose: {outcome}.": "Nessuna famiglia da proporre: {outcome}.",
+"Catalogue proposals: {label}": "Proposte per il catalogo: {label}",
+"No family has at least {least} motifs.": "Nessuna famiglia ha almeno {least} motivi.",
+"Families proposed for the catalogue: {n}; a person accepts or declines each.": "Famiglie proposte per il catalogo: {n}; una persona accetta o rifiuta ciascuna.",
+"They cannot be accepted yet: {needs}.": "Non possono ancora essere accettate: {needs}.",
+"Organism: {organism}; method: {method}.": "Organismo: {organism}; metodo: {method}.",
+"Proposals": "Proposte"
 }

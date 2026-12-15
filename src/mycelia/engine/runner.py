@@ -405,13 +405,23 @@ class _Run:
             self.set_state(key, State.RUNNING)
 
     def _params(self, node: Any) -> dict[str, Any]:
-        """The node's parameters, with its sessions made ready to read."""
+        """The node's parameters, with its sessions and catalogues made ready."""
+        params = dict(node.params)
+        if node.catalogues:
+            from mycelia.engine import catalogue_input
+
+            for name, (choice, token) in node.catalogues.items():
+                folder = (self.engine.project / "cache" / "catalogues") / token.split(
+                    ":"
+                )[-1]
+                params[name] = catalogue_input.prepare(
+                    choice, catalogue_input.chosen(choice), folder
+                )
         if not node.sessions:
-            return dict(node.params)
+            return params
         from mycelia.core.project import Project
         from mycelia.engine.sessions import prepare
 
-        params = dict(node.params)
         project = Project.open(self.engine.project)
         for name, (session, token) in node.sessions.items():
             folder = self.engine.project / "cache" / "sessions" / token

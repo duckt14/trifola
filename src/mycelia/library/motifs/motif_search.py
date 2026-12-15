@@ -67,6 +67,7 @@ from mycelia_sdk.nulls import ranked_surrogate
 from mycelia_sdk.report import number, say
 from mycelia_sdk.report import section as report_section
 
+from ._profile import SIGNATURE
 from ._search import motifs_found, search
 
 NODE = {
@@ -80,7 +81,7 @@ NODE = {
             "The motifs found, where each returns, and whether that beats chance."
         ),
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "activity": {
@@ -424,6 +425,21 @@ def tables(
     )
 
 
+def series_words(activity: Table | None) -> str:
+    """What the motifs were found in, as a catalogue's method records it.
+
+    An activity is named by its measure and window (``dispersion (MAD),
+    windows of 600 s``); a signal linked directly is the signal in
+    microvolts.
+    """
+    if activity is None:
+        return "signal in microvolts"
+    measure = str(activity.meta.get("measure") or activity.meta.get("kind") or "")
+    window = activity.meta.get("window_s")
+    words = measure or "series"
+    return f"{words}, windows of {float(window):g} s" if window else words
+
+
 def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[str, Any]:
     """Search every channel, test, and gather the motifs."""
     series = series_of(
@@ -507,7 +523,17 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     ctx.log(outcome)
     ctx.headline(motifs_found(motifs, len(series)))
-    meta = {"kind": "series", "compare": params["compare"]}
+    meta = {
+        "kind": "series",
+        "compare": params["compare"],
+        "method": {
+            "node": NODE["id"],
+            "version": str(NODE["version"]).split(".", 1)[0],
+            "compare": params["compare"],
+            "series": series_words(inputs.get("activity")),
+            "points": SIGNATURE,
+        },
+    }
     return {
         "motifs": Table.of(
             motifs,

@@ -13,7 +13,7 @@
       },
       "position": [
         24.0,
-        176.0
+        256.0
       ]
     },
     {
@@ -25,7 +25,7 @@
       },
       "position": [
         24.0,
-        347.0
+        427.0
       ]
     },
     {
@@ -37,7 +37,7 @@
       },
       "position": [
         344.0,
-        176.0
+        256.0
       ]
     },
     {
@@ -47,7 +47,7 @@
       "params": {},
       "position": [
         600.0,
-        176.0
+        256.0
       ]
     },
     {
@@ -57,27 +57,27 @@
       "params": {},
       "position": [
         920.0,
-        176.0
+        256.0
       ]
     },
     {
       "key": "search",
       "node": "mycelia.motifs.motif_search",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "params": {},
       "position": [
         1240.0,
-        176.0
+        256.0
       ]
     },
     {
       "key": "families",
       "node": "mycelia.motifs.motif_families",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "params": {},
       "position": [
         1560.0,
-        176.0
+        256.0
       ]
     },
     {
@@ -87,7 +87,7 @@
       "params": {},
       "position": [
         1880.0,
-        176.0
+        256.0
       ]
     },
     {
@@ -97,7 +97,7 @@
       "params": {},
       "position": [
         1880.0,
-        413.0
+        493.0
       ]
     },
     {
@@ -107,7 +107,27 @@
       "params": {},
       "position": [
         2200.0,
-        176.0
+        256.0
+      ]
+    },
+    {
+      "key": "match",
+      "node": "mycelia.motifs.catalogue_match",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2520.0,
+        256.0
+      ]
+    },
+    {
+      "key": "propose",
+      "node": "mycelia.motifs.catalogue_propose",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2520.0,
+        493.0
       ]
     },
     {
@@ -118,8 +138,8 @@
         "title": "Motifs in the signal"
       },
       "position": [
-        2520.0,
-        176.0
+        2840.0,
+        256.0
       ]
     }
   ],
@@ -246,6 +266,76 @@
     },
     {
       "from": [
+        "families",
+        "families"
+      ],
+      "to": [
+        "match",
+        "families"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "shapes"
+      ],
+      "to": [
+        "match",
+        "shapes"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "match",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "families"
+      ],
+      "to": [
+        "propose",
+        "families"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "shapes"
+      ],
+      "to": [
+        "propose",
+        "shapes"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "propose",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "occurrences"
+      ],
+      "to": [
+        "propose",
+        "occurrences"
+      ]
+    },
+    {
+      "from": [
         "settle_specimen",
         "section"
       ],
@@ -313,6 +403,26 @@
         "report",
         "sections"
       ]
+    },
+    {
+      "from": [
+        "match",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "propose",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
     }
   ],
   "overrides": [],
@@ -322,7 +432,7 @@
       "theme": "Motifs",
       "order": 14,
       "question": "Does the organism repeat the same shape of activity?",
-      "gives": "The shapes that return beyond chance, gathered into families, the hours they prefer and the order they follow, detectors for a device, and a report.",
+      "gives": "The shapes that return beyond chance, gathered into families, the hours they prefer and the order they follow, detectors for a device, what the catalogue has seen before and proposes, and a report.",
       "needs": [
         "session"
       ],
@@ -352,7 +462,7 @@
           0.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. Motifs of hours need days of recording."
       },
@@ -363,7 +473,7 @@
           320.0,
           0.0,
           520.0,
-          634.0
+          714.0
         ],
         "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
       },
@@ -374,7 +484,7 @@
           896.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Activity index turns the signal into one number per ten minutes: how active it is there. Motifs are looked for in this."
       },
@@ -385,7 +495,7 @@
           1216.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Motif search looks for pieces of one to twelve hours whose shape returns at least four times, and keeps those that beat shuffled copies of the activity."
       },
@@ -396,7 +506,7 @@
           1536.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Motif families gathers the motifs that resemble each other, in shape and in duration, and asks whether the families are real: stable on resampling, beyond a random cloud of shapes."
       },
@@ -407,7 +517,7 @@
           1856.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Motif context asks whether a family prefers an hour of the day, against the same occurrences shifted in time. Motif syntax asks whether families follow one another in an order, beyond shuffles within each day."
       },
@@ -418,18 +528,29 @@
           2176.0,
           0.0,
           264.0,
-          634.0
+          714.0
         ],
         "text": "Motif detector export turns each family into a detector a small device can run as the signal arrives, and tries it on this recording. Write a folder in Export folder to get the file."
       },
       {
         "id": "frame_8",
-        "title": "8 · Report",
+        "title": "8 · The catalogue",
         "rect": [
           2496.0,
           0.0,
           264.0,
-          634.0
+          714.0
+        ],
+        "text": "Catalogue match compares each family with the motifs already catalogued (yours and those received), against chance: a family that matches is a sighting, waiting for you to record it. Catalogue propose turns each family found beyond chance into a proposed entry, waiting for you to accept it with a name of your own, or to decline it. Nothing enters a catalogue without your decision."
+      },
+      {
+        "id": "frame_9",
+        "title": "9 · Report",
+        "rect": [
+          2816.0,
+          0.0,
+          264.0,
+          714.0
         ],
         "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
       }

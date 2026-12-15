@@ -154,9 +154,12 @@ class Method:
     version: str
     """The node's major version: methods differ when it changes."""
     compare: str
-    """What counts as alike: ``shape``, ``centred``, ``raw``, ``ratios``."""
+    """What counts as alike: ``shape``, ``centred`` or ``raw``."""
     series: str
-    """What it was found in, in words a node gives: ``activity index, 600 s``."""
+    """What it was found in, as the search names it.
+
+    For example ``dispersion (MAD), windows of 600 s``.
+    """
     points: int
     """Points of the signature."""
 

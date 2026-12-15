@@ -174,6 +174,9 @@ class RunController(QObject):
                     cancel,
                 )
                 reports = export_reports(result, project)
+                from mycelia.engine import catalogue_proposals
+
+                catalogue_proposals.collect(result, project)
             except Exception as problem:
                 self._emit(self.failed, str(problem), traceback.format_exc())
                 self._done()

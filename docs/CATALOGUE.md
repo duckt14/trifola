@@ -6,9 +6,9 @@ other organisms, or by other people who study the same species. Its purpose
 is scientific: each entry says exactly what was found, how, in what, by whom,
 and why it is not chance, and how far it has held since.
 
-This page describes catalogues as delivered so far: their files, their rules
-and the command line. The nodes that propose entries and look for them in new
-data, and the Catalogue section of the interface, come next.
+This page describes catalogues: their files and rules, the two nodes that
+propose entries and look for them in new data, how a person decides, and the
+command line. The Catalogue section of the interface comes next.
 
 ## What a catalogue holds
 
@@ -19,7 +19,7 @@ or by *Event sequence motifs* for rhythms). It holds:
 | --- | --- |
 | Name and kind | A name a person gives; `shape` (of a series) or `rhythm` (of intervals between events). |
 | Organism | Its kind (fungus, plant, lichen…), genus and species, or *not identified yet* with a description: taken from the campaign's description (`mycelia organism`). |
-| Method | The node that found it and its major version, what counted as alike (`shape`, `centred`, `raw`, `ratios`), the series it was found in, the points of the signature. |
+| Method | The node that found it and its major version, what counted as alike (`shape`, `centred` or `raw`), the series it was found in (`dispersion (MAD), windows of 600 s`; `intervals between events (…)`), the points of the signature. |
 | Prototype | The family's typical member (its medoid), how far members lie from it point by point, the shortest, median and longest member, how many motifs and occurrences. |
 | Against chance | The test, its outcome and its p value, as the node said them. |
 | Context | An hour or a condition it prefers, if one was found. |
@@ -53,6 +53,55 @@ how often chance comes as close (p), and who saw it.
 - **How far it holds is said in words, not as a score:** *found once, not yet
   seen again*; *found again in the same organism (3 sessions)*; *seen in 4
   organisms of Schizophyllum commune, in 9 sessions, by 2 people*.
+
+## The nodes: propose, match
+
+Both nodes follow *Motif families* in the templates *Motifs in the signal*
+and *Motifs in trains of pulses*, and both take the families, the shapes
+they were made from and the recordings (whose campaign and organism they
+read: describe the organism first, in the Data section or with `mycelia
+organism set`).
+
+**Catalogue propose** turns each family found beyond chance (with at least
+*Fewest members* motifs) into a proposed entry: the prototype is the
+family's medoid, its spread the root mean square of the members' distance
+from it, point by point. A continuum of forms, or motifs too few to test,
+gives no proposal. A proposal from an organism not described, or from
+recordings of different organisms, is made but cannot be accepted until
+that is put right.
+
+**Catalogue match** compares each family (a family of one included) with
+the entries of the catalogues chosen in *Catalogues*: all (yours and those
+received), yours only, or one received. Only entries found the same way and
+in an organism of the same kind at least are compared; entries found in
+these same recordings are left out (a motif is not a sighting of itself).
+The distance is that of *Motif families* (warping within a band, per
+point), between the family's medoid and the entry's prototype; p is how
+often copies of the medoid with its spectrum and random phases come as
+close (*Surrogates* of them), corrected together (Benjamini-Hochberg). A
+family matches when q is at most *Significance* and its median duration
+lies within the entry's durations widened by *Duration factor*; the match
+proposed is the one of the closest organism (species, then genus, then
+kind), then the most significant. When the organism is not described the
+node compares nothing and says so: the rest of the analysis goes on.
+
+The catalogues a node compares with are copied into the project's cache
+before it runs, and their content enters its fingerprint: when a catalogue
+changes, the node's result is stale and runs again.
+
+## Deciding
+
+After every run, what the nodes propose waits in the project, in
+`catalogue/proposals.json` (`mycelia-catalogue-proposals` 1.0). The same
+proposal made again (the same patch run twice) is not proposed twice, and a
+decision stays. A person then:
+
+- **accepts** a proposed entry, giving it a name of their own: it enters
+  their catalogue, with who found it, when (the run's time), in which
+  project and sessions;
+- **records** a proposed sighting in their catalogue (a sighting of an
+  entry of a received catalogue is kept in theirs);
+- or **declines** either, with the reason; it stays in the project, marked.
 
 ## Where catalogues live
 
@@ -111,7 +160,17 @@ mycelia catalogue export --out FOLDER --author "Name <https://orcid.org/...>"
 mycelia catalogue import FOLDER-OR-ZIP
 mycelia catalogue retire ENTRY --because "why"
 mycelia catalogue example (--out FOLDER | --mine)
+
+mycelia catalogue proposals --project FOLDER [--all]
+mycelia catalogue accept PROPOSAL --project FOLDER --name "a name"
+                         [--author "Name <https://orcid.org/...>"] [--notes ...]
+mycelia catalogue record PROPOSAL --project FOLDER [--author ...] [--notes ...]
+mycelia catalogue decline PROPOSAL --project FOLDER --because "why"
 ```
+
+A proposal is named by its id or its first eight characters. Without
+`--author`, the keeper of your catalogue is credited (the first author
+named), or else the author you share packages with.
 
 An entry is named by its id or by its first eight characters. When the same
 start names entries of two catalogues, `--catalogue` (`mine`, or a
@@ -123,5 +182,8 @@ catalogue.
 sighting, to try the commands before anything is catalogued: as a package
 with `--out` (then `import` it), or into your own catalogue with `--mine`.
 Their names begin with *Example* and their notes say they are not findings.
+The two shapes are recorded as found in `dispersion (MAD), windows of 600 s`,
+the activity the motif templates search: *Catalogue match* compares new
+motifs of *Schizophyllum commune* with them.
 To keep your real catalogue clean, try `--mine` with `MYCELIA_SETTINGS`
 pointing to a scratch folder.

@@ -198,6 +198,8 @@ def coerce(param: Param, value: Any, owner: str = "") -> Any:
         if value not in param.choices:
             raise ValueError(f"{where} must be one of {list(param.choices)}")
         return value
+    if param.type in ("session", "catalogue") and isinstance(value, dict):
+        return value  # as the engine prepared it, ready to read
     if not isinstance(value, str):
         raise ValueError(f"{where} must be text")
     return value

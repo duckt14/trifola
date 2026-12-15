@@ -68,7 +68,7 @@ NODE = {
             "the families are distinct."
         ),
     },
-    "version": "1.1.0",
+    "version": "1.2.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "shapes": {
@@ -535,13 +535,39 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
     )
     return {
         "families": Table.of(
-            motifs, {"duration_s": "s"}, label=label, k=chosen, valid=bool(best)
+            motifs,
+            {"duration_s": "s"},
+            label=label,
+            k=chosen,
+            valid=bool(best),
+            **lineage(shapes),
+            evidence={
+                "test": verdict.test,
+                "outcome": outcome,
+                "p": verdict.p,
+                "surrogates": params["null_clouds"],
+            },
         ),
         "summary": Table.of(summary_frame, {"median_duration_s": "s"}, label=label),
         "partitions": Table.of(partitions, label=label),
         "occurrences": Events.of(spots, label=label, method="motif families"),
         "verdict": verdict,
         "section": section,
+    }
+
+
+def lineage(shapes: list[Table]) -> dict[str, Any]:
+    """What the families inherit from their shapes: kind, comparison, method.
+
+    The method (how the motifs were found, for a catalogue) is handed on only
+    when every table of shapes has the same one; otherwise it is ``{}``.
+    """
+    methods = [t.meta.get("method") or {} for t in shapes]
+    same = all(m == methods[0] for m in methods)
+    return {
+        "kind": shapes[0].meta.get("kind", ""),
+        "compare": shapes[0].meta.get("compare", ""),
+        "method": dict(methods[0]) if same else {},
     }
 
 
@@ -636,6 +662,7 @@ def each_alone(
             k=len(motifs),
             valid=False,
             alone=True,
+            **lineage(shapes),
         ),
         "summary": Table.of(summary, {"median_duration_s": "s"}, label=label),
         "partitions": Table.of(partitions, label=label),

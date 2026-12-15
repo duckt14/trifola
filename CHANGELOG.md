@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the catalogue of motifs, 2 of 3: proposing and matching
+
+- **Catalogue propose** turns each family of motifs found beyond chance into
+  a proposed entry (prototype, spread, durations, organism, method, test,
+  sessions); **Catalogue match** compares new families with the catalogued
+  entries found the same way, the closest organisms first, against random
+  forms with the same spectrum, and proposes the sightings. Both join the
+  templates *Motifs in the signal* and *Motifs in trains of pulses*.
+- Nothing enters a catalogue without a person: proposals wait in the
+  project (`catalogue/proposals.json`) and `mycelia catalogue proposals |
+  accept | record | decline` decide them; an entry is accepted with a name
+  of your own.
+- A new kind of node parameter, **catalogue** (all, yours, or one received):
+  the engine copies the catalogues for the node, and a change to them makes
+  its result stale.
+- Recordings carry their campaign and the organism described for it, so
+  nodes know what organism a motif comes from. Results computed before are
+  computed again once.
+- *Motif search* and *Event sequence motifs* (1.1.0) record how their motifs
+  were found; *Motif families* (1.2.0) hands it on with its test.
+
 ### Added — the catalogue of motifs, 1 of 3: catalogues
 
 - **Catalogues of motifs** ([docs/CATALOGUE.md](docs/CATALOGUE.md)) keep the

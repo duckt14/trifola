@@ -67,7 +67,7 @@ NODE = {
             "The patterns found, where each returns, and whether that beats chance."
         ),
     },
-    "version": "1.0.0",
+    "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
     "inputs": {
         "events": {
@@ -526,7 +526,19 @@ def run(inputs: dict[str, Any], params: dict[str, Any], ctx: Context) -> dict[st
             motifs, len(trains), "pattern of intervals", "patterns of intervals"
         )
     )
-    meta = {"kind": "intervals", "compare": MODE[params["compare"]]}
+    methods = sorted({str(e.meta.get("method") or "") for e in events} - {""})
+    meta = {
+        "kind": "intervals",
+        "compare": MODE[params["compare"]],
+        "method": {
+            "node": NODE["id"],
+            "version": str(NODE["version"]).split(".", 1)[0],
+            "compare": MODE[params["compare"]],
+            "series": "intervals between events"
+            + (f" ({'; '.join(methods)})" if methods else ""),
+            "points": int(shapes.groupby("motif").size().max()) if len(shapes) else 0,
+        },
+    }
     return {
         "motifs": Table.of(
             motifs, {"duration_s": "s", "t_first": "s"}, label=label, **meta

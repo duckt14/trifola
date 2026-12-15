@@ -6,6 +6,10 @@ entries; ``show`` prints one entry with its versions and sightings;
 keeps a catalogue someone shared, read-only; ``retire`` retires an entry of
 the user's own catalogue, with the reason. ``example`` writes a made-up
 catalogue to try all this before anything is catalogued.
+
+What runs propose waits in the project: ``proposals`` lists it;
+``accept`` catalogues a proposed family with a name, ``record`` records a
+proposed sighting, ``decline`` declines either, with the reason.
 ``docs/CATALOGUE.md`` describes catalogues.
 """
 
@@ -31,7 +35,7 @@ from mycelia.core.catalogue import (
     Taxon,
     credibility,
 )
-from mycelia.engine import catalogue_package, sharing
+from mycelia.engine import catalogue_package, catalogue_proposals, sharing
 from mycelia.engine.catalogue_package import duration
 from mycelia.engine.sharing import LICENCES, Author, SharingError
 from mycelia_sdk.wording import counted
@@ -103,6 +107,43 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     retire.add_argument("entry", help="its id, or its first 8 characters")
     retire.add_argument("--because", required=True, help="why, in words")
 
+    proposals = actions.add_parser(
+        "proposals", help="What runs of a project propose for the catalogue."
+    )
+    proposals.add_argument("--project", type=Path, required=True)
+    proposals.add_argument(
+        "--all", action="store_true", help="also those already decided"
+    )
+
+    accept = actions.add_parser(
+        "accept", help="Catalogue a proposed family in your catalogue, named."
+    )
+    accept.add_argument("proposal", help="its id, or its first 8 characters")
+    accept.add_argument("--project", type=Path, required=True)
+    accept.add_argument("--name", required=True, help="the entry's name")
+    accept.add_argument(
+        "--author",
+        default="",
+        help='"Name" or "Name <https://orcid.org/...>" (default: your '
+        "catalogue's keeper, or the author you share with)",
+    )
+    accept.add_argument("--notes", default="")
+
+    recorded = actions.add_parser(
+        "record", help="Record a proposed sighting in your catalogue."
+    )
+    recorded.add_argument("proposal", help="its id, or its first 8 characters")
+    recorded.add_argument("--project", type=Path, required=True)
+    recorded.add_argument("--author", default="", help="who saw it (as for accept)")
+    recorded.add_argument("--notes", default="")
+
+    declined = actions.add_parser(
+        "decline", help="Decline a proposal, with the reason: it stays, marked."
+    )
+    declined.add_argument("proposal", help="its id, or its first 8 characters")
+    declined.add_argument("--project", type=Path, required=True)
+    declined.add_argument("--because", required=True, help="why, in words")
+
     example = actions.add_parser(
         "example",
         help="Write a made-up catalogue, to try the catalogue commands.",
@@ -140,6 +181,8 @@ def run(arguments: argparse.Namespace) -> int:
             return EXIT_OK
         if action == "retire":
             return _retire(arguments.entry, arguments.because)
+        if action in ("proposals", "accept", "record", "decline"):
+            return _proposals(action, arguments)
         return _example(arguments.out, arguments.mine)
     except (CatalogueError, SharingError, OSError, ValueError) as problem:
         print(f"mycelia catalogue: {problem}", file=sys.stderr)
@@ -286,6 +329,72 @@ def _retire(entry_id: str, because: str) -> int:
     return EXIT_OK
 
 
+# -------------------------------------------------------------- proposals --
+
+
+def _author(given: str) -> tuple[str, str]:
+    if given.strip():
+        author = Author.parse(given)
+        return author.name, author.identifier
+    return catalogue_proposals.default_author()
+
+
+def _proposals(action: str, arguments: argparse.Namespace) -> int:
+    project = arguments.project
+    if not project.is_dir():
+        raise CatalogueError(f"there is no project in {project}")
+    if action == "proposals":
+        shown = [
+            p
+            for p in catalogue_proposals.load(project)
+            if arguments.all or p.state == "open"
+        ]
+        if not shown:
+            print(
+                "Nothing waits: run a patch with Catalogue propose or Catalogue match."
+                if not arguments.all
+                else "No proposal yet."
+            )
+            return EXIT_OK
+        for p in shown:
+            state = "" if p.state == "open" else f"  [{p.state}]"
+            print(f"{p.id[:8]}  {p.title()}{state}")
+            print(f"          from {p.patch} / {p.node}, {p.found_at}")
+            if p.needs and p.state == "open":
+                print(f"          cannot be accepted yet: {p.needs}")
+            if p.reason:
+                print(f"          declined: {p.reason}")
+        return EXIT_OK
+    if action == "decline":
+        done = catalogue_proposals.decline(
+            project, arguments.proposal, arguments.because
+        )
+        print(
+            f"Declined {done.id[:8]}: it stays in the project, marked, with the reason."
+        )
+        return EXIT_OK
+    name, identifier = _author(arguments.author)
+    if action == "accept":
+        entry = catalogue_proposals.accept(
+            project,
+            arguments.proposal,
+            arguments.name,
+            name,
+            identifier,
+            arguments.notes,
+        )
+        print(f"Catalogued {entry.id[:8]}: {entry.title()}.")
+        return EXIT_OK
+    sighting = catalogue_proposals.record(
+        project, arguments.proposal, name, arguments.notes
+    )
+    print(
+        f"Recorded the sighting of {sighting.entry[:8]} in {sighting.taxon.name()} "
+        f"(same {sighting.level})."
+    )
+    return EXIT_OK
+
+
 # ---------------------------------------------------------------- example --
 
 
@@ -306,7 +415,11 @@ def _wave(points: int, rise: float, fall: float) -> tuple[float, ...]:
 def example_entries() -> list[Entry]:
     """Three made-up entries, named and noted as examples."""
     shape = Method(
-        "mycelia.motifs.motif_search", "1", "shape", "activity index, 600 s", 32
+        "mycelia.motifs.motif_search",
+        "1",
+        "shape",
+        "dispersion (MAD), windows of 600 s",
+        32,
     )
     rhythm = Method(
         "mycelia.motifs.event_sequence_motifs", "1", "ratios", "spike events", 4

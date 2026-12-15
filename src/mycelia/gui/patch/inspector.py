@@ -113,6 +113,29 @@ class ParamField(QWidget):
                 + ("\n\n" + self.control.toolTip() if self.control.toolTip() else "")
             )
 
+    def _catalogues(self, name: str, value: Any) -> QWidget:
+        """All catalogues, yours only, or one received, by name."""
+        from mycelia.core import catalogue as catalogues
+        from mycelia.core.catalogue import CatalogueError
+
+        combo = QComboBox()
+        combo.addItem(tr("All: yours and those received"), "all")
+        combo.addItem(tr("Yours only"), "mine")
+        try:
+            received = catalogues.received()
+        except CatalogueError:
+            received = []
+        for catalogue in received:
+            combo.addItem(
+                tr("{name} (received)").format(name=catalogue.name), catalogue.name
+            )
+        if value and combo.findData(value) < 0:
+            combo.addItem(tr("{name} (not found)").format(name=value), value)
+        combo.setCurrentIndex(max(0, combo.findData(value or "all")))
+        combo.activated.connect(lambda i: self.edited.emit(name, combo.itemData(i)))
+        guarded(combo)
+        return combo
+
     def _control(self, param: Param, value: Any) -> QWidget:
         name = param.name
         if param.type == "bool":
@@ -135,6 +158,8 @@ class ParamField(QWidget):
                 lambda i: self.edited.emit(name, sessions.itemData(i))
             )
             return sessions
+        if param.type == "catalogue":
+            return self._catalogues(name, value)
         if param.type == "choice":
             combo = QComboBox()
             for choice in param.choices:

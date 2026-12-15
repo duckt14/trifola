@@ -1288,8 +1288,15 @@ def states_in_time() -> Template:
     return t
 
 
-def motif_steps(t: Template, found: str, source: tuple[str, str] | None) -> None:
-    """Families, context, order and detectors of the motifs ``found`` gave."""
+def motif_steps(
+    t: Template, found: str, source: tuple[str, str] | None, recording: str
+) -> None:
+    """Families, context, order, detectors and the catalogue of ``found``.
+
+    ``recording`` is the recording the motifs were found in: its organism
+    goes with the catalogue's proposals and decides what they are compared
+    with.
+    """
     step = t.step(
         "Families of motifs",
         "Motif families gathers the motifs that resemble each other, in shape "
@@ -1322,6 +1329,21 @@ def motif_steps(t: Template, found: str, source: tuple[str, str] | None) -> None
     t.link("families", "families", "detectors", "families")
     if source is not None:
         t.link(source[0], source[1], "detectors", source[1])
+    step = t.step(
+        "The catalogue",
+        "Catalogue match compares each family with the motifs already "
+        "catalogued (yours and those received), against chance: a family that "
+        "matches is a sighting, waiting for you to record it. Catalogue propose "
+        "turns each family found beyond chance into a proposed entry, waiting "
+        "for you to accept it with a name of your own, or to decline it. "
+        "Nothing enters a catalogue without your decision.",
+    )
+    for key in ("match", "propose"):
+        step.node(key, f"motifs.catalogue_{key}")
+        t.link("families", "families", key, "families")
+        t.link(found, "shapes", key, "shapes")
+        t.link(recording, "recording", key, "recordings")
+    t.link("families", "occurrences", "propose", "occurrences")
     t.report(
         [
             "settle_specimen",
@@ -1331,6 +1353,8 @@ def motif_steps(t: Template, found: str, source: tuple[str, str] | None) -> None
             "context",
             "syntax",
             "detectors",
+            "match",
+            "propose",
         ],
         [],
     )
@@ -1346,7 +1370,8 @@ def signal_motifs() -> Template:
             "Does the organism repeat the same shape of activity?",
             "The shapes that return beyond chance, gathered into families, the "
             "hours they prefer and the order they follow, detectors for a "
-            "device, and a report.",
+            "device, what the catalogue has seen before and proposes, and a "
+            "report.",
             [],
         ),
     )
@@ -1361,7 +1386,7 @@ def signal_motifs() -> Template:
     )
     step.node("search", "motifs.motif_search")
     t.link("activity", "activity", "search", "activity")
-    motif_steps(t, "search", ("activity", "activity"))
+    motif_steps(t, "search", ("activity", "activity"), ready)
     return t
 
 
@@ -1375,7 +1400,8 @@ def sequence_motifs() -> Template:
             "Do the pulses come in rhythms that return?",
             "The patterns of intervals between pulses that return beyond "
             "chance, gathered into families, the hours they prefer and the "
-            "order they follow, detectors for a device, and a report.",
+            "order they follow, detectors for a device, what the catalogue has "
+            "seen before and proposes, and a report.",
             [],
         ),
     )
@@ -1397,7 +1423,7 @@ def sequence_motifs() -> Template:
     step.node("search", "motifs.event_sequence_motifs")
     t.link("pulses", "pulses", "search", "events")
     t.link(ready, "recording", "search", "signals")
-    motif_steps(t, "search", None)  # detectors of intervals read events
+    motif_steps(t, "search", None, ready)  # detectors of intervals read events
     return t
 
 

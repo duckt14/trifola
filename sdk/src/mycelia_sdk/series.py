@@ -110,6 +110,8 @@ class Recording(Tabular):
     """The samples of one electrode, with its review sheet.
 
     Meta keys: ``label``, ``role`` (one of :data:`ROLES`), ``organism``,
+    ``campaign`` and ``taxon`` (the organism as described: ``kind``,
+    ``genus``, ``species``, ``unidentified``, ``description``; empty if not),
     ``node``, ``point``, ``session``, ``unit`` (always ``"uV"``), ``clock``
     and ``t0_unix`` (see :data:`RECORDING_COLUMNS`),
     ``rate_sps`` (nominal), ``segments`` (list of :class:`Segment` as JSON),
