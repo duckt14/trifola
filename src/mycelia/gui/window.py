@@ -1,4 +1,4 @@
-"""The main window: a sidebar with the six sections, and the section on screen.
+"""The main window: a sidebar with the seven sections, and the section on screen.
 
 Every action has a keyboard shortcut, listed in the panel opened with F1.
 Background work shows in the status bar; nothing ever freezes the window.
@@ -24,12 +24,13 @@ from PySide6.QtWidgets import (
 
 from mycelia import __version__
 from mycelia.gui import pages
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.panels import PanelGroup
 from mycelia.gui.patch.prefs import EditorSettings
 from mycelia.gui.rich import Html, RichView
 from mycelia.gui.sections.data import DataSection, table
 from mycelia.gui.sections.library import LibrarySection
+from mycelia.gui.sections.motif_catalogue import MotifCatalogueSection
 from mycelia.gui.sections.patch import PatchSection
 from mycelia.gui.sections.project import ProjectSection
 from mycelia.gui.sections.results import ResultsSection
@@ -39,7 +40,15 @@ from mycelia.gui.tasks import Tasks
 from mycelia.gui.theme import LOGO, Theme, ThemeManager
 from mycelia.gui.widgets import label
 
-SECTIONS = ("project", "data", "patch", "library", "results", "settings")
+SECTIONS = (
+    "project",
+    "data",
+    "patch",
+    "library",
+    "results",
+    "catalogue",
+    "settings",
+)
 
 
 def tr(text: str) -> str:
@@ -55,6 +64,7 @@ def section_titles() -> dict[str, str]:
         "patch": tr("Patch"),
         "library": tr("Library"),
         "results": tr("Results"),
+        "catalogue": tr("Motif catalogue"),
         "settings": tr("Settings"),
     }
 
@@ -152,18 +162,19 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.stack.setObjectName("sections")
         layout.addWidget(self.stack, 1)
-        self.catalogue = NodeCatalogue(self)
+        self.node_index = NodeIndex(self)
         self.data = DataSection(self.state, self.tasks, themes)
         self.project = ProjectSection(self.state, self.tasks, themes, self.data)
         self.results = ResultsSection(self.state, themes, self.tasks)
+        self.motif_catalogue = MotifCatalogueSection(self.state, themes)
         self.editor = EditorSettings(self)
         self.settings = SettingsSection(
             self.state, self.tasks, themes, editor=self.editor
         )
         self.patch = PatchSection(
-            self.state, self.catalogue, themes, editor=self.editor
+            self.state, self.node_index, themes, editor=self.editor
         )
-        self.library = LibrarySection(self.state, self.catalogue, self.tasks, themes)
+        self.library = LibrarySection(self.state, self.node_index, self.tasks, themes)
         self.library.add_requested.connect(self._add_from_library)
         self.patch.status_message.connect(
             lambda text: self.statusBar().showMessage(text, 5000)
@@ -175,6 +186,7 @@ class MainWindow(QMainWindow):
             "patch": self.patch,
             "library": self.library,
             "results": self.results,
+            "catalogue": self.motif_catalogue,
             "settings": self.settings,
         }
         for key in SECTIONS:
@@ -338,7 +350,7 @@ class MainWindow(QMainWindow):
         """Open the page of pin types: what each holds, who gives and takes it."""
         self.types_dialog = PageDialog(
             tr("Pin types"),
-            pages.types_page(self.themes.theme, self.catalogue.latest()),
+            pages.types_page(self.themes.theme, self.node_index.latest()),
             self.themes.theme,
             self,
         )

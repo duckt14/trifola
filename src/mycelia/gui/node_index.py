@@ -1,7 +1,9 @@
 """The nodes the open project can use: the standard library and its own.
 
-One catalogue is shared by the Patch and Library sections, so a node added
-to the project's ``nodes/`` folder appears in both after *Reload*.
+One index is shared by the Patch and Library sections, so a node added to
+the project's ``nodes/`` folder appears in both after *Reload*. (It is not
+the catalogue of motifs: that is :mod:`mycelia.core.catalogue` and the
+Motif catalogue section.)
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from mycelia.engine.registry import Registry, RegistryError
 from mycelia_sdk.declaration import Declaration, DeclarationError
 
 
-class NodeCatalogue(QObject):
+class NodeIndex(QObject):
     """Every installed node, by identifier, newest version first."""
 
     changed = Signal()

@@ -37,7 +37,7 @@ from mycelia.engine import editing, passive
 from mycelia.engine.editing import COMMENT_LIMIT, EditError
 from mycelia.engine.patch import Patch, PatchNode
 from mycelia.gui import pages
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.rich import RichView
 from mycelia.gui.theme import LIGHT, Theme
@@ -125,10 +125,8 @@ class ParamField(QWidget):
             received = catalogues.received()
         except CatalogueError:
             received = []
-        for catalogue in received:
-            combo.addItem(
-                tr("{name} (received)").format(name=catalogue.name), catalogue.name
-            )
+        for found in received:
+            combo.addItem(tr("{name} (received)").format(name=found.name), found.name)
         if value and combo.findData(value) < 0:
             combo.addItem(tr("{name} (not found)").format(name=value), value)
         combo.setCurrentIndex(max(0, combo.findData(value or "all")))
@@ -222,13 +220,13 @@ class Inspector(QWidget):
     def __init__(
         self,
         document: PatchDocument,
-        catalogue: NodeCatalogue,
+        node_index: NodeIndex,
         theme: Theme | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.document = document
-        self.catalogue = catalogue
+        self.node_index = node_index
         self.theme = theme or LIGHT
         self.keys: list[str] = []
         self.frame: str | None = None
@@ -435,7 +433,7 @@ class Inspector(QWidget):
             return
         entry = patch.node(self.keys[0])
         assert entry is not None
-        self._show_node(entry, self.catalogue.lookup(entry))
+        self._show_node(entry, self.node_index.lookup(entry))
 
     def _show_patch(self, patch: Patch) -> None:
         if not self.patch_name.hasFocus():
@@ -462,16 +460,16 @@ class Inspector(QWidget):
         if declaration is None:
             self.node_title.setText(tr("Not installed"))
             self.node_id.setText(f"{entry.node} {entry.version}")
-            self.banner.show_message(self.catalogue.note(entry), "problem")
+            self.banner.show_message(self.node_index.note(entry), "problem")
             self.docs.show_page(
                 pages.problem_page(
-                    self.theme, tr("Not installed"), self.catalogue.note(entry)
+                    self.theme, tr("Not installed"), self.node_index.note(entry)
                 )
             )
             return
         self.node_title.setText(declaration.name)
         self.node_id.setText(f"{declaration.id} · {declaration.version}")
-        note = self.catalogue.note(entry)
+        note = self.node_index.note(entry)
         if note:
             self.banner.show_message(note, "info")
         self.environment.setEnabled(not passive.is_passive(entry))
@@ -552,7 +550,7 @@ class Inspector(QWidget):
                     widget.deleteLater()
 
     def _sessions(self) -> list[str]:
-        folder = self.catalogue.project
+        folder = self.node_index.project
         if folder is None:
             return []
         try:
@@ -688,7 +686,7 @@ class Inspector(QWidget):
         entry = self.node()
         if entry is None:
             return
-        declaration = self.catalogue.lookup(entry)
+        declaration = self.node_index.lookup(entry)
         if declaration is not None and name in declaration.params:
             try:
                 value = coerce(declaration.params[name], value, entry.key)
@@ -742,10 +740,10 @@ class Inspector(QWidget):
         patch = self.document.patch
         link = passive.feeding(patch, entry.key)
         start = passive.origin(patch, link.source, link.source_pin) if link else None
-        kind = passive.carried(patch, entry.key, "out_1", self.catalogue.lookup)
+        kind = passive.carried(patch, entry.key, "out_1", self.node_index.lookup)
         if link is not None and passive.is_viewer(entry):
             kind = passive.carried(
-                patch, link.source, link.source_pin, self.catalogue.lookup
+                patch, link.source, link.source_pin, self.node_index.lookup
             )
         if passive.is_router(entry):
             if start is None:

@@ -21,7 +21,9 @@ figures and reports — for a single session or for a campaign of months.
 - **A catalogue of motifs.** Families of motifs found beyond chance are
   [catalogued](docs/CATALOGUE.md) with their organism, method, prototype and
   provenance, compared only when computed the same way, and shared as open
-  packages; later sightings say how far each one holds.
+  packages; later sightings say how far each one holds. The Motif
+  catalogue section is where you decide what runs propose and look after
+  your catalogues.
 - **Import and review.** An automatic check of every session proposes a review
   sheet; a person confirms or corrects it before results count as reviewed.
 - **Node patches.** Analyses are graphs of nodes with typed pins. Pins of

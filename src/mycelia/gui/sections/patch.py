@@ -52,7 +52,7 @@ from mycelia.engine.editing import EditError
 from mycelia.engine.patch import Link, Patch, PatchError
 from mycelia.engine.reports import Exported
 from mycelia.engine.runner import NodeEvent, RunResult, State
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.patch import gallery
 from mycelia.gui.patch.document import PatchDocument
@@ -126,14 +126,14 @@ class PatchSection(QWidget):
     def __init__(
         self,
         state: AppState,
-        catalogue: NodeCatalogue,
+        node_index: NodeIndex,
         themes: ThemeManager,
         parent: QWidget | None = None,
         editor: EditorSettings | None = None,
     ) -> None:
         super().__init__(parent)
         self.state = state
-        self.catalogue = catalogue
+        self.node_index = node_index
         self.themes = themes
         self.editor = editor if editor is not None else EditorSettings(self)
         self.document = PatchDocument(self)
@@ -199,7 +199,7 @@ class PatchSection(QWidget):
 
         self.scene = PatchScene(
             self.document,
-            catalogue,
+            node_index,
             themes.theme,
             themes.family,
             self,
@@ -207,9 +207,9 @@ class PatchSection(QWidget):
         )
         self.view = PatchView(self.scene, themes.theme)
         self.preview = Preview(themes.theme)
-        self.inspector = Inspector(self.document, catalogue, themes.theme)
+        self.inspector = Inspector(self.document, node_index, themes.theme)
         self.inspector.setMinimumWidth(300)
-        self.search = NodeSearch(catalogue, self)
+        self.search = NodeSearch(node_index, self)
         self.panels = PanelGroup("patch", self, themes.theme)
         preview_panel = Panel(
             self.panels, "preview", tr("Preview"), self.preview, header=False
@@ -271,7 +271,7 @@ class PatchSection(QWidget):
         self.runs.busy_changed.connect(self._busy)
         self.inspector.show_receipt(self._receipt)
         self.inspector.renamed.connect(lambda _old, new: self.scene.select_keys([new]))
-        catalogue.changed.connect(self._catalogue_changed)
+        node_index.changed.connect(self._nodes_changed)
         state.project_changed.connect(self._project_changed)
         themes.changed.connect(self._theme_changed)
         self.editor.changed.connect(self._prefs_changed)
@@ -357,7 +357,7 @@ class PatchSection(QWidget):
         if self.runs.busy:
             self.runs.stop()
             self.runs.wait(15)
-        self.catalogue.set_project(project.folder if project else None)
+        self.node_index.set_project(project.folder if project else None)
         self.runs.set_project(
             project.folder if project else None,
             project.manifest.get("environment") if project else None,
@@ -454,7 +454,7 @@ class PatchSection(QWidget):
             campaigns = gallery.campaign_roles(project, sessions)
         except (OSError, ValueError):
             sessions, campaigns = [], []
-        found = gallery.templates(self.catalogue.bundled())
+        found = gallery.templates(self.node_index.bundled())
         return TemplateGallery(found, sessions, self, campaigns)
 
     def open_gallery(self) -> None:
@@ -637,14 +637,14 @@ class PatchSection(QWidget):
         self.auto_pending = self.auto.isChecked()
         self.probe_timer.start()
 
-    def _catalogue_changed(self) -> None:
+    def _nodes_changed(self) -> None:
         self.scene.sync(self.document.patch)
         self.inspector.refresh()
         self.probe_timer.start()
 
     def probe(self) -> None:
         """Check the patch in the background: problems, cached or stale."""
-        self.runs.probe(self.document.patch, self.catalogue.registry)
+        self.runs.probe(self.document.patch, self.node_index.registry)
 
     def open_search(self, at: QPointF | None) -> None:
         """Open the node search; the node lands at ``at`` (or the view's centre)."""
@@ -686,7 +686,7 @@ class PatchSection(QWidget):
                     else Link(key, other, pin.key, pin.name)
                 )
                 with contextlib.suppress(EditError):
-                    patch = editing.add_link(patch, link, self.catalogue.lookup)
+                    patch = editing.add_link(patch, link, self.node_index.lookup)
         self.document.apply(patch, tr("Add {name}").format(name=declaration.name))
         self.scene.select_keys([key])
         self.view.setFocus()
@@ -854,7 +854,7 @@ class PatchSection(QWidget):
             return False
         self.autosave()
         self.probe_timer.stop()  # the run plans the patch itself
-        started = self.runs.run(self.document.patch, self.catalogue.registry, target)
+        started = self.runs.run(self.document.patch, self.node_index.registry, target)
         if not started and self.runs.busy:
             self.banner.show_message(
                 tr("A run is under way: wait for it, or stop it."), "info"
@@ -1035,7 +1035,19 @@ class PatchSection(QWidget):
                     "Nothing changed since an earlier run: its result was replaced "
                     "rather than kept twice."
                 )
-            self.banner.show_message(words, "good")
+            proposed = self.runs.last_proposals
+            if proposed:
+                words += " " + tr(
+                    "{n} new proposal(s) for the motif catalogue, waiting for you."
+                ).format(n=len(proposed))
+                self.banner.show_message(
+                    words,
+                    "good",
+                    tr("Open the motif catalogue"),
+                    lambda: self.state.navigate.emit("catalogue"),
+                )
+            else:
+                self.banner.show_message(words, "good")
         self.state.runs_changed.emit()
         if reports:
             self.state.results_changed.emit()
@@ -1077,7 +1089,7 @@ class PatchSection(QWidget):
                 if start is not None:
                     key, pin = start
                     entry = patch.node(key)
-            declaration = self.catalogue.lookup(entry) if entry is not None else None
+            declaration = self.node_index.lookup(entry) if entry is not None else None
             self.preview.show_folder(
                 self.runs.output_folder(key) if entry is not None else None,
                 key,

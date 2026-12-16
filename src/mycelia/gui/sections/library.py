@@ -31,7 +31,7 @@ from PySide6.QtWidgets import (
 
 from mycelia.engine.reference import module_name, new_node_source
 from mycelia.gui import icons, pages
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.rich import Html, RichView
 from mycelia.gui.state import AppState
 from mycelia.gui.structures_page import StructuresPage
@@ -82,21 +82,21 @@ class NewNodeDialog(QDialog):
 
 
 class LibrarySection(QWidget):
-    """The catalogue of nodes."""
+    """The nodes installed: the standard library and the project's own."""
 
     add_requested = Signal(object)  # a Declaration to put in the patch
 
     def __init__(
         self,
         state: AppState,
-        catalogue: NodeCatalogue,
+        node_index: NodeIndex,
         tasks: Tasks,
         themes: ThemeManager,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.state = state
-        self.catalogue = catalogue
+        self.node_index = node_index
         self.tasks = tasks
         self.themes = themes
         self.current: Declaration | None = None
@@ -116,7 +116,7 @@ class LibrarySection(QWidget):
         head = QHBoxLayout()
         head.addWidget(label(tr("Library"), "title"))
         head.addStretch(1)
-        head.addWidget(button(tr("Reload"), clicked=catalogue.reload))
+        head.addWidget(button(tr("Reload"), clicked=node_index.reload))
         side_layout.addLayout(head)
         self.filter = QLineEdit()
         self.filter.setPlaceholderText(tr("Filter nodes"))
@@ -170,7 +170,7 @@ class LibrarySection(QWidget):
         split.setStretchFactor(1, 1)
         split.setSizes([320, 880])
 
-        catalogue.changed.connect(self.refresh)
+        node_index.changed.connect(self.refresh)
         state.project_changed.connect(self._project_changed)
         themes.changed.connect(self._theme_changed)
         self.refresh()
@@ -191,9 +191,9 @@ class LibrarySection(QWidget):
         own_root: QTreeWidgetItem | None = None
         categories: dict[str, QTreeWidgetItem] = {}
         chosen: QTreeWidgetItem | None = None
-        for declaration in self.catalogue.latest():
+        for declaration in self.node_index.latest():
             parent: QTreeWidgetItem
-            if self.catalogue.is_own(declaration):
+            if self.node_index.is_own(declaration):
                 if own_root is None:
                     own_root = QTreeWidgetItem([tr("This project")])
                     own_root.setFlags(Qt.ItemFlag.ItemIsEnabled)
@@ -214,7 +214,7 @@ class LibrarySection(QWidget):
             self.tree.addTopLevelItem(categories[name])
         if own_root is not None:
             self.tree.insertTopLevelItem(0, own_root)
-        problems = self.catalogue.problems
+        problems = self.node_index.problems
         if problems:
             root = QTreeWidgetItem([tr("Cannot be read ({n})").format(n=len(problems))])
             root.setIcon(0, icons.icon("problem", theme))
@@ -334,7 +334,7 @@ class LibrarySection(QWidget):
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
     def _open_folder(self) -> None:
-        folder = self.catalogue.own_folder
+        folder = self.node_index.own_folder
         if folder is not None:
             folder.mkdir(parents=True, exist_ok=True)
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
@@ -347,7 +347,7 @@ class LibrarySection(QWidget):
 
     def create_node(self, name: str, category: str) -> Path | None:
         """Write a new node into the project's ``nodes/`` and select it."""
-        folder = self.catalogue.own_folder
+        folder = self.node_index.own_folder
         project = self.state.project
         if folder is None or project is None:
             return None
@@ -365,11 +365,11 @@ class LibrarySection(QWidget):
             new_node_source(name, category or tr("My nodes"), project.name),
             encoding="utf-8",
         )
-        self.catalogue.reload()
+        self.node_index.reload()
         found = next(
             (
                 d
-                for d in self.catalogue.latest()
+                for d in self.node_index.latest()
                 if d.path and d.path.resolve() == target.resolve()
             ),
             None,

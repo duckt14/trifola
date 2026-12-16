@@ -7,8 +7,12 @@ is scientific: each entry says exactly what was found, how, in what, by whom,
 and why it is not chance, and how far it has held since.
 
 This page describes catalogues: their files and rules, the two nodes that
-propose entries and look for them in new data, how a person decides, and the
-command line. The Catalogue section of the interface comes next.
+propose entries and look for them in new data, how a person decides, the
+Motif catalogue section of the interface and the command line.
+
+The motif catalogue is not the Library: the Library lists the nodes (the
+analyses MYCELIA can run); the motif catalogue keeps what those analyses
+found in organisms.
 
 ## What a catalogue holds
 
@@ -102,6 +106,34 @@ decision stays. A person then:
 - **records** a proposed sighting in their catalogue (a sighting of an
   entry of a received catalogue is kept in theirs);
 - or **declines** either, with the reason; it stays in the project, marked.
+
+## The Motif catalogue section
+
+The section sits after Results in the sidebar (Ctrl+6) and has two tabs.
+
+**To decide** lists what the runs of the open project propose. Choose one
+to see it: a new entry with its prototype drawn (the band around it shows
+how far its members lie from it), its organism, durations, method and
+test; a sighting with the entry it matches, how closely the organisms
+agree, its distance, p and q. *Accept…* asks a name of your own and who
+found it; *Record…* who saw it; *Decline…* why. A proposal from an organism
+not described cannot be accepted: *Describe the organism* opens the Data
+section. *Show those already decided* lists the others too, with what was
+decided. After a run that proposed something, the Patch section says so,
+with a button that opens this tab.
+
+**Catalogues** lists your catalogue and those received, with their
+entries (*Show retired entries* adds the retired ones). An entry shows its
+prototype, how far it holds, every fact of its finding, its versions and its
+sightings. Entries of your catalogue can be edited (*Edit…*: name, notes,
+context, data address, with the reason, as a new version) or retired
+(*Retire…*, with the reason); received ones are kept as they came.
+*Share…* writes the chosen catalogue as a package (authors, licence, folder,
+and a .zip if wanted); *Receive…* keeps a catalogue someone shared (its
+.zip, or `catalogue.json` in its folder).
+
+In a patch, the parameter *Catalogues* of *Catalogue match* offers all
+catalogues, yours only, or each received catalogue by name.
 
 ## Where catalogues live
 

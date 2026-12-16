@@ -44,7 +44,7 @@ def window(qtbot: QtBot, tmp_path: Path) -> Iterator[MainWindow]:
     folder = tmp_path / "project"
     main.project.create_folder(folder)
     shutil.copytree(NODES, folder / "nodes", dirs_exist_ok=True)
-    main.catalogue.reload()
+    main.node_index.reload()
     main.show_section("patch")
     yield main
     main.patch.shutdown()
@@ -52,7 +52,7 @@ def window(qtbot: QtBot, tmp_path: Path) -> Iterator[MainWindow]:
 
 
 def node(window: MainWindow, node_id: str) -> Declaration:
-    return next(d for d in window.catalogue.latest() if d.id == node_id)
+    return next(d for d in window.node_index.latest() if d.id == node_id)
 
 
 def settle(qtbot: QtBot, window: MainWindow) -> None:
@@ -75,7 +75,7 @@ def constant_and_triple(window: MainWindow) -> None:
         editing.add_link(
             section.document.patch,
             Link("constant", "value", "triple", "value"),
-            window.catalogue.lookup,
+            window.node_index.lookup,
         ),
         "link",
     )
@@ -84,7 +84,7 @@ def constant_and_triple(window: MainWindow) -> None:
 def test_router_and_viewer_are_found_in_the_search_and_the_library(
     window: MainWindow,
 ) -> None:
-    names = {d.id: d for d in window.catalogue.latest()}
+    names = {d.id: d for d in window.node_index.latest()}
     assert names[passive.ROUTER].category == "Patch"
     assert names[passive.VIEWER].name == "Viewer"
     search = window.patch.search
@@ -143,7 +143,7 @@ def test_a_viewer_shows_the_result_and_fades_when_out_of_date(
         editing.add_link(
             section.document.patch,
             Link("triple", "value", key, "in"),
-            window.catalogue.lookup,
+            window.node_index.lookup,
         ),
         "view",
     )

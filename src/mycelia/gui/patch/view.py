@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.engine import passive
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.patch.prefs import GRID, EditorPrefs
 from mycelia.gui.patch.scene import PatchScene, summary_tip
 from mycelia.gui.theme import Theme
@@ -52,9 +52,9 @@ class NodeSearch(QFrame):
 
     chosen = Signal(object)  # the Declaration
 
-    def __init__(self, catalogue: NodeCatalogue, parent: QWidget) -> None:
+    def __init__(self, node_index: NodeIndex, parent: QWidget) -> None:
         super().__init__(parent)
-        self.catalogue = catalogue
+        self.node_index = node_index
         self.setObjectName("card")
         self.setWindowFlags(Qt.WindowType.Popup)
         layout = QVBoxLayout(self)
@@ -106,7 +106,7 @@ class NodeSearch(QFrame):
         """
         words = text.lower().split()
         self.list.clear()
-        for declaration in self.catalogue.latest():
+        for declaration in self.node_index.latest():
             said = declaration.summary
             haystack = " ".join(
                 [declaration.name, declaration.category, declaration.id, *said.values()]

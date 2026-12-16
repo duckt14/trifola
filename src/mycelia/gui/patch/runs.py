@@ -42,6 +42,8 @@ class RunController(QObject):
         self.worker: threading.Thread | None = None
         self.last_plan: Plan | None = None
         self.last_result: RunResult | None = None
+        self.last_proposals: list[Any] = []
+        """What the last run newly proposed for the motif catalogue."""
         self.remembered: dict[str, tuple[str, int]] = {}
         """For each cached node of the last plan: its headline and warnings."""
         self.workers: int | None = None
@@ -173,10 +175,11 @@ class RunController(QObject):
                     force,
                     cancel,
                 )
+                self.last_proposals = []
                 reports = export_reports(result, project)
                 from mycelia.engine import catalogue_proposals
 
-                catalogue_proposals.collect(result, project)
+                self.last_proposals = catalogue_proposals.collect(result, project)
             except Exception as problem:
                 self._emit(self.failed, str(problem), traceback.format_exc())
                 self._done()

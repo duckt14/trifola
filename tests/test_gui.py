@@ -85,10 +85,10 @@ def import_fixture(
 # ------------------------------------------------------------------ window --
 
 
-def test_the_window_has_six_sections_and_shortcuts(
+def test_the_window_has_seven_sections_and_shortcuts(
     window: MainWindow, qtbot: QtBot
 ) -> None:
-    assert window.navigation.count() == len(SECTIONS) == 6
+    assert window.navigation.count() == len(SECTIONS) == 7
     for key in SECTIONS:
         window.show_section(key)
         assert window.current_section() == key

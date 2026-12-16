@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the catalogue of motifs, 3 of 3: the Motif catalogue section
+
+- A new section, **Motif catalogue**, after Results (Ctrl+6; Settings moves
+  to Ctrl+7). *To decide* lists what the runs of the project propose: a
+  new entry is accepted with a name of your own, a sighting recorded,
+  either declined with the reason; an organism not yet described is sent to
+  the Data section. *Catalogues* shows your catalogue and those received,
+  each entry with its prototype drawn and the band of its members, how far
+  it holds, its versions and sightings; your entries can be edited (a new
+  version, with the reason) or retired; catalogues are shared as open
+  packages and received read-only.
+- After a run that proposed something for the catalogue, the Patch section
+  says so and opens the section with one click.
+
+### Changed
+
+- In the code, the index of installed nodes is now `NodeIndex`
+  (`gui/node_index.py`, formerly `NodeCatalogue` in `gui/catalogue.py`), so
+  that "catalogue" means only the catalogue of motifs. Nothing changes on
+  screen.
+
 ### Added — the catalogue of motifs, 2 of 3: proposing and matching
 
 - **Catalogue propose** turns each family of motifs found beyond chance into

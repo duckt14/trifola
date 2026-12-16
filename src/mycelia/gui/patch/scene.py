@@ -47,7 +47,7 @@ from mycelia.engine import editing, passive
 from mycelia.engine.editing import EditError, Frame
 from mycelia.engine.patch import Link, Patch, PatchNode
 from mycelia.engine.runner import State
-from mycelia.gui.catalogue import NodeCatalogue
+from mycelia.gui.node_index import NodeIndex
 from mycelia.gui.patch.document import PatchDocument
 from mycelia.gui.patch.notes import (
     COMMENT_GAP,
@@ -823,7 +823,7 @@ class PatchScene(QGraphicsScene):
     def __init__(
         self,
         document: PatchDocument,
-        catalogue: NodeCatalogue,
+        node_index: NodeIndex,
         theme: Theme,
         font_family: str = "Inter",
         parent: QObject | None = None,
@@ -834,7 +834,7 @@ class PatchScene(QGraphicsScene):
         self.hand_moving = False  # a node or frame is being dragged by hand
         self.lift: dict[str, float] = {}  # how far each node is lowered (make_room)
         self.document = document
-        self.catalogue = catalogue
+        self.node_index = node_index
         self.theme = theme
         self.font_family = font_family
         self.node_items: dict[str, NodeItem] = {}
@@ -887,7 +887,7 @@ class PatchScene(QGraphicsScene):
         for key in list(self.node_items):
             if patch.node(key) is None:
                 self.removeItem(self.node_items.pop(key))
-        lookup = passive.lookup_in(patch, self.catalogue.lookup)
+        lookup = passive.lookup_in(patch, self.node_index.lookup)
         for entry in patch.nodes:
             declaration = lookup(entry)
             item = self.node_items.get(entry.key)
@@ -1076,7 +1076,7 @@ class PatchScene(QGraphicsScene):
             if i.isSelected() or i is item
         }
         target = self._link_under(item) if len(moved) == 1 else None
-        lookup = self.catalogue.lookup
+        lookup = self.node_index.lookup
 
         def change(patch: Patch) -> Patch:
             changed = editing.move_nodes(patch, moved)
@@ -1136,7 +1136,7 @@ class PatchScene(QGraphicsScene):
 
     def router_on_link(self, link: Link, at: QPointF) -> str | None:
         """Cut a link with a router where it was double-clicked."""
-        lookup = self.catalogue.lookup
+        lookup = self.node_index.lookup
         position = (self.prefs.place(at.x() - 15), self.prefs.place(at.y() - 15))
         made: list[str] = []
 
@@ -1273,7 +1273,7 @@ class PatchScene(QGraphicsScene):
                 "a link goes from an output, on the right of a node, to an input, "
                 "on the left of another"
             )
-        return editing.link_problem(self.document.patch, link, self.catalogue.lookup)
+        return editing.link_problem(self.document.patch, link, self.node_index.lookup)
 
     def _draw_drag(self, at: QPointF) -> None:
         if self.dragging is None or self.drag_from is None:
@@ -1357,7 +1357,7 @@ class PatchScene(QGraphicsScene):
             self.refused.emit(tr("Not linked: {why}.").format(why=problem))
             return False
         return self.edit(
-            lambda p: editing.add_link(p, link, self.catalogue.lookup),
+            lambda p: editing.add_link(p, link, self.node_index.lookup),
             tr("Link {a} to {b}").format(a=link.source, b=link.target),
         )
 

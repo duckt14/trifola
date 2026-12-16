@@ -99,7 +99,7 @@ def test_pages_say_everything_a_node_declares(window: MainWindow) -> None:
     assert "Checks and needs" in text
     declaration = next(
         d
-        for d in window.catalogue.latest()
+        for d in window.node_index.latest()
         if d.id == "mycelia.origin.polarity_comparison"
     )
     page = pages.node_page(LIGHT, declaration).text()

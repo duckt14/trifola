@@ -82,13 +82,13 @@ def project(window: MainWindow, tmp_path: Path) -> Path:
     folder = tmp_path / "project"
     window.project.create_folder(folder)
     shutil.copytree(NODES, folder / "nodes", dirs_exist_ok=True)
-    window.catalogue.reload()
+    window.node_index.reload()
     window.show_section("patch")
     return folder
 
 
 def node(window: MainWindow, node_id: str) -> Declaration:
-    return next(d for d in window.catalogue.latest() if d.id == node_id)
+    return next(d for d in window.node_index.latest() if d.id == node_id)
 
 
 def settle(qtbot: QtBot, window: MainWindow) -> None:
@@ -178,7 +178,7 @@ def test_a_refused_link_says_why_and_what_instead(
 
 
 def test_the_page_of_pin_types(window: MainWindow) -> None:
-    page = pages.types_page(window.themes.theme, window.catalogue.latest())
+    page = pages.types_page(window.themes.theme, window.node_index.latest())
     text = page.text()
     assert "Recording set" in text and "RecordingSet" in text
     assert "Load session" in text  # gives a recording set
@@ -390,7 +390,7 @@ def test_link_from_a_pin_to_empty_space_offers_matching_nodes(
     assert shown and not any(node_id.startswith("tests.") for node_id in shown)
     takes_table = {
         d.id
-        for d in window.catalogue.latest()
+        for d in window.node_index.latest()
         if any(p.type == "Table" for p in d.inputs.values())
     }
     assert set(shown) <= takes_table | {passive.ROUTER, passive.VIEWER}
@@ -541,7 +541,7 @@ def test_reports_go_to_results(window: MainWindow, project: Path, qtbot: QtBot) 
         "    return {'report': Report(folder)}\n",
         encoding="utf-8",
     )
-    window.catalogue.reload()
+    window.node_index.reload()
     section = window.patch
     section.add_node(node(window, "tests.basic.tiny_report"), QPointF(0, 0))
     assert section.run()
@@ -632,7 +632,7 @@ def test_unreadable_nodes_are_listed_with_the_reason(
     (project / "nodes" / "broken.py").write_text(
         "NODE = {'id': 'x'}\n", encoding="utf-8"
     )
-    window.catalogue.reload()
+    window.node_index.reload()
     library = window.library
     roots = [
         library.tree.topLevelItem(i) for i in range(library.tree.topLevelItemCount())
@@ -1283,7 +1283,7 @@ def test_run_to_here_leaves_the_other_results_fresh(
         editing.add_link(
             section.document.patch,
             Link("constant", "value", viewer, passive.INPUT),
-            window.catalogue.lookup,
+            window.node_index.lookup,
         ),
         "link",
     )

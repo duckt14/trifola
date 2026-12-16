@@ -173,7 +173,7 @@ def test_nodes_land_on_the_grid_or_where_let_go(
     node = patch.document.patch.node(key)
     assert node is not None and node.position == (101.0, 58.0)
     # a node added from the search lands by the same rule
-    declaration = patch.catalogue.lookup(patch.document.patch.nodes[0])
+    declaration = patch.node_index.lookup(patch.document.patch.nodes[0])
     assert declaration is not None
     added = patch.add_node(declaration, QPointF(333.3, 222.2))
     assert added is not None
