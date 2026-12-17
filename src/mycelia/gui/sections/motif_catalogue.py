@@ -453,9 +453,10 @@ class MotifCatalogueSection(QWidget):
         try:
             found = catalogues.every()
             self.sightings = catalogues.all_sightings()
+            self.reproductions = catalogues.all_reproductions()
         except CatalogueError as problem:
             self.strip.show_message(str(problem), "problem")
-            found, self.sightings = [], []
+            found, self.sightings, self.reproductions = [], [], []
         self.by_id = {c.id: c for c in found}
         chosen: QTreeWidgetItem | None = None
         for catalogue in found:
@@ -535,7 +536,9 @@ class MotifCatalogueSection(QWidget):
             return
         owner, entry = chosen
         self.entry_detail.show(
-            shown.entry_page(self.themes.theme, owner, entry, self.sightings),
+            shown.entry_page(
+                self.themes.theme, owner, entry, self.sightings, self.reproductions
+            ),
             shown.entry_chart(entry),
         )
 

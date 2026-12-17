@@ -347,6 +347,16 @@ def problems(project: Project, result: RunResult, plan: DiscoveryPlan) -> list[s
             "is made from a run where every node finished, so that it can be done "
             "again as a whole. Mend or remove those nodes and run again."
         )
+    for key in result.plan.order:
+        planned = result.plan.nodes[key]
+        for name, param in planned.declaration.params.items():
+            source = param.type == "path" and getattr(param, "source", False)
+            if source and planned.params.get(name):
+                found.append(
+                    f"'{key}' reads a file of your computer ('{name}'), which "
+                    "is not in the data: a discovery can only rest on the "
+                    "sessions it shares."
+                )
     known = {c.id for c in plan.claims}
     if len(known) != len(plan.claims):
         found.append("Two claims have the same id.")
@@ -386,6 +396,17 @@ def _hash_frame(digest: Any, frame: pd.DataFrame) -> None:
             )
 
 
+PROVENANCE_META = frozenset({"source", "organism"})
+"""What a recording's meta says of where it was read from and how its
+organism was named (a package names it by its campaign): provenance, not
+content. The label nodes use is part of the content."""
+
+
+def _meta_text(meta: dict[str, Any]) -> bytes:
+    kept = {k: v for k, v in meta.items() if k not in PROVENANCE_META}
+    return json.dumps(kept, sort_keys=True, default=str).encode()
+
+
 def content_of(value: Any) -> str | None:
     """The fingerprint of an output's content; ``None`` if it is for people only.
 
@@ -402,12 +423,10 @@ def content_of(value: Any) -> str | None:
     elif isinstance(value, RecordingSet):
         for recording in value.recordings:
             _hash_frame(digest, recording.data.to_pandas())
-            digest.update(
-                json.dumps(recording.meta, sort_keys=True, default=str).encode()
-            )
+            digest.update(_meta_text(recording.meta))
     elif isinstance(value, Tabular):
         _hash_frame(digest, value.data.to_pandas())
-        digest.update(json.dumps(value.meta, sort_keys=True, default=str).encode())
+        digest.update(_meta_text(value.meta))
     elif isinstance(value, Verdict | Scalar):
         digest.update(json.dumps(asdict(value), sort_keys=True, default=str).encode())
     elif isinstance(value, Data):

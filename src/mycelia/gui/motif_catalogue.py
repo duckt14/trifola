@@ -38,6 +38,7 @@ from mycelia.core.catalogue import (
     MOTIF_KINDS,
     Catalogue,
     Entry,
+    Reproduction,
     Sighting,
     credibility,
 )
@@ -214,12 +215,16 @@ def _chance(test: str, outcome: str, p: Any) -> str:
 
 
 def entry_page(
-    theme: Theme, catalogue: Catalogue, entry: Entry, sightings: list[Sighting]
+    theme: Theme,
+    catalogue: Catalogue,
+    entry: Entry,
+    sightings: list[Sighting],
+    reproductions: list[Reproduction] | tuple[()] = (),
 ) -> str:
     """An entry in full: what was found, how, by whom, how far it holds."""
     page = rich.Html(theme)
     found = entry.provenance
-    held = credibility(entry, sightings, catalogue.id)
+    held = credibility(entry, sightings, catalogue.id, reproductions)
     page.heading(
         entry.name, 2, rich.esc(kind_words(entry.motif) + " · " + entry.taxon.name())
     )
@@ -300,6 +305,25 @@ def entry_page(
         )
     else:
         page.para(tr("Not seen again yet."), "muted")
+    redone = [
+        r for r in reproductions if (r.entry, r.catalogue) == (entry.id, catalogue.id)
+    ]
+    if redone:
+        page.heading(tr("Reproductions"), 3)
+        page.table(
+            [tr("Done on"), tr("Level"), tr("The claim"), tr("By"), tr("Discovery")],
+            [
+                [
+                    when(r.at),
+                    r.level,
+                    tr("held") if r.held else tr("did not hold"),
+                    r.author,
+                    f"{r.discovery[:8]} · "
+                    + tr("version {n}").format(n=r.discovery_version),
+                ]
+                for r in redone
+            ],
+        )
     return page.text()
 
 

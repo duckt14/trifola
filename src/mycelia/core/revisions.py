@@ -176,6 +176,7 @@ KNOWN: dict[str, Revision] = {
     "mycelia-discovery-ledger": DISCOVERY,
     "mycelia-catalogue-entry": CATALOGUE,
     "mycelia-catalogue-sightings": CATALOGUE,
+    "mycelia-catalogue-reproductions": CATALOGUE,
     "mycelia-sessions": SESSIONS,
     "mycelia-import": IMPORT,
     "mycelia-input-structure": STRUCTURE,

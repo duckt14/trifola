@@ -6,6 +6,27 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the discovery package, 2 of 3: doing it again
+
+- `mycelia discovery rerun` does a discovery again in a new project: it
+  checks the files and the data, imports the data with their review, runs
+  the patch with the discovery's own nodes and the catalogues it compared
+  with (optionally in its environment rebuilt from its list of libraries,
+  `--rebuild-environment`), and compares at four levels: identical,
+  equivalent (to a millionth), conclusions confirmed, different. Each claim
+  is said to have held or not.
+- The **receipt** of a reproduction, `reproduction.json`, sealed with the
+  SHA-256 of its content (`mycelia discovery receipt`). `mycelia discovery
+  record` keeps it in the catalogue of motifs, beside the sightings: an
+  entry says how many people reproduced it, and when a reproduction did not
+  confirm it. Catalogue packages carry the reproductions.
+
+### Fixed
+
+- An open package now keeps where each electrode sits as the session names
+  it (it wrote the session and node instead); emptying it still leaves a
+  neutral "position N".
+
 ### Added — the discovery package, 1 of 3: writing it
 
 - **Discovery packages** ([docs/DISCOVERY.md](docs/DISCOVERY.md)): a run of

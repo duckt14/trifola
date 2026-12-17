@@ -4,7 +4,9 @@
 claims its run supports; ``create`` writes a discovery package from that run
 (``docs/DISCOVERY.md``); ``list`` shows a project's discoveries and their
 versions; ``show`` and ``verify`` read a discovery package, wherever it came
-from.
+from. ``rerun`` does a discovery again in a new project and writes the
+receipt of the reproduction; ``receipt`` reads one; ``record`` keeps it in
+the catalogue of motifs, beside the sightings.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ from mycelia.engine.discovery import (
 )
 from mycelia.engine.patch import Patch, PatchError
 from mycelia.engine.plan import PlanError
+from mycelia.engine.reproduction import ReproductionError
 from mycelia.engine.runner import Engine, RunResult
 from mycelia.engine.sharing import LICENCES, Author, SharingError
 
@@ -149,6 +152,43 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         "--data", type=Path, help="the data package, when it travels apart"
     )
 
+    again = actions.add_parser(
+        "rerun",
+        help="Do a discovery again in a new project, and say how close it came.",
+        description=(
+            "Check the discovery, import its data into a new project, run its "
+            "patch with the discovery's own nodes, compare with what it expected "
+            "(identical, equivalent, conclusions confirmed, different) and write "
+            "the receipt, reproduction.json."
+        ),
+    )
+    again.add_argument("folder", type=Path, help="the discovery (its folder)")
+    again.add_argument(
+        "--into", type=Path, required=True, help="a new or empty folder for the project"
+    )
+    again.add_argument("--data", type=Path, help="the data package, when apart")
+    again.add_argument(
+        "--author", default="", help='who does it again: "Name <https://orcid.org/...>"'
+    )
+    again.add_argument(
+        "--rebuild-environment",
+        action="store_true",
+        help="rebuild the discovery's environment (its libraries at their "
+        "versions; needs the network) instead of running in this MYCELIA's",
+    )
+
+    receipt = actions.add_parser(
+        "receipt", help="Read a receipt of reproduction, its seal checked."
+    )
+    receipt.add_argument("path", type=Path, help="reproduction.json, or its folder")
+
+    record = actions.add_parser(
+        "record",
+        help="Keep a receipt's reproductions in your catalogue of motifs.",
+    )
+    record.add_argument("path", type=Path, help="reproduction.json, or its folder")
+    record.add_argument("--notes", default="")
+
 
 def run(arguments: argparse.Namespace) -> int:
     """Carry out a ``discovery`` action."""
@@ -163,6 +203,8 @@ def run(arguments: argparse.Namespace) -> int:
             return EXIT_OK if check.ok else EXIT_REFUSED
         if action == "list":
             return _list(arguments.project)
+        if action in ("rerun", "receipt", "record"):
+            return _reproduce(action, arguments)
         project = Project.open(arguments.project)
         result = ran(project, arguments.patch, arguments.set)
         if action == "claims":
@@ -174,6 +216,7 @@ def run(arguments: argparse.Namespace) -> int:
         ProjectError,
         PatchError,
         PlanError,
+        ReproductionError,
         OSError,
         ValueError,
     ) as problem:
@@ -333,3 +376,37 @@ def _list(folder: Path) -> int:
                 f"{version['claims']} claim(s){changes}"
             )
     return EXIT_OK
+
+
+def _reproduce(action: str, arguments: argparse.Namespace) -> int:
+    from mycelia.engine import reproduction
+
+    if action == "receipt":
+        print(reproduction.describe_receipt(reproduction.read_receipt(arguments.path)))
+        print("\nThe seal holds: the receipt is as it was written.")
+        return EXIT_OK
+    if action == "record":
+        recorded = reproduction.record_receipt(arguments.path, arguments.notes)
+        held = sum(1 for r in recorded if r.held)
+        print(
+            f"Recorded {len(recorded)} reproduction(s) in your catalogue: the claim "
+            f"held in {held}. mycelia catalogue show <entry> shows them."
+        )
+        return EXIT_OK
+    author = Author.parse(arguments.author) if arguments.author.strip() else None
+    done = reproduction.rerun(
+        arguments.folder,
+        arguments.into,
+        arguments.data,
+        author,
+        arguments.rebuild_environment,
+        progress=lambda text: print(f"  {text}…", flush=True),
+        installed=registry_for,
+    )
+    print()
+    print(reproduction.describe_receipt(reproduction.read_receipt(done.receipt)))
+    print(
+        f"\nThe receipt: {done.receipt}. Send it to the discovery's authors: "
+        "'mycelia discovery record' keeps it in their catalogue."
+    )
+    return EXIT_OK if done.comparison.level != "different" else EXIT_REFUSED

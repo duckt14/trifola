@@ -31,6 +31,7 @@ from mycelia.core.catalogue import (
     Owner,
     Prototype,
     Provenance,
+    Reproduction,
     Sighting,
     Taxon,
     credibility,
@@ -198,6 +199,7 @@ def _list(only: str | None, retired: bool) -> int:
         )
         return EXIT_OK
     seen = catalogues.all_sightings()
+    redone = catalogues.all_reproductions()
     for catalogue in shown:
         print(heading(catalogue))
         entries = catalogue.entries(retired=retired)
@@ -207,7 +209,8 @@ def _list(only: str | None, retired: bool) -> int:
         for entry in entries:
             state = "  [retired]" if entry.retired else ""
             print(f"  {entry.id[:8]}  {entry.title()}{state}")
-            print(f"            {credibility(entry, seen, catalogue.id).words}")
+            held = credibility(entry, seen, catalogue.id, redone)
+            print(f"            {held.words}")
         if hidden:
             print(
                 f"  ({counted(hidden, 'retired entry', 'retired entries')} not shown: "
@@ -241,7 +244,12 @@ def sparkline(values: tuple[float, ...]) -> str:
     )
 
 
-def describe(catalogue: Catalogue, entry: Entry, sightings: list[Sighting]) -> str:
+def describe(
+    catalogue: Catalogue,
+    entry: Entry,
+    sightings: list[Sighting],
+    reproductions: list[Reproduction] | tuple[()] = (),
+) -> str:
     """An entry in full: finding, method, evidence, provenance, versions, sightings."""
     found = entry.provenance
     proto = entry.prototype
@@ -278,7 +286,8 @@ def describe(catalogue: Catalogue, entry: Entry, sightings: list[Sighting]) -> s
         lines.append(f"  Retired       {entry.retired_because}")
     if entry.notes:
         lines.append(f"  Notes         {entry.notes}")
-    lines.append(f"  Holds         {credibility(entry, sightings, catalogue.id).words}")
+    held = credibility(entry, sightings, catalogue.id, reproductions)
+    lines.append(f"  Holds         {held.words}")
     lines += ["", "Versions"]
     for version in catalogue.versions(entry.id):
         lines.append(
@@ -295,12 +304,30 @@ def describe(catalogue: Catalogue, entry: Entry, sightings: list[Sighting]) -> s
         )
     if not own:
         lines.append("  none yet")
+    redone = [
+        r for r in reproductions if (r.entry, r.catalogue) == (entry.id, catalogue.id)
+    ]
+    if redone:
+        lines += ["", f"Reproductions ({len(redone)})"]
+        for r in redone:
+            state = "held" if r.held else "did NOT hold"
+            lines.append(
+                f"  {r.at}  {r.level}, {state}, by {r.author} "
+                f"(discovery {r.discovery[:8]}, version {r.discovery_version})"
+            )
     return "\n".join(lines)
 
 
 def _show(entry_id: str, within: str) -> int:
     catalogue, entry = catalogues.find_entry(entry_id, within)
-    print(describe(catalogue, entry, catalogues.all_sightings()))
+    print(
+        describe(
+            catalogue,
+            entry,
+            catalogues.all_sightings(),
+            catalogues.all_reproductions(),
+        )
+    )
     return EXIT_OK
 
 

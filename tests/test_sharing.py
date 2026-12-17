@@ -659,3 +659,19 @@ def test_the_command_line_reads_a_zip(
     status = main(["import", str(archive), "--project", str(tmp_path / "other")])
     assert status in (0, 2)
     assert (tmp_path / "other" / "received" / "package" / "SHA256SUMS").is_file()
+
+
+def test_where_the_electrodes_sit_leaves_as_chosen(tmp_path: Path) -> None:
+    week = reference_week(tmp_path / "station")
+    project = Project.create(tmp_path / "project")
+    project.import_session(week, when=WHEN)
+    describe_all(project)
+    kept = sharing.write_package(project, plan(), tmp_path / "kept", when=WHEN)
+    points = pd.read_csv(kept.folder / "recordings.csv", keep_default_na=False)
+    assert points["point"].tolist() == [f"channel_{n}" for n in range(4)]
+    texts = {f"point/{week.name}/1": "", f"point/{week.name}/2": "on the cap"}
+    changed = sharing.write_package(
+        project, plan(texts=texts), tmp_path / "changed", when=WHEN
+    )
+    points = pd.read_csv(changed.folder / "recordings.csv", keep_default_na=False)
+    assert points["point"].tolist()[:3] == ["position 1", "on the cap", "channel_2"]

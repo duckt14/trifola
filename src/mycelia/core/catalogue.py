@@ -60,6 +60,7 @@ from mycelia.core.revisions import Revision
 FORMAT_NAME = "mycelia-catalogue"
 ENTRY_FORMAT = "mycelia-catalogue-entry"
 SIGHTINGS_FORMAT = "mycelia-catalogue-sightings"
+REPRODUCTIONS_FORMAT = "mycelia-catalogue-reproductions"
 MARKER = "catalogue.json"
 MINE = "mine"
 MINE_NAME = "My catalogue"
@@ -393,6 +394,43 @@ class Sighting:
 
 
 @dataclass(frozen=True)
+class Reproduction:
+    """The analysis an entry rests on, done again by someone on the same data.
+
+    A sighting finds the same phenomenon in new data; a reproduction does the
+    same calculation on the same data (from a discovery package, see
+    :mod:`mycelia.engine.reproduction`), and checks the work. ``level`` is
+    how close it came: ``identical``, ``equivalent``, ``confirmed`` or
+    ``different``; ``held`` whether the claim resting on the entry held.
+    """
+
+    entry: str
+    catalogue: str
+    id: str
+    at: str
+    level: str
+    held: bool
+    discovery: str
+    """The discovery's id."""
+    discovery_version: int
+    author: str
+    author_identifier: str = ""
+    notes: str = ""
+
+    def to_json(self) -> dict[str, Any]:
+        """The reproduction as JSON."""
+        return asdict(self)
+
+    @classmethod
+    def from_json(cls, data: dict[str, Any]) -> Reproduction:
+        """Read what :meth:`to_json` wrote."""
+        try:
+            return _known(cls, data)  # type: ignore[no-any-return]
+        except TypeError as problem:
+            raise CatalogueError(f"malformed reproduction: {problem}") from None
+
+
+@dataclass(frozen=True)
 class Credibility:
     """How far an entry holds, counted from its finding and its sightings."""
 
@@ -401,15 +439,25 @@ class Credibility:
     people: int
     sightings: int
     words: str
+    reproduced: int = 0
+    """People who did the analysis again and found the claim held."""
+    unconfirmed: int = 0
+    """Reproductions in which it did not hold."""
 
 
 def credibility(
-    entry: Entry, sightings: Iterable[Sighting], catalogue: str = ""
+    entry: Entry,
+    sightings: Iterable[Sighting],
+    catalogue: str = "",
+    reproductions: Iterable[Reproduction] = (),
 ) -> Credibility:
     """Count the organisms, sessions and people an entry was seen in, and say it.
 
     ``catalogue``, the id of the entry's catalogue, keeps only the sightings
-    of that catalogue's entry (an empty one keeps every sighting of the id).
+    (and reproductions) of that catalogue's entry (an empty one keeps every
+    one of the id). Reproductions are said apart: people who did the same
+    analysis on the same data and found that it held, and how many times it
+    did not.
 
     Only sightings at the level of the species (or of the genus, for an
     entry known only by its genus) count as the same organism kind; the
@@ -443,7 +491,20 @@ def credibility(
         words = f"seen in {o} organisms of {where}, in {s} sessions"
     if p > 1:
         words += f", by {p} people"
-    return Credibility(o, s, p, counted, words)
+    mine = [
+        r
+        for r in reproductions
+        if r.entry == entry.id and (not catalogue or r.catalogue == catalogue)
+    ]
+    held = len({r.author for r in mine if r.held})
+    failed = sum(1 for r in mine if not r.held)
+    if held:
+        words += f"; reproduced by {held} {'person' if held == 1 else 'people'}"
+    if failed:
+        words += (
+            f"; {failed} reproduction{'' if failed == 1 else 's'} did not confirm it"
+        )
+    return Credibility(o, s, p, counted, words, held, failed)
 
 
 # -------------------------------------------------------------- catalogue --
@@ -583,6 +644,45 @@ class Catalogue:
                 )
         return found
 
+    def reproductions(self, entry_id: str | None = None) -> list[Reproduction]:
+        """The reproductions recorded in this catalogue, of one entry or all."""
+        folder = self.folder / "reproductions"
+        paths = (
+            [folder / f"{entry_id}.json"]
+            if entry_id
+            else sorted(folder.glob("*.json"))
+            if folder.is_dir()
+            else []
+        )
+        found: list[Reproduction] = []
+        for path in paths:
+            if path.is_file():
+                document = _read(path, REPRODUCTIONS_FORMAT)
+                found += [
+                    Reproduction.from_json(r) for r in document.get("reproductions", [])
+                ]
+        return found
+
+    def record_reproduction(self, reproduction: Reproduction) -> Reproduction:
+        """Record a reproduction (of an entry of any catalogue)."""
+        self._writable()
+        known = self.reproductions(reproduction.entry)
+        if any(r.id == reproduction.id for r in known):
+            raise CatalogueError(
+                f"reproduction {reproduction.id[:8]} is already recorded"
+            )
+        _write(
+            self.folder / "reproductions" / f"{reproduction.entry}.json",
+            {
+                "format": REPRODUCTIONS_FORMAT,
+                "revision": str(revisions.CATALOGUE),
+                "entry": reproduction.entry,
+                "catalogue": reproduction.catalogue,
+                "reproductions": [r.to_json() for r in [*known, reproduction]],
+            },
+        )
+        return reproduction
+
     def record(self, sighting: Sighting) -> Sighting:
         """Record a sighting (of an entry of any catalogue)."""
         self._writable()
@@ -709,6 +809,11 @@ def find_entry(entry_id: str, within: str = "") -> tuple[Catalogue, Entry]:
 def all_sightings() -> list[Sighting]:
     """Every sighting in every catalogue."""
     return [s for c in every() for s in c.sightings()]
+
+
+def all_reproductions() -> list[Reproduction]:
+    """Every reproduction in every catalogue."""
+    return [r for c in every() for r in c.reproductions()]
 
 
 def receive(path: Path) -> Catalogue:

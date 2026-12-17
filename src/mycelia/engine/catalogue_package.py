@@ -245,7 +245,7 @@ def write_catalogue(
     (folder / catalogues.MARKER).write_text(
         json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )
-    for part in ("entries", "sightings"):
+    for part in ("entries", "sightings", "reproductions"):
         source = catalogue.folder / part
         (folder / part).mkdir(exist_ok=True)
         for path in sorted(source.glob("*.json")) if source.is_dir() else []:
@@ -254,6 +254,8 @@ def write_catalogue(
     sightings = catalogue.sightings()
     known = catalogues.all_sightings()
     every = known + [s for s in sightings if s not in known]
+    redone = catalogues.all_reproductions()
+    redone += [r for r in catalogue.reproductions() if r not in redone]
     entries = catalogue.entries()
     rows = []
     prototypes = []
@@ -261,7 +263,9 @@ def write_catalogue(
     for entry in entries:
         own = [s for s in sightings if s.entry == entry.id]
         rows.append(
-            _entry_row(entry, len(own), credibility(entry, every, catalogue.id).words)
+            _entry_row(
+                entry, len(own), credibility(entry, every, catalogue.id, redone).words
+            )
         )
         spread = entry.prototype.spread
         for position, value in enumerate(entry.prototype.values):
@@ -317,7 +321,15 @@ def write_catalogue(
     )
     (folder / "README.md").write_text(
         _readme(
-            shared_name, catalogue, entries, sightings, authors, licence, moment, every
+            shared_name,
+            catalogue,
+            entries,
+            sightings,
+            authors,
+            licence,
+            moment,
+            every,
+            redone,
         ),
         encoding="utf-8",
     )
@@ -378,6 +390,7 @@ def _readme(
     licence: str,
     moment: datetime,
     every: list[Any],
+    redone: list[Any],
 ) -> str:
     chosen = LICENCES[licence]
     names = ", ".join(
@@ -401,7 +414,7 @@ def _readme(
     ]
     for entry in entries:
         state = f" Retired: {entry.retired_because}." if entry.retired else ""
-        held = credibility(entry, every, catalogue.id).words
+        held = credibility(entry, every, catalogue.id, redone).words
         lines.append(
             f"- **{entry.title()}** (`{entry.id[:8]}`, version {entry.version}): "
             f"{counted(entry.prototype.members, 'motif')}, "
@@ -424,7 +437,9 @@ def _readme(
         "- `sightings.csv`: later matches of new motifs with entries, each with "
         "how close it came and how often chance would come as close.",
         "- `entries/<id>.json`, `sightings/<id>.json`, `catalogue.json`: the same, "
-        "complete, as MYCELIA keeps it.",
+        "complete, as MYCELIA keeps it; `reproductions/<id>.json`, if any: the "
+        "analyses of entries done again by someone on the same data, from their "
+        "discovery packages.",
         f"- `{CROISSANT}`: the description for machines (Croissant 1.1).",
         f"- `{CHECKSUMS}`: the SHA-256 of every file: `sha256sum -c {CHECKSUMS}`.",
         "",

@@ -35,6 +35,12 @@ A **sighting** is a later match of a new motif with an entry: when, in which
 organism and sessions, how close it came (the distance the method measures),
 how often chance comes as close (p), and who saw it.
 
+A **reproduction** is the analysis an entry rests on, done again by someone
+on the same data from a discovery package ([DISCOVERY.md](DISCOVERY.md)):
+at which level it came (identical, equivalent, conclusions confirmed,
+different), whether the claim held, who and when. A sighting checks the
+phenomenon; a reproduction checks the work.
+
 ## The rules
 
 - **Only what a person reviewed is catalogued.** Nodes propose; a person

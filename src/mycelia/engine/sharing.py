@@ -467,11 +467,18 @@ class _Names:
         self.texts = plan.texts
         self.given: dict[str, str] = {}
 
-    def name(self, kind: str, original: str, neutral: str) -> str:
+    def name(
+        self, kind: str, original: str, neutral: str, shown: str | None = None
+    ) -> str:
+        """The name ``original`` leaves with.
+
+        ``shown`` is the text it is known by when the key is not the text
+        itself (an electrode's position, keyed by session and node).
+        """
         key = f"{kind}/{original}"
         if key in self.given:
             return self.given[key]
-        text = self.texts.get(key, original).strip()
+        text = self.texts.get(key, original if shown is None else shown).strip()
         if not text:
             number = 1 + sum(1 for k in self.given if k.startswith(kind + "/"))
             text = f"{neutral} {number}"
@@ -718,7 +725,9 @@ def write_package(
             rates = [s.measured_rate_sps for s in segments if s.measured_rate_sps]
             point = recording.point
             if point.strip():
-                point = names.name("point", f"{session_name}/{node}", "position")
+                point = names.name(
+                    "point", f"{session_name}/{node}", "position", recording.point
+                )
             rows_recordings.append(
                 {
                     "recording": recording_id,

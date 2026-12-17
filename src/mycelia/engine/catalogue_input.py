@@ -2,9 +2,10 @@
 
 A node that compares new motifs with catalogued ones declares a parameter of
 type ``catalogue``, whose value is ``all`` (the user's catalogue and every
-one received), ``mine``, or one catalogue's name. Before the node runs, the
-engine copies those catalogues (their description and entries) into the
-project's cache, and the node reads the copy
+one received), ``mine``, or one catalogue's name (or, to do a discovery
+again, ``copy:`` and the folder of the copies it was made with). Before the
+node runs, the engine copies those catalogues (their description and
+entries) into the project's cache, and the node reads the copy
 (:func:`mycelia_sdk.catalogue.load_catalogues`). The copy's token, made from
 the entries' content, enters the node's fingerprint: when a catalogue
 changes (an entry added, renamed or retired), the result is stale.
@@ -21,6 +22,10 @@ from mycelia.core import fingerprint
 from mycelia.core.catalogue import Catalogue, CatalogueError
 
 ALL = "all"
+COPY = "copy:"
+"""A value naming a folder of catalogues as a node received them (``copy:``
+and the folder): how a discovery is done again with the catalogues it was
+made with, not the ones the person has now."""
 COPIED = "copied.txt"
 COPY_VERSION = "1"
 
@@ -32,6 +37,15 @@ def chosen(choice: str) -> list[Catalogue]:
         CatalogueError: If it names a catalogue that does not exist.
     """
     choice = (choice or ALL).strip()
+    if choice.startswith(COPY):
+        folder = Path(choice[len(COPY) :])
+        if not folder.is_dir():
+            raise CatalogueError(f"there is no copy of catalogues in {folder}")
+        return [
+            Catalogue(part)
+            for part in sorted(folder.iterdir())
+            if (part / catalogues.MARKER).is_file()
+        ]
     if choice == ALL:
         return catalogues.every()
     if choice == catalogues.MINE:
