@@ -144,6 +144,9 @@ ORGANISMS = Revision(1, 0)
 CATALOGUE = Revision(1, 0)
 """A catalogue of motifs: ``catalogue.json``, its entries and sightings."""
 
+DISCOVERY = Revision(1, 0)
+"""A discovery package and a project's record of its versions."""
+
 PACKAGE = Revision(1, 0)
 """An open package's ``mycelia-package.json`` (``docs/SHARING.md``)."""
 
@@ -169,6 +172,8 @@ KNOWN: dict[str, Revision] = {
     "mycelia-organisms": ORGANISMS,
     "mycelia-package": PACKAGE,
     "mycelia-catalogue": CATALOGUE,
+    "mycelia-discovery": DISCOVERY,
+    "mycelia-discovery-ledger": DISCOVERY,
     "mycelia-catalogue-entry": CATALOGUE,
     "mycelia-catalogue-sightings": CATALOGUE,
     "mycelia-sessions": SESSIONS,

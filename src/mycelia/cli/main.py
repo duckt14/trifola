@@ -21,7 +21,7 @@ from pathlib import Path
 
 import mycelia_sdk
 from mycelia import __version__
-from mycelia.cli import catalogue, commands, organisms, share
+from mycelia.cli import catalogue, commands, discovery, organisms, share
 from mycelia.cli.report import import_report, session_report
 from mycelia.core import package, revisions, structure
 from mycelia.core.checks import Status, run_checks
@@ -133,6 +133,7 @@ def _build_parser() -> argparse.ArgumentParser:
     organisms.add_parser(commands)
     share.add_parser(commands)
     catalogue.add_parser(commands)
+    discovery.add_parser(commands)
     node = commands.add_parser("node", help="Work with node files.")
     node_commands = node.add_subparsers(
         dest="node_command", metavar="action", required=True
@@ -224,6 +225,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return organisms.run(arguments)
     if arguments.command == "catalogue":
         return catalogue.run(arguments)
+    if arguments.command == "discovery":
+        return discovery.run(arguments)
     if arguments.command == "node":
         return commands.check_node_file(arguments.file, arguments.python)
     if arguments.env_command == "list":

@@ -24,6 +24,9 @@ figures and reports — for a single session or for a campaign of months.
   packages; later sightings say how far each one holds. The Motif
   catalogue section is where you decide what runs propose and look after
   your catalogues.
+- **Discovery packages.** A run with its [claims](docs/DISCOVERY.md),
+  positive or negative, and everything needed to check them: the data, the
+  patch, the nodes' code, the environment and the results expected.
 - **Import and review.** An automatic check of every session proposes a review
   sheet; a person confirms or corrects it before results count as reviewed.
 - **Node patches.** Analyses are graphs of nodes with typed pins. Pins of

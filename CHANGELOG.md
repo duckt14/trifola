@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the discovery package, 1 of 3: writing it
+
+- **Discovery packages** ([docs/DISCOVERY.md](docs/DISCOVERY.md)): a run of
+  a patch with one or more claims (positive, negative or descriptive),
+  drafted from its verdicts and the catalogue entries it gave, and
+  everything needed to check them: the data with their review (inside up to
+  200 MB, otherwise beside it and referred to by fingerprint and address),
+  the patch as it ran, every node's parameters, seed and code, the
+  environment (Python, libraries, and a Dockerfile for those who want one),
+  every verdict and the content fingerprint of every output, the tables of
+  the claims and the reports. Described as a Provenance Run Crate
+  (RO-Crate 1.1).
+- Versions keep their id; the project keeps only a small record of each,
+  and data that did not change are referred to, not written again.
+- `mycelia discovery claims | create | list | show | verify`.
+
 ### Added — the catalogue of motifs, 3 of 3: the Motif catalogue section
 
 - A new section, **Motif catalogue**, after Results (Ctrl+6; Settings moves
