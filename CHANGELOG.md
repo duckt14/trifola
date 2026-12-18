@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the discovery package, 3 of 3: the windows
+
+- Results → *Make a discovery package…*: from a report of a run, after
+  checking that the patch, its nodes and its data did not change, a window
+  in eight steps (what it is, claims, authors and licence, the data,
+  version, folder, review, writing) writes the discovery.
+- Results → *Open a discovery package…*: a discovery's claims and its
+  check (files and data); *Do it again* in a new project, with the level
+  reached and each claim held or not; then the new project and the receipt.
+- Motif catalogue → *Record a reproduction…*: keeps a receipt in your
+  catalogue; an entry's page shows its reproductions.
+
 ### Added — the discovery package, 2 of 3: doing it again
 
 - `mycelia discovery rerun` does a discovery again in a new project: it

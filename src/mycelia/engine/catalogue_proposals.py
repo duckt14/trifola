@@ -54,6 +54,9 @@ class Proposal:
     """The name it was catalogued with, once accepted."""
     extra: dict[str, Any] = field(default_factory=dict)
     """For a sighting: the entry's name and catalogue's name, q."""
+    fingerprint: str = ""
+    """The proposing node's fingerprint in that run: the same result, run
+    again from the cache, is known by it."""
 
     def title(self) -> str:
         """A line for a list."""
@@ -162,6 +165,7 @@ def collect(result: Any, project: Path) -> list[Proposal]:
                     node=key,
                     found_at=started,
                     project=Path(project).name,
+                    fingerprint=str(getattr(planned, "fingerprint", "") or ""),
                     needs=str(row.get("needs") or ""),
                     extra={
                         k: row[k]

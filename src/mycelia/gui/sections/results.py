@@ -49,8 +49,11 @@ from PySide6.QtWidgets import (
 )
 
 from mycelia.engine import reports
+from mycelia.engine.discovery import DiscoveryError
 from mycelia.engine.reports import Entry
+from mycelia.engine.runner import RunResult
 from mycelia.gui import rich
+from mycelia.gui.discovery import DiscoveryWindow, OpenDiscoveryWindow
 from mycelia.gui.panels import Panel, PanelGroup
 from mycelia.gui.report_view import ReportView
 from mycelia.gui.state import AppState
@@ -315,6 +318,26 @@ class ResultsSection(QWidget):
             tr("Delete results identical to a newer one (the newest is kept)")
         )
         side_layout.addWidget(self.tidy_button)
+        discoveries = QHBoxLayout()
+        self.discovery_button = button(
+            tr("Make a discovery package…"), clicked=self.make_discovery
+        )
+        self.discovery_button.setToolTip(
+            tr(
+                "The claims of this report's run, with everything needed to "
+                "check them: data, patch, nodes' code, environment, results"
+            )
+        )
+        self.open_discovery_button = button(
+            tr("Open a discovery package…"), clicked=self.choose_discovery
+        )
+        self.open_discovery_button.setToolTip(
+            tr("Read a discovery someone shared, check it, and do it again")
+        )
+        discoveries.addWidget(self.discovery_button)
+        discoveries.addWidget(self.open_discovery_button)
+        discoveries.addStretch(1)
+        side_layout.addLayout(discoveries)
         self.panels = PanelGroup("results", self, self.theme)
         reports_panel = Panel(
             self.panels, "reports", tr("Reports"), side, header=False, expandable=False
@@ -505,6 +528,10 @@ class ResultsSection(QWidget):
     def _selected(self, item: QListWidgetItem | None, *_: object) -> None:
         for widget in (self.open_folder, self.export_button):
             widget.setEnabled(item is not None)
+        entry = item.data(ROLE) if item is not None else None
+        self.discovery_button.setEnabled(
+            isinstance(entry, Entry) and entry.record is not None
+        )
         if item is not None:
             self._show(self.left, item.data(ROLE))
 
@@ -549,6 +576,95 @@ class ResultsSection(QWidget):
         path = self.current_path()
         if path is not None:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
+    # -------------------------------------------------------- discoveries --
+
+    def run_of(self, entry: Entry) -> RunResult:
+        """Run again, from the cache, the run a report was made by.
+
+        Raises:
+            DiscoveryError: If it is not the same run any more (the patch,
+                its nodes or its data changed since).
+        """
+        from mycelia.cli.commands import find_patch, registry_for
+        from mycelia.engine import environments
+        from mycelia.engine.discovery import check_record, patch_of_record
+        from mycelia.engine.runner import Engine
+
+        project = self.state.project
+        if project is None or entry.record is None:
+            raise DiscoveryError(tr("This report has no record of its run."))
+        patch = patch_of_record(project.folder, entry.record, find_patch)
+        engine = Engine(
+            project.folder,
+            registry_for(project.folder),
+            None,
+            project.manifest.get("environment"),
+            environments.default_environment(),
+        )
+        plan = engine.plan(patch)
+        check_record(plan, entry.record)
+        return engine.run(plan)
+
+    def make_discovery(self) -> None:
+        """Run again from the cache, then open the window that makes a discovery."""
+        entry = self.current_entry()
+        project = self.state.project
+        if entry is None or project is None or self.tasks is None:
+            return
+        self.banner.show_message(tr("Gathering the run of this report…"), "info")
+
+        def opened(result: RunResult) -> None:
+            self.banner.hide()
+            self.discovery_window(result).exec()
+
+        def failed(message: str, _trace: str) -> None:
+            self.banner.show_message(message, "caution")
+
+        self.tasks.run(
+            tr("Gathering a run"), lambda: self.run_of(entry), opened, failed
+        )
+
+    def discovery_window(self, result: RunResult) -> DiscoveryWindow:
+        """The window that makes a discovery from a run (not yet shown)."""
+        assert self.state.project is not None and self.tasks is not None
+        return DiscoveryWindow(self.state.project, result, self.tasks, self)
+
+    def choose_discovery(self) -> None:
+        """Ask for a discovery package, then show it."""
+        chosen, _kind = QFileDialog.getOpenFileName(
+            self,
+            tr("Choose a discovery: discovery.json, in its folder"),
+            "",
+            tr("Discovery packages (discovery.json)"),
+        )
+        if chosen:
+            window = self.open_discovery(Path(chosen).parent)
+            if window is not None:
+                window.exec()
+
+    def open_discovery(self, folder: Path) -> OpenDiscoveryWindow | None:
+        """The window of a discovery package (not yet shown)."""
+        from mycelia.cli.commands import registry_for
+
+        if self.tasks is None:
+            return None
+        try:
+            return OpenDiscoveryWindow(
+                folder,
+                self.tasks,
+                self.theme,
+                self._open_project,
+                registry_for,
+                self,
+            )
+        except DiscoveryError as problem:
+            self.banner.show_message(str(problem), "problem")
+            return None
+
+    def _open_project(self, folder: Path) -> None:
+        self.state.open_project(folder)
+        self.state.navigate.emit("project")
 
     def choose_export(self) -> None:
         """Ask where to save the report on screen as Markdown."""

@@ -49,6 +49,7 @@ from mycelia.core import fingerprint, revisions
 from mycelia.core.project import Project
 from mycelia.core.revisions import Revision
 from mycelia.engine import sharing
+from mycelia.engine.patch import Patch
 from mycelia.engine.runner import FINISHED_OK, RunResult
 from mycelia.engine.sessions import session_token
 from mycelia.engine.sharing import (
@@ -218,11 +219,17 @@ def _catalogued(result: RunResult, project: Path) -> list[Claim]:
     except CatalogueError:
         return []
     for proposal in proposals:
+        planned = result.plan.nodes.get(proposal.node)
+        same_run = (
+            proposal.fingerprint == getattr(planned, "fingerprint", None)
+            if proposal.fingerprint and planned is not None
+            else proposal.found_at == started
+        )
         if (
             proposal.kind != "entry"
             or proposal.state != "accepted"
             or proposal.patch != result.plan.patch.name
-            or proposal.found_at != started
+            or not same_run
         ):
             continue
         try:
@@ -244,6 +251,45 @@ def _catalogued(result: RunResult, project: Path) -> list[Claim]:
             )
         )
     return found
+
+
+# ------------------------------------------------------- from a report --
+
+
+def patch_of_record(
+    project: Path, record: dict[str, Any], elsewhere: Callable[[str], Path]
+) -> Patch:
+    """The patch a report in ``results/`` was made by, with its parameters.
+
+    The project's own patch of that name, else ``elsewhere(name)`` (a
+    template of the library); the parameters every node ran with are set
+    again, so that the patch is the one that ran, if its links did not
+    change (:func:`check_record` says whether it is).
+    """
+    name = str(record["patch"])
+    own = Path(project) / "patches" / f"{name}.json"
+    patch = Patch.load(own if own.is_file() else elsewhere(name))
+    keys = {node.key for node in patch.nodes}
+    for key, node in (record.get("nodes") or {}).items():
+        if key in keys and node.get("params"):
+            patch = patch.with_params(key, **node["params"])
+    return patch
+
+
+def check_record(plan: Any, record: dict[str, Any]) -> None:
+    """Whether a plan is the run a report was made by.
+
+    Raises:
+        DiscoveryError: If the report's node would not give the same result
+            (the patch, its nodes or its data changed since).
+    """
+    planned = plan.nodes.get(str(record.get("node", "")))
+    if planned is None or planned.fingerprint != record.get("fingerprint"):
+        raise DiscoveryError(
+            "The patch, its nodes or its data changed since this report was made: "
+            "run the patch again in the Patch section, then make the discovery "
+            "from the new report."
+        )
 
 
 # -------------------------------------------------------------- the plan --

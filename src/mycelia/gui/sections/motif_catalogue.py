@@ -259,8 +259,21 @@ class MotifCatalogueSection(QWidget):
         self.receive_button.setToolTip(
             tr("Keep a catalogue someone shared with you (its .zip or folder)")
         )
+        self.reproduction_button = button(
+            tr("Record a reproduction…"), clicked=self._choose_receipt
+        )
+        self.reproduction_button.setToolTip(
+            tr(
+                "Someone did your discovery again: keep their receipt "
+                "(reproduction.json) beside the sightings"
+            )
+        )
         row.addWidget(self.share_button)
         row.addWidget(self.receive_button)
+        row.addStretch(1)
+        side_layout.addLayout(row)
+        row = QHBoxLayout()
+        row.addWidget(self.reproduction_button)
         row.addStretch(1)
         side_layout.addLayout(row)
         split.addWidget(side)
@@ -828,6 +841,35 @@ class MotifCatalogueSection(QWidget):
         if chosen:
             path = Path(chosen)
             self.receive(path.parent if path.name == catalogues.MARKER else path)
+
+    def _choose_receipt(self) -> None:
+        chosen, _kind = QFileDialog.getOpenFileName(
+            self,
+            tr("Choose a receipt of reproduction"),
+            "",
+            tr("Receipts (reproduction.json *.json)"),
+        )
+        if chosen:
+            self.record_receipt(Path(chosen))
+
+    def record_receipt(self, path: Path) -> int:
+        """Keep a receipt's reproductions in the user's catalogue; how many."""
+        from mycelia.engine import reproduction
+
+        try:
+            recorded = reproduction.record_receipt(path)
+        except reproduction.ReproductionError as problem:
+            self.strip.show_message(str(problem), "problem")
+            return 0
+        held = sum(1 for r in recorded if r.held)
+        self.strip.show_message(
+            tr("{n} reproduction(s) recorded; the claim held in {held}.").format(
+                n=len(recorded), held=held
+            ),
+            "good" if held == len(recorded) else "caution",
+        )
+        self.state.catalogue_changed.emit()
+        return len(recorded)
 
     def receive(self, path: Path) -> Catalogue | None:
         """Keep a catalogue someone shared, read-only, and show it."""

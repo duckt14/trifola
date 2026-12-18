@@ -27,6 +27,8 @@ figures and reports — for a single session or for a campaign of months.
 - **Discovery packages.** A run with its [claims](docs/DISCOVERY.md),
   positive or negative, and everything needed to check them: the data, the
   patch, the nodes' code, the environment and the results expected.
+  Whoever receives one checks it and does it again, from Results or the
+  command line; the receipt of a reproduction goes back to the catalogue.
 - **Import and review.** An automatic check of every session proposes a review
   sheet; a person confirms or corrects it before results count as reviewed.
 - **Node patches.** Analyses are graphs of nodes with typed pins. Pins of

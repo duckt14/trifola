@@ -8,7 +8,7 @@ same.
 
 This page describes discovery packages: what they hold, how they are
 written, how they are done again and what the receipt of a reproduction
-says, and the command line. The windows of the interface come next.
+says, the windows of the interface and the command line.
 
 ## Claims
 
@@ -163,6 +163,50 @@ rests on a catalogued entry, beside its sightings
 (`reproductions/<entry>.json`). An entry then says how far it holds also
 through them: *reproduced by 1 person*, or *1 reproduction did not confirm
 it*.
+
+## The windows
+
+Everything above is also done from the interface, in two places.
+
+**Results → *Make a discovery package…*** Choose a report in the list (a
+report of a run, with its record) and press the button. MYCELIA runs the
+patch of that report again, from the cache when nothing changed, and refuses
+if the patch, its nodes or its data changed since the report was made: the
+claims must be those of the results you are looking at. A window then goes
+through eight steps:
+
+1. *What it is*: the title, and optionally a description and keywords.
+2. *Claims*: each verdict of the run, and each catalogue entry accepted from
+   it, drafted as a claim. Keep those you make, choose their kind (*found*,
+   *not found*, *described*), say them in your own words, or add a
+   description of your own. The last column says what the claim rests on:
+   the test, its p, whether its power was checked.
+3. *Authors and licence*: names with an ORCID or a link if you have one, and
+   CC BY 4.0 or CC0. Both are remembered for the next time, as for sharing
+   recordings.
+4. *The data*: inside if small enough (up to 200 MB, which you can change),
+   always inside, or always beside it; where they are or will be published;
+   and whether the notes leave as written or are left out (names cannot be
+   renamed: they are in the results).
+5. *Version*: a new discovery, or a new version of one written before from
+   this project, with what changed.
+6. *Folder*: where the discovery is written, and optionally a .zip as well.
+7. *Review*: a last look at what it will say and hold, with anything still
+   missing.
+8. *Writing*: the discovery is written and checked against its SHA-256 sums.
+
+**Results → *Open a discovery package…*** Choose the `discovery.json` of a
+discovery someone sent you. The window shows its claims and checks it at
+once: its files, and its data (when they travel apart, the folder beside it
+is found by itself, or you choose it). *Do it again* makes a new project
+where you say, runs the patch with the discovery's own nodes, optionally in
+its environment rebuilt (it needs the network and some room), and shows the
+level reached and whether each claim held. The new project can then be
+opened, and the receipt shown.
+
+**Motif catalogue → *Record a reproduction…*** Receipts sent back to you
+are kept in your catalogue from here, as `mycelia discovery record` does,
+and the entries' pages show them in a table beside the sightings.
 
 ## The command line
 
