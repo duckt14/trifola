@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How active a signal is, window after window: a series to set beside anything.
 
 Many questions are not about single events but about how much is going on,

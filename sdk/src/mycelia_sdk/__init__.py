@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The MYCELIA node kit: everything a node may use, and nothing more.
 
 A node is a Python file with a literal ``NODE`` declaration and a ``run``

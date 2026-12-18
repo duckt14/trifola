@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Open packages: written so that anyone can read them, read back unchanged.
 
 A package holds the signals in microvolts, plain tables, a Croissant 1.1

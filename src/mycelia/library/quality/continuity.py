@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How continuous a recording really is: what is missing, and what was discarded.
 
 Two very different things look alike once a recording has been cleaned:

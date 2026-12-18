@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Is the recording stationary hour by hour?
 
 The Allan-type slope is measured on every whole hour. A specimen that

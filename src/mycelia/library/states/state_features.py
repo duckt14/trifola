@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The state of a signal, window by window: a vector of numbers that describe it.
 
 A *state* is not a waveform but a persistent condition: how much energy

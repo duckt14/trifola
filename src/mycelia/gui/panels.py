@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Panels that fold away, open again and expand, in the sections that need it.
 
 A *panel* is one of the areas beside a section's main content: the Preview

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A figure as data: what an interactive chart needs to draw it again.
 
 A node that makes a figure writes its picture as PNG and SVG, for paper and

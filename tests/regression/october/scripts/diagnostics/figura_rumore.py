@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Una figura unica, ad alta risoluzione, su tutto cio' che sappiamo del rumore.
 
 Quattro pannelli, uno per idea:

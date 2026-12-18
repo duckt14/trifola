@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reading an open package back: the sessions someone shared.
 
 An open package (``docs/SHARING.md``, written by

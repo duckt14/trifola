@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Doing a discovery again: checking, running, comparing, the receipt."""
 
 from __future__ import annotations

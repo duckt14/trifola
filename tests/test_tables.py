@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4c: folders of CSV files read as sessions, by an input structure.
 
 The October recordings are the exactness proof: read with the bundled

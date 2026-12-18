@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The run context ``ctx``: everything a node may ask of its surroundings.
 
 A node receives a context in ``run(inputs, params, ctx)`` and in its power

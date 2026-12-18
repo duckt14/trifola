@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Checking a node: ``mycelia node check`` (design, sections 6 and 16).
 
 A node passes when its declaration is valid, its documentation is in place,

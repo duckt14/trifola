@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """When and where motifs come: hour of day, state and environment.
 
 A family of motifs (or each motif, without families) may favour an hour of

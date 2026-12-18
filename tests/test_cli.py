@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The command line: real commands work, planned ones say when they arrive."""
 
 from __future__ import annotations
@@ -23,7 +26,9 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as stop:
         main(["--version"])
     assert stop.value.code == 0
-    assert capsys.readouterr().out.strip() == f"MYCELIA {mycelia.__version__}"
+    shown = capsys.readouterr().out.strip().splitlines()
+    assert shown[0] == f"MYCELIA {mycelia.__version__}"
+    assert any("GPL-3.0-or-later" in line for line in shown)
 
 
 def test_info_lists_versions_and_formats(capsys: pytest.CaptureFixture[str]) -> None:
@@ -46,7 +51,7 @@ def test_module_entry_point() -> None:
         text=True,
         check=True,
     )
-    assert result.stdout.strip() == f"MYCELIA {mycelia.__version__}"
+    assert result.stdout.splitlines()[0] == f"MYCELIA {mycelia.__version__}"
 
 
 def test_import_without_a_project_writes_nothing(

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Words on the canvas: free notes, and the short comment above a node.
 
 A *note* is a sheet of paper on the canvas, a shade warmer than the nodes,

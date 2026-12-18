@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The review sheet (*scheda di verifica*) of one recording (design, section 4).
 
 The checks propose; a person confirms or corrects. A sheet keeps every

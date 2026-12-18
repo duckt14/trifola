@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What runs propose for the catalogue, waiting in the project for a person.
 
 *Catalogue propose* and *Catalogue match* only propose: an entry (a family

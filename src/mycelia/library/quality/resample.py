@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Resample a recording onto an even grid, segment by segment.
 
 Many analyses (spectra, filters by band, events by band) want samples

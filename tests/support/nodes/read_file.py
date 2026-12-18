@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Count the bytes of a file: a node that reads a source outside the cache."""
 
 from pathlib import Path

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pin types: what may travel along a link (design, section 5).
 
 A link is valid only between pins of the same type. The standard types are

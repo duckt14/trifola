@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Interactive charts, in the theme's colours (Stage 5).
 
 A :class:`ChartView` draws a :class:`mycelia_sdk.charts.Chart` with

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """From a patch to a plan: checked links, resolved parameters, fingerprints.
 
 Planning happens before anything runs. It resolves each node in the registry,

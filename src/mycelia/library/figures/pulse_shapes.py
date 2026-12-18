@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pulse shapes: the pulses looked at, not only counted.
 
 The difference that separates two populations of pulses, their direction,

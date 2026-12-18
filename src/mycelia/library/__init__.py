@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The standard library of nodes and presets.
 
 Every node here is written against the node kit (:mod:`mycelia_sdk`) only,

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the environment nodes share: readings, sensors, activity series, lags.
 
 * the readings of one environmental node, sorted, and the variables to use;

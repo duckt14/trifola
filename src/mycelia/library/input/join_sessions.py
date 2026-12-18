@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Join several sessions of one campaign into one, recording by recording.
 
 Long campaigns come in several sessions (a session a day, a week, a

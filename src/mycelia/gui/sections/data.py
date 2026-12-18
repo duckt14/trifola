@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Data: import a session, look at every recording, review its sheet.
 
 Three ways in: a USNEA session, which describes itself; a week (or a day)

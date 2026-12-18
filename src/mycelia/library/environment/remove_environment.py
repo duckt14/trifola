@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Take away from the activity what the environment explains, and keep the rest.
 
 Out of doors, and in any room that is not climate-controlled, the

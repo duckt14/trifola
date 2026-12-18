@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Che aspetto ha il segnale. La figura che mancava.
 
 Finora abbiamo misurato il segnale senza mai guardarlo. Questa figura lo

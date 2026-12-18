@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Loading a node file by its path, in a fresh module.
 
 A node is a file, not an installed package: the worker loads it from where

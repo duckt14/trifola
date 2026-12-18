@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Temperature, humidity, light together: which one carries information of its own?
 
 Environmental variables move together: warm air holds more water, so

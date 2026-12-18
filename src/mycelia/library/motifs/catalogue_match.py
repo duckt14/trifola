@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """New motifs compared with the catalogue: seen before, or not?
 
 Each family of motifs just found (from *Motif families*, a family of one

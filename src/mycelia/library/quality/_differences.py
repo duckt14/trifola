@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the quality nodes share: differences, steps, blocks, days.
 
 Every measure here is taken inside a segment and never across a gap: the

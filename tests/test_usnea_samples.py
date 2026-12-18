@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Samples files: order, values, quality, counts, boots and configurations."""
 
 from __future__ import annotations

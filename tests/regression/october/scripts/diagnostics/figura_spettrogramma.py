@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Lo spettrogramma delle dieci ore: l'attivita' arriva a ondate?
 
   A  lo spettrogramma: tempo in orizzontale, frequenza in verticale,

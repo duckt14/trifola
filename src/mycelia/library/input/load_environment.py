@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Load the environmental readings of a session: temperature, humidity, pressure, light.
 
 The readings come as MYCELIA read them at import, whatever wrote the

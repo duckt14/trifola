@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How the test patch ``full_analysis`` is built.
 
 The October analysis, rebuilt on library nodes: a session with a living

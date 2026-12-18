@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 5a: figures as charts, and charts drawn live.
 
 Three promises are checked. A chart is stored and read back exactly, the

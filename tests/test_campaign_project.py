@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Campaigns, the project folder, fingerprints and the sample cache."""
 
 from __future__ import annotations

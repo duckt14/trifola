@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Signal strips: what the instrument records, looked at rather than measured.
 
 - **A**, the whole recording, one strip per channel, each on its own scale.

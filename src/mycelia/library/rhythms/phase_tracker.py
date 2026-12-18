@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The rhythm's amplitude and phase, moment by moment, with a Kalman filter.
 
 Windows give the amplitude and phase of a rhythm once every few cycles;

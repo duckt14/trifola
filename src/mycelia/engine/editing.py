@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Editing a patch: every change the node editor can make, without Qt.
 
 A :class:`~mycelia.engine.patch.Patch` is immutable; each function here takes

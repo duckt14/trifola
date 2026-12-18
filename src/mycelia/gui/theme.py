@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How MYCELIA looks: two themes, one accent, one typeface.
 
 The palette is MYCELIA's own. The light theme is paper and ink, the dark

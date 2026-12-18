@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6e.1: state features, state index, state classes, relaxation dynamics.
 
 Each node is checked on synthetic cases with a known answer: two states

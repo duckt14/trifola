@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Families of motifs: forms that resemble each other, gathered and tested.
 
 *Motif search* and *Event sequence motifs* find motifs one by one, on each

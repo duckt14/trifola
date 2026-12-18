@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The window that describes what a campaign records.
 
 What is needed to share (what it is, its name, the electrodes) comes first

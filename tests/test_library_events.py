@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4b.3: the event, statistics and origin nodes give the October numbers.
 
 Every number of the October summaries of ``eventi_rapidi`` (scan and

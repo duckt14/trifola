@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The patch templates of the library: what they are, and that they run.
 
 Each template is a bundled patch whose ``view["template"]`` is its card in

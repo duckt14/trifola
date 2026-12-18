@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Settings: the theme, the patch editor and the default Python environment.
 
 The environment list is built in the background: probing every interpreter

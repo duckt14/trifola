@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The inspector: the selected node's parameters, documentation and receipt.
 
 The controls are generated from the node's declaration: a number gets a

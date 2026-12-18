@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Scale scan: the change detector at every window length, to choose one.
 
 The change detector compares the medians of two adjacent windows, and sees

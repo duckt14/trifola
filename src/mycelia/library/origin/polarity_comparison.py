@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Polarity comparison: do the specimen's pulses and the control's push alike?
 
 The question is not whether each population has a direction, but whether

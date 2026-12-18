@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Work that must not freeze the interface (design, section 10).
 
 The interface never computes: reading a session, importing it, hashing its

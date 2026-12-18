@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the daily rhythm is anchored to: the clock, sunrise, sunset, or the warmth.
 
 Over weeks and months sunrise and sunset move by hours, and the daily peak

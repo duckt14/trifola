@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A report on screen, its figures live (Stage 5b).
 
 A report is Markdown with figures. :class:`ReportView` shows it as one page

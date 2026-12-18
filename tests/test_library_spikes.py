@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6b: events by band, common mode, shapes, coincidence, propagation.
 
 Each node is checked on known synthetic cases (it must find what was put

@@ -104,6 +104,23 @@ added to it, or the test fails.
   the why.
 - The checks pass before every commit: `scripts/check.sh`.
 
+## Licence headers
+
+Every file that can carry a comment starts with two lines (after a `#!`
+line, if any):
+
+<!-- REUSE-IgnoreStart -->
+```
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+```
+<!-- REUSE-IgnoreEnd -->
+
+Files that cannot (JSON, Markdown, data, fonts) are covered by `REUSE.toml`;
+a new kind of file is added there. `uvx reuse lint` checks the whole
+repository against the REUSE specification; `scripts/check.sh` and the
+continuous integration run it.
+
 ## What the tools enforce
 
 | Rule | Tool |
@@ -111,5 +128,6 @@ added to it, or the test fails.
 | Formatting, import order, naming, docstring presence and style, modern syntax | ruff |
 | Type annotations and their consistency | mypy, strict |
 | Layer boundaries | `tests/test_architecture.py` |
+| Licence headers on every source file; REUSE compliance | `tests/test_licence.py`, `reuse lint` |
 | Behaviour | pytest, Hypothesis |
 | Both platforms | GitHub Actions on macOS Apple Silicon and Linux |

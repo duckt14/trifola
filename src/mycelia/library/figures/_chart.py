@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A drawn matplotlib figure, read back as a chart (Stage 5).
 
 Every figure node draws with matplotlib and saves through ``_style.save``;

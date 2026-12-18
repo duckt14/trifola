@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Guardrails: rules of method that the program applies by itself.
 
 Each rule comes from a mistake already made in this research (design,

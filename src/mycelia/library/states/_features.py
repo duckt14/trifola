@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the state nodes share: bands, windows, features, ranks.
 
 * :func:`bands_of` reads bands written as ``name: shortest-longest`` periods in

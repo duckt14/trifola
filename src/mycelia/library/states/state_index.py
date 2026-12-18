@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """One number for the state: its position along the main direction of the features.
 
 When the windows' feature vectors do not fall into separate groups but

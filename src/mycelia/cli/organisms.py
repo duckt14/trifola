@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """``mycelia organism``: describe what each campaign records.
 
 ``list`` shows every campaign with what its description still needs before

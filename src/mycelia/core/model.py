@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What MYCELIA knows about a recording, once it has been read.
 
 These are the objects every later stage works on. They are immutable: a

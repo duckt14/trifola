@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Every pin of the library says what it takes or gives (R4.2)."""
 
 from __future__ import annotations

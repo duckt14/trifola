@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4b.4b: the report nodes and the kit's report sentences."""
 
 from __future__ import annotations

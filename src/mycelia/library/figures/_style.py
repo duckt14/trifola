@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The look of every MYCELIA figure, as it matured in the October figures.
 
 One module for all figure nodes (design, section 11): a palette checked for

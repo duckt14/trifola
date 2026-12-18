@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Noise figure: everything known about the noise, in one figure.
 
 Four panels, one idea each, as the October figure:

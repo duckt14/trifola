@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Drift association: do the pulses fall where the baseline is sliding?
 
 If a pulse is a jolt of the contact, it comes when the contact is already

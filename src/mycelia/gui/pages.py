@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pages for people: what a value, a node or a run is, in the program's style.
 
 Every view that explains something builds its page here, with
@@ -957,3 +960,70 @@ def types_page(theme: Theme, declarations: list[Declaration]) -> Html:
 
 def _has(pins: dict[str, Pin], type_name: str) -> bool:
     return any(pin.type == type_name for pin in pins.values())
+
+
+def about_page(theme: Theme) -> Html:
+    """What MYCELIA is, its licence, and what it is built on.
+
+    The notice the GPL asks of an interactive program: the copyright, that
+    there is no warranty, and where to read the licence.
+    """
+    from mycelia import __version__, licence
+
+    page = Html(theme)
+    page.heading("MYCELIA", 1, f"<span class='faint'>{esc(__version__)}</span>")
+    page.para(
+        tr(
+            "Post-hoc analysis of plant and fungal electrophysiology, with typed "
+            "node patches; made to be checked, shared and done again."
+        )
+    )
+    page.para(licence.COPYRIGHT, "muted")
+    page.callout("info", tr("Free software"), licence.NOTICE)
+    page.para(licence.WARRANTY, "muted")
+    found = licence.licence_file()
+    page.facts(
+        [
+            (
+                tr("Licence"),
+                f"<a href='{esc(licence.LICENCE_URL)}'>"
+                f"{esc(licence.LICENCE_NAME)}</a>"
+                + (
+                    f" · <a href='{esc(found.as_uri())}'>"
+                    f"{esc(tr('the copy installed with MYCELIA'))}</a>"
+                    if found is not None
+                    else ""
+                ),
+            ),
+            (
+                tr("Source code"),
+                f"<a href='{esc(licence.SOURCE_URL)}'>{esc(licence.SOURCE_URL)}</a>",
+            ),
+            (
+                tr("Website and manual"),
+                f"<a href='{esc(licence.SITE_URL)}'>{esc(licence.SITE_URL)}</a>",
+            ),
+        ],
+        escape=False,
+    )
+    page.heading(tr("Built on"), 2)
+    page.para(
+        tr(
+            "MYCELIA stands on the work of others, all free software under "
+            "licences compatible with the GPL."
+        ),
+        "muted",
+    )
+    page.table(
+        [tr("Work"), tr("Version"), tr("Licence")],
+        [
+            [
+                c.name + (f" ({c.note})" if c.note else ""),
+                licence.version_of(c.distribution) or "—",
+                c.licence,
+            ]
+            for c in licence.COMPONENTS
+        ],
+        widths=(50, 16, 34),
+    )
+    return page

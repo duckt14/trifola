@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6d.1: rhythm search, rhythm fit, average cycle, harmonic or independent.
 
 Every node is checked on synthetic series with a known rhythm (it must

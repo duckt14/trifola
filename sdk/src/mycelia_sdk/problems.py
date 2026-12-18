@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Problems a node explains to the person running it.
 
 A node stops for one of two reasons, and the person must be told which:

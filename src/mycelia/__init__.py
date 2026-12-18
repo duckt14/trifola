@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """MYCELIA: post-hoc analysis of plant and fungal electrophysiology.
 
 MYCELIA reads sessions recorded by USNEA, checks them, analyses them with

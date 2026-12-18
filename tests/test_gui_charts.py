@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Clicks change the view behind mypy's back.
 # mypy: disable-error-code="unreachable"
 """Stage 5a on screen: the chart drawn live, and the Preview using it.

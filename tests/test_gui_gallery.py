@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The template gallery and frames that explain a step, in the real window.
 
 The gallery shows a card for every template, grouped by theme; choosing one

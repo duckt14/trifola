@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Remove what several channels have in common at the same instant.
 
 Electrodes on one organism, recorded together, share part of what they

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Patch templates: the bundled patches that answer one question each.
 
 A template is a bundled patch whose ``view["template"]`` is its card: the

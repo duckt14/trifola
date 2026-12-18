@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Allan-type deviation: the noise of a recording at each time scale.
 
 For each window length, the level of every window is compared with the

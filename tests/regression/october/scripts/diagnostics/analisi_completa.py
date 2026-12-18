@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Esegue l'intera analisi nell'ordine giusto e ne scrive un report.
 
 COSA FA.

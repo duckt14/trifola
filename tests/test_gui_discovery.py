@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The windows of discovery packages: making one, and doing one again.
 
 Runs headless; the windows are filled and their work done without showing

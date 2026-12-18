@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6a: the station's quality nodes, reviewed.
 
 Each node is checked on what it promises and on the mistake it corrects:

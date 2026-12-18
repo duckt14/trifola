@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Small helpers for the sentences a node shows to a person.
 
 A node's headline (:meth:`mycelia_sdk.Context.headline`) is read on the node

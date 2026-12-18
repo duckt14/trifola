@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The user's general settings: one small JSON file, outside any project.
 
 What belongs to a person rather than to a project lives here: the general

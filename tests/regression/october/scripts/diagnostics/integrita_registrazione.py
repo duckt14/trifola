@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Integrita' di una registrazione, e natura vera degli eventi trovati.
 
 PERCHE' QUESTO SCRIPT ESISTE.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Fingerprints: what identifies a file or a computation (design, section 7).
 
 A fingerprint is a BLAKE2b digest written as ``"blake2b:<hex>"``. Files are

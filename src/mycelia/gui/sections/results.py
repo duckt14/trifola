@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Results: the reports runs have fixed in ``results/``, read, compared, exported.
 
 Each report is shown in the program's style (:mod:`mycelia.gui.rich`), its

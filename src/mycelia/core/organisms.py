@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Organisms: what each campaign records, described once for every export.
 
 A campaign follows one organism (or one control) across sessions. Its

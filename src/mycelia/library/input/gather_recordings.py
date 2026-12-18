@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Gather recordings worked on separately into one set, to analyse them together.
 
 A channel can be taken out of its session (*Select recordings* by name),

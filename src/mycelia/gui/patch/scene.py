@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The canvas: nodes, pins, links and comment frames, drawn from the patch.
 
 The scene never changes the patch by itself. Every gesture (a move, a link

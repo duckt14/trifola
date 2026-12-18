@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Null distributions and corrections shared by the nodes that test (NumPy only).
 
 A series of plants and fungi is autocorrelated: neighbouring values are

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Nodes that compute nothing: the router and the viewer (R3.2).
 
 Both sit in a patch like any node, so that links, selection, undo, copy and

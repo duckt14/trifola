@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The mean of several channels recorded together, sample by sample.
 
 Several electrodes on one organism, recorded together by one converter,

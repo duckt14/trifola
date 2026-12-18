@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stages 4b.4b and 4c: the October analysis on library nodes, from the import.
 
 Everything is done as a person would do it in the program: the October

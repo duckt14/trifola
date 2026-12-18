@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Polish R3.2: routers and viewers, nodes that compute nothing.
 
 The promise checked here: a patch with routers and viewers plans, runs and

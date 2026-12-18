@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The Motif catalogue section: deciding proposals, keeping catalogues.
 
 Runs headless; dialogs are filled and applied without being shown.

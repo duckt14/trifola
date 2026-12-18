@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The engine: patches, registry, plans, fingerprints, cache and workers."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A hidden oscillator, estimated from all observations at once (state space).
 
 A rhythm can be clear in a spectrum, which gathers coherence over thousands

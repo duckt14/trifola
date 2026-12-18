@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The patch file (design, section 9): nodes, links and their parameters.
 
 A patch says *what* to compute: which nodes, with which parameters, linked

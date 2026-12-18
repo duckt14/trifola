@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Library: every node, its documentation, the project's own nodes.
 
 A second tab lists the input structures (:mod:`mycelia.gui.structures_page`).

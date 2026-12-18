@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What each campaign records: descriptions written once, needed to share.
 
 A description is complete when it says what was recorded (a kind and a

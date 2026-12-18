@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Rate comparison: does A have more events per hour than B?
 
 An exact test for two Poisson counts with different exposures: if the rate

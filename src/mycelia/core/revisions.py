@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Revision numbers of the file formats MYCELIA reads and writes.
 
 Every format MYCELIA touches carries a revision of the form ``major.minor``

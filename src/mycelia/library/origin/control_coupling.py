@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Control coupling: is the control comparable with the specimen at all?
 
 A control proves something about the specimen only if it is the same kind

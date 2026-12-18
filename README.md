@@ -91,4 +91,21 @@ uv run mycelia-gui
 
 ## Licence
 
-To be decided before the first public release. Until then, all rights reserved.
+MYCELIA is free software: you can redistribute it and/or modify it under the
+terms of the [GNU General Public License](LICENSE) as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. The same holds for the kit for writing nodes, `mycelia-sdk`.
+MYCELIA is distributed in the hope that it will be useful, but without any
+warranty; see the licence for the details.
+
+| What | Licence |
+| --- | --- |
+| The program, the kit for nodes, the templates, the tests' code | GPL-3.0-or-later |
+| The writing: documentation, manual, these notes | CC-BY-4.0 |
+| The recordings and results the tests use | CC-BY-4.0 |
+| The Inter typeface carried by the interface | OFL-1.1 |
+
+Each file says which applies, following the [REUSE](https://reuse.software)
+specification: two SPDX lines at the top, or, for files that cannot carry
+them, [REUSE.toml](REUSE.toml); the full texts are in [LICENSES](LICENSES).
+To cite MYCELIA, see [CITATION.cff](CITATION.cff).

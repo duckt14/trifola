@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Pages of text in the program's own style: one renderer for every view.
 
 Documentation, receipts, previews, the Library's pages, results: everything

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A MYCELIA project folder and the import of a session into it (design, 4 and 9).
 
 Sessions are linked, never copied: ``sessions.json`` keeps each session's

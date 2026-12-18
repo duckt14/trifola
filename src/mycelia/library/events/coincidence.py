@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Do events come together on several channels more often than by chance?
 
 With several electrodes on one organism the same question comes back: are

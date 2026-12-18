@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Delays between channels: does activity travel across the organism?
 
 When several electrodes record one organism, the same activity can reach

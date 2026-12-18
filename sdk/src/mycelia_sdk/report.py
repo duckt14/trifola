@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Report sections: what a node says about its result, in any language.
 
 A node does not print conclusions (design, section 6): it returns numbers,

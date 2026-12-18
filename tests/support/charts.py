@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A small chart using every kind of thing a chart holds, for the tests."""
 
 from __future__ import annotations

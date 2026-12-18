@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Patch: build analyses from nodes, run them, look at what they produce.
 
 The canvas in the middle, the inspector on the right, the preview under the

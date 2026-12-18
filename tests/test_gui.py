@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # State changes behind mypy's back (clicks change the sheet, the project):
 # its narrowing would call the later assertions unreachable.
 # mypy: disable-error-code="unreachable"

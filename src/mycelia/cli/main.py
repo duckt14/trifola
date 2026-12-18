@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The ``mycelia`` command.
 
 ``info`` shows versions and formats; ``import`` reads and checks a USNEA
@@ -20,7 +23,7 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import mycelia_sdk
-from mycelia import __version__
+from mycelia import __version__, licence
 from mycelia.cli import catalogue, commands, discovery, organisms, share
 from mycelia.cli.report import import_report, session_report
 from mycelia.core import package, revisions, structure
@@ -46,7 +49,12 @@ def _build_parser() -> argparse.ArgumentParser:
             "MYCELIA: post-hoc analysis of plant and fungal electrophysiology."
         ),
     )
-    parser.add_argument("--version", action="version", version=f"MYCELIA {__version__}")
+    parser.add_argument(
+        "--version",
+        action=_Notice,
+        nargs=0,
+        help="Show the version, the licence and where the source code is.",
+    )
     commands = parser.add_subparsers(dest="command", metavar="command")
     commands.add_parser(
         "info", help="Show versions, supported formats and the environment."
@@ -157,6 +165,23 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+class _Notice(argparse.Action):
+    """Print the version with the notice of the GPL, line by line, and stop.
+
+    argparse's own ``version`` action would reflow the lines into one.
+    """
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        print(licence.short_notice(__version__))
+        parser.exit()
+
+
 def _info() -> str:
     gui = importlib.util.find_spec("PySide6") is not None
     lines = [
@@ -165,6 +190,8 @@ def _info() -> str:
         f"Python           {platform.python_version()}",
         f"Platform         {platform.system()} {platform.machine()}",
         f"Interface        {'available' if gui else 'not installed (extra: gui)'}",
+        f"Licence          {licence.LICENCE} (free software, no warranty)",
+        f"Source code      {licence.SOURCE_URL}",
         "",
         "Format revisions this build was written for:",
     ]

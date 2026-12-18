@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reports fixed in a project's ``results/``: where they come from, and how runs differ.
 
 Every report a run produces is copied into ``results/<patch>_<time>/<node>/``

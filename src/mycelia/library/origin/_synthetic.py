@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Recordings of known origin, for the power checks of the origin nodes.
 
 The October synthetics of ``impulsi_origine``, generated in the same order

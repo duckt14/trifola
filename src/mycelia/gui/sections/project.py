@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Project: create or open one; its sessions, runs and campaigns at a glance.
 
 Without a project open, the section is a welcome page with the recent

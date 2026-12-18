@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Le scintille: sono del fungo o dello strumento?
 
 PERCHE' QUESTO SCRIPT ESISTE.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What follows from the readings: vapour pressure deficit, dew point, rates, daylight.
 
 The readings a sensor gives are not always the quantities an organism

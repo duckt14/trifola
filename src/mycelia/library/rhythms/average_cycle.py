@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The average cycle: what one turn of the rhythm looks like, and whether it is real.
 
 Every cycle of the recording is laid over the others, aligned on the

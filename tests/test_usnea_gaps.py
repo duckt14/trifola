@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """buchi.csv against the sample numbers (format, section 7)."""
 
 from __future__ import annotations

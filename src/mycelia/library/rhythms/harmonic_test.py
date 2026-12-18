@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A second peak in the spectrum: a harmonic of the first, or a rhythm of its own?
 
 A rhythm that is not a sinusoid (a quick rise and a slow fall, a plateau)

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The layers of MYCELIA never reach upwards, and this test proves it.
 
 The design document (section 14) fixes which package may import which. A rule

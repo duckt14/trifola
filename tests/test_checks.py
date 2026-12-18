@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The eleven automatic checks and the proposals they make (design, section 4)."""
 
 from __future__ import annotations

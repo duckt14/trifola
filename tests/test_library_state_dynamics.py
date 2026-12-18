@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6e.2: change points, recurrence, latent oscillator.
 
 Each node is checked on synthetic cases with a known answer: a step of level

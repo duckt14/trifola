@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """La forma degli impulsi: carpoforo contro cotone.
 
 E' la figura che mancava. Finora gli impulsi li abbiamo contati, misurati

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Spectrogram figure: does the activity come in bouts?
 
 - **A**, the specimen's spectrogram: time across, frequency up, and colour

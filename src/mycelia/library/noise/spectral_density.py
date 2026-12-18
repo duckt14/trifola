@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Spectral density by Welch's method, with its slope.
 
 The amplitude spectrum (µV/√Hz) of the recording, averaged over eleven

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Report: the sections of the analysis and its figures, composed into a document.
 
 The report adds no conclusion of its own (design, section 11): it reports

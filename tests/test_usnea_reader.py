@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The session as a whole: revisions, files, manifest, organisms, other files."""
 
 from __future__ import annotations

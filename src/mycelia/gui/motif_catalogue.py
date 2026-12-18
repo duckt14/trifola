@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the Motif catalogue section shows and asks: pages, prototypes, dialogs.
 
 The section itself is :mod:`mycelia.gui.sections.motif_catalogue`; this

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """``mycelia share``: write an open package anyone can read, and check one.
 
 ``texts`` lists every name and note that would leave, each with the key a

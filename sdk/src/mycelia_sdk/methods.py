@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Numerical methods shared by the library nodes.
 
 These are the methods of the October 2026 analysis, kept operation for

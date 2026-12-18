@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """When the level of the state changes, and whether the environment changed then.
 
 A *change point* is a moment after which the series settles at another

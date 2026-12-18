@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Activity series on a regular grid: one per channel, holes kept as holes.
 
 An *activity table* (made by the library's *Activity index*) holds one row

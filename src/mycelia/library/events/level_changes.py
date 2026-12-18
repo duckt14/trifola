@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Level changes: where the level moves, and whether it comes back.
 
 Finds the instants where the medians of two adjacent windows differ by more

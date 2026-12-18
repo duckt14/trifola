@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The whole recording, as one picture (design, sections 4 and 10).
 
 The signal on top, with what lies over it: gaps and reboots where the

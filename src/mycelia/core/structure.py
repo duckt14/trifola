@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Input structures: how to read a folder of CSV files as a session.
 
 USNEA sessions describe themselves; a folder of CSV files written by another

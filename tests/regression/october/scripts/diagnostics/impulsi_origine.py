@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Gli impulsi del carpoforo e quelli del cotone sono la stessa cosa?
 
 PERCHE' LA DOMANDA RESTA APERTA.

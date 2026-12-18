@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """``mycelia run``, ``mycelia node check`` and ``mycelia env``.
 
 The engine without the interface (design, section 7): the same patches, the

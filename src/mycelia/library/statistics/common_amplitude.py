@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Counts at a common amplitude: does A have more events than B, size for size?
 
 Each recording is usually searched at a threshold set by its own noise, and

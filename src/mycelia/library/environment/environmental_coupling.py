@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the activity follow the environment, and with what delay?
 
 For each channel of an activity table (from *Activity index*) and each

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Integrity of a recording: how much of it exists, and what its disturbances are.
 
 Three questions, as the October integrity script asked them:

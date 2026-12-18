@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Is there a rhythm, and at what period? A search over a whole range of periods.
 
 Looking for a rhythm at one period only (24 hours, say) and finding none

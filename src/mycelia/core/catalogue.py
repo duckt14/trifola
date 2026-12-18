@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Catalogues of motifs: what an organism repeats, kept across projects.
 
 A *catalogue* is a folder of entries, outside every project: what is found

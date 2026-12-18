@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the rhythm nodes share: spectra with holes, the continuum, fits, folds.
 
 * :func:`periodogram`, the amplitude spectrum of a series on a regular

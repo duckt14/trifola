@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Duration comparison: do the specimen's pulses last like the control's?
 
 A pulse of one sample and one of a second can have different origins even

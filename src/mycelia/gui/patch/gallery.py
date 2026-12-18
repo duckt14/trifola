@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The gallery of patch templates: choose a question, then a session.
 
 Each template (``engine/templates.py``) is shown as a card, grouped by

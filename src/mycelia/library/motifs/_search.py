@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The search shared by the motif nodes: profile, null, correction, occurrences.
 
 At each length, the stretches whose k-th nearest neighbour is closest are

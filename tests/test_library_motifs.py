@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6f.1: motif search, event sequence motifs, motif families.
 
 The matrix profile is checked against a brute-force search; each node on

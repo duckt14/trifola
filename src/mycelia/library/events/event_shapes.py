@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The shape of every event: amplitude, area, energy, rise, decay, width.
 
 For each event of an *Events* table (from *Band events*, *Short pulses*,

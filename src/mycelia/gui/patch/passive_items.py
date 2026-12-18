@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How routers and viewers look on the canvas (R3.2).
 
 * A **router** is a small pill in the colour of the type it carries (grey

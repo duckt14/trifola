@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6c: channels by name, activity, and the environment.
 
 Each node is checked on synthetic cases with a known answer (it must find

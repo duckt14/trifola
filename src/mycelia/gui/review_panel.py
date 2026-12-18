@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The review sheet of one recording, beside its picture (design, section 4).
 
 Each field says who decided it: *auto*, with the evidence, or *manual*, with

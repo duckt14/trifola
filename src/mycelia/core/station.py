@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The monitoring station's recordings, from before the USNEA format.
 
 From late 2025 to the summer of 2026 a station recorded *Schizophyllum

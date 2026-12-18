@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The nodes the open project can use: the standard library and its own.
 
 One index is shared by the Patch and Library sections, so a node added to

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reading and checking a node's ``NODE`` declaration (design, section 6).
 
 The declaration is read from the source with :mod:`ast`, without importing

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reading a whole USNEA session (format, section 13).
 
 :func:`read_session` is the only entry point. It refuses what the format says

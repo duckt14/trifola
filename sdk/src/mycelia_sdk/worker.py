@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The worker process: runs nodes for the engine (design, section 7).
 
 The engine starts workers with the Python of the chosen environment::

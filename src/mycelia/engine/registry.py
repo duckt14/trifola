@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Finding nodes: the standard library, the project's own, the user's.
 
 The registry reads declarations from source without importing anything

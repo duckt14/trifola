@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Join good blocks into stretches long enough to analyse.
 
 From the blocks judged by *Block quality*, contiguous good blocks make a

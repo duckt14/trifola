@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Spectrogram in logarithmic bands, smoothed in time.
 
 Power density in sliding windows (600 s, every 120 s by default), with the

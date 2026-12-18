@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The main window: a sidebar with the seven sections, and the section on screen.
 
 Every action has a keyboard shortcut, listed in the panel opened with F1.
@@ -310,6 +313,11 @@ class MainWindow(QMainWindow):
         types = QAction(tr("Pin types"), self)
         types.triggered.connect(lambda _checked=False: self.show_types())
         help_menu.addAction(types)
+        help_menu.addSeparator()
+        about = QAction(tr("About MYCELIA"), self)
+        about.setMenuRole(QAction.MenuRole.AboutRole)
+        about.triggered.connect(lambda _checked=False: self.show_about())
+        help_menu.addAction(about)
 
     def _section_changed(self, row: int) -> None:
         self.stack.setCurrentIndex(row)
@@ -355,6 +363,16 @@ class MainWindow(QMainWindow):
             self,
         )
         self.types_dialog.show()
+
+    def show_about(self) -> None:
+        """Open the page about MYCELIA: its licence and what it is built on."""
+        self.about_dialog = PageDialog(
+            tr("About MYCELIA"),
+            pages.about_page(self.themes.theme),
+            self.themes.theme,
+            self,
+        )
+        self.about_dialog.show()
 
     # -------------------------------------------------------------- state --
 

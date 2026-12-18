@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4b.2: the quality and noise nodes give the October numbers exactly.
 
 The October recordings are read by the test-only reader, the transient is

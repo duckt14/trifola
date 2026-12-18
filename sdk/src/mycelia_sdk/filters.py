@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Filters that respect a recording's segments, for any node (SciPy needed).
 
 Every function here works segment by segment and never across a gap: a

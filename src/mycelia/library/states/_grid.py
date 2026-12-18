@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Shared by the state nodes: grids, surrogates, a rhythm removed.
 
 The kit's coarser grids and ranked surrogates, and :func:`without_rhythm`,

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Doing a discovery again, and saying how close it came.
 
 A discovery package (:mod:`mycelia.engine.discovery`) holds a run's claims,

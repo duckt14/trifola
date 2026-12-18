@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The patch being edited, its file, and its history of changes.
 
 Every edit becomes a new immutable :class:`Patch` pushed on an undo stack;

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Values on disk, the context, the loader, the worker and the node check."""
 
 from __future__ import annotations

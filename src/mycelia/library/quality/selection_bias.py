@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the choice of good blocks depend on the environment?
 
 When blocks are kept or discarded for their quality, a later result about

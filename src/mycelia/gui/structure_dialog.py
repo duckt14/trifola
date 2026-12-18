@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The guided import of CSV files, and the editor of input structures.
 
 One window, everything in view (Enrico's choice): on the left what the

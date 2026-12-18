@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # State changes behind mypy's back (clicks change the form and the project).
 # mypy: disable-error-code="unreachable"
 """Stage 4c.2: the guided import of CSV files and the Library's structures.

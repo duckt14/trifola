@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Run a library node in this process, as the worker would, for the tests."""
 
 from __future__ import annotations

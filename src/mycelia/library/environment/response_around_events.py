@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the activity does around events: the average response, against chance.
 
 Given an activity (from *Activity index*) and any events (environmental

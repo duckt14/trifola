@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The window onto the canvas: zoom, pan, grid, minimap, and the Tab search.
 
 - Ctrl (⌘ on a Mac) with the wheel, or a pinch on a trackpad, zooms around

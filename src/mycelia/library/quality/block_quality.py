@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Judge a recording block by block: steps, noise, saturation.
 
 A long recording is rarely good or bad as a whole: an hour of a broken

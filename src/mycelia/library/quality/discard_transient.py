@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Discard the first hours of a recording: the settling after the electrodes go in.
 
 Inserting electrodes produces a transient that lasts up to an hour or more.

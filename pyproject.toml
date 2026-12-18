@@ -1,5 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,6 +11,9 @@ dynamic = ["version"]
 description = "Post-hoc analysis of plant and fungal electrophysiology, with typed node patches."
 readme = "README.md"
 requires-python = ">=3.12"
+# The program is GPL; the Inter typeface it carries keeps its own licence.
+license = "GPL-3.0-or-later AND OFL-1.1"
+license-files = ["LICENSE", "src/mycelia/gui/resources/fonts/OFL.txt"]
 authors = [{ name = "Enrico Turletti" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
@@ -54,6 +60,11 @@ gui-test = [
     "PySide6>=6.8",
     "pytest-qt>=4.4",
 ]
+
+[project.urls]
+Homepage = "https://duckt14.github.io/mycelia/"
+Source = "https://github.com/duckt14/mycelia"
+Changelog = "https://github.com/duckt14/mycelia/blob/main/CHANGELOG.md"
 
 [project.scripts]
 mycelia = "mycelia.cli.main:main"

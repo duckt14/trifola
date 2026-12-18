@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The data types of the analysis: recordings and what is computed from them.
 
 Every type here is a table with a small JSON *meta* beside it. The table holds

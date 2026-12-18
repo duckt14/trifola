@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Leave out the windows the review sheet excludes.
 
 Each excluded window (a touched electrode, a watering, a door left open) is

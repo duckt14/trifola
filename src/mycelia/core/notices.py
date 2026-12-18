@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Notices: what reading and checking a session found worth saying.
 
 A notice is never printed and forgotten. It is collected, carried with the

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Every library node says its result in a sentence of its own.
 
 The headline is what a person reads on the node: written for them, about

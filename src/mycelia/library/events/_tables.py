@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Shared by the event nodes: found events as the kit's ``Events`` table."""
 
 from typing import Any

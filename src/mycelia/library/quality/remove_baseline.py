@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Remove the slow drift of the electrodes with a moving median.
 
 Electrodes polarise and drift, over hours and days, on any organism and

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Helpers for nodes that compare two sets of events.
 
 What every comparison must check before it compares: the hours each side

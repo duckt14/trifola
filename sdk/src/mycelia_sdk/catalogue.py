@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Catalogues of motifs, as nodes read them.
 
 A ``catalogue`` parameter names catalogues of motifs: ``all`` (the user's

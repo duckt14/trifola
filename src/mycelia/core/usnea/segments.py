@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Cutting a recording into continuous segments.
 
 A segment is a stretch with no reboot and no missing sample inside: the only

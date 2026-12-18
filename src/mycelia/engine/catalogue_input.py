@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Catalogues handed to nodes: the ``catalogue`` parameter.
 
 A node that compares new motifs with catalogued ones declares a parameter of

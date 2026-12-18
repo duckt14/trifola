@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The matrix profile and what the motif nodes build on it (NumPy only).
 
 For every stretch of ``m`` values of a series, the *matrix profile* holds the

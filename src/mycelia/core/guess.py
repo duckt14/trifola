@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Proposing an input structure from a folder of files, and previewing it.
 
 The guided import looks at a folder it knows nothing about and proposes how

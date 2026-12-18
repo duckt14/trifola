@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Edits change the canvas behind mypy's back.
 # mypy: disable-error-code="unreachable"
 """Polish R3.2 on the canvas: the router pill and the viewer.

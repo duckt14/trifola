@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Shapes that recur in a series: motifs, found by the matrix profile.
 
 A *motif* is a stretch of a series whose form returns elsewhere: a rise and

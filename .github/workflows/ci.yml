@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Every change runs the same checks as scripts/check.sh, on the two platforms
 # MYCELIA supports: macOS on Apple Silicon and Linux. Stage 0 is complete when
 # this workflow is green on both.
@@ -60,6 +63,9 @@ jobs:
 
       - name: Types
         run: uv run mypy
+
+      - name: Licences (REUSE)
+        run: uvx reuse lint
 
       - name: Tests
         run: uv run pytest --cov

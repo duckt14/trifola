@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Polarity: do the pulses push in a preferred direction?
 
 A contact that degrades pushes nearly always the same way; a symmetric

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Is there an order? The syntax of motifs, or of states, in time.
 
 Turned into symbols, a recording becomes a sequence: the families of its

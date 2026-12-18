@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4c.2: proposing an input structure from a folder, and previewing it.
 
 The proposal must read the October folders exactly as the bundled structure

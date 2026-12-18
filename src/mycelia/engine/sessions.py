@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Sessions as node inputs: a session of the project, made ready for the kit.
 
 A node that needs recordings declares a parameter of type ``session``; its

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Polish R1: results that know which run made them, without duplicates.
 
 A patch with a Report node is run from the command line, as a person would:

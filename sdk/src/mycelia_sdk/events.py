@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Numerical methods for events, pulses and the tests on them.
 
 The methods of the October 2026 analysis (``eventi_rapidi``, ``anomalie`` and

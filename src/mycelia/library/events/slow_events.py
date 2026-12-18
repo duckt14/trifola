@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Slow events: changes of level at the minute's scale.
 
 The second pass of the October pulse count. A residual against a rolling

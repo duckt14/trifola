@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """I numeri chiave di uno script, in un file JSON.
 
 PERCHE' UN FILE E NON IL TESTO A TERMINALE.

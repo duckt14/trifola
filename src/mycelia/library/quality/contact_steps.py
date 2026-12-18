@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Contact steps: abrupt jumps of the electrode-tissue contact, one by one.
 
 Electrodes in living tissue move with it, and the contact between metal

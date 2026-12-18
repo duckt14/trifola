@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Event figures: the shape of every event, channel by channel, at its own scale.
 
 A table of events says how many there were and how large; it does not show

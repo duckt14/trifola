@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Running a patch from the interface, without ever blocking it.
 
 Planning (which hashes the source files) and running happen on a thread of

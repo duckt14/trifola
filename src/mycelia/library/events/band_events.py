@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Events in a frequency band, judged against the band's own coloured noise.
 
 Electrical activity of plants and fungi comes at characteristic time

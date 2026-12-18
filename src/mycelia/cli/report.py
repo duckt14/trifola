@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Plain-text reports for the command line.
 
 The same facts the interface will show in the *Data* section, laid out for a

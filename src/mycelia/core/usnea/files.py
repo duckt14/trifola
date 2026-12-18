@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 r"""Reading the individual files of a session.
 
 Each function reads one kind of file, maps the format's column names onto

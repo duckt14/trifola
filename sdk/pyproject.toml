@@ -1,5 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,6 +11,8 @@ dynamic = ["version"]
 description = "The kit for writing and running MYCELIA nodes."
 readme = "README.md"
 requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
 authors = [{ name = "Enrico Turletti" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
@@ -23,6 +28,10 @@ dependencies = [
     "packaging>=24",
     "pyarrow>=17",
 ]
+
+[project.urls]
+Homepage = "https://duckt14.github.io/mycelia/"
+Source = "https://github.com/duckt14/mycelia"
 
 [tool.hatch.version]
 path = "src/mycelia_sdk/_version.py"

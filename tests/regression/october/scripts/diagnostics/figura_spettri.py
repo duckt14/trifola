@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Spettri e stabilita': la stessa misura vista in frequenza, e nel tempo.
 
   A  densita' spettrale di ampiezza delle due registrazioni

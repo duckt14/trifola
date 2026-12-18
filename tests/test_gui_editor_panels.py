@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Clicks change the state behind mypy's back.
 # mypy: disable-error-code="unreachable"
 """Polish R2: the editor's links and grid, and panels that close and expand.

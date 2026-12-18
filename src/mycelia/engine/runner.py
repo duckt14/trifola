@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Running a plan (design, section 7).
 
 1. Every node's fingerprint is known from the plan; those already in the

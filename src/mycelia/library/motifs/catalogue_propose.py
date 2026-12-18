@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Families of motifs proposed for the catalogue; a person decides.
 
 *Motif families* tells whether the motifs found fall into families beyond

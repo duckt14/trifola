@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Text section: a part of the report written by hand.
 
 An introduction, a description of the set-up, a note on what happened

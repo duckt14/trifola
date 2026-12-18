@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The moments the environment changes state: dawn and dusk, drying, a cold front.
 
 A correlation between two continuous series is blind to a response that

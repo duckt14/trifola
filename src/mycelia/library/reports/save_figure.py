@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Save figure: write a figure to a file, as PNG or JPG, at the resolution asked.
 
 The file goes into a folder of the project (``exports/`` unless you choose

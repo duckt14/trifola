@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Small status icons, drawn in the colours of the current theme.
 
 The colour of a status is never its only sign: each status has its own

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The contract between a node's samples and the manifest.
 
 Given the raw table of one organism node, these functions put it in order,

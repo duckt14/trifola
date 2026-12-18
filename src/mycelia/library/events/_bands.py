@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the band nodes share: bands, robust sigma by blocks, events.
 
 The nulls (phase-randomised surrogates, empirical p, Benjamini-Hochberg)

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6d.2: phase over time, anchors, period by condition, amplitude, tracker.
 
 Each node is checked on synthetic cases with a known answer: a drift and its

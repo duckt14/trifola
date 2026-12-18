@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Load a session of the project, with the review sheet of every recording.
 
 The session is read by MYCELIA once, as imported and reviewed in the Data

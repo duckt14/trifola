@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The monitoring station's files, for the tests: the reference day, or made up.
 
 The reference day is two hours of 1 December 2025 as the station wrote them

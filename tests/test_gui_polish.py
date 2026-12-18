@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Clicks change the project behind mypy's back.
 # mypy: disable-error-code="unreachable"
 """Polish R1: pages in the program's style, and Results that know their runs.

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The project's cache of read samples (design, section 3, *Archiviazione*).
 
 The session's CSV files stay the truth. The first time a recording is read,

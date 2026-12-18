@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the interface asks of a project: reopening, relinking, records, settings."""
 
 from __future__ import annotations

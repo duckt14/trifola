@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: CC-BY-4.0
+
+cff-version: 1.2.0
+message: >-
+  If you use MYCELIA in work you publish, please cite it as below, with the
+  version you used. A discovery package made with MYCELIA names its version
+  by itself.
+type: software
+title: "MYCELIA"
+abstract: >-
+  Post-hoc analysis of plant and fungal electrophysiology with typed node
+  patches: recordings are imported and reviewed, analysed by patches of nodes
+  with methodological guardrails, catalogued as motifs and published as
+  discovery packages that anyone can check and do again.
+authors:
+  - given-names: Enrico
+    family-names: Turletti
+repository-code: "https://github.com/duckt14/mycelia"
+url: "https://duckt14.github.io/mycelia/"
+license: GPL-3.0-or-later
+version: 0.1.0.dev0
+keywords:
+  - electrophysiology
+  - plants
+  - fungi
+  - mycelium
+  - signal analysis
+  - reproducibility
+  - node-based programming

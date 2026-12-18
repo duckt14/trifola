@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The discovery package: claims, with everything needed to check them.
 
 A discovery package is made from one run of a patch: the *container*. In it

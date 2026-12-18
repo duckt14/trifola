@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Motifs as detectors for a device: templates, thresholds, a JSON file.
 
 The motifs found by *Motif search* (or *Event sequence motifs*) can be

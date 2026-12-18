@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The automatic checks run when a session is imported (design, section 4).
 
 There are eleven, in the order of the design document. The first seven

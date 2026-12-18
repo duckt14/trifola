@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Worker processes and the channel to them (design, section 7).
 
 The pool starts workers on demand, with the Python of the environment each

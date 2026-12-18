@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Short pulses: rare, large, brief excursions from the local baseline.
 
 The baseline is an 11 s rolling median; a pulse is where the residual

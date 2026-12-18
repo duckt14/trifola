@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What the phase nodes share: phases cycle by cycle, drifts, jumps, tables.
 
 A rhythm's phase is an angle, and angles are not numbers: their average

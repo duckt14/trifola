@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How far the specimen rises above the instrument, scale by scale.
 
 Divides the specimen's deviation by the instrument's (a shorted input) at

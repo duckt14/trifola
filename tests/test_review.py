@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The review sheet: propose, look, correct, confirm, version, revert."""
 
 from __future__ import annotations

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The guided window that shares recordings as an open package.
 
 One choice per step, each explained in plain words, in the order a person

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 6a: the monitoring station's folders, read as the station wrote them.
 
 The reference day (two hours of 1 December 2025) is read with its real

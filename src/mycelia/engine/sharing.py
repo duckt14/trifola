@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Open packages: recordings anyone can read, without MYCELIA.
 
 Whoever receives a package needs neither the instrument nor the input

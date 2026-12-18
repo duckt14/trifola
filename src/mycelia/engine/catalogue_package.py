@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A catalogue of motifs, written so that anyone can read and check it.
 
 The package of a catalogue is the catalogue's own folder (``catalogue.json``,

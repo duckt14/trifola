@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the specimen's map swing more than the control's? Row against row.
 
 Each frequency row of each map is taken against its own usual level (nine

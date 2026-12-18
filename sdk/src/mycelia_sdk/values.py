@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The values that travel along links, and how they are stored.
 
 Values never pass through the channel between engine and worker: the worker

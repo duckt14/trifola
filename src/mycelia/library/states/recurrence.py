@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the system come back along the same paths? Recurrence quantification.
 
 Instead of imposing classes (*State classes* says when there are none), this

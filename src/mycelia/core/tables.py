@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Reading a folder of CSV files as a session, by an input structure.
 
 :func:`read_table_session` turns the files into the same

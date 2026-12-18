@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the rhythm grow stronger when the environment's cycle is wider?
 
 Even when the environment does not explain the activity hour by hour, the

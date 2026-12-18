@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Building synthetic USNEA sessions for tests.
 
 :class:`SessionBuilder` writes a session folder that is, by default, exactly

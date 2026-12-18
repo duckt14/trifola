@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A rhythm of one period, fitted to the whole recording: period, amplitude, phase.
 
 Once a rhythm is suspected near a period (from *Rhythm search*, or from

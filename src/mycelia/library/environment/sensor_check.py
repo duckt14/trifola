@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Can each environmental variable be used? Saturation, resolution, excursion.
 
 Before an environmental variable is correlated with anything, it must vary,

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Does the rhythm's own period change with the conditions? Temperature compensation.
 
 A clock keeps its period whatever the temperature: its Q10 (how much faster

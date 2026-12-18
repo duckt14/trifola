@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """``mycelia discovery``: claims, with everything needed to check them.
 
 ``claims`` runs a patch (from the cache when nothing changed) and lists the

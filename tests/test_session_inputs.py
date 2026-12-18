@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Sessions as node inputs: prepared once, fingerprinted by content and review."""
 
 from __future__ import annotations

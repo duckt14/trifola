@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Multiply a number by a factor kept in a helper module."""
 
 from mycelia_sdk import Scalar

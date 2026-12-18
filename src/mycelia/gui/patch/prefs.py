@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How the patch editor looks and behaves: a person's choice, not the patch's.
 
 The shape of the links and the grid belong to whoever is drawing, like the

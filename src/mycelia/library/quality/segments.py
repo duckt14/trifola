@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The continuous segments of a recording, as a table.
 
 A segment ends at a gap (samples missing), a reboot, or a cut made by a

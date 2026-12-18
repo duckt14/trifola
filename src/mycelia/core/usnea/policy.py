@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """What a reader tolerates, by format revision.
 
 The revision table of the format (section 2) lists, for sessions written by

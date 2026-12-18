@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """A node's reference page, and the file a new node starts from.
 
 The reference is generated from the ``NODE`` declaration and the node's

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The core: what MYCELIA knows about data, independent of any interface.
 
 It holds the data model (sessions, campaigns, recordings, segments), the pin

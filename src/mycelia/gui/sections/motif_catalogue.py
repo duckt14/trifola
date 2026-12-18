@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Motif catalogue: deciding what runs propose, and keeping the catalogues.
 
 Families of motifs found beyond chance are kept in catalogues outside

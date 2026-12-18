@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Measures of a partition shared by the nodes that look for classes (NumPy only).
 
 * :func:`silhouette_of`: how much closer each member is to its own class

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The cache of results: one folder per fingerprint (design, section 7).
 
 ``cache/results/<fingerprint>/`` holds a node's outputs, as the kit stores

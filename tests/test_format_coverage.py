@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Every case of the USNEA format document is covered by a test.
 
 This is the exit criterion of stage 1. ``CASES`` lists what FORMATO_DATI.md

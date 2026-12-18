@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How the state moves: its equilibrium, how fast it returns, how hard it is pushed.
 
 The simplest process with a memory is the Ornstein-Uhlenbeck process,

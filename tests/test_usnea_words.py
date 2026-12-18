@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The configuration word and the quality flags (format, 6.1 and 6.4)."""
 
 from __future__ import annotations

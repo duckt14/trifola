@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The Library's page of input structures: see, change, copy, share them.
 
 Structures live in three places (the project, the user's own folder, those

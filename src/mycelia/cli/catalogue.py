@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """``mycelia catalogue``: the catalogues of motifs, from the command line.
 
 ``list`` shows every catalogue (the user's own and those received) and its

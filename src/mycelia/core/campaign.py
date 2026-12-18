@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Campaigns: one organism across sessions (design, section 3).
 
 A single session is a campaign of one session. A campaign links the

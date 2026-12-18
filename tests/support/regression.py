@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Shared by the regression tests against the October 2026 reference.
 
 The October recordings are read as a person would read them: imported into a

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Python environments that can run nodes (design, section 8).
 
 MYCELIA finds the environments already on the computer: conda and

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How the rhythm's phase moves: steady, drifting, or jumping.
 
 A rhythm found over a whole recording may hold its phase, drift slowly

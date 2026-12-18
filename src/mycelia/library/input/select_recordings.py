@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Choose recordings by name, role, organism or node.
 
 Keeps the recordings of a set that match every condition given; an empty

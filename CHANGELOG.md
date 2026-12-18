@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the licence
+
+- MYCELIA and its kit for nodes, `mycelia-sdk`, are free software under the
+  GNU General Public License, version 3 or any later version
+  (`GPL-3.0-or-later`); the documentation and the tests' recordings are under
+  CC BY 4.0; the Inter typeface keeps the SIL Open Font License 1.1. Every
+  file says which applies (REUSE 3.3: SPDX lines, or `REUSE.toml`).
+- *Help → About MYCELIA* shows the notice of the GPL, links to the licence
+  and the source code, and the works MYCELIA is built on with their versions
+  and licences; `mycelia --version` and `mycelia info` show the licence too.
+- `CITATION.cff`, to cite MYCELIA with its version.
+
 ### Added — the discovery package, 3 of 3: the windows
 
 - Results → *Make a discovery package…*: from a report of a run, after

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Spectra and stability: the same measurement seen in frequency, and in time.
 
 - **A**, amplitude spectral density of the recordings. It is the same

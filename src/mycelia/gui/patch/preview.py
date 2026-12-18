@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The preview under the canvas: what the selected node produced.
 
 The title says which node, by the name people know it by (*Load session*,

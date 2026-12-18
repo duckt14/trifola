@@ -1,4 +1,7 @@
 #!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 # Run every check the continuous integration runs, in the same order.
 # Usage: scripts/check.sh            (from the repository root)
 set -euo pipefail
@@ -11,6 +14,7 @@ step() { printf '\n== %s\n' "$1"; }
 step "Lint";        uv run ruff check .
 step "Formatting";  uv run ruff format --check .
 step "Types";       uv run mypy
+step "Licences";    uvx reuse lint
 step "Tests";       uv run pytest --cov
 step "Build";       uv build --package mycelia && uv build --package mycelia-sdk
 

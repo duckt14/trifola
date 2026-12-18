@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Stage 4b.4a: the five October figures, as library nodes.
 
 A figure cannot be compared with the October image pixel for pixel (fonts,

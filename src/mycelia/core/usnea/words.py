@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The configuration word and the quality flags of a USNEA sample.
 
 Both are bit fields written by the node and copied as they are into every

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Are there separate states, or a continuum? Classes, put to four tests.
 
 Clustering always returns classes, whatever the data: asked for four, it

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Rhythms that return in a train of events: motifs of intervals.
 
 A train of pulses (from *Short pulses*, *Band events*, any event node) has a

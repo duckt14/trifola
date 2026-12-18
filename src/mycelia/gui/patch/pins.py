@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """How each pin type looks: a shape and a colour, never a colour alone.
 
 The shape and the hue say the family of the type: signals and what holds them

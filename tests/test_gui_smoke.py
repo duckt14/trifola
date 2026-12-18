@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """The Qt stack starts, opens the main window and closes, on every platform.
 
 Skipped where the interface is not installed (extras "gui" and "gui-test").
@@ -27,3 +30,29 @@ def test_main_window_opens(qtbot: QtBot) -> None:
 
 def test_application_is_created_once(qtbot: QtBot) -> None:
     assert create_application() is create_application()
+
+
+def test_about_shows_the_licence_and_what_it_is_built_on(qtbot: QtBot) -> None:
+    from PySide6.QtGui import QAction
+
+    from mycelia import __version__
+    from mycelia.gui.window import MainWindow
+
+    window = create_main_window()
+    assert isinstance(window, MainWindow)
+    qtbot.addWidget(window)
+    about = [
+        a
+        for a in window.findChildren(QAction)
+        if a.menuRole() == QAction.MenuRole.AboutRole
+    ]
+    assert len(about) == 1
+    about[0].trigger()
+    text = window.about_dialog.view.toPlainText()
+    assert __version__ in text
+    assert "GNU General Public License" in text
+    assert "WITHOUT ANY WARRANTY" in text
+    assert "github.com/duckt14/mycelia" in text
+    for work in ("PySide6", "NumPy", "Inter typeface", "OFL-1.1"):
+        assert work in text
+    window.about_dialog.close()

@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Remove pulses: a copy of the recording with its short pulses replaced.
 
 Rare, large, brief pulses spoil every statistic computed on the rest (a

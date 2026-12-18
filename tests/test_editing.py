@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
 """Editing a patch without a window: every gesture of the node editor."""
 
 from __future__ import annotations
