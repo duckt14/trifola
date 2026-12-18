@@ -201,6 +201,42 @@ def test_the_crate_describes_the_run_node_by_node(
     assert graph["README.md"]["encodingFormat"] == "text/markdown"
 
 
+def test_the_works_the_nodes_cite_travel_with_them(
+    made: tuple[Any, ...], tmp_path: Path
+) -> None:
+    project, result, _ = made
+    report = discovery.write_discovery(
+        project, result, plan_of(result, project), tmp_path / "cited"
+    )
+    method = report.folder / "method"
+    run = json.loads((method / "run.json").read_text())
+    transient = next(
+        node for node in run["nodes"].values() if node["id"].endswith("transient")
+    )
+    assert transient["references"] == [
+        {
+            "key": "mousavi2014",
+            "role": "background",
+            "note": "inserting electrodes causes a wound reaction in plant tissue",
+        }
+    ]
+    works = json.loads((method / "nodes" / "references.json").read_text())
+    cited = {c["key"] for node in run["nodes"].values() for c in node["references"]}
+    assert {w["id"] for w in works} == cited
+    readme = (report.folder / "README.md").read_text()
+    assert "## What the method rests on" in readme
+    assert "Mousavi, S. A. R., Nguyen, C. T." in readme
+    crate = json.loads((report.folder / "ro-crate-metadata.json").read_text())
+    graph = {entity["@id"]: entity for entity in crate["@graph"]}
+    doi = "https://doi.org/10.1038/nprot.2014.136"
+    assert graph[doi]["@type"] == "ScholarlyArticle"
+    assert any(
+        doi in json.dumps(entity.get("citation"))
+        for entity in graph.values()
+        if "SoftwareSourceCode" in entity.get("@type", [])
+    )
+
+
 def test_large_data_travel_apart_and_are_checked(
     made: tuple[Any, ...], tmp_path: Path
 ) -> None:

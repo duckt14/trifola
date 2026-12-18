@@ -35,6 +35,7 @@ from mycelia_sdk.declaration import (
     pin_description,
 )
 from mycelia_sdk.guardrails import RULES
+from mycelia_sdk.references import citations_of, formatted, link
 from mycelia_sdk.report import render
 from mycelia_sdk.series import (
     AllanCurve,
@@ -758,7 +759,54 @@ def node_page(theme: Theme, d: Declaration) -> Html:
             "muted",
         )
         page.markdown(d.doc.strip())
+    references_section(page, d)
     return page
+
+
+ROLE_WORDS = {
+    "method": "method",
+    "adapted": "adapted",
+    "background": "background",
+}
+"""How a citation's role is named on a node's page."""
+
+
+def references_section(page: Html, d: Declaration) -> None:
+    """The works a node rests on, each with its role and what it gives."""
+    cited = citations_of(d)
+    if not cited:
+        return
+    page.heading(tr("References"), 2)
+    page.para(
+        tr(
+            "What the node rests on. Method: it computes what the work "
+            "describes. Adapted: it follows the work, with the changes said. "
+            "Background: evidence or reasons it builds on."
+        ),
+        "muted",
+    )
+    rows = []
+    for citation, work in cited:
+        if work is None:
+            text = (
+                f"<span class='mono'>{esc(citation.key)}</span> "
+                f"<span class='faint'>{esc(tr('(not found in any bibliography)'))}"
+                "</span>"
+            )
+        else:
+            where = link(work)
+            text = esc(formatted(work).removesuffix(where).strip())
+            if where:
+                text += f" <a href='{esc(where)}'>{esc(where)}</a>"
+        if citation.note:
+            text += f"<br><span class='faint'>{esc(citation.note)}</span>"
+        rows.append([esc(tr(ROLE_WORDS.get(citation.role, citation.role))), text])
+    page.table(
+        [tr("Role"), tr("Work")],
+        rows,
+        escape=False,
+        widths=(16, 84),
+    )
 
 
 # -------------------------------------------------------------- receipt --

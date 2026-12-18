@@ -49,6 +49,14 @@ rule, it does: see the last section.
   decides, and the effect of raising or lowering it when that is not plain.
 - Every `Verdict` output has `answers`: each answer it can give, written as
   the outcome is (a count as `k`, "k of n channels"), with what it means.
+- A node cites, in `references`, every published work it rests on, and only
+  those: each with its role (`method`, `adapted`, `background`) and a note
+  saying what the node owes it. The works are described once, in
+  `src/mycelia/library/references.json` (CSL-JSON, sorted by key, keys as
+  first author and year: `hampel1974`), each with its DOI, or its URL or
+  ISBN, checked against the publisher's record before it is added. Titles
+  are in sentence case. A node that rests on no published work leaves the
+  field out.
 
 ## Pins
 

@@ -24,6 +24,7 @@ from packaging.specifiers import InvalidSpecifier, SpecifierSet
 from packaging.version import Version
 
 from mycelia_sdk._version import __version__
+from mycelia_sdk.references import Citation, parse_references
 from mycelia_sdk.types import PARAM_TYPES, is_known_type
 
 _ID = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){2,}$")
@@ -41,6 +42,7 @@ KNOWN_KEYS = frozenset(
         "band",
         "guardrails",
         "summary",
+        "references",
     }
 )
 
@@ -141,6 +143,8 @@ class Declaration:
     summary: dict[str, str] = field(default_factory=dict)
     """The three plain lines (:data:`SUMMARY_KEYS`); the docstring is the
     method, for whoever wants the science."""
+    references: tuple[Citation, ...] = ()
+    """The published works the node rests on (:mod:`mycelia_sdk.references`)."""
 
     @property
     def major(self) -> int:
@@ -302,6 +306,7 @@ def parse_declaration(
     if not isinstance(summary, dict) or set(summary) - set(SUMMARY_KEYS):
         problems.append("'summary' must be a dictionary of " + ", ".join(SUMMARY_KEYS))
         summary = {}
+    references = parse_references(raw.get("references"), problems)
     if any(p.type == "Verdict" for p in outputs.values()) and not raw.get(
         "power_check"
     ):
@@ -325,6 +330,7 @@ def parse_declaration(
         doc=doc,
         path=path,
         summary={k: str(summary[k]) for k in SUMMARY_KEYS if k in summary},
+        references=references,
     )
 
 

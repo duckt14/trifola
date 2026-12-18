@@ -47,6 +47,20 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust spread of the differences that sets the jump threshold",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": (
+                "the p value of drawing instants at random, counting the observed draw"
+            ),
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "summary": {

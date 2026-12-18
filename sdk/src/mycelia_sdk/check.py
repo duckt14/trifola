@@ -27,6 +27,12 @@ from typing import Any
 from mycelia_sdk.context import Context, PowerResult
 from mycelia_sdk.declaration import Declaration, DeclarationError, read_declaration
 from mycelia_sdk.loader import load_node
+from mycelia_sdk.references import (
+    BIBLIOGRAPHY,
+    bibliography_for,
+    item_problems,
+    resolve,
+)
 from mycelia_sdk.values import StorageError, check
 from mycelia_sdk.worker import missing_requirements
 
@@ -68,6 +74,18 @@ def _documentation(declaration: Declaration, report: CheckReport) -> None:
             report.warnings.append(f"parameter '{name}' has no label")
     if not declaration.supports_sdk():
         report.errors.append(f"the node asks for kit {declaration.sdk}, not this one")
+    bibliography, _where = bibliography_for(declaration.path)
+    for citation, work in resolve(declaration.references, bibliography):
+        if work is None:
+            report.warnings.append(
+                f"reference '{citation.key}' is in no {BIBLIOGRAPHY} above the node "
+                "and carries no 'work'"
+            )
+        else:
+            report.warnings.extend(
+                f"reference '{citation.key}': {problem}"
+                for problem in item_problems(work)
+            )
 
 
 def check_node(path: Path) -> CheckReport:

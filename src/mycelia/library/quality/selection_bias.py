@@ -62,6 +62,46 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "mann1947",
+            "role": "method",
+            "note": "good blocks against discarded ones, without assuming normality",
+        },
+        {
+            "key": "mcgraw1992",
+            "role": "method",
+            "note": (
+                "the common-language effect size: the chance that a good block reads "
+                "higher"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across the several readings",
+        },
+        {
+            "key": "spearman1904",
+            "role": "method",
+            "note": "whether the quality measures follow the weather",
+        },
+        {
+            "key": "hinkley1970",
+            "role": "adapted",
+            "note": "the change point as the split that best separates two means",
+        },
+        {
+            "key": "antoch2001",
+            "role": "method",
+            "note": "the p value of the change point by permutation",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "permutation p values that count the observed order",
+        },
+    ],
     "inputs": {
         "blocks": {
             "type": "Table",

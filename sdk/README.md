@@ -80,6 +80,29 @@ the short answer (which stays beside it):
 },
 ```
 
+## What a node rests on: references
+
+A node may declare the published works it rests on, each with its role
+(`method`: it computes what the work describes; `adapted`: it follows the
+work with changes, said in the note; `background`: evidence, a known
+pitfall, a reason) and a note of a few words. The field is optional: a node
+that only moves data cites nothing, and a node cites only what it uses.
+
+```python
+"references": [
+    {"key": "mann1947", "role": "method",
+     "note": "good blocks against discarded ones, without assuming normality"},
+],
+```
+
+The works themselves are described once, in CSL-JSON (the format of Zotero,
+Pandoc and Quarto), in a file named `references.json`: the nearest one in
+the node's folder or above it is the node's bibliography. A node that
+travels alone can carry its work instead, under `work`. `mycelia node check`
+says which keys are found nowhere; the node's page lists its references, and
+`mycelia node references` lists every node's. Adding or correcting
+references changes no result, and so not the node's version.
+
 ## Pins and their descriptions
 
 Every pin says what it takes or gives, in a sentence or two, with the key

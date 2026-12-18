@@ -41,6 +41,13 @@ NODE = {
     },
     "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "mousavi2014",
+            "role": "background",
+            "note": "inserting electrodes causes a wound reaction in plant tissue",
+        },
+    ],
     "inputs": {
         "recording": {
             "type": "Recording",

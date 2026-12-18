@@ -54,6 +54,29 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust spread of the differences a step is measured against",
+        },
+        {
+            "key": "cox1966",
+            "role": "method",
+            "note": (
+                "the coefficient of variation of the intervals: about 1 for random "
+                "arrivals, more for bursts"
+            ),
+        },
+        {
+            "key": "adamatzky2022",
+            "role": "background",
+            "note": (
+                "spikes of S. commune of about 0.03 mV, against which step sizes are "
+                "compared"
+            ),
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "steps": {

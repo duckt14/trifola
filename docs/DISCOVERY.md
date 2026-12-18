@@ -38,14 +38,16 @@ the test's power was checked.
 
 ```
 <name>/
-  discovery.json            "mycelia-discovery" 1.0: claims, data, run, versions
+  discovery.json            "mycelia-discovery" 1.1: claims, data, run, versions
   README.md                 the claims in words, and how to check them
   LICENSE.txt, SHA256SUMS
   ro-crate-metadata.json    Provenance Run Crate (RO-Crate 1.1, profiles 0.5)
   method/
     patch.json              the patch exactly as it ran
-    run.json                every node: parameters, seed, version, when computed
-    nodes/                  the code of every node used
+    run.json                every node: parameters, seed, version, when computed,
+                            the works it cites
+    nodes/                  the code of every node used, and references.json:
+                            the works those nodes cite (CSL-JSON)
     catalogues/             the copies of the catalogues compared with, if any
     environment/            environment.json, requirements.txt, Dockerfile
   data/                     the data package, when it travels inside
@@ -74,7 +76,9 @@ copies of the catalogues of motifs a node compared with, and the
 environment: the version of Python, the system, every library with its
 version, MYCELIA's own. A parameter that names a file on your computer
 leaves as the file's name only. For those who want a container, a
-`Dockerfile` is there; it is not needed to check a discovery.
+`Dockerfile` is there; it is not needed to check a discovery. The published
+works the nodes rest on travel with their code (`method/nodes/references.json`),
+and the README lists them under *What the method rests on*.
 
 **The results expected** are every verdict, the fingerprint of every
 output's content (tables by their columns, values, units and meta, not by
@@ -84,7 +88,8 @@ not fingerprinted), the tables the claims rest on, and the reports.
 `ro-crate-metadata.json` describes all of this as a *Provenance Run Crate*:
 the patch is the workflow, each node a step with its code as the tool, the
 run an action whose object is the data and whose result is what is expected,
-each node's execution an action of its own.
+each node's execution an action of its own. The works a node's code cites are
+its tool's `citation`.
 
 ## Versions
 

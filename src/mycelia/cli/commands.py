@@ -250,6 +250,52 @@ def check_node_file(path: Path, python: str | None) -> int:
     return EXIT_OK if report["passed"] else EXIT_FAILED
 
 
+def node_references(node_id: str | None, project: Path | None, csl: bool) -> int:
+    """``mycelia node references``: what one node, or every node, cites."""
+    from mycelia_sdk.references import citations_of, formatted, short
+
+    registry = registry_for(project) if project is not None else Registry([LIBRARY])
+    latest = {
+        key: versions[max(versions, key=lambda v: tuple(map(int, v.split("."))))]
+        for key, versions in registry.nodes.items()
+    }
+    if node_id is not None:
+        declaration = latest.get(node_id)
+        if declaration is None:
+            print(f"mycelia node references: no node '{node_id}'", file=sys.stderr)
+            return EXIT_REFUSED
+        chosen = {node_id: declaration}
+    else:
+        chosen = latest
+    works: dict[str, dict[str, Any]] = {}
+    citing: dict[str, list[str]] = {}
+    missing: list[str] = []
+    for key in sorted(chosen):
+        declaration = chosen[key]
+        for citation, work in citations_of(declaration):
+            if work is None:
+                missing.append(f"{declaration.name}: {citation.key}")
+                continue
+            works.setdefault(citation.key, {**work, "id": citation.key})
+            citing.setdefault(citation.key, []).append(
+                f"{declaration.name} ({citation.role})"
+            )
+    if csl:
+        print(
+            json.dumps([works[k] for k in sorted(works)], ensure_ascii=False, indent=2)
+        )
+        return EXIT_OK
+    if node_id is not None and not works and not missing:
+        print(f"{chosen[node_id].name} cites no published work.")
+        return EXIT_OK
+    for key in sorted(works, key=lambda k: short(works[k])):
+        print(formatted(works[key]))
+        print("    cited by: " + ", ".join(citing[key]))
+    for line in missing:
+        print(f"not found in any bibliography: {line}")
+    return EXIT_OK
+
+
 # ----------------------------------------------------------- environments --
 
 

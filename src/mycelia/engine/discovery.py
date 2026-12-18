@@ -65,6 +65,7 @@ from mycelia.engine.sharing import (
     WrittenFile,
 )
 from mycelia_sdk import __version__ as SDK_VERSION  # noqa: N812
+from mycelia_sdk.references import BIBLIOGRAPHY, citations_of, formatted, link, short
 from mycelia_sdk.series import RecordingSet, Tabular
 from mycelia_sdk.values import Data, Scalar, Table, Verdict
 
@@ -779,10 +780,18 @@ def write_discovery(
     _write_json(method / "patch.json", _patch_as_shared(result))
     nodes_written: dict[str, str] = {}
     run_nodes = {}
+    works: dict[str, dict[str, Any]] = {}
     for node_key in result.plan.order:
         planned = result.plan.nodes[node_key]
         declaration = planned.declaration
         code = _copy_code(declaration, method / "nodes", nodes_written)
+        cited = []
+        for citation, work in citations_of(declaration):
+            cited.append(
+                {"key": citation.key, "role": citation.role, "note": citation.note}
+            )
+            if work is not None:
+                works.setdefault(citation.key, {**work, "id": citation.key})
         outcome = result.outcomes[node_key]
         record = _computed(outcome)
         run_nodes[node_key] = {
@@ -797,6 +806,7 @@ def write_discovery(
             "computed_at": str(record.get("finished_at") or ""),
             "seconds": round(float(record.get("seconds") or outcome.seconds), 3),
             "code": code,
+            "references": cited,
             "catalogues": {
                 name: {"choice": choice, "token": token}
                 for name, (choice, token) in planned.catalogues.items()
@@ -807,6 +817,12 @@ def write_discovery(
             target = method / "catalogues" / token.split(":")[-1]
             if copy.is_dir() and not target.exists():
                 shutil.copytree(copy, target)
+    if works:
+        # The bibliography travels with the nodes' code: a node's citations
+        # resolve from the nearest references.json above it, here too.
+        _write_json(
+            method / "nodes" / BIBLIOGRAPHY, [works[key] for key in sorted(works)]
+        )
     _write_json(
         method / "run.json",
         {
@@ -919,8 +935,10 @@ def write_discovery(
     (folder / "LICENSE.txt").write_text(
         f"{chosen.title}\n{chosen.url}\n\n{chosen.words}\n", encoding="utf-8"
     )
-    (folder / "README.md").write_text(_readme(document, run_nodes), encoding="utf-8")
-    _write_json(folder / CRATE, crate(folder, document, run_nodes))
+    (folder / "README.md").write_text(
+        _readme(document, run_nodes, works), encoding="utf-8"
+    )
+    _write_json(folder / CRATE, crate(folder, document, run_nodes, works))
     say("Fingerprinting every file")
     listed = sorted(
         p.relative_to(folder).as_posix()
@@ -1028,7 +1046,19 @@ def _copy_code(declaration: Any, into: Path, written: dict[str, str]) -> str:
 # ----------------------------------------------------------------- README --
 
 
-def _readme(document: dict[str, Any], nodes: dict[str, Any]) -> str:
+def _cited_works(
+    nodes: dict[str, Any], works: dict[str, dict[str, Any]]
+) -> list[dict[str, Any]]:
+    """The works the nodes cite, each once, in the order of their short form."""
+    keys = {c["key"] for node in nodes.values() for c in node.get("references", ())}
+    return sorted((works[k] for k in keys if k in works), key=short)
+
+
+def _readme(
+    document: dict[str, Any],
+    nodes: dict[str, Any],
+    works: dict[str, dict[str, Any]] | None = None,
+) -> str:
     chosen = LICENCES[document["licence"]]
     authors = ", ".join(
         a["name"] + (f" ({a['identifier']})" if a.get("identifier") else "")
@@ -1090,6 +1120,10 @@ def _readme(document: dict[str, Any], nodes: dict[str, Any]) -> str:
             f"travel inside: {where}. `{REFERENCE}` gives its fingerprint "
             f"({data['fingerprint']}): the SHA-256 of its `SHA256SUMS`."
         )
+    cited = _cited_works(nodes, works or {})
+    if cited:
+        lines += ["", "## What the method rests on", ""]
+        lines += [f"- {formatted(work)}" for work in cited]
     lines += ["", "## The run", ""]
     run = document["run"]
     lines.append(
@@ -1131,6 +1165,19 @@ FORMATS = {
 }
 
 
+WORK_TYPES = {
+    "article-journal": "ScholarlyArticle",
+    "paper-conference": "ScholarlyArticle",
+    "book": "Book",
+    "chapter": "Chapter",
+    "report": "Report",
+    "thesis": "Thesis",
+    "software": "SoftwareSourceCode",
+    "dataset": "Dataset",
+}
+"""The schema.org type of a cited work, by its CSL type."""
+
+
 def encoding_of(name: str) -> str:
     """The media type of a file, by its name."""
     return FORMATS.get(Path(name).suffix.lower(), "text/plain")
@@ -1151,6 +1198,7 @@ def crate(
     folder: Path,
     document: dict[str, Any],
     nodes: dict[str, Any],
+    works: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The discovery as a Provenance Run Crate (RO-Crate 1.1, profiles 0.5).
 
@@ -1158,8 +1206,11 @@ def crate(
     tool); the run is a ``CreateAction`` whose object is the data and whose
     result is what is expected; each node's execution is a ``CreateAction``
     orchestrated by a ``ControlAction``, and MYCELIA's engine the
-    ``OrganizeAction`` that ran them.
+    ``OrganizeAction`` that ran them. The works a node's code cites are its
+    tool's ``citation``, each a contextual entity of its own.
     """
+    works = works or {}
+    cited_entities: dict[str, dict[str, Any]] = {}
     chosen = LICENCES[document["licence"]]
     people = []
     for number, author in enumerate(document["authors"], start=1):
@@ -1194,6 +1245,24 @@ def crate(
                     "encodingFormat": "text/x-python",
                 }
             )
+            citations = []
+            for cited in node.get("references", ()):
+                work = works.get(cited["key"])
+                where = link(work) if work is not None else ""
+                if work is None or not where:
+                    continue
+                citations.append({"@id": where})
+                cited_entities.setdefault(
+                    where,
+                    {
+                        "@id": where,
+                        "@type": WORK_TYPES.get(str(work.get("type")), "CreativeWork"),
+                        "name": str(work.get("title", "")),
+                        "description": formatted(work),
+                    },
+                )
+            if citations:
+                tools[-1]["citation"] = _one(citations)
         step_id = f"#step-{key}"
         steps.append(
             {
@@ -1326,6 +1395,7 @@ def crate(
         },
         *controls,
         *actions,
+        *(cited_entities[k] for k in sorted(cited_entities)),
     ]
     if document["data"]["embedded"]:
         graph.append(

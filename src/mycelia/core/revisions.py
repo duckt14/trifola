@@ -147,8 +147,11 @@ ORGANISMS = Revision(1, 0)
 CATALOGUE = Revision(1, 0)
 """A catalogue of motifs: ``catalogue.json``, its entries and sightings."""
 
-DISCOVERY = Revision(1, 0)
-"""A discovery package and a project's record of its versions."""
+DISCOVERY = Revision(1, 1)
+"""A discovery package and a project's record of its versions.
+
+1.1 adds each node's ``references`` in ``method/run.json`` and the works
+they cite, in ``method/nodes/references.json`` (CSL-JSON)."""
 
 PACKAGE = Revision(1, 0)
 """An open package's ``mycelia-package.json`` (``docs/SHARING.md``)."""

@@ -1,0 +1,603 @@
+[
+  {
+    "id": "adamatzky2022",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Adamatzky",
+        "given": "Andrew"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2022
+        ]
+      ]
+    },
+    "title": "Language of fungi derived from their electrical spiking activity",
+    "container-title": "Royal Society Open Science",
+    "volume": "9",
+    "issue": "4",
+    "page": "211926",
+    "DOI": "10.1098/rsos.211926"
+  },
+  {
+    "id": "adamatzky2023",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Adamatzky",
+        "given": "Andrew"
+      },
+      {
+        "family": "Schunselaar",
+        "given": "Ella"
+      },
+      {
+        "family": "Wösten",
+        "given": "Han A. B."
+      },
+      {
+        "family": "Ayres",
+        "given": "Phil"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2023
+        ]
+      ]
+    },
+    "title": "Multiscalar electrical spiking in Schizophyllum commune",
+    "container-title": "Scientific Reports",
+    "volume": "13",
+    "page": "12808",
+    "DOI": "10.1038/s41598-023-40163-z"
+  },
+  {
+    "id": "antoch2001",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Antoch",
+        "given": "Jaromír"
+      },
+      {
+        "family": "Hušková",
+        "given": "Marie"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2001
+        ]
+      ]
+    },
+    "title": "Permutation tests in change point analysis",
+    "container-title": "Statistics & Probability Letters",
+    "volume": "53",
+    "issue": "1",
+    "page": "37-46",
+    "DOI": "10.1016/S0167-7152(01)00009-8"
+  },
+  {
+    "id": "benjamini1995",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Benjamini",
+        "given": "Yoav"
+      },
+      {
+        "family": "Hochberg",
+        "given": "Yosef"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1995
+        ]
+      ]
+    },
+    "title": "Controlling the false discovery rate: a practical and powerful approach to multiple testing",
+    "container-title": "Journal of the Royal Statistical Society: Series B (Methodological)",
+    "volume": "57",
+    "issue": "1",
+    "page": "289-300",
+    "DOI": "10.1111/j.2517-6161.1995.tb02031.x"
+  },
+  {
+    "id": "butterworth1930",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Butterworth",
+        "given": "S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1930
+        ]
+      ]
+    },
+    "title": "On the theory of filter amplifiers",
+    "container-title": "Experimental Wireless and the Wireless Engineer",
+    "volume": "7",
+    "page": "536-541"
+  },
+  {
+    "id": "cox1966",
+    "type": "book",
+    "author": [
+      {
+        "family": "Cox",
+        "given": "D. R."
+      },
+      {
+        "family": "Lewis",
+        "given": "P. A. W."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1966
+        ]
+      ]
+    },
+    "title": "The statistical analysis of series of events",
+    "publisher": "Methuen",
+    "publisher-place": "London",
+    "DOI": "10.1007/978-94-011-7801-3"
+  },
+  {
+    "id": "hampel1974",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hampel",
+        "given": "Frank R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "title": "The influence curve and its role in robust estimation",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "69",
+    "issue": "346",
+    "page": "383-393",
+    "DOI": "10.1080/01621459.1974.10482962"
+  },
+  {
+    "id": "hinkley1970",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hinkley",
+        "given": "David V."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1970
+        ]
+      ]
+    },
+    "title": "Inference about the change-point in a sequence of random variables",
+    "container-title": "Biometrika",
+    "volume": "57",
+    "issue": "1",
+    "page": "1-17",
+    "DOI": "10.1093/biomet/57.1.1"
+  },
+  {
+    "id": "jolliffe2016",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Jolliffe",
+        "given": "Ian T."
+      },
+      {
+        "family": "Cadima",
+        "given": "Jorge"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "title": "Principal component analysis: a review and recent developments",
+    "container-title": "Philosophical Transactions of the Royal Society A: Mathematical, Physical and Engineering Sciences",
+    "volume": "374",
+    "issue": "2065",
+    "page": "20150202",
+    "DOI": "10.1098/rsta.2015.0202"
+  },
+  {
+    "id": "kormylo1974",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kormylo",
+        "given": "J. J."
+      },
+      {
+        "family": "Jain",
+        "given": "V. K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "title": "Two-pass recursive digital filter with zero phase shift",
+    "container-title": "IEEE Transactions on Acoustics, Speech, and Signal Processing",
+    "volume": "22",
+    "issue": "5",
+    "page": "384-387",
+    "DOI": "10.1109/TASSP.1974.1162602"
+  },
+  {
+    "id": "leys2013",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Leys",
+        "given": "Christophe"
+      },
+      {
+        "family": "Ley",
+        "given": "Christophe"
+      },
+      {
+        "family": "Klein",
+        "given": "Olivier"
+      },
+      {
+        "family": "Bernard",
+        "given": "Philippe"
+      },
+      {
+        "family": "Licata",
+        "given": "Laurent"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2013
+        ]
+      ]
+    },
+    "title": "Detecting outliers: do not use standard deviation around the mean, use absolute deviation around the median",
+    "container-title": "Journal of Experimental Social Psychology",
+    "volume": "49",
+    "issue": "4",
+    "page": "764-766",
+    "DOI": "10.1016/j.jesp.2013.03.013"
+  },
+  {
+    "id": "ludwig2009",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Ludwig",
+        "given": "Kip A."
+      },
+      {
+        "family": "Miriani",
+        "given": "Rachel M."
+      },
+      {
+        "family": "Langhals",
+        "given": "Nicholas B."
+      },
+      {
+        "family": "Joseph",
+        "given": "Michael D."
+      },
+      {
+        "family": "Anderson",
+        "given": "David J."
+      },
+      {
+        "family": "Kipke",
+        "given": "Daryl R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2009
+        ]
+      ]
+    },
+    "title": "Using a common average reference to improve cortical neuron recordings from microelectrode arrays",
+    "container-title": "Journal of Neurophysiology",
+    "volume": "101",
+    "issue": "3",
+    "page": "1679-1689",
+    "DOI": "10.1152/jn.90989.2008"
+  },
+  {
+    "id": "mann1947",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Mann",
+        "given": "H. B."
+      },
+      {
+        "family": "Whitney",
+        "given": "D. R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1947
+        ]
+      ]
+    },
+    "title": "On a test of whether one of two random variables is stochastically larger than the other",
+    "container-title": "The Annals of Mathematical Statistics",
+    "volume": "18",
+    "issue": "1",
+    "page": "50-60",
+    "DOI": "10.1214/aoms/1177730491"
+  },
+  {
+    "id": "mcgraw1992",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "McGraw",
+        "given": "Kenneth O."
+      },
+      {
+        "family": "Wong",
+        "given": "S. P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1992
+        ]
+      ]
+    },
+    "title": "A common language effect size statistic",
+    "container-title": "Psychological Bulletin",
+    "volume": "111",
+    "issue": "2",
+    "page": "361-365",
+    "DOI": "10.1037/0033-2909.111.2.361"
+  },
+  {
+    "id": "mousavi2014",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Mousavi",
+        "given": "Seyed A. R."
+      },
+      {
+        "family": "Nguyen",
+        "given": "Chi Tam"
+      },
+      {
+        "family": "Farmer",
+        "given": "Edward E."
+      },
+      {
+        "family": "Kellenberger",
+        "given": "Stephan"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2014
+        ]
+      ]
+    },
+    "title": "Measuring surface potential changes on leaves",
+    "container-title": "Nature Protocols",
+    "volume": "9",
+    "page": "1997-2004",
+    "DOI": "10.1038/nprot.2014.136"
+  },
+  {
+    "id": "pearson2016",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Pearson",
+        "given": "Ronald K."
+      },
+      {
+        "family": "Neuvo",
+        "given": "Yrjö"
+      },
+      {
+        "family": "Astola",
+        "given": "Jaakko"
+      },
+      {
+        "family": "Gabbouj",
+        "given": "Moncef"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "title": "Generalized Hampel filters",
+    "container-title": "EURASIP Journal on Advances in Signal Processing",
+    "volume": "2016",
+    "page": "87",
+    "DOI": "10.1186/s13634-016-0383-6"
+  },
+  {
+    "id": "phipson2010",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Phipson",
+        "given": "Belinda"
+      },
+      {
+        "family": "Smyth",
+        "given": "Gordon K."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2010
+        ]
+      ]
+    },
+    "title": "Permutation P-values should never be zero: calculating exact P-values when permutations are randomly drawn",
+    "container-title": "Statistical Applications in Genetics and Molecular Biology",
+    "volume": "9",
+    "issue": "1",
+    "page": "Article 39",
+    "DOI": "10.2202/1544-6115.1585"
+  },
+  {
+    "id": "shannon1949",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Shannon",
+        "given": "Claude E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1949
+        ]
+      ]
+    },
+    "title": "Communication in the presence of noise",
+    "container-title": "Proceedings of the IRE",
+    "volume": "37",
+    "issue": "1",
+    "page": "10-21",
+    "DOI": "10.1109/JRPROC.1949.232969"
+  },
+  {
+    "id": "spearman1904",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Spearman",
+        "given": "C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1904
+        ]
+      ]
+    },
+    "title": "The proof and measurement of association between two things",
+    "container-title": "The American Journal of Psychology",
+    "volume": "15",
+    "issue": "1",
+    "page": "72-101",
+    "DOI": "10.2307/1412159"
+  },
+  {
+    "id": "ti2021ads1262",
+    "type": "report",
+    "publisher": "Texas Instruments",
+    "issued": {
+      "date-parts": [
+        [
+          2021
+        ]
+      ]
+    },
+    "title": "ADS126x 32-bit, precision, 38-kSPS, analog-to-digital converter (ADC) with programmable gain amplifier (PGA) and voltage reference: data sheet",
+    "number": "SBAS661C",
+    "URL": "https://www.ti.com/product/ADS1262/datasheet"
+  },
+  {
+    "id": "tukey1977",
+    "type": "book",
+    "author": [
+      {
+        "family": "Tukey",
+        "given": "John W."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1977
+        ]
+      ]
+    },
+    "title": "Exploratory data analysis",
+    "publisher": "Addison-Wesley",
+    "publisher-place": "Reading, MA",
+    "ISBN": "978-0-201-07616-5"
+  },
+  {
+    "id": "vodeneev2015",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Vodeneev",
+        "given": "Vladimir"
+      },
+      {
+        "family": "Akinchits",
+        "given": "Elena"
+      },
+      {
+        "family": "Sukhov",
+        "given": "Vladimir"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2015
+        ]
+      ]
+    },
+    "title": "Variation potential in higher plants: mechanisms of generation and propagation",
+    "container-title": "Plant Signaling & Behavior",
+    "volume": "10",
+    "issue": "9",
+    "page": "e1057365",
+    "DOI": "10.1080/15592324.2015.1057365"
+  }
+]

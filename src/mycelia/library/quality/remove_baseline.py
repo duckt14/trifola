@@ -55,6 +55,28 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "tukey1977",
+            "role": "method",
+            "note": (
+                "the running median that follows the drift and ignores short events"
+            ),
+        },
+        {
+            "key": "adamatzky2023",
+            "role": "background",
+            "note": (
+                "the slowest family of activity of S. commune, of hours, that the "
+                "window must exceed"
+            ),
+        },
+        {
+            "key": "vodeneev2015",
+            "role": "background",
+            "note": "variation potentials of plants, of a minute to several minutes",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "recording": {

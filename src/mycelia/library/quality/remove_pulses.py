@@ -48,6 +48,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "pearson2016",
+            "role": "adapted",
+            "note": (
+                "the Hampel filter: a sample far from the running median is replaced "
+                "by it; here the threshold is the recording's, not the window's"
+            ),
+        },
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust spread that sets the threshold",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "recording": {

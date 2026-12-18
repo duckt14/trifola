@@ -151,6 +151,17 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     check.add_argument("file", type=Path)
     check.add_argument("--python", help="check in this environment's interpreter")
+    cited = node_commands.add_parser(
+        "references",
+        help="The published works nodes rest on: one node's, or every node's.",
+    )
+    cited.add_argument("node_id", nargs="?", default=None)
+    cited.add_argument("--project", type=Path, default=None)
+    cited.add_argument(
+        "--csl",
+        action="store_true",
+        help="print the works as CSL-JSON (for Zotero, Pandoc, Quarto)",
+    )
     env = commands.add_parser("env", help="Python environments that can run nodes.")
     env_commands = env.add_subparsers(
         dest="env_command", metavar="action", required=True
@@ -254,6 +265,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return catalogue.run(arguments)
     if arguments.command == "discovery":
         return discovery.run(arguments)
+    if arguments.command == "node" and arguments.node_command == "references":
+        return commands.node_references(
+            arguments.node_id, arguments.project, arguments.csl
+        )
     if arguments.command == "node":
         return commands.check_node_file(arguments.file, arguments.python)
     if arguments.env_command == "list":

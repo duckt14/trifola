@@ -86,6 +86,29 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": (
+                "the median absolute deviation as a robust spread, for the steps and "
+                "the noise"
+            ),
+        },
+        {
+            "key": "leys2013",
+            "role": "background",
+            "note": (
+                "why a spread from the median resists the outliers a standard "
+                "deviation follows"
+            ),
+        },
+        {
+            "key": "ti2021ads1262",
+            "role": "background",
+            "note": "the converter's full scale (2.5 V over the gain), for saturation",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "blocks": {

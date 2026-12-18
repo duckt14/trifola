@@ -62,6 +62,36 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "jolliffe2016",
+            "role": "method",
+            "note": (
+                "the first principal component as the direction the channels share most"
+            ),
+        },
+        {
+            "key": "ludwig2009",
+            "role": "background",
+            "note": (
+                "removing what every channel of an array has in common to recover "
+                "what is local"
+            ),
+        },
+        {
+            "key": "butterworth1930",
+            "role": "method",
+            "note": "the optional band filter",
+        },
+        {
+            "key": "kormylo1974",
+            "role": "method",
+            "note": (
+                "the band filter applied forwards and backwards, without shifting the"
+                " phase"
+            ),
+        },
+    ],
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
     "outputs": {
         "recordings": {

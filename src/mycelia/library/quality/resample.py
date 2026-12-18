@@ -52,6 +52,32 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "butterworth1930",
+            "role": "method",
+            "note": "the low-pass filter before resampling",
+        },
+        {
+            "key": "kormylo1974",
+            "role": "method",
+            "note": (
+                "the filter applied forwards and backwards, without shifting the phase"
+            ),
+        },
+        {
+            "key": "shannon1949",
+            "role": "background",
+            "note": "why frequencies above half the new rate must be removed first",
+        },
+        {
+            "key": "adamatzky2023",
+            "role": "background",
+            "note": (
+                "the fastest family of activity of S. commune, of about half a minute"
+            ),
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "recording": {

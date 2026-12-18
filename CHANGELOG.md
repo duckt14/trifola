@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — references, 1 of 4: the field, and the quality nodes
+
+- A node may declare the published works it rests on (`references`), each
+  with its role (method, adapted, background) and a note; the works are
+  described once in a `references.json` in CSL-JSON, the nearest above the
+  node. MYCELIA's library has its own, every DOI checked.
+- A node's page lists its references; `mycelia node references` lists one
+  node's or every node's (`--csl` for Zotero, Pandoc and Quarto);
+  `mycelia node check` says which keys are found nowhere.
+- A discovery package carries the works its nodes cite
+  (`method/nodes/references.json`), lists them in its README and names them
+  in its crate as each tool's `citation` (format 1.1).
+- The quality nodes cite theirs: 22 works across 9 nodes (the input nodes,
+  which only move data, and the quality nodes that rest on no published
+  method cite none).
+
 ### Added — the licence
 
 - MYCELIA and its kit for nodes, `mycelia-sdk`, are free software under the
