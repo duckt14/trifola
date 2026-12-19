@@ -57,6 +57,20 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": (
+                "the p value against circular shifts, counting the observed alignment"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across pairs of channels",
+        },
+    ],
     "inputs": {
         "events": {
             "type": "Events",

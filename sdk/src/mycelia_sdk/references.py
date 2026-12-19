@@ -223,7 +223,9 @@ def _person(person: dict[str, Any]) -> str:
     if particle:
         family = f"{particle} {family}"
     given = _initials(str(person.get("given", "")))
-    return f"{family}, {given}" if given else family
+    suffix = str(person.get("suffix", "")).strip()
+    name = f"{family}, {given}" if given else family
+    return f"{name}, {suffix}" if suffix else name
 
 
 def _family(person: dict[str, Any]) -> str:

@@ -55,6 +55,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "tukey1977",
+            "role": "method",
+            "note": "the running median that is the local baseline",
+        },
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": (
+                "the dispersion, from the median absolute deviation, that sets the "
+                "threshold"
+            ),
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "pulses": {

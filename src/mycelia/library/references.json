@@ -57,6 +57,29 @@
     "DOI": "10.1038/s41598-023-40163-z"
   },
   {
+    "id": "allan1966",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Allan",
+        "given": "David W."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1966
+        ]
+      ]
+    },
+    "title": "Statistics of atomic frequency standards",
+    "container-title": "Proceedings of the IEEE",
+    "volume": "54",
+    "issue": "2",
+    "page": "221-230",
+    "DOI": "10.1109/PROC.1966.4634"
+  },
+  {
     "id": "antoch2001",
     "type": "article-journal",
     "author": [
@@ -82,6 +105,70 @@
     "issue": "1",
     "page": "37-46",
     "DOI": "10.1016/S0167-7152(01)00009-8"
+  },
+  {
+    "id": "barnes1971",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Barnes",
+        "given": "James A."
+      },
+      {
+        "family": "Chi",
+        "given": "Andrew R."
+      },
+      {
+        "family": "Cutler",
+        "given": "Leonard S."
+      },
+      {
+        "family": "Healey",
+        "given": "Daniel J."
+      },
+      {
+        "family": "Leeson",
+        "given": "David B."
+      },
+      {
+        "family": "McGunigal",
+        "given": "Thomas E."
+      },
+      {
+        "family": "Mullen",
+        "given": "James A.",
+        "suffix": "Jr."
+      },
+      {
+        "family": "Smith",
+        "given": "Warren L."
+      },
+      {
+        "family": "Sydnor",
+        "given": "Richard L."
+      },
+      {
+        "family": "Vessot",
+        "given": "Robert F. C."
+      },
+      {
+        "family": "Winkler",
+        "given": "Gernot M. R."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1971
+        ]
+      ]
+    },
+    "title": "Characterization of frequency stability",
+    "container-title": "IEEE Transactions on Instrumentation and Measurement",
+    "volume": "IM-20",
+    "issue": "2",
+    "page": "105-120",
+    "DOI": "10.1109/TIM.1971.5570702"
   },
   {
     "id": "benjamini1995",
@@ -358,6 +445,29 @@
     "DOI": "10.1214/aos/1176344552"
   },
   {
+    "id": "fisher1922",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Fisher",
+        "given": "R. A."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1922
+        ]
+      ]
+    },
+    "title": "On the interpretation of χ² from contingency tables, and the calculation of P",
+    "container-title": "Journal of the Royal Statistical Society",
+    "volume": "85",
+    "issue": "1",
+    "page": "87-94",
+    "DOI": "10.2307/2340521"
+  },
+  {
     "id": "granger1974",
     "type": "article-journal",
     "author": [
@@ -406,6 +516,29 @@
     "issue": "346",
     "page": "383-393",
     "DOI": "10.1080/01621459.1974.10482962"
+  },
+  {
+    "id": "harris1978",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Harris",
+        "given": "Fredric J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1978
+        ]
+      ]
+    },
+    "title": "On the use of windows for harmonic analysis with the discrete Fourier transform",
+    "container-title": "Proceedings of the IEEE",
+    "volume": "66",
+    "issue": "1",
+    "page": "51-83",
+    "DOI": "10.1109/PROC.1978.10837"
   },
   {
     "id": "hinkley1970",
@@ -479,6 +612,33 @@
     "issue": "1",
     "page": "35-45",
     "DOI": "10.1115/1.3662552"
+  },
+  {
+    "id": "knapp1976",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Knapp",
+        "given": "Charles H."
+      },
+      {
+        "family": "Carter",
+        "given": "G. Clifford"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1976
+        ]
+      ]
+    },
+    "title": "The generalized correlation method for estimation of time delay",
+    "container-title": "IEEE Transactions on Acoustics, Speech, and Signal Processing",
+    "volume": "24",
+    "issue": "4",
+    "page": "320-327",
+    "DOI": "10.1109/TASSP.1976.1162830"
   },
   {
     "id": "kormylo1974",
@@ -1103,6 +1263,29 @@
     "issue": "9",
     "page": "e1057365",
     "DOI": "10.1080/15592324.2015.1057365"
+  },
+  {
+    "id": "welch1967",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Welch",
+        "given": "Peter D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1967
+        ]
+      ]
+    },
+    "title": "The use of fast Fourier transform for the estimation of power spectra: a method based on time averaging over short, modified periodograms",
+    "container-title": "IEEE Transactions on Audio and Electroacoustics",
+    "volume": "15",
+    "issue": "2",
+    "page": "70-73",
+    "DOI": "10.1109/TAU.1967.1161901"
   },
   {
     "id": "zar1999",

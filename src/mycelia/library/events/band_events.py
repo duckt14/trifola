@@ -103,6 +103,54 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "butterworth1930",
+            "role": "method",
+            "note": "the band filter",
+        },
+        {
+            "key": "kormylo1974",
+            "role": "method",
+            "note": (
+                "the band filter applied forwards and backwards, without shifting "
+                "the phase"
+            ),
+        },
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust sigma of the band signal that sets the threshold",
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": (
+                "surrogates with each channel's spectrum and random phases, through"
+                " the whole procedure"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the empirical p value, counting the observed channel",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels",
+        },
+        {
+            "key": "zar1999",
+            "role": "method",
+            "note": "the balance of polarities, by the exact binomial test",
+        },
+        {
+            "key": "adamatzky2023",
+            "role": "background",
+            "note": "the three bands of S. commune that the presets fill",
+        },
+    ],
     "inputs": {
         "recording": {
             "type": "Recording",

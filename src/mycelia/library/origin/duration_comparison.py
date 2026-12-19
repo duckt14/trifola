@@ -42,6 +42,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "mann1947",
+            "role": "method",
+            "note": (
+                "the durations of the two populations compared, without assuming "
+                "their distribution"
+            ),
+        },
+    ],
     "inputs": {
         "specimen": {
             "type": "Events",

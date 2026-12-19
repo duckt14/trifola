@@ -39,6 +39,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "allan1966",
+            "role": "adapted",
+            "note": (
+                "the Allan deviation; here robust: medians of adjacent windows, the"
+                " quietest quarter of the changes"
+            ),
+        },
+        {
+            "key": "barnes1971",
+            "role": "background",
+            "note": "the slope names the noise: -0.5 white, 0 flicker",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "curve": {

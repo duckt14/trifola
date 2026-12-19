@@ -39,6 +39,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "zar1999",
+            "role": "method",
+            "note": (
+                "the share of positive pulses against one half, by the exact "
+                "binomial test"
+            ),
+        },
+    ],
     "inputs": {
         "events": {
             "type": "Events",

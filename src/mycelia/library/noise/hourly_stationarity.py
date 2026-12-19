@@ -35,6 +35,13 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "allan1966",
+            "role": "adapted",
+            "note": "the Allan-type slope, here robust and measured hour by hour",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "hours": {

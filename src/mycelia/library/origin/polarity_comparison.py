@@ -53,6 +53,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "fisher1922",
+            "role": "method",
+            "note": (
+                "the exact test on the counts of positive and negative pulses of "
+                "the two populations"
+            ),
+        },
+    ],
     "inputs": {
         "specimen": {
             "type": "Events",

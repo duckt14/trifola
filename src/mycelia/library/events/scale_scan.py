@@ -47,6 +47,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "allan1966",
+            "role": "background",
+            "note": (
+                "averaging longer lowers the noise until drift takes over: the "
+                "minimum marks the boundary"
+            ),
+        },
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust sigma at each window length",
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "scan": {

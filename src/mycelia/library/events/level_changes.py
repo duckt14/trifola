@@ -64,6 +64,13 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust sigma of the changes that sets the threshold",
+        },
+    ],
     "inputs": {
         "recording": {"type": "Recording", "label": "Recording"},
         "suggestion": {

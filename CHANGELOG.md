@@ -6,6 +6,17 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — references, 3 of 4: events, origin and noise
+
+- The event, origin and noise nodes cite what they rest on: 6 more works
+  (47 in all) across 17 nodes: the Allan deviation and the characterisation
+  of noise by its slope, Welch's spectrum and the Hann window, the delay as
+  the peak of a cross-correlation, Fisher's exact test, with the robust
+  sigma, the running median and the surrogates already in the bibliography.
+  *Event shapes* and *Spectrogram contrast* rest on no published method and
+  cite none.
+- A suffix of an author's name (Jr.) is shown in the reference.
+
 ### Added — references, 2 of 4: rhythms and environment
 
 - The rhythm and environment nodes cite what they rest on: 19 more works

@@ -55,6 +55,20 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "tukey1977",
+            "role": "method",
+            "note": "the running median that is the baseline whose drift is measured",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": (
+                "the p value against instants drawn at random, counting the pulses' own"
+            ),
+        },
+    ],
     "inputs": {
         "recording": {"type": "Recording", "label": "Recording"},
         "pulses": {

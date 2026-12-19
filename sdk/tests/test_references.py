@@ -123,6 +123,11 @@ def test_works_are_worded_author_and_year_first() -> None:
         "of Mathematical Statistics, 18(1), 50\u201360. "
         "https://doi.org/10.1214/aoms/1177730491"
     )
+    junior = {
+        **BOOK,
+        "author": [{"family": "Mullen", "given": "James A.", "suffix": "Jr."}],
+    }
+    assert formatted(junior).startswith("Mullen, J. A., Jr. (1977).")
     assert formatted(BOOK) == (
         "Tukey, J. W. (1977). Exploratory data analysis. Addison-Wesley, "
         "Reading, MA. ISBN 978-0-201-07616-5."

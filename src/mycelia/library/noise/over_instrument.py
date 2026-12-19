@@ -36,6 +36,13 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "allan1966",
+            "role": "background",
+            "note": "the Allan-type curves whose ratio is taken",
+        },
+    ],
     "inputs": {
         "specimen": {
             "type": "AllanCurve",

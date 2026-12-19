@@ -40,6 +40,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "harris1978",
+            "role": "method",
+            "note": "the Hann window of each time window",
+        },
+        {
+            "key": "welch1967",
+            "role": "background",
+            "note": (
+                "a single periodogram scatters as much as its value; averaging is "
+                "what makes it an estimate"
+            ),
+        },
+    ],
     "inputs": {"recording": {"type": "Recording", "label": "Recording"}},
     "outputs": {
         "map": {

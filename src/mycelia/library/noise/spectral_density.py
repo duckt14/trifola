@@ -37,6 +37,23 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "welch1967",
+            "role": "method",
+            "note": "the spectrum averaged over half-overlapping segments",
+        },
+        {
+            "key": "harris1978",
+            "role": "method",
+            "note": "the Hann window of each segment",
+        },
+        {
+            "key": "barnes1971",
+            "role": "method",
+            "note": "the spectral slope an Allan slope implies",
+        },
+    ],
     "inputs": {
         "recording": {"type": "Recording", "label": "Recording"},
         "curve": {

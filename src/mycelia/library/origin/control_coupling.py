@@ -49,6 +49,18 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "allan1966",
+            "role": "method",
+            "note": "the Allan-type curve whose slope compares the kind of process",
+        },
+        {
+            "key": "barnes1971",
+            "role": "background",
+            "note": "the slope of the curve names the kind of noise",
+        },
+    ],
     "inputs": {
         "specimen": {
             "type": "Recording",

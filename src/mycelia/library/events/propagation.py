@@ -80,6 +80,48 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "knapp1976",
+            "role": "background",
+            "note": (
+                "the delay between two sensors as the peak of their cross-correlation"
+            ),
+        },
+        {
+            "key": "butterworth1930",
+            "role": "method",
+            "note": "the band filter",
+        },
+        {
+            "key": "kormylo1974",
+            "role": "method",
+            "note": (
+                "the band filter applied forwards and backwards, without shifting "
+                "the phase"
+            ),
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "surrogates with the second channel's spectrum and random phases",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value from the surrogates, counting the observed pair",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across pairs of channels",
+        },
+        {
+            "key": "spearman1904",
+            "role": "method",
+            "note": "whether the order of the channels stays the same from day to day",
+        },
+    ],
     "inputs": {"recordings": {"type": "RecordingSet", "label": "Channels"}},
     "outputs": {
         "pairs": {
