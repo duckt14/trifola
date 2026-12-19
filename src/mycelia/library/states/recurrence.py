@@ -77,6 +77,50 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "eckmann1987",
+            "role": "method",
+            "note": "the recurrence plot: every moment compared with every other",
+        },
+        {
+            "key": "marwan2007",
+            "role": "method",
+            "note": (
+                "determinism, laminarity, trapping time and the entropy of the lines"
+            ),
+        },
+        {
+            "key": "takens1981",
+            "role": "background",
+            "note": "a state rebuilt from one series by delays",
+        },
+        {
+            "key": "fraser1986",
+            "role": "method",
+            "note": "the delay at the first minimum of the mutual information",
+        },
+        {
+            "key": "kennel1992",
+            "role": "method",
+            "note": "the dimension at which false neighbours become few",
+        },
+        {
+            "key": "theiler1986",
+            "role": "method",
+            "note": "pairs closer in time than the series' memory left out",
+        },
+        {
+            "key": "schreiber1996",
+            "role": "method",
+            "note": "surrogates with the same spectrum and the same values",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the surrogates, counting the observed series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

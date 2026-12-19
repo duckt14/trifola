@@ -6,6 +6,19 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — references, 4 of 4: motifs, states and statistics
+
+- The motif, state, statistics and activity nodes cite what they rest on:
+  23 more works (70 in all) across 17 nodes: the matrix profile and motifs
+  of every length, dynamic time warping, average linkage, the silhouette
+  and the adjusted Rand index, k-means and the medoid, mutual information,
+  binary segmentation, the Ornstein-Uhlenbeck process, Akaike's criterion
+  and profile-likelihood intervals, the recurrence plot and its measures,
+  delay embedding with its delay, dimension and Theiler window, the
+  comparison of two Poisson rates and the Bonferroni correction. The
+  figures, the reports and *Motif detector export* draw or package results
+  and cite none. Every node of the library has now been reviewed.
+
 ### Added — references, 3 of 4: events, origin and noise
 
 - The event, origin and noise nodes cite what they rest on: 6 more works

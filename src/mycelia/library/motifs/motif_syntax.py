@@ -62,6 +62,26 @@ NODE = {
     },
     "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "shannon1948",
+            "role": "method",
+            "note": "the mutual information between a symbol and the next",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across transitions",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": (
+                "p values from the shuffled and Markov sequences, counting the "
+                "observed one"
+            ),
+        },
+    ],
     "inputs": {
         "occurrences": {
             "type": "Events",

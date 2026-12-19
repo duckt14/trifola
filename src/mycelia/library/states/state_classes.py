@@ -77,6 +77,33 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "lloyd1982",
+            "role": "method",
+            "note": "the classes by k-means",
+        },
+        {
+            "key": "rousseeuw1987",
+            "role": "method",
+            "note": "the silhouette, against one Gaussian cloud",
+        },
+        {
+            "key": "hubert1985",
+            "role": "method",
+            "note": "the adjusted Rand index of resampled windows",
+        },
+        {
+            "key": "dunn1961",
+            "role": "method",
+            "note": "the correction across the numbers of classes tried",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value of recurrence against shuffled labels",
+        },
+    ],
     "inputs": {
         "features": {
             "type": "Table",

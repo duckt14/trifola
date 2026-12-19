@@ -73,6 +73,41 @@ NODE = {
     },
     "version": "1.2.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "sakoe1978",
+            "role": "method",
+            "note": (
+                "dynamic time warping within a band, so that a form is not matched "
+                "to its mirror"
+            ),
+        },
+        {
+            "key": "sokal1958",
+            "role": "method",
+            "note": "average linkage",
+        },
+        {
+            "key": "rousseeuw1987",
+            "role": "method",
+            "note": "the silhouette that measures how separate the families are",
+        },
+        {
+            "key": "hubert1985",
+            "role": "method",
+            "note": "the adjusted Rand index that measures their stability",
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "random forms with each signature's spectrum and random phases",
+        },
+        {
+            "key": "dunn1961",
+            "role": "method",
+            "note": "the correction across the numbers of families tried",
+        },
+    ],
     "inputs": {
         "shapes": {
             "type": "Table",

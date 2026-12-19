@@ -68,6 +68,31 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the robust spreads",
+        },
+        {
+            "key": "butterworth1930",
+            "role": "method",
+            "note": "the band filters",
+        },
+        {
+            "key": "kormylo1974",
+            "role": "method",
+            "note": (
+                "the band filters applied forwards and backwards, without shifting "
+                "the phase"
+            ),
+        },
+        {
+            "key": "welch1967",
+            "role": "method",
+            "note": "the spectrum whose slope is the colour of the window",
+        },
+    ],
     "inputs": {
         "recording": {
             "type": "Recording",

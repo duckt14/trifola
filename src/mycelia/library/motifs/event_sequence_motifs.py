@@ -72,6 +72,31 @@ NODE = {
     },
     "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "yeh2016",
+            "role": "method",
+            "note": (
+                "the distance of each sequence of intervals to its nearest "
+                "neighbours elsewhere"
+            ),
+        },
+        {
+            "key": "madrid2019",
+            "role": "method",
+            "note": "motifs over a range of lengths",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across lengths and ranks",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the shuffled copies, counting the observed train",
+        },
+    ],
     "inputs": {
         "events": {
             "type": "Events",

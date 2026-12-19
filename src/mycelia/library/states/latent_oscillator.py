@@ -84,6 +84,36 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "harvey1989",
+            "role": "method",
+            "note": (
+                "a structural model: a damped stochastic cycle, a relaxation and a "
+                "level, by the Kalman filter"
+            ),
+        },
+        {
+            "key": "kalman1960",
+            "role": "method",
+            "note": "the filter that gives the likelihood and the innovations",
+        },
+        {
+            "key": "uhlenbeck1930",
+            "role": "method",
+            "note": "the relaxation: an Ornstein-Uhlenbeck process",
+        },
+        {
+            "key": "akaike1974",
+            "role": "method",
+            "note": "whether the oscillator is worth its extra parameters",
+        },
+        {
+            "key": "venzon1988",
+            "role": "method",
+            "note": "the interval of the period from its profile likelihood",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

@@ -72,6 +72,13 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "hampel1974",
+            "role": "method",
+            "note": "the dispersion: 1.4826 times the median absolute deviation",
+        },
+    ],
     "inputs": {
         "recording": {
             "type": "Recording",

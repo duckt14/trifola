@@ -59,6 +59,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "kaufman1990",
+            "role": "method",
+            "note": (
+                "the medoid: the member closest on average to the others, as the "
+                "prototype"
+            ),
+        },
+    ],
     "inputs": {
         "families": {
             "type": "Table",

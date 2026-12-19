@@ -57,6 +57,29 @@
     "DOI": "10.1038/s41598-023-40163-z"
   },
   {
+    "id": "akaike1974",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Akaike",
+        "given": "Hirotugu"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "title": "A new look at the statistical model identification",
+    "container-title": "IEEE Transactions on Automatic Control",
+    "volume": "19",
+    "issue": "6",
+    "page": "716-723",
+    "DOI": "10.1109/TAC.1974.1100705"
+  },
+  {
     "id": "allan1966",
     "type": "article-journal",
     "author": [
@@ -400,6 +423,29 @@
     "DOI": "10.1111/j.1600-0587.2012.07348.x"
   },
   {
+    "id": "dunn1961",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Dunn",
+        "given": "Olive Jean"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1961
+        ]
+      ]
+    },
+    "title": "Multiple comparisons among means",
+    "container-title": "Journal of the American Statistical Association",
+    "volume": "56",
+    "issue": "293",
+    "page": "52-64",
+    "URL": "https://www.jstor.org/stable/2282330"
+  },
+  {
     "id": "ebisuzaki1997",
     "type": "article-journal",
     "author": [
@@ -420,6 +466,37 @@
     "volume": "10",
     "page": "2147-2153",
     "DOI": "10.1175/1520-0442(1997)010<2147:AMTETS>2.0.CO;2"
+  },
+  {
+    "id": "eckmann1987",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Eckmann",
+        "given": "J.-P."
+      },
+      {
+        "family": "Oliffson Kamphorst",
+        "given": "S."
+      },
+      {
+        "family": "Ruelle",
+        "given": "D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1987
+        ]
+      ]
+    },
+    "title": "Recurrence plots of dynamical systems",
+    "container-title": "Europhysics Letters",
+    "volume": "4",
+    "issue": "9",
+    "page": "973-977",
+    "DOI": "10.1209/0295-5075/4/9/004"
   },
   {
     "id": "efron1979",
@@ -466,6 +543,33 @@
     "issue": "1",
     "page": "87-94",
     "DOI": "10.2307/2340521"
+  },
+  {
+    "id": "fraser1986",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Fraser",
+        "given": "Andrew M."
+      },
+      {
+        "family": "Swinney",
+        "given": "Harry L."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1986
+        ]
+      ]
+    },
+    "title": "Independent coordinates for strange attractors from mutual information",
+    "container-title": "Physical Review A",
+    "volume": "33",
+    "issue": "2",
+    "page": "1134-1140",
+    "DOI": "10.1103/PhysRevA.33.1134"
   },
   {
     "id": "granger1974",
@@ -541,6 +645,27 @@
     "DOI": "10.1109/PROC.1978.10837"
   },
   {
+    "id": "harvey1989",
+    "type": "book",
+    "author": [
+      {
+        "family": "Harvey",
+        "given": "Andrew C."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1989
+        ]
+      ]
+    },
+    "title": "Forecasting, structural time series models and the Kalman filter",
+    "publisher": "Cambridge University Press",
+    "publisher-place": "Cambridge",
+    "ISBN": "978-0-521-32196-9"
+  },
+  {
     "id": "hinkley1970",
     "type": "article-journal",
     "author": [
@@ -562,6 +687,33 @@
     "issue": "1",
     "page": "1-17",
     "DOI": "10.1093/biomet/57.1.1"
+  },
+  {
+    "id": "hubert1985",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Hubert",
+        "given": "Lawrence"
+      },
+      {
+        "family": "Arabie",
+        "given": "Phipps"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1985
+        ]
+      ]
+    },
+    "title": "Comparing partitions",
+    "container-title": "Journal of Classification",
+    "volume": "2",
+    "issue": "1",
+    "page": "193-218",
+    "DOI": "10.1007/BF01908075"
   },
   {
     "id": "jolliffe2016",
@@ -612,6 +764,62 @@
     "issue": "1",
     "page": "35-45",
     "DOI": "10.1115/1.3662552"
+  },
+  {
+    "id": "kaufman1990",
+    "type": "book",
+    "author": [
+      {
+        "family": "Kaufman",
+        "given": "Leonard"
+      },
+      {
+        "family": "Rousseeuw",
+        "given": "Peter J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1990
+        ]
+      ]
+    },
+    "title": "Finding groups in data: an introduction to cluster analysis",
+    "publisher": "Wiley",
+    "publisher-place": "New York",
+    "ISBN": "978-0-471-87876-6"
+  },
+  {
+    "id": "kennel1992",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Kennel",
+        "given": "Matthew B."
+      },
+      {
+        "family": "Brown",
+        "given": "Reggie"
+      },
+      {
+        "family": "Abarbanel",
+        "given": "Henry D. I."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1992
+        ]
+      ]
+    },
+    "title": "Determining embedding dimension for phase-space reconstruction using a geometrical construction",
+    "container-title": "Physical Review A",
+    "volume": "45",
+    "issue": "6",
+    "page": "3403-3411",
+    "DOI": "10.1103/PhysRevA.45.3403"
   },
   {
     "id": "knapp1976",
@@ -730,6 +938,29 @@
     "DOI": "10.1016/j.jesp.2013.03.013"
   },
   {
+    "id": "lloyd1982",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Lloyd",
+        "given": "Stuart P."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1982
+        ]
+      ]
+    },
+    "title": "Least squares quantization in PCM",
+    "container-title": "IEEE Transactions on Information Theory",
+    "volume": "28",
+    "issue": "2",
+    "page": "129-137",
+    "DOI": "10.1109/TIT.1982.1056489"
+  },
+  {
     "id": "ludwig2009",
     "type": "article-journal",
     "author": [
@@ -773,6 +1004,47 @@
     "DOI": "10.1152/jn.90989.2008"
   },
   {
+    "id": "madrid2019",
+    "type": "paper-conference",
+    "author": [
+      {
+        "family": "Madrid",
+        "given": "Frank"
+      },
+      {
+        "family": "Imani",
+        "given": "Shima"
+      },
+      {
+        "family": "Mercer",
+        "given": "Ryan"
+      },
+      {
+        "family": "Zimmerman",
+        "given": "Zachary"
+      },
+      {
+        "family": "Senobari",
+        "given": "Nader Shakibay"
+      },
+      {
+        "family": "Keogh",
+        "given": "Eamonn J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2019
+        ]
+      ]
+    },
+    "title": "Matrix Profile XX: finding and visualizing time series motifs of all lengths using the matrix profile",
+    "container-title": "2019 IEEE International Conference on Big Knowledge (ICBK)",
+    "page": "175-182",
+    "DOI": "10.1109/ICBK.2019.00031"
+  },
+  {
     "id": "mann1947",
     "type": "article-journal",
     "author": [
@@ -798,6 +1070,41 @@
     "issue": "1",
     "page": "50-60",
     "DOI": "10.1214/aoms/1177730491"
+  },
+  {
+    "id": "marwan2007",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Marwan",
+        "given": "Norbert"
+      },
+      {
+        "family": "Romano",
+        "given": "M. Carmen"
+      },
+      {
+        "family": "Thiel",
+        "given": "Marco"
+      },
+      {
+        "family": "Kurths",
+        "given": "Jürgen"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2007
+        ]
+      ]
+    },
+    "title": "Recurrence plots for the analysis of complex systems",
+    "container-title": "Physics Reports",
+    "volume": "438",
+    "issue": "5-6",
+    "page": "237-329",
+    "DOI": "10.1016/j.physrep.2006.11.001"
   },
   {
     "id": "mcgraw1992",
@@ -994,6 +1301,32 @@
     "DOI": "10.1073/pnas.40.10.1018"
   },
   {
+    "id": "przyborowski1940",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Przyborowski",
+        "given": "J."
+      },
+      {
+        "family": "Wilenski",
+        "given": "H."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1940
+        ]
+      ]
+    },
+    "title": "Homogeneity of results in testing samples from Poisson series",
+    "container-title": "Biometrika",
+    "volume": "31",
+    "issue": "3-4",
+    "DOI": "10.1093/biomet/31.3-4.313"
+  },
+  {
     "id": "rauch1965",
     "type": "article-journal",
     "author": [
@@ -1025,6 +1358,55 @@
     "DOI": "10.2514/3.3166"
   },
   {
+    "id": "rousseeuw1987",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Rousseeuw",
+        "given": "Peter J."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1987
+        ]
+      ]
+    },
+    "title": "Silhouettes: a graphical aid to the interpretation and validation of cluster analysis",
+    "container-title": "Journal of Computational and Applied Mathematics",
+    "volume": "20",
+    "page": "53-65",
+    "DOI": "10.1016/0377-0427(87)90125-7"
+  },
+  {
+    "id": "sakoe1978",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Sakoe",
+        "given": "Hiroaki"
+      },
+      {
+        "family": "Chiba",
+        "given": "Seibi"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1978
+        ]
+      ]
+    },
+    "title": "Dynamic programming algorithm optimization for spoken word recognition",
+    "container-title": "IEEE Transactions on Acoustics, Speech, and Signal Processing",
+    "volume": "26",
+    "issue": "1",
+    "page": "43-49",
+    "DOI": "10.1109/TASSP.1978.1163055"
+  },
+  {
     "id": "schmitt1938",
     "type": "article-journal",
     "author": [
@@ -1048,6 +1430,82 @@
     "DOI": "10.1088/0950-7671/15/1/305"
   },
   {
+    "id": "schreiber1996",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Schreiber",
+        "given": "Thomas"
+      },
+      {
+        "family": "Schmitz",
+        "given": "Andreas"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1996
+        ]
+      ]
+    },
+    "title": "Improved surrogate data for nonlinearity tests",
+    "container-title": "Physical Review Letters",
+    "volume": "77",
+    "page": "635",
+    "DOI": "10.1103/PhysRevLett.77.635"
+  },
+  {
+    "id": "scott1974",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Scott",
+        "given": "A. J."
+      },
+      {
+        "family": "Knott",
+        "given": "M."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1974
+        ]
+      ]
+    },
+    "title": "A cluster analysis method for grouping means in the analysis of variance",
+    "container-title": "Biometrics",
+    "volume": "30",
+    "issue": "3",
+    "page": "507-512",
+    "DOI": "10.2307/2529204"
+  },
+  {
+    "id": "shannon1948",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Shannon",
+        "given": "Claude E."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1948
+        ]
+      ]
+    },
+    "title": "A mathematical theory of communication",
+    "container-title": "The Bell System Technical Journal",
+    "volume": "27",
+    "issue": "3",
+    "page": "379-423",
+    "DOI": "10.1002/j.1538-7305.1948.tb01338.x"
+  },
+  {
     "id": "shannon1949",
     "type": "article-journal",
     "author": [
@@ -1069,6 +1527,31 @@
     "issue": "1",
     "page": "10-21",
     "DOI": "10.1109/JRPROC.1949.232969"
+  },
+  {
+    "id": "sokal1958",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Sokal",
+        "given": "Robert R."
+      },
+      {
+        "family": "Michener",
+        "given": "Charles D."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1958
+        ]
+      ]
+    },
+    "title": "A statistical method for evaluating systematic relationships",
+    "container-title": "University of Kansas Science Bulletin",
+    "volume": "38",
+    "page": "1409"
   },
   {
     "id": "sonntag1990",
@@ -1115,6 +1598,27 @@
     "DOI": "10.2307/1412159"
   },
   {
+    "id": "takens1981",
+    "type": "chapter",
+    "author": [
+      {
+        "family": "Takens",
+        "given": "Floris"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1981
+        ]
+      ]
+    },
+    "title": "Detecting strange attractors in turbulence",
+    "container-title": "Dynamical Systems and Turbulence, Warwick 1980 (Lecture Notes in Mathematics 898)",
+    "page": "366-381",
+    "DOI": "10.1007/BFb0091924"
+  },
+  {
     "id": "tetens1930",
     "type": "article-journal",
     "author": [
@@ -1134,6 +1638,29 @@
     "container-title": "Zeitschrift für Geophysik",
     "volume": "6",
     "page": "297-309"
+  },
+  {
+    "id": "theiler1986",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Theiler",
+        "given": "James"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1986
+        ]
+      ]
+    },
+    "title": "Spurious dimension from correlation algorithms applied to limited time-series data",
+    "container-title": "Physical Review A",
+    "volume": "34",
+    "issue": "3",
+    "page": "2427-2432",
+    "DOI": "10.1103/PhysRevA.34.2427"
   },
   {
     "id": "theiler1992",
@@ -1211,6 +1738,33 @@
     "ISBN": "978-0-201-07616-5"
   },
   {
+    "id": "uhlenbeck1930",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Uhlenbeck",
+        "given": "G. E."
+      },
+      {
+        "family": "Ornstein",
+        "given": "L. S."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1930
+        ]
+      ]
+    },
+    "title": "On the theory of the Brownian motion",
+    "container-title": "Physical Review",
+    "volume": "36",
+    "issue": "5",
+    "page": "823-841",
+    "DOI": "10.1103/PhysRev.36.823"
+  },
+  {
     "id": "vaughan2005",
     "type": "article-journal",
     "author": [
@@ -1232,6 +1786,33 @@
     "issue": "1",
     "page": "391-403",
     "DOI": "10.1051/0004-6361:20041453"
+  },
+  {
+    "id": "venzon1988",
+    "type": "article-journal",
+    "author": [
+      {
+        "family": "Venzon",
+        "given": "D. J."
+      },
+      {
+        "family": "Moolgavkar",
+        "given": "S. H."
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          1988
+        ]
+      ]
+    },
+    "title": "A method for computing profile-likelihood-based confidence intervals",
+    "container-title": "Journal of the Royal Statistical Society: Series C (Applied Statistics)",
+    "volume": "37",
+    "issue": "1",
+    "page": "87-94",
+    "DOI": "10.2307/2347496"
   },
   {
     "id": "vodeneev2015",
@@ -1286,6 +1867,59 @@
     "issue": "2",
     "page": "70-73",
     "DOI": "10.1109/TAU.1967.1161901"
+  },
+  {
+    "id": "yeh2016",
+    "type": "paper-conference",
+    "author": [
+      {
+        "family": "Yeh",
+        "given": "Chin-Chia Michael"
+      },
+      {
+        "family": "Zhu",
+        "given": "Yan"
+      },
+      {
+        "family": "Ulanova",
+        "given": "Liudmila"
+      },
+      {
+        "family": "Begum",
+        "given": "Nurjahan"
+      },
+      {
+        "family": "Ding",
+        "given": "Yifei"
+      },
+      {
+        "family": "Dau",
+        "given": "Hoang Anh"
+      },
+      {
+        "family": "Silva",
+        "given": "Diego Furtado"
+      },
+      {
+        "family": "Mueen",
+        "given": "Abdullah"
+      },
+      {
+        "family": "Keogh",
+        "given": "Eamonn"
+      }
+    ],
+    "issued": {
+      "date-parts": [
+        [
+          2016
+        ]
+      ]
+    },
+    "title": "Matrix Profile I: all pairs similarity joins for time series: a unifying view that includes motifs, discords and shapelets",
+    "container-title": "2016 IEEE 16th International Conference on Data Mining (ICDM)",
+    "page": "1317-1322",
+    "DOI": "10.1109/ICDM.2016.0179"
   },
   {
     "id": "zar1999",

@@ -76,6 +76,33 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "scott1974",
+            "role": "adapted",
+            "note": (
+                "binary segmentation by the split that best separates two means; "
+                "here tested against surrogates"
+            ),
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "copies of each stretch with its spectrum and random phases",
+        },
+        {
+            "key": "jolliffe2016",
+            "role": "method",
+            "note": "the first principal component of the environment's variables",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": (
+                "p values from the copies and the random days, counting the observed"
+            ),
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

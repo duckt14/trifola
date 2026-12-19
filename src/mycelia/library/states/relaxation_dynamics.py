@@ -77,6 +77,25 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "uhlenbeck1930",
+            "role": "method",
+            "note": (
+                "the Ornstein-Uhlenbeck process: a level, a pull back and random pushes"
+            ),
+        },
+        {
+            "key": "akaike1974",
+            "role": "method",
+            "note": "whether two time scales fit clearly better than one",
+        },
+        {
+            "key": "kunsch1989",
+            "role": "method",
+            "note": "the intervals by resampling blocks of the series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

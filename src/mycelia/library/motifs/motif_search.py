@@ -86,6 +86,41 @@ NODE = {
     },
     "version": "1.1.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "yeh2016",
+            "role": "method",
+            "note": (
+                "the matrix profile: each stretch's distance to its nearest "
+                "neighbours elsewhere"
+            ),
+        },
+        {
+            "key": "madrid2019",
+            "role": "adapted",
+            "note": (
+                "motifs over a range of lengths; here lengths evenly spaced on a "
+                "logarithmic scale"
+            ),
+        },
+        {
+            "key": "schreiber1996",
+            "role": "method",
+            "note": (
+                "surrogates with the series' spectrum and its distribution of values"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across lengths and ranks",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the surrogates, counting the observed series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

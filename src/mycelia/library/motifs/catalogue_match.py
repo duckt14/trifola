@@ -69,6 +69,28 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "sakoe1978",
+            "role": "method",
+            "note": "dynamic time warping within a band, as in Motif families",
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "copies of the medoid with its spectrum and random phases",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across all comparisons",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value from the copies, counting the medoid",
+        },
+    ],
     "inputs": {
         "families": {
             "type": "Table",

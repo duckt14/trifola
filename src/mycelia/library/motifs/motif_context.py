@@ -71,6 +71,25 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "zar1999",
+            "role": "method",
+            "note": (
+                "the mean direction of the occurrences on the clock, and its length"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across families and contexts",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the shifted occurrences, counting the observed ones",
+        },
+    ],
     "inputs": {
         "occurrences": {
             "type": "Events",

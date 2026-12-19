@@ -50,6 +50,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "przyborowski1940",
+            "role": "method",
+            "note": (
+                "two Poisson counts with different exposures compared, given their "
+                "total, by the binomial"
+            ),
+        },
+    ],
     "inputs": {
         "a": {
             "type": "Events",

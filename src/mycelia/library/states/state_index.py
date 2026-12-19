@@ -73,6 +73,13 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "jolliffe2016",
+            "role": "method",
+            "note": "the first principal component of the features' ranks",
+        },
+    ],
     "inputs": {
         "features": {
             "type": "Table",
