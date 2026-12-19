@@ -92,6 +92,50 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "vaughan2005",
+            "role": "adapted",
+            "note": (
+                "a peak's power over the continuum, maximum over all periods; here "
+                "the continuum is a running median and its surrogates"
+            ),
+        },
+        {
+            "key": "deeming1975",
+            "role": "method",
+            "note": (
+                "the spectral window: the spectrum of the gaps alone, where the "
+                "sampling pattern makes peaks"
+            ),
+        },
+        {
+            "key": "theiler1992",
+            "role": "background",
+            "note": (
+                "phase-randomised surrogates keep the lines, so a rhythm could "
+                "never be found against them"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value from surrogate series, counting the observed one",
+        },
+        {
+            "key": "adamatzky2023",
+            "role": "background",
+            "note": (
+                "the three families of oscillation of S. commune that one preset "
+                "searches"
+            ),
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

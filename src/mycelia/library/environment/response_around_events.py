@@ -80,6 +80,28 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "chree1913",
+            "role": "method",
+            "note": "the superposed average of the activity around many events",
+        },
+        {
+            "key": "spearman1904",
+            "role": "method",
+            "note": "whether larger changes bring larger responses",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the moments drawn, counting the observed events",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

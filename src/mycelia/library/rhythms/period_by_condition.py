@@ -80,6 +80,28 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "pittendrigh1954",
+            "role": "background",
+            "note": (
+                "temperature compensation: a clock keeps its period whatever the "
+                "temperature"
+            ),
+        },
+        {
+            "key": "efron1979",
+            "role": "method",
+            "note": (
+                "the interval of each band's period, by resampling its pairs of cycles"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value of the slope against the condition shuffled",
+        },
+    ],
     "inputs": {
         "cycles": {
             "type": "Table",

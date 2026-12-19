@@ -72,6 +72,21 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "schmitt1938",
+            "role": "adapted",
+            "note": (
+                "two thresholds, so that a reading hovering at one makes no burst "
+                "of crossings"
+            ),
+        },
+        {
+            "key": "michalsky1988",
+            "role": "background",
+            "note": "the sun's elevation that the sunrise and sunset preset reads",
+        },
+    ],
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
     "outputs": {
         "events": {

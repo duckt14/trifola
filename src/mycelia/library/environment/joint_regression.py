@@ -93,6 +93,39 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "dormann2013",
+            "role": "background",
+            "note": (
+                "collinear variables share their effect, and a small unique "
+                "contribution is not evidence of none"
+            ),
+        },
+        {
+            "key": "ebisuzaki1997",
+            "role": "method",
+            "note": (
+                "the significance of a fit to serially correlated series, by random"
+                " phases"
+            ),
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "surrogates with the activity's own spectrum and random phases",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across variables and channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the surrogates, counting the observed series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

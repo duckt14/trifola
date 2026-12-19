@@ -68,6 +68,26 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "kalman1960",
+            "role": "method",
+            "note": "the filter that follows amplitude and phase under noise",
+        },
+        {
+            "key": "rauch1965",
+            "role": "method",
+            "note": (
+                "the smoother that runs back, so that each moment uses the "
+                "observations after it"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value against the same filter on surrogate series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

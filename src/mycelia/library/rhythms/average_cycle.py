@@ -82,6 +82,26 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "theiler1992",
+            "role": "background",
+            "note": (
+                "phase-randomised surrogates keep the harmonics being tested, so "
+                "the shape is tested otherwise"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the surrogates, counting the observed series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

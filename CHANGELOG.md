@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — references, 2 of 4: rhythms and environment
+
+- The rhythm and environment nodes cite what they rest on: 19 more works
+  (41 in all) across 15 nodes, from the method of surrogate data, the
+  spectral window and the test of a line in red noise to the Kalman filter,
+  the block bootstrap, the cosinor, temperature compensation, the
+  superposed epoch, the solar position and the humidity formulas. *At
+  times* and *Sensor check* rest on no published method and cite none.
+
 ### Added — references, 1 of 4: the field, and the quality nodes
 
 - A node may declare the published works it rests on (`references`), each

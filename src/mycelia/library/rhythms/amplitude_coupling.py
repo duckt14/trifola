@@ -71,6 +71,37 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "spearman1904",
+            "role": "method",
+            "note": (
+                "whether the rhythm's amplitude follows the environment's, window "
+                "by window"
+            ),
+        },
+        {
+            "key": "granger1974",
+            "role": "background",
+            "note": (
+                "two series with a shared trend correlate without any relation: "
+                "each is detrended first"
+            ),
+        },
+        {
+            "key": "ebisuzaki1997",
+            "role": "background",
+            "note": (
+                "serially correlated series make the textbook p value wrong; here "
+                "the null shifts whole windows"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value of the shifted series, counting the observed one",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

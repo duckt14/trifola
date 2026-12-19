@@ -76,6 +76,16 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "dormann2013",
+            "role": "background",
+            "note": (
+                "variables that move together: what the fit removes is not proven "
+                "to be the environment's"
+            ),
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

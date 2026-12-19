@@ -81,6 +81,18 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across references and channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values against each reference shuffled among the days",
+        },
+    ],
     "inputs": {
         "cycles": {
             "type": "Table",

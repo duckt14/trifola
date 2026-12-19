@@ -91,6 +91,33 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "zar1999",
+            "role": "method",
+            "note": (
+                "Rayleigh's test of the coherence of the cycle phases in each window"
+            ),
+        },
+        {
+            "key": "efron1979",
+            "role": "method",
+            "note": "the interval of the rhythm's own period, by resampling the cycles",
+        },
+        {
+            "key": "antoch2001",
+            "role": "adapted",
+            "note": (
+                "a change point tested by permutation; here on the circle, as a "
+                "gain in coherence"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values by permutation, counting the observed order",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

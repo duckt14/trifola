@@ -73,6 +73,34 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "vaughan2005",
+            "role": "adapted",
+            "note": (
+                "a line judged against the continuum around it; here the continuum "
+                "is measured, not assumed a power law"
+            ),
+        },
+        {
+            "key": "spearman1904",
+            "role": "method",
+            "note": "whether the two amplitudes grow and fade together",
+        },
+        {
+            "key": "theiler1992",
+            "role": "background",
+            "note": (
+                "phase-randomised surrogates keep the line, so survival is judged "
+                "over the continuum"
+            ),
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from simulated series, counting the observed one",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

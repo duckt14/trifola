@@ -84,6 +84,39 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "cornelissen2014",
+            "role": "adapted",
+            "note": (
+                "the cosinor fit; here with a phase common to the whole recording "
+                "and a level per piece"
+            ),
+        },
+        {
+            "key": "kunsch1989",
+            "role": "method",
+            "note": "the interval of the period by resampling blocks of the recording",
+        },
+        {
+            "key": "theiler1992",
+            "role": "background",
+            "note": (
+                "phase-randomised pieces keep a rhythm living inside each piece, so"
+                " the null is the continuum"
+            ),
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "the p value from surrogate series, counting the observed one",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

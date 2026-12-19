@@ -87,6 +87,31 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "ebisuzaki1997",
+            "role": "method",
+            "note": (
+                "the significance of a correlation between serially correlated "
+                "series, by random phases"
+            ),
+        },
+        {
+            "key": "theiler1992",
+            "role": "method",
+            "note": "surrogates with the activity's own spectrum and random phases",
+        },
+        {
+            "key": "benjamini1995",
+            "role": "method",
+            "note": "the correction across channels and variables",
+        },
+        {
+            "key": "phipson2010",
+            "role": "method",
+            "note": "p values from the surrogates, counting the observed series",
+        },
+    ],
     "inputs": {
         "activity": {
             "type": "Table",

@@ -73,6 +73,31 @@ NODE = {
     },
     "version": "1.0.0",
     "sdk": ">=0.1.dev0,<1",
+    "references": [
+        {
+            "key": "tetens1930",
+            "role": "method",
+            "note": "the saturation vapour pressure",
+        },
+        {
+            "key": "monteith2013",
+            "role": "method",
+            "note": "the vapour pressure deficit and the absolute humidity",
+        },
+        {
+            "key": "sonntag1990",
+            "role": "method",
+            "note": "the coefficients of the dew point, valid from -45 to 60 °C",
+        },
+        {
+            "key": "michalsky1988",
+            "role": "method",
+            "note": (
+                "the sun's position, sunrise and sunset from the Astronomical "
+                "Almanac's formulas"
+            ),
+        },
+    ],
     "inputs": {"environment": {"type": "Table", "label": "Environment"}},
     "outputs": {
         "environment": {
