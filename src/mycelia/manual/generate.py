@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Enrico Turletti
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Write the manual's generated files: its variables and its assets."""
+"""Write the manual's generated files: variables, assets and the Reference."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from pathlib import Path
 from mycelia.cli.commands import LIBRARY, bundled_patches
 from mycelia.engine.registry import Registry
 from mycelia.licence import version_of
+from mycelia.manual import reference
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.references import BIBLIOGRAPHY
 
@@ -128,6 +129,7 @@ def generate(manual: Path) -> list[Path]:
     logo = assets / LOGO
     if _copy_if_changed(RESOURCES / LOGO, logo):
         changed.append(logo)
+    changed += reference.write(manual, _write_if_changed)
     return changed
 
 

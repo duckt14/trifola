@@ -82,7 +82,11 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         ),
     )
     export.add_argument("--out", type=Path, required=True, help="a new or empty folder")
-    export.add_argument("--catalogue", default=catalogues.MINE)
+    export.add_argument(
+        "--catalogue",
+        default=catalogues.MINE,
+        help="the catalogue to write (default: yours)",
+    )
     export.add_argument(
         "--author",
         action="append",
@@ -102,7 +106,7 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         "import",
         help="Keep a catalogue someone shared (its folder or .zip), read-only.",
     )
-    received.add_argument("package", type=Path)
+    received.add_argument("package", type=Path, help="its folder, or its .zip")
 
     retire = actions.add_parser(
         "retire",
@@ -114,7 +118,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     proposals = actions.add_parser(
         "proposals", help="What runs of a project propose for the catalogue."
     )
-    proposals.add_argument("--project", type=Path, required=True)
+    proposals.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     proposals.add_argument(
         "--all", action="store_true", help="also those already decided"
     )
@@ -123,7 +129,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         "accept", help="Catalogue a proposed family in your catalogue, named."
     )
     accept.add_argument("proposal", help="its id, or its first 8 characters")
-    accept.add_argument("--project", type=Path, required=True)
+    accept.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     accept.add_argument("--name", required=True, help="the entry's name")
     accept.add_argument(
         "--author",
@@ -131,21 +139,25 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help='"Name" or "Name <https://orcid.org/...>" (default: your '
         "catalogue's keeper, or the author you share with)",
     )
-    accept.add_argument("--notes", default="")
+    accept.add_argument("--notes", default="", help="a note kept with the entry")
 
     recorded = actions.add_parser(
         "record", help="Record a proposed sighting in your catalogue."
     )
     recorded.add_argument("proposal", help="its id, or its first 8 characters")
-    recorded.add_argument("--project", type=Path, required=True)
+    recorded.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     recorded.add_argument("--author", default="", help="who saw it (as for accept)")
-    recorded.add_argument("--notes", default="")
+    recorded.add_argument("--notes", default="", help="a note kept with the sighting")
 
     declined = actions.add_parser(
         "decline", help="Decline a proposal, with the reason: it stays, marked."
     )
     declined.add_argument("proposal", help="its id, or its first 8 characters")
-    declined.add_argument("--project", type=Path, required=True)
+    declined.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     declined.add_argument("--because", required=True, help="why, in words")
 
     example = actions.add_parser(

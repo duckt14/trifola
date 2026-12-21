@@ -128,16 +128,21 @@ def _build_parser() -> argparse.ArgumentParser:
     shown = structure_commands.add_parser(
         "list", help="List the input structures of the project, yours and MYCELIA's."
     )
-    shown.add_argument("--project", type=Path, default=None)
+    shown.add_argument(
+        "--project",
+        type=Path,
+        default=None,
+        help="the project folder, to list its own structures too",
+    )
     validated = structure_commands.add_parser(
         "check", help="Check an input structure file."
     )
-    validated.add_argument("file", type=Path)
+    validated.add_argument("file", type=Path, help="the input structure (.json)")
     proposed = structure_commands.add_parser(
         "propose",
         help="Propose an input structure for a folder of CSV files, with the reasons.",
     )
-    proposed.add_argument("folder", type=Path)
+    proposed.add_argument("folder", type=Path, help="a folder of CSV files")
     organisms.add_parser(commands)
     share.add_parser(commands)
     catalogue.add_parser(commands)
@@ -149,14 +154,24 @@ def _build_parser() -> argparse.ArgumentParser:
     check = node_commands.add_parser(
         "check", help="Check a node: declaration, documentation, example, power test."
     )
-    check.add_argument("file", type=Path)
+    check.add_argument("file", type=Path, help="the node (.py)")
     check.add_argument("--python", help="check in this environment's interpreter")
     cited = node_commands.add_parser(
         "references",
         help="The published works nodes rest on: one node's, or every node's.",
     )
-    cited.add_argument("node_id", nargs="?", default=None)
-    cited.add_argument("--project", type=Path, default=None)
+    cited.add_argument(
+        "node_id",
+        nargs="?",
+        default=None,
+        help="a node's id, such as mycelia.states.recurrence (default: every node)",
+    )
+    cited.add_argument(
+        "--project",
+        type=Path,
+        default=None,
+        help="the project folder, to include its own nodes",
+    )
     cited.add_argument(
         "--csl",
         action="store_true",
@@ -167,12 +182,24 @@ def _build_parser() -> argparse.ArgumentParser:
         dest="env_command", metavar="action", required=True
     )
     listing = env_commands.add_parser("list", help="List the environments found.")
-    listing.add_argument("--project", type=Path, default=None)
+    listing.add_argument(
+        "--project",
+        type=Path,
+        default=None,
+        help="the project folder, to mark the environment it uses",
+    )
     probe = env_commands.add_parser("check", help="Can this interpreter run nodes?")
-    probe.add_argument("python")
+    probe.add_argument("python", help="the Python interpreter to check")
     default = env_commands.add_parser("default", help="Set the general default.")
-    default.add_argument("python", nargs="?", default=None)
-    default.add_argument("--clear", action="store_true")
+    default.add_argument(
+        "python",
+        nargs="?",
+        default=None,
+        help="the Python interpreter that runs nodes by default",
+    )
+    default.add_argument(
+        "--clear", action="store_true", help="remove the general default"
+    )
     return parser
 
 

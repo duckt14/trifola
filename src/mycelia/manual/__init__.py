@@ -13,7 +13,9 @@ something the program does not:
   templates, guardrails, works cited), used in the text as
   ``{{< var library.nodes >}}``;
 - ``theme/assets/``: the Inter typeface and the logo, copied from the
-  interface, which carries them.
+  interface, which carries them;
+- ``reference/``: the Reference, every page of it written from the program
+  (:mod:`mycelia.manual.reference`).
 
 Everything written here is ignored by git (``manual/.gitignore``).
 """

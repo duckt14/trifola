@@ -53,7 +53,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     )
 
     def run_arguments(parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("--project", type=Path, required=True)
+        parser.add_argument(
+            "--project", type=Path, required=True, help="the project folder"
+        )
         parser.add_argument(
             "--patch",
             required=True,
@@ -92,9 +94,18 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         required=True,
         help='"Name" or "Name <https://orcid.org/...>"; repeat for several',
     )
-    create.add_argument("--licence", choices=list(LICENCES), default="cc-by-4.0")
-    create.add_argument("--description", default="")
-    create.add_argument("--keyword", action="append", default=[])
+    create.add_argument(
+        "--licence",
+        choices=list(LICENCES),
+        default="cc-by-4.0",
+        help="cc-by-4.0: users must credit you (default); cc0-1.0: no condition",
+    )
+    create.add_argument(
+        "--description", default="", help="what the discovery shows, in a few sentences"
+    )
+    create.add_argument(
+        "--keyword", action="append", default=[], help="a keyword (repeat for several)"
+    )
     create.add_argument(
         "--claim",
         action="append",
@@ -124,7 +135,12 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help=f"the data inside: auto (up to --limit-mb), always, never "
         f"(default auto, {EMBED_LIMIT // 1_000_000} MB)",
     )
-    create.add_argument("--limit-mb", type=float, default=EMBED_LIMIT / 1e6)
+    create.add_argument(
+        "--limit-mb",
+        type=float,
+        default=EMBED_LIMIT / 1e6,
+        help="the most data, in MB, that --embed auto puts inside",
+    )
     create.add_argument(
         "--data-url", default="", help="where the data are, or will be, published"
     )
@@ -134,7 +150,12 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help="notes to change or remove as they leave (as 'mycelia share texts' "
         "writes them); names stay",
     )
-    create.add_argument("--format", choices=["csv", "parquet", "both"], default="csv")
+    create.add_argument(
+        "--format",
+        choices=["csv", "parquet", "both"],
+        default="csv",
+        help="how to write the data inside (default csv, which opens anywhere)",
+    )
     create.add_argument(
         "--version-of", default="", metavar="ID", help="a new version of this discovery"
     )
@@ -142,15 +163,17 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     create.add_argument("--zip", action="store_true", help="also write it as a .zip")
 
     listing = actions.add_parser("list", help="The discoveries of a project.")
-    listing.add_argument("--project", type=Path, required=True)
+    listing.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
 
     shown = actions.add_parser("show", help="What a discovery package claims.")
-    shown.add_argument("folder", type=Path)
+    shown.add_argument("folder", type=Path, help="the discovery (its folder)")
 
     verify = actions.add_parser(
         "verify", help="Check a discovery package's files and, if at hand, its data."
     )
-    verify.add_argument("folder", type=Path)
+    verify.add_argument("folder", type=Path, help="the discovery (its folder)")
     verify.add_argument(
         "--data", type=Path, help="the data package, when it travels apart"
     )
@@ -190,7 +213,7 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help="Keep a receipt's reproductions in your catalogue of motifs.",
     )
     record.add_argument("path", type=Path, help="reproduction.json, or its folder")
-    record.add_argument("--notes", default="")
+    record.add_argument("--notes", default="", help="a note kept with them")
 
 
 def run(arguments: argparse.Namespace) -> int:

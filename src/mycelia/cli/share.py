@@ -55,7 +55,7 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
             "--template writes that file with every text as it is."
         ),
     )
-    texts.add_argument("--project", type=Path, required=True)
+    texts.add_argument("--project", type=Path, required=True, help="the project folder")
     texts.add_argument("--session", action="append", default=[], help="only these")
     texts.add_argument("--template", type=Path, help="write the texts as a JSON file")
 
@@ -69,9 +69,11 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
             "(mycelia organism). The place is not shared unless --place says so."
         ),
     )
-    create.add_argument("--project", type=Path, required=True)
+    create.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     create.add_argument("--out", type=Path, required=True, help="a new or empty folder")
-    create.add_argument("--title", required=True)
+    create.add_argument("--title", required=True, help="the package's title")
     create.add_argument(
         "--author",
         action="append",
@@ -86,8 +88,12 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help="cc-by-4.0: users must credit you (default); cc0-1.0: no condition",
     )
     create.add_argument("--session", action="append", default=[], help="only these")
-    create.add_argument("--description", default="")
-    create.add_argument("--keyword", action="append", default=[])
+    create.add_argument(
+        "--description", default="", help="what the package holds, in a few sentences"
+    )
+    create.add_argument(
+        "--keyword", action="append", default=[], help="a keyword (repeat for several)"
+    )
     create.add_argument(
         "--place",
         choices=PLACE_LEVELS,
@@ -96,8 +102,8 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         + "; ".join(f"{k}: {v}" for k, v in PLACE_WORDS.items()),
     )
     create.add_argument("--place-name", default="", help="the place in words")
-    create.add_argument("--latitude", type=float)
-    create.add_argument("--longitude", type=float)
+    create.add_argument("--latitude", type=float, help="in decimal degrees")
+    create.add_argument("--longitude", type=float, help="in decimal degrees")
     create.add_argument("--texts", type=Path, help="replacements, as from texts")
     create.add_argument(
         "--format",
@@ -116,7 +122,7 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     verify = actions.add_parser(
         "verify", help="Check a package's files against their SHA-256."
     )
-    verify.add_argument("package", type=Path)
+    verify.add_argument("package", type=Path, help="the package's folder")
 
 
 def run(arguments: argparse.Namespace) -> int:

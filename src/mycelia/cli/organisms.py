@@ -56,6 +56,19 @@ OPTIONS = (
 )
 """The text fields ``set`` takes as ``--scientific-name`` and the like."""
 
+OPTION_WORDS = {
+    "scientific_name": "the scientific name, for example Schizophyllum commune",
+    "description": "what it looks like, while it is not identified",
+    "common_name": "its common name",
+    "electrode_material": "what the electrodes are made of",
+    "electrode_placement": "where the electrodes touch it",
+    "substrate": "what it grows on or in",
+    "origin": "where it comes from",
+    "conditions": "the conditions it is kept in",
+    "notes": "anything else worth knowing",
+}
+"""What each text field holds, for ``--help`` and the manual."""
+
 
 def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[type-arg]
     """Add ``organism`` and its actions to the command line."""
@@ -68,10 +81,12 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
     listing = actions.add_parser(
         "list", help="Every campaign, and what its description still needs."
     )
-    listing.add_argument("--project", type=Path, required=True)
+    listing.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     shown = actions.add_parser("show", help="Show one campaign's description.")
-    shown.add_argument("campaign")
-    shown.add_argument("--project", type=Path, required=True)
+    shown.add_argument("campaign", help="the campaign's name")
+    shown.add_argument("--project", type=Path, required=True, help="the project folder")
     written = actions.add_parser(
         "set",
         help="Write some fields of a campaign's description.",
@@ -81,8 +96,10 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
             "For a control without an organism, use --kind none."
         ),
     )
-    written.add_argument("campaign")
-    written.add_argument("--project", type=Path, required=True)
+    written.add_argument("campaign", help="the campaign's name")
+    written.add_argument(
+        "--project", type=Path, required=True, help="the project folder"
+    )
     written.add_argument("--kind", choices=KINDS, help="what it is")
     identified = written.add_mutually_exclusive_group()
     identified.add_argument(
@@ -100,7 +117,9 @@ def add_parser(commands: argparse._SubParsersAction) -> None:  # type: ignore[ty
         help="identified: give --scientific-name",
     )
     for name in OPTIONS:
-        written.add_argument("--" + name.replace("_", "-"), dest=name)
+        written.add_argument(
+            "--" + name.replace("_", "-"), dest=name, help=OPTION_WORDS[name]
+        )
 
 
 def run(arguments: argparse.Namespace) -> int:

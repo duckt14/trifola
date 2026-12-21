@@ -6,6 +6,25 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the manual, 2 of 4: the Reference
+
+- The manual's Reference is written from the program each time the manual
+  is built: a page per category of nodes, with every node as its page in the
+  window shows it (the three plain lines, pins, parameters, answers,
+  guardrails, checks, method and references, and a link to its source); the
+  patch templates with their question, steps and nodes; the pin types, with
+  the nodes that give and take each; the guardrails, with the nodes that
+  check each; the command line, every command and option; and the
+  bibliography, with the nodes that cite each work and the whole of it as
+  CSL-JSON to download. No page of it is typed by hand or kept in git.
+- Pages of the Reference end with a link to report a problem, in place of
+  "Edit this page", since they have no source to edit.
+
+### Changed
+
+- Every argument of the command line now says what it is for, in `--help`
+  and in the manual (51 had no text); a test keeps it so.
+
 ### Added — the manual, 1 of 4: its frame
 
 - The manual has a home: `manual/`, a Quarto website with the palette, the

@@ -9,17 +9,22 @@ when Quarto is installed, and the Manual workflow always does.
 
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import re
 from pathlib import Path
 
 import pytest
 
+from mycelia.cli import main as cli
 from mycelia.cli.commands import LIBRARY, bundled_patches
+from mycelia.engine import passive
 from mycelia.engine.registry import Registry
-from mycelia.manual import Facts, facts, find_manual, generate
+from mycelia.manual import Facts, facts, find_manual, generate, reference
 from mycelia.manual.generate import ASSETS, FONTS, LOGO, VARIABLES, main, variables_text
 from mycelia_sdk.guardrails import RULES
+from mycelia_sdk.types import TYPES
 
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL = ROOT / "manual"
@@ -76,7 +81,8 @@ def test_generate_writes_variables_typeface_and_logo_once(tmp_path: Path) -> Non
     for name in FONTS:
         assert (tmp_path / ASSETS / "fonts" / name).is_file()
     assert (tmp_path / ASSETS / LOGO).is_file()
-    assert len(changed) == 2 + len(FONTS)
+    assert (tmp_path / reference.FOLDER / "index.qmd").is_file()
+    assert len(changed) > 2 + len(FONTS)
     assert generate(tmp_path) == []  # unchanged files are not rewritten
 
 
@@ -103,25 +109,55 @@ def test_quarto_prepares_the_manual_before_every_render() -> None:
     assert re.search(r"pre-render:\s*uv run python -m mycelia\.manual", _config())
 
 
-def test_every_page_in_the_navigation_exists() -> None:
-    linked = re.findall(r"href:\s*([\w./-]+\.qmd)", _config())
-    assert "index.qmd" in linked
-    for page in linked:
-        assert (MANUAL / page).is_file(), (
+@pytest.fixture(scope="module")
+def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A copy of the manual's sources, prepared as Quarto would prepare it."""
+    folder = tmp_path_factory.mktemp("manual")
+    for path in MANUAL.rglob("*"):
+        parts = set(path.relative_to(MANUAL).parts)
+        if path.is_file() and not parts & {"_site", ".quarto", "reference", "assets"}:
+            target = folder / path.relative_to(MANUAL)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(path.read_bytes())
+    generate(folder)
+    return folder
+
+
+def _sidebar(config: str) -> tuple[list[str], list[str]]:
+    """The pages the sidebar names, and the patterns it lists folders with."""
+    pages = re.findall(r"href:\s*([\w./-]+\.qmd)", config)
+    patterns = re.findall(r'contents:\s*"([\w./*-]+\.qmd)"', config)
+    return pages, patterns
+
+
+def test_every_page_in_the_navigation_exists(built: Path) -> None:
+    pages, patterns = _sidebar(_config())
+    assert "index.qmd" in pages
+    for page in pages:
+        assert (built / page).is_file(), (
             f"the navigation links {page}, which is missing"
         )
+    for pattern in patterns:
+        assert list(built.glob(pattern)), f"the navigation lists {pattern}: no page"
 
 
-def test_every_page_is_in_the_navigation() -> None:
-    linked = set(re.findall(r"href:\s*([\w./-]+\.qmd)", _config()))
-    for page in _pages():
-        name = page.relative_to(MANUAL).as_posix()
-        assert name in linked, f"{name} is not reachable from the sidebar"
+def test_every_page_is_in_the_navigation(built: Path) -> None:
+    pages, patterns = _sidebar(_config())
+    for page in sorted(built.rglob("*.qmd")):
+        name = page.relative_to(built).as_posix()
+        reachable = name in pages or any(Path(name).match(p) for p in patterns)
+        assert reachable, f"{name} is not reachable from the sidebar"
 
 
 def test_generated_files_stay_out_of_git() -> None:
     ignored = (MANUAL / ".gitignore").read_text(encoding="utf-8").split()
-    for entry in ("/_site/", "/.quarto/", f"/{VARIABLES}", f"/{ASSETS.as_posix()}/"):
+    for entry in (
+        "/_site/",
+        "/.quarto/",
+        f"/{VARIABLES}",
+        f"/{ASSETS.as_posix()}/",
+        f"/{reference.FOLDER}/",
+    ):
         assert entry in ignored
 
 
@@ -132,3 +168,108 @@ def test_the_manual_loads_nothing_from_other_sites() -> None:
     for sheet in theme.glob("*.*ss"):
         text = sheet.read_text(encoding="utf-8")
         assert "googleapis" not in text and "@import url(" not in text
+
+
+# --------------------------------------------------------- the Reference --
+
+
+def _reference(built: Path) -> dict[str, str]:
+    folder = built / reference.FOLDER
+    return {
+        p.relative_to(folder).as_posix(): p.read_text("utf-8")
+        for p in folder.rglob("*.qmd")
+    }
+
+
+def test_every_node_has_its_section_on_its_category_page(built: Path) -> None:
+    library = reference.read_library()
+    written = _reference(built)
+    assert len(library.nodes) == facts().nodes + len(passive.DECLARATIONS)
+    for d in library.nodes:
+        page = written[library.pages[d.id]]
+        assert f"## {d.name} {{#{reference.node_anchor(d.id)}}}" in page
+        assert f"`{d.id}` · version {d.version}" in page
+        for name in (*d.inputs, *d.outputs, *d.params):
+            assert f"`{name}`" in page, f"{d.id}: {name} is not on its page"
+
+
+def test_every_category_is_known_and_described() -> None:
+    for category in reference.categories(reference.read_library().nodes):
+        assert category in reference.CATEGORY_ORDER, (
+            f"{category} has no place in the order"
+        )
+        assert reference.CATEGORY_WORDS.get(category), f"{category} has no line"
+
+
+def test_every_guardrail_template_type_and_work_is_written(built: Path) -> None:
+    written = _reference(built)
+    library = reference.read_library()
+    for rule in RULES.values():
+        assert f"{{#{reference.rule_anchor(rule.id)}}}" in written["guardrails.qmd"]
+    for name, _data in library.templates:
+        assert f"`{name}`" in written["templates.qmd"]
+    assert len(library.templates) == facts().templates
+    for work in library.works:
+        assert f"#work-{reference.slug(work['id'])} " in written["bibliography.qmd"]
+    for type_name in TYPES:
+        assert f"{{#{reference.type_anchor(type_name)}}}" in written["types.qmd"]
+    assert (built / reference.FOLDER / reference.CSL_FILE).is_file()
+
+
+def test_every_command_is_written(built: Path) -> None:
+    page = _reference(built)["command-line.qmd"]
+
+    def walk(parser: argparse.ArgumentParser, path: list[str]) -> None:
+        for name, _help, sub in reference._subcommands(parser):
+            full = " ".join([*path, name])
+            assert f"`{full}` {{#cmd-{reference.slug(full)}}}" in page
+            walk(sub, [*path, name])
+
+    walk(cli._build_parser(), ["mycelia"])
+
+
+def test_every_argument_of_the_command_explains_itself() -> None:
+    # the manual's Command line and --help both say what each argument is for
+    missing = []
+
+    def walk(parser: argparse.ArgumentParser, path: list[str]) -> None:
+        for action in parser._actions:
+            if isinstance(action, argparse._SubParsersAction):
+                helps = {c.dest: c.help for c in action._choices_actions}
+                for name, sub in action.choices.items():
+                    if not helps.get(name):
+                        missing.append(" ".join([*path, name]))
+                    walk(sub, [*path, name])
+            elif not isinstance(action, argparse._HelpAction) and not action.help:
+                missing.append(
+                    " ".join(path) + " " + (action.option_strings or [action.dest])[0]
+                )
+
+    walk(cli._build_parser(), ["mycelia"])
+    assert not missing, missing
+
+
+def test_every_link_inside_the_reference_lands(built: Path) -> None:
+    written = _reference(built)
+    anchors = {
+        page: set(re.findall(r"\{#([\w-]+)", text)) for page, text in written.items()
+    }
+    for page, text in written.items():
+        for target, anchor in re.findall(r"\]\(([\w./-]*?\.html)?#([\w-]+)\)", text):
+            goal = (
+                (Path(page).parent / target).as_posix().replace(".html", ".qmd")
+                if target
+                else page
+            )
+            goal = os.path.normpath(goal)
+            assert goal in anchors, f"{page} links {target}, which is not written"
+            assert anchor in anchors[goal], (
+                f"{page} links {target}#{anchor}: no such place"
+            )
+
+
+def test_nothing_private_is_written(built: Path) -> None:
+    home = str(Path.home())
+    for text in _reference(built).values():
+        assert home not in text
+        assert str(ROOT) not in text

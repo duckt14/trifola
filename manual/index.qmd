@@ -36,7 +36,7 @@ looked up afterwards.
 | --- | --- |
 | **Start here** | Installing MYCELIA, a first session from start to finish with a real recording, and the few ideas everything else builds on. |
 | **Using MYCELIA** | Each part of the program in turn: bringing in data, reviewing it, patches, results and reports, sharing, the catalogue of motifs, discovery packages, the command line, Python environments. |
-| **Reference** | Every node, patch template, guardrail and command, and the full bibliography. These pages are written from the program itself, so they always match it. |
+| **[Reference](reference/index.qmd)** | Every node, patch template, guardrail and command, and the full bibliography. These pages are written from the program itself, so they always match it. |
 | **Writing nodes** | How to write a node of your own: a Python file with a declaration and a function. |
 | **About** | The licence, how to cite MYCELIA, the changelog and a glossary. |
 

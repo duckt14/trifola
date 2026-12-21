@@ -53,3 +53,8 @@ table { font-size: 0.95em; }
 figure img { border-radius: $border-radius-lg; border: 1px solid var(--mycelia-line); }
 kbd { font-family: $font-family-sans-serif; font-size: 0.85em; border-radius: 5px; padding: 0.1em 0.45em; }
 .nav-footer { border-top: 1px solid var(--mycelia-line); font-size: 0.9rem; }
+
+// the Reference: a type never breaks over two lines, a work stands apart
+.nowrap { white-space: nowrap; }
+.work { margin: 0 0 1.1rem; }
+.work small { display: block; margin-top: 0.25rem; color: $text-muted; }

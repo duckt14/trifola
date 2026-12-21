@@ -211,8 +211,14 @@ Before every render Quarto runs `uv run python -m mycelia.manual`, which
 writes what the manual takes from the program: `manual/_variables.yml` (the
 version and the size of the library, quoted in the text as
 `{{< var library.nodes >}}`) and `manual/theme/assets/` (the Inter typeface
-and the logo, copied from the interface). These files are not kept in git;
-never type a number of nodes, templates, guardrails or works by hand.
+and the logo, copied from the interface) and `manual/reference/`, the whole
+Reference: a page per category of nodes, the patch templates, the pin types,
+the guardrails, the command line and the bibliography, written from the
+declarations, the rules, the parser and `references.json`
+(`src/mycelia/manual/reference.py`). None of these files is kept in git;
+never type a number of nodes, templates, guardrails or works by hand, and
+never edit a page of the Reference: change the program, and the page follows.
+Every argument of the command line needs its `help`, or a test fails.
 
 A new page must also be added to the sidebar in `manual/_quarto.yml`: a test
 fails if a page is unreachable or the sidebar links a page that is missing.

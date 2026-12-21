@@ -8,7 +8,8 @@
 #
 # Before each render Quarto runs `python -m mycelia.manual`, which writes
 # what is taken from the program: _variables.yml (the numbers quoted in the
-# text) and theme/assets/ (typeface and logo). Neither is kept in git.
+# text), theme/assets/ (typeface and logo) and reference/ (every page of
+# the Reference). None of it is kept in git.
 
 project:
   type: website
@@ -16,6 +17,7 @@ project:
   pre-render: uv run python -m mycelia.manual
   resources:
     - theme/assets/fonts/*
+    - reference/*.json
 
 lang: en-GB
 
@@ -52,6 +54,16 @@ website:
     contents:
       - text: "Welcome"
         href: index.qmd
+      - section: "Reference"
+        href: reference/index.qmd
+        contents:
+          - section: "Nodes"
+            contents: "reference/nodes/*.qmd"
+          - href: reference/templates.qmd
+          - href: reference/types.qmd
+          - href: reference/guardrails.qmd
+          - href: reference/command-line.qmd
+          - href: reference/bibliography.qmd
   page-footer:
     left: >
       Made with AI by a human, for humans.
