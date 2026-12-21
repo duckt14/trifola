@@ -41,6 +41,8 @@ FORBIDDEN: dict[str, tuple[str, ...]] = {
         "mycelia.gui",
     ),
     "mycelia.cli": (*QT, "mycelia.gui"),
+    # prepares the manual: reads the interface's typeface by path, never imports it
+    "mycelia.manual": (*QT, "mycelia.gui"),
     "mycelia.gui": (),
     "mycelia_sdk": (*QT, "mycelia"),
 }

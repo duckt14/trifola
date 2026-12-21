@@ -59,9 +59,11 @@ src/mycelia/          the application
   library/            standard nodes, bundled patches and input structures
   cli/                the `mycelia` command
   gui/                the graphical interface (PySide6)
+  manual/             what the manual takes from the program
 sdk/                  mycelia-sdk, the kit for writing nodes (separate package)
 tests/                application tests, including the layer rules
 docs/                 conventions, development set-up, decisions
+manual/               the manual (Quarto)
 ```
 
 ## Development plan
@@ -88,6 +90,12 @@ scripts/check.sh
 uv run mycelia info
 uv run mycelia-gui
 ```
+
+## The manual
+
+The manual is in [`manual/`](manual/), built with [Quarto](https://quarto.org);
+it will be published at <https://duckt14.github.io/mycelia/manual/>. How to
+build it: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#the-manual).
 
 ## Licence
 

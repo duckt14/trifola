@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Enrico Turletti
+// SPDX-License-Identifier: CC-BY-4.0
+//
+// The light theme: paper and ink, one violet accent (the amethyst deceiver).
+
+/*-- scss:defaults --*/
+$body-bg: #F7F5F0;
+$body-color: #1D1B18;
+$primary: #6B4FC2;
+$secondary: #615C53;
+$success: #2F7A52;
+$warning: #9A6410;
+$danger: #B93A34;
+$info: #6B4FC2;
+$link-color: #6B4FC2;
+$text-muted: #615C53;
+$border-color: #E2DED5;
+$navbar-bg: #F7F5F0;
+$navbar-fg: #1D1B18;
+$navbar-hl: #6B4FC2;
+$sidebar-bg: #F7F5F0;
+$footer-bg: #F7F5F0;
+$code-color: #1D1B18;
+$code-block-bg: #FBFAF7;
+$callout-color-note: #6B4FC2;
+$callout-color-tip: #2F7A52;
+$callout-color-warning: #9A6410;
+$callout-color-caution: #9A6410;
+$callout-color-important: #B93A34;
+$table-border-color: #E2DED5;
+
+/*-- scss:rules --*/
+:root {
+  --mycelia-line: #E2DED5;
+  --mycelia-tint: #ECE7F8;
+  --mycelia-accent: #6B4FC2;
+  --mycelia-good: #2F7A52;
+  --mycelia-caution: #9A6410;
+  --mycelia-problem: #B93A34;
+}

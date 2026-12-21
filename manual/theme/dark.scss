@@ -1,0 +1,40 @@
+// SPDX-FileCopyrightText: 2026 Enrico Turletti
+// SPDX-License-Identifier: CC-BY-4.0
+//
+// The dark theme: humus, with pale hyphae for text.
+
+/*-- scss:defaults --*/
+$body-bg: #141311;
+$body-color: #ECE8DF;
+$primary: #A996EE;
+$secondary: #A8A296;
+$success: #7FC59C;
+$warning: #E0B35E;
+$danger: #EC8A82;
+$info: #A996EE;
+$link-color: #A996EE;
+$text-muted: #A8A296;
+$border-color: #33302A;
+$navbar-bg: #141311;
+$navbar-fg: #ECE8DF;
+$navbar-hl: #A996EE;
+$sidebar-bg: #141311;
+$footer-bg: #141311;
+$code-color: #ECE8DF;
+$code-block-bg: #1F1D1A;
+$callout-color-note: #A996EE;
+$callout-color-tip: #7FC59C;
+$callout-color-warning: #E0B35E;
+$callout-color-caution: #E0B35E;
+$callout-color-important: #EC8A82;
+$table-border-color: #33302A;
+
+/*-- scss:rules --*/
+:root {
+  --mycelia-line: #33302A;
+  --mycelia-tint: #2C2740;
+  --mycelia-accent: #A996EE;
+  --mycelia-good: #7FC59C;
+  --mycelia-caution: #E0B35E;
+  --mycelia-problem: #EC8A82;
+}

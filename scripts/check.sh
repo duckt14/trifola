@@ -17,5 +17,11 @@ step "Types";       uv run mypy
 step "Licences";    uvx reuse lint
 step "Tests";       uv run pytest --cov
 step "Build";       uv build --package mycelia && uv build --package mycelia-sdk
+step "Manual"
+if command -v quarto > /dev/null; then
+  quarto render manual --quiet
+else
+  echo "Quarto is not installed: the manual is not rendered (docs/DEVELOPMENT.md says how)."
+fi
 
 printf '\nAll checks passed.\n'

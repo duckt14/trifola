@@ -6,7 +6,7 @@
 # header (all Python, shell and configuration files) say it themselves.
 #
 #   code and everything the program reads      GPL-3.0-or-later
-#   the writing: documentation, notes          CC-BY-4.0
+#   the writing: documentation, the manual     CC-BY-4.0
 #   recordings and results used by the tests   CC-BY-4.0
 #     (the scripts among them keep their own header: GPL-3.0-or-later)
 #   the Inter typeface                         OFL-1.1
@@ -29,6 +29,12 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 
 [[annotations]]
 path = ["**/*.md"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 Enrico Turletti"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = ["manual/**/*.qmd"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Enrico Turletti"
 SPDX-License-Identifier = "CC-BY-4.0"

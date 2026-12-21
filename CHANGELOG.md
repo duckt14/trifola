@@ -6,6 +6,22 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the manual, 1 of 4: its frame
+
+- The manual has a home: `manual/`, a Quarto website with the palette, the
+  typeface and the logo of the program, a light and a dark theme that follow
+  the system, and a first page, *Welcome*. It will be published at
+  duckt14.github.io/mycelia/manual/.
+- `python -m mycelia.manual`, run by Quarto before every render, writes
+  what the manual takes from the program: the version and the size of the
+  library (nodes, templates, guardrails, works), quoted in the text so that
+  no number is ever typed by hand, and the typeface and logo of the
+  interface. Nothing it writes is kept in git.
+- `scripts/check.sh` renders the manual when Quarto is installed; a new
+  workflow, *Manual*, renders it on every change and keeps the result.
+- The manual loads nothing from other sites: the web fonts of the base theme
+  are switched off.
+
 ### Added — references, 4 of 4: motifs, states and statistics
 
 - The motif, state, statistics and activity nodes cite what they rest on:

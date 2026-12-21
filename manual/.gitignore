@@ -1,0 +1,12 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: CC-BY-4.0
+
+# Quarto's output and working files
+/_site/
+/.quarto/
+
+# Written by `python -m mycelia.manual` before every render
+/_variables.yml
+/theme/assets/
+
+**/*.quarto_ipynb

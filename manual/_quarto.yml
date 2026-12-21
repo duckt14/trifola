@@ -1,0 +1,81 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: CC-BY-4.0
+
+# The MYCELIA manual, built with Quarto (https://quarto.org).
+#
+#   quarto preview manual     a live preview while writing
+#   quarto render manual      the finished site, in manual/_site/
+#
+# Before each render Quarto runs `python -m mycelia.manual`, which writes
+# what is taken from the program: _variables.yml (the numbers quoted in the
+# text) and theme/assets/ (typeface and logo). Neither is kept in git.
+
+project:
+  type: website
+  output-dir: _site
+  pre-render: uv run python -m mycelia.manual
+  resources:
+    - theme/assets/fonts/*
+
+lang: en-GB
+
+website:
+  title: "MYCELIA manual"
+  site-url: https://duckt14.github.io/mycelia/manual/
+  repo-url: https://github.com/duckt14/mycelia
+  repo-subdir: manual
+  repo-actions: [edit, issue]
+  favicon: theme/assets/mycelia-logo.svg
+  page-navigation: true
+  bread-crumbs: true
+  search:
+    location: navbar
+    type: overlay
+  navbar:
+    logo: theme/assets/mycelia-logo.svg
+    logo-alt: "MYCELIA"
+    title: "MYCELIA manual"
+    left:
+      - text: "Home"
+        href: https://duckt14.github.io/mycelia/
+      - text: "Story"
+        href: https://duckt14.github.io/mycelia/story.html
+      - text: "Roadmap"
+        href: https://duckt14.github.io/mycelia/roadmap.html
+    right:
+      - icon: github
+        href: https://github.com/duckt14/mycelia
+        aria-label: "MYCELIA on GitHub"
+  sidebar:
+    style: floating
+    collapse-level: 1
+    contents:
+      - text: "Welcome"
+        href: index.qmd
+  page-footer:
+    left: >
+      Made with AI by a human, for humans.
+    right: >
+      This manual is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+      MYCELIA is free software under the
+      [GNU GPL, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html).
+
+format:
+  html:
+    theme:
+      light: [cosmo, theme/common.scss, theme/light.scss]
+      dark: [cosmo, theme/common.scss, theme/dark.scss]
+    respect-user-color-scheme: true
+    css: theme/fonts.css
+    toc: true
+    toc-title: "On this page"
+    toc-depth: 3
+    number-sections: false
+    code-copy: true
+    code-overflow: wrap
+    anchor-sections: true
+    smooth-scroll: true
+    link-external-newwindow: false
+    highlight-style:
+      light: github
+      dark: github-dark

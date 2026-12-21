@@ -1,0 +1,61 @@
+---
+title: "Welcome"
+subtitle: "The manual of MYCELIA, post-hoc analysis of plant and fungal electrophysiology."
+toc: true
+---
+
+MYCELIA analyses electrophysiological recordings of plants and fungi after they
+have been made: from a single night to a campaign of months. It checks the
+recordings, runs analyses built from nodes, and gives you tables, figures and
+reports in which every number can be traced back to where it came from.
+
+This manual describes MYCELIA {{< var version >}}. Its library holds
+{{< var library.nodes >}} nodes and {{< var library.templates >}} ready-made
+patches; {{< var library.guardrails >}} guardrails watch over every analysis,
+and the nodes cite {{< var library.works >}} published works.
+
+::: {.callout-note}
+## Pre-alpha
+MYCELIA works, and it is still growing. Until the installers arrive it is
+installed from its source code; the manual says how, step by step.
+:::
+
+## Who this manual is for
+
+For anyone who records plants or fungi and wants to understand the
+recordings: researchers, artists, makers, hobbyists. It assumes no
+programming and no statistics. Where a method needs explaining, the manual
+explains it in plain words and says where it comes from.
+
+## How it is organised
+
+The manual has five parts, meant to be read in this order the first time and
+looked up afterwards.
+
+| Part | What it covers |
+| --- | --- |
+| **Start here** | Installing MYCELIA, a first session from start to finish with a real recording, and the few ideas everything else builds on. |
+| **Using MYCELIA** | Each part of the program in turn: bringing in data, reviewing it, patches, results and reports, sharing, the catalogue of motifs, discovery packages, the command line, Python environments. |
+| **Reference** | Every node, patch template, guardrail and command, and the full bibliography. These pages are written from the program itself, so they always match it. |
+| **Writing nodes** | How to write a node of your own: a Python file with a declaration and a function. |
+| **About** | The licence, how to cite MYCELIA, the changelog and a glossary. |
+
+## Two ways to work
+
+Everything MYCELIA does can be done in its window or from the terminal with the
+`mycelia` command. The manual shows the window first; where the terminal is
+useful (scripting, a machine with no screen), it shows the command as well.
+Both give the same results, with the same receipts.
+
+## Conventions
+
+- Names of things you see in the window are written in **bold**: the
+  **Patch** section, the **Run** button.
+- Commands and file names are written in `code`.
+- Notes in a box add context; a box marked *Warning* tells you about something
+  that can lead to a wrong result.
+
+## Something unclear or wrong?
+
+This manual is part of MYCELIA's source. Next to the table of contents, every
+page has a link to suggest a change to it and one to report a problem.

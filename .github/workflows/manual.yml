@@ -1,0 +1,52 @@
+# SPDX-FileCopyrightText: 2026 Enrico Turletti
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+# Every change renders the manual with Quarto, so that a page that no longer
+# builds (a broken link in the sidebar, a variable that is not written) is
+# noticed at once. Before rendering, Quarto runs `python -m mycelia.manual`,
+# which counts the library and copies the typeface and the logo; that needs
+# MYCELIA installed, without its interface.
+#
+# The rendered manual is kept as an artifact of the run, to be looked at.
+# Publishing it on GitHub Pages, next to the website, comes with the site.
+#
+# Quarto is pinned to a version, like everything else, so that the manual
+# never changes underneath us without a commit that says so.
+name: Manual
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render the manual
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install uv
+        run: python -m pip install uv
+
+      - name: Install MYCELIA without the interface
+        run: uv sync --locked --extra dev --python 3.12
+
+      - uses: quarto-dev/quarto-actions/setup@v2
+        with:
+          version: 1.11.9
+
+      - name: Render
+        run: quarto render manual
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: manual
+          path: manual/_site
+          if-no-files-found: error

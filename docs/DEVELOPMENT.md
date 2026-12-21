@@ -195,3 +195,26 @@ language.
 
 The tests use Qt's offscreen platform automatically. To open the window on a
 headless machine for a quick look, set `QT_QPA_PLATFORM=offscreen` yourself.
+
+## The manual
+
+The manual is in `manual/`, written in Quarto (`.qmd` pages, Markdown with a
+few additions). To build it you need [Quarto](https://quarto.org/docs/get-started/),
+version 1.11 or later, besides MYCELIA installed as above.
+
+```
+quarto preview manual      # a live preview in the browser while you write
+quarto render manual       # the finished site, in manual/_site/
+```
+
+Before every render Quarto runs `uv run python -m mycelia.manual`, which
+writes what the manual takes from the program: `manual/_variables.yml` (the
+version and the size of the library, quoted in the text as
+`{{< var library.nodes >}}`) and `manual/theme/assets/` (the Inter typeface
+and the logo, copied from the interface). These files are not kept in git;
+never type a number of nodes, templates, guardrails or works by hand.
+
+A new page must also be added to the sidebar in `manual/_quarto.yml`: a test
+fails if a page is unreachable or the sidebar links a page that is missing.
+`scripts/check.sh` renders the manual when Quarto is installed, and the
+Manual workflow renders it on every change.

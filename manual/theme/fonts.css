@@ -1,0 +1,36 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Enrico Turletti
+ * SPDX-License-Identifier: CC-BY-4.0
+ *
+ * Inter, the typeface of the interface, served with the manual. The files
+ * are copied from src/mycelia/gui/resources/fonts by `python -m mycelia.manual`.
+ */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/Inter-Regular.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("assets/fonts/Inter-Italic.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("assets/fonts/Inter-Medium.ttf") format("truetype");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("assets/fonts/Inter-SemiBold.ttf") format("truetype");
+}
