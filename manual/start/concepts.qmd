@@ -63,7 +63,7 @@ marked *unreviewed*; results built on an earlier version are out of date.
 **Node.** One step of an analysis: it takes something in, does one thing,
 gives something out. A node has a page that says what it does, when to use
 it, what it gives, and the published works it rests on. MYCELIA has
-{{< var library.nodes >}}; you can also write your own.
+{{< var library.nodes >}}; you can also [write your own](../writing/first-node.qmd).
 
 **Pin and type.** The inputs (on the left of a node) and outputs (on the
 right) are pins, and each pin has a **type**: a recording, a set of

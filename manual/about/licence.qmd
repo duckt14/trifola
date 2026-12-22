@@ -1,0 +1,38 @@
+---
+title: "Licence"
+subtitle: "Free software, open writing, and your data under the licence you choose."
+---
+
+| What | Licence | In short |
+| --- | --- | --- |
+| MYCELIA, the program | [GNU GPL, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html) | Use it for anything, study it, change it, share it, changed or not. Whoever shares it, changed or not, shares it under the same licence, with its source. |
+| `mycelia-sdk`, the kit for nodes | GNU GPL, version 3 or later | The same. |
+| This manual and the website | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Use, adapt and share them for anything, crediting them. |
+| The Inter typeface | [SIL Open Font Licence 1.1](https://openfontlicense.org) | Shipped with MYCELIA as its authors allow. |
+| The recording of *Your first session* | {{< var example.licence >}} | Credit: {{< var example.credit >}}. |
+
+Every file of the source says which licence it is under, following the
+[REUSE](https://reuse.software) specification: in a header at its top, or,
+for files that cannot carry one, in `REUSE.toml`. The full texts are in
+`LICENSES/`.
+
+## No warranty
+
+MYCELIA is shared in the hope that it will be useful, but **without any
+warranty**; without even the implied warranty of merchantability or fitness
+for a particular purpose. See the GNU General Public License for details.
+**Help → About MYCELIA** and `mycelia --version` say the same.
+
+## Your data, your results
+
+MYCELIA's licence covers MYCELIA, not what you make with it. Your
+recordings, review sheets, patches, reports and discoveries are yours.
+When you [share recordings](../using/sharing.qmd) or a
+[discovery](../using/discovery.qmd), you choose their licence:
+CC BY 4.0 (others must credit you) or CC0 1.0 (no condition).
+
+## Nodes you write
+
+A node you write from nothing is your work, and you choose its licence. A
+node made by changing one of MYCELIA's is a changed version of it, and is
+shared under the GPL like the original.

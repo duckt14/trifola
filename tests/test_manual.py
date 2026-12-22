@@ -14,6 +14,7 @@ import json
 import os
 import re
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -21,6 +22,7 @@ import pytest
 from mycelia.cli import main as cli
 from mycelia.cli.commands import LIBRARY, bundled_patches
 from mycelia.engine import passive
+from mycelia.engine.reference import new_node_source
 from mycelia.engine.registry import Registry
 from mycelia.manual import Facts, example, facts, find_manual, generate, reference
 from mycelia.manual.generate import ASSETS, FONTS, LOGO, VARIABLES, main, variables_text
@@ -124,8 +126,14 @@ def test_quarto_prepares_the_manual_before_every_render() -> None:
 
 
 @pytest.fixture(scope="module")
-def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """A copy of the manual's sources, prepared as Quarto would prepare it."""
+def built(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
+    """A copy of the manual's sources, prepared as Quarto would prepare it.
+
+    Without pictures of the window: they need Qt, and are tested by
+    ``test_gui_screenshots.py``.
+    """
+    before = os.environ.get("MYCELIA_MANUAL_PICTURES")
+    os.environ["MYCELIA_MANUAL_PICTURES"] = "off"
     folder = tmp_path_factory.mktemp("manual")
     for path in MANUAL.rglob("*"):
         parts = set(path.relative_to(MANUAL).parts)
@@ -137,8 +145,14 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     descriptor = json.loads((MANUAL / example.DESCRIPTOR).read_text("utf-8"))
     descriptor["source"] = str((MANUAL / descriptor["source"]).resolve())
     (folder / example.DESCRIPTOR).write_text(json.dumps(descriptor), "utf-8")
-    generate(folder)
-    return folder
+    try:
+        generate(folder)
+        yield folder
+    finally:
+        if before is None:
+            os.environ.pop("MYCELIA_MANUAL_PICTURES", None)
+        else:
+            os.environ["MYCELIA_MANUAL_PICTURES"] = before
 
 
 def _sidebar(config: str) -> tuple[list[str], list[str]]:
@@ -323,7 +337,10 @@ def test_the_example_is_offered_imported_and_told(built: Path) -> None:
     assert ("csv: true" in meta) == bool(descriptor.get("structure"))
 
 
-def test_a_usnea_session_shows_its_own_steps(tmp_path: Path) -> None:
+def test_a_usnea_session_shows_its_own_steps(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("MYCELIA_MANUAL_PICTURES", "off")
     (tmp_path / example.DESCRIPTOR).write_text(
         json.dumps({"title": "A plant", "source": str(SESSION), "folder": "a-session"}),
         "utf-8",
@@ -350,3 +367,18 @@ def test_a_missing_recording_is_said(tmp_path: Path) -> None:
     )
     with pytest.raises(SystemExit, match="no recording"):
         example.read_descriptor(tmp_path)
+
+
+# ------------------------------------------------------- Writing nodes --
+
+
+def test_the_new_node_shown_is_what_new_node_writes() -> None:
+    page = (MANUAL / "writing" / "first-node.qmd").read_text("utf-8")
+    source = new_node_source("Pulse rate", "My nodes", "First steps")
+    assert "```python\n" + source.rstrip("\n") + "\n```" in page
+
+
+def test_the_changelog_is_taken_from_the_repository(built: Path) -> None:
+    page = (built / "about" / "changelog.qmd").read_text("utf-8")
+    assert page.startswith("---\n") and "## [Unreleased]" in page
+    assert "](docs/" not in page  # links to the repository lead to GitHub

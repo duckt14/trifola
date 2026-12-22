@@ -9,6 +9,9 @@ and the input structure that reads it (none for a USNEA session). From it,
 before every render:
 
 - the recording is offered for download as ``example/<folder>.zip``;
+- the window is pictured going through the first session with it
+  (``images/window/``, by :mod:`mycelia.gui.screenshots`), when the window
+  is installed;
 - it is imported into a scratch project, exactly as a reader will import it,
   and what the import gives (the session, each recording with its name,
   proposed role, hours and segments) becomes variables of the text
@@ -23,8 +26,12 @@ Nothing written here is kept in git.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+import os
 import shutil
+import subprocess
+import sys
 import tarfile
 import tempfile
 import zipfile
@@ -40,6 +47,12 @@ DESCRIPTOR = "example.json"
 FOLDER = "example"
 FACTS = "facts.json"
 METADATA = Path("start") / "_metadata.yml"
+PARTS = ("start", "using", "writing")
+"""The parts of the manual whose pages show pictures of the window."""
+PICTURES = Path("images") / "window"
+"""Where the pictures of the window go, inside the manual."""
+GUI = Path(__file__).resolve().parents[1] / "gui"
+"""The window's code: when it changes, the pictures are made again."""
 
 
 def read_descriptor(manual: Path) -> dict[str, Any]:
@@ -170,15 +183,84 @@ def variables_yaml(values: dict[str, str]) -> list[str]:
     ]
 
 
-def metadata_text(facts: dict[str, Any]) -> str:
-    """``start/_metadata.yml``: which steps the first session shows."""
+def metadata_text(facts: dict[str, Any], pictures: bool = False) -> str:
+    """``_metadata.yml`` of a part of the manual.
+
+    It says which steps the first session shows, and whether the pictures of
+    the window are there to show.
+    """
     csv = bool(facts["structure"])
     return (
         "# Written by `python -m mycelia.manual`: do not edit.\n"
+        f"pictures: {'true' if pictures else 'false'}\n"
         "example:\n"
         f"  csv: {'true' if csv else 'false'}\n"
         f"  usnea: {'false' if csv else 'true'}\n"
     )
+
+
+def _gui_digest() -> str:
+    digest = hashlib.sha256()
+    for path in sorted(GUI.rglob("*.py")):
+        digest.update(path.relative_to(GUI).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()
+
+
+def pictures(
+    manual: Path, descriptor: dict[str, Any], key: str
+) -> tuple[bool, list[Path]]:
+    """Pictures of the window through the first session, made when needed.
+
+    They need the window (PySide6); without it the manual is built without
+    them. They are made again when the recording, the descriptor, MYCELIA's
+    version or the window's code change. A failure leaves the manual without
+    pictures and says so, unless ``MYCELIA_MANUAL_PICTURES=required`` (as on
+    the Manual workflow), when it stops the build; ``off`` skips them.
+    """
+    wish = os.environ.get("MYCELIA_MANUAL_PICTURES", "")
+    required = wish == "required"
+    if wish == "off":  # the tests, which check the rest without a window
+        return False, []
+    if importlib.util.find_spec("PySide6") is None:
+        if required:
+            raise SystemExit(
+                "pictures of the window are required, and PySide6 is missing"
+            )
+        print("The window is not installed: the manual is built without its pictures.")
+        return False, []
+    folder = manual / PICTURES
+    stamp = folder / "key.txt"
+    wanted = hashlib.sha256((key + _gui_digest()).encode()).hexdigest()
+    if stamp.is_file() and stamp.read_text("utf-8").strip() == wanted:
+        return True, []
+    with tempfile.TemporaryDirectory(prefix="mycelia-example-") as scratch:
+        files = unpack(descriptor["source_path"], Path(scratch) / descriptor["folder"])
+        command = [
+            sys.executable,
+            "-m",
+            "mycelia.gui.screenshots",
+            str(folder),
+            "--example",
+            str(files),
+            "--session",
+            descriptor["folder"],
+        ]
+        if descriptor.get("structure"):
+            command += ["--structure", descriptor["structure"]]
+        print("Picturing the window through the first session…")
+        environment = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
+        done = subprocess.run(command, env=environment, capture_output=True, text=True)
+    if done.returncode != 0:
+        message = (
+            "the pictures of the window could not be made:\n" + done.stderr[-2000:]
+        )
+        if required:
+            raise SystemExit(message)
+        print(message + "\nThe manual is built without them.")
+        return False, []
+    stamp.write_text(wanted + "\n", "utf-8")
+    return True, sorted(folder.glob("*.png"))
 
 
 def prepare(manual: Path, write_text: Any) -> tuple[dict[str, str], list[Path]]:
@@ -209,8 +291,13 @@ def prepare(manual: Path, write_text: Any) -> tuple[dict[str, str], list[Path]]:
             json.dumps(facts, indent=2, ensure_ascii=False) + "\n", "utf-8"
         )
         changed += [facts_path, download]
-    metadata = manual / METADATA
-    metadata.parent.mkdir(parents=True, exist_ok=True)
-    if write_text(metadata, metadata_text(facts)):
-        changed.append(metadata)
+    shown, made = pictures(manual, descriptor, key)
+    changed += made
+    for part in PARTS:
+        if part != METADATA.parent.name and not (manual / part).is_dir():
+            continue  # the first session's part is always written
+        metadata = manual / part / "_metadata.yml"
+        metadata.parent.mkdir(parents=True, exist_ok=True)
+        if write_text(metadata, metadata_text(facts, shown)):
+            changed.append(metadata)
     return variables(descriptor, facts), changed

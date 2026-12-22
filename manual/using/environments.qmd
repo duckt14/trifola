@@ -30,6 +30,10 @@ installs anything without being asked.
 
 ## In the window
 
+::: {.content-visible when-meta="pictures"}
+![Settings: the appearance, the Python environment of nodes, the patch editor.](../images/window/settings.png){fig-alt="The Settings section."}
+:::
+
 **Settings → Default Python environment** lists every environment MYCELIA
 finds on the computer: conda and micromamba environments, pyenv versions,
 virtual environments inside the project, the system's Python. For each: its

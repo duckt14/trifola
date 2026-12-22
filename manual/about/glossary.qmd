@@ -1,0 +1,93 @@
+---
+title: "Glossary"
+subtitle: "The words of MYCELIA, in a line each."
+---
+
+**Campaign.** One organism followed across several sessions; the links
+between its recordings are proposed, and confirmed by a person.
+[More](../using/data.qmd#campaigns)
+
+**Catalogue (of motifs).** Families of motifs found beyond chance, kept with
+the organism, the method and the evidence. [More](../using/catalogue.qmd)
+
+**Check.** A test MYCELIA runs on every recording when it comes in: files
+complete, samples in order, the declared rate, plausible values.
+[More](../using/reviewing.qmd#what-the-checks-found)
+
+**Control.** A recording made to rule something out: an input shorted (the
+instrument alone), the electrodes on an inert substrate, a killed specimen.
+
+**Discovery package.** A claim with everything needed to check it: data,
+patch, nodes' code, environment, results expected. [More](../using/discovery.qmd)
+
+**Excluded window.** A stretch of a recording left out, with its reason.
+
+**Fingerprint.** A short code computed from everything that made a result;
+the same fingerprint means the same result.
+
+**Gap.** A stretch with no samples between two segments. MYCELIA never joins
+across one.
+
+**Guardrail.** A rule of method MYCELIA applies by itself, written after a
+real mistake. [All of them](../reference/guardrails.qmd)
+
+**Headline.** A node's result in one sentence, written on the node.
+
+**Initial transient.** The hours at the start of a recording left out while
+the electrodes settle.
+
+**Input structure.** A description of a folder of CSV files: which files,
+which columns, which units. [More](../using/input-structures.qmd)
+
+**Kit.** `mycelia-sdk`: what a Python environment needs to run nodes.
+
+**Motif.** A shape or a sequence that recurs in a recording more often than
+chance would give.
+
+**Node.** One step of an analysis: a Python file with a declaration and a
+`run` function. [All of them](../reference/index.qmd)
+
+**Open package.** Recordings written so that anyone can read them without
+MYCELIA. [More](../using/sharing.qmd)
+
+**Patch.** Nodes linked into an analysis, saved as a file.
+[More](../using/patches.qmd)
+
+**Pin.** An input or output of a node; it has a [type](../reference/types.qmd),
+and links join only pins of the same type.
+
+**Power check.** A test of the test: data where the answer is known, to
+show a node finds what it should.
+
+**Project.** The folder that keeps a study: sessions linked, review sheets,
+patches, cache, results.
+
+**Receipt.** What made a result: node, version, parameters, seed and the
+fingerprints of its inputs.
+
+**Recording.** One channel: the signal of one pair of electrodes, in
+microvolts, with its times.
+
+**Review sheet.** What a person confirms about a recording: its role, the
+hours to leave out, the windows to exclude, a note.
+[More](../using/reviewing.qmd)
+
+**Role.** What a recording is: *living specimen*, *shorted input*, *inert
+substrate*, *killed specimen* or *other*.
+
+**Run.** One pass of a patch; results that did not change come from the
+cache.
+
+**Segment.** An unbroken stretch of a recording.
+
+**Session.** What an instrument wrote in one sitting: one or more
+recordings and, sometimes, environmental readings.
+
+**Surrogate.** A copy of a series that keeps some of its properties (its
+spectrum, its values) and loses the rest: what chance alone would give.
+
+**Template.** A ready-made patch answering one question.
+[All of them](../reference/templates.qmd)
+
+**Verdict.** What a test concludes: the answer, its numbers, its cautions,
+and whether it could have found what it did not.

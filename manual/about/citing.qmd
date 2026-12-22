@@ -1,0 +1,36 @@
+---
+title: "Citing MYCELIA"
+subtitle: "In a paper, a thesis, a catalogue of works."
+---
+
+If you use MYCELIA in work you publish, please cite it with the version you
+used: this manual describes {{< var version >}}.
+
+> Turletti, E. (2026). *MYCELIA* (version {{< var version >}}) [Computer
+> software]. <https://github.com/duckt14/mycelia>
+
+```bibtex
+@software{turletti_mycelia,
+  author  = {Turletti, Enrico},
+  title   = {MYCELIA},
+  year    = {2026},
+  version = "{{< var version >}}",
+  url     = {https://github.com/duckt14/mycelia},
+  license = {GPL-3.0-or-later}
+}
+```
+
+The repository carries a `CITATION.cff` file: on GitHub, **Cite this
+repository** gives the citation in other formats too.
+
+## Cite the methods, too
+
+MYCELIA computes what published works describe, and its nodes say which.
+Cite the works of the nodes you used, as well as MYCELIA:
+
+- each node's page lists its references, with the role of each;
+- `uv run mycelia node references --csl` writes the whole bibliography as
+  CSL-JSON, for Zotero, Pandoc or Quarto, and the
+  [Bibliography](../reference/bibliography.qmd) offers it to download;
+- a [discovery package](../using/discovery.qmd) carries the works its
+  nodes rest on, and names the version of MYCELIA that made it.

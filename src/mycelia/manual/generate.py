@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,6 +19,12 @@ from mycelia.licence import version_of
 from mycelia.manual import example, reference
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.references import BIBLIOGRAPHY
+
+SOURCE = "https://github.com/duckt14/mycelia/blob/main/"
+"""Where a file of the repository can be read."""
+
+REPOSITORY = Path(__file__).resolve().parents[3]
+"""The repository: where the changelog is."""
 
 RESOURCES = Path(__file__).resolve().parents[1] / "gui" / "resources"
 """Where the interface keeps the typeface and the logo the manual shares."""
@@ -135,7 +142,39 @@ def generate(manual: Path) -> list[Path]:
     if _copy_if_changed(RESOURCES / LOGO, logo):
         changed.append(logo)
     changed += reference.write(manual, _write_if_changed)
+    for target, text in pages_from_the_program(manual).items():
+        if _write_if_changed(manual / target, text):
+            changed.append(manual / target)
     return changed
+
+
+CHANGES = Path("about") / "changelog.qmd"
+
+
+def pages_from_the_program(manual: Path) -> dict[Path, str]:
+    """Pages taken whole from the repository: the changelog, for now."""
+    pieces: dict[Path, str] = {}
+    changelog = REPOSITORY / "CHANGELOG.md"
+    if (manual / CHANGES.parent).is_dir() and changelog.is_file():
+        text = changelog.read_text(encoding="utf-8")
+        start = text.find("\n## ")  # the title and the opening lines stay out
+        # links to files of the repository lead to them on GitHub
+        text = re.sub(
+            r"\]\((?!https?:|#|mailto:)([^)\s]+)\)",
+            lambda m: f"]({SOURCE}{m.group(1).removeprefix('./')})",
+            text,
+        )
+        pieces[CHANGES] = (
+            "---\n"
+            "# Written by `python -m mycelia.manual` from CHANGELOG.md: do not edit.\n"
+            'title: "Changelog"\n'
+            'subtitle: "Every notable change, newest first."\n'
+            "toc-depth: 3\n"
+            "toc-expand: 1\n"
+            "repo-actions: false\n"
+            "---\n\n" + (text[start + 1 :] if start >= 0 else text)
+        )
+    return pieces
 
 
 def main(argv: list[str]) -> int:

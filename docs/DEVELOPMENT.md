@@ -229,6 +229,14 @@ role and hours) becomes `{{< var example.… >}}` in the text, with
 session. The import is done again only when the recording, the descriptor or
 MYCELIA's version change. To use another recording, change the descriptor:
 the page follows.
+
+When the window is installed, the generator also pictures it going through
+that first session (`python -m mycelia.gui.screenshots`, offscreen, in a
+scratch project with scratch settings) into `manual/images/window/`, again
+only when the recording or the window's code change. Without PySide6 the
+manual is built without pictures, and says so; the Manual workflow sets
+`MYCELIA_MANUAL_PICTURES=required`, so that a picture that cannot be made
+stops it. The changelog page is taken from `CHANGELOG.md` at each render.
 Every argument of the command line needs its `help`, or a test fails.
 
 A new page must also be added to the sidebar in `manual/_quarto.yml`: a test

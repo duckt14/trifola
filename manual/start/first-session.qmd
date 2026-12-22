@@ -61,6 +61,10 @@ unit). One for this recorder comes with MYCELIA, *{{< var example.structure_titl
    {{< var example.count >}} recordings, each with its role, its samples,
    its duration and a small plot of its first files.
 4. Leave the session's name as it is, and press **Import**.
+
+::: {.content-visible when-meta="pictures"}
+![The guided import of a folder of CSV files: the saved structure found by itself, the first rows, and what the import would give.](../images/window/import.png){fig-alt="The Import CSV files window, with the structure on the left, the first rows of a file, the evidence, and a table of the recordings with a plot."}
+:::
 :::
 
 ::: {.content-visible when-meta="example.usnea"}
@@ -84,12 +88,15 @@ wheel to zoom. Under the plot, tabs say what the automatic checks found:
 
 - **Checks**: one line per check, each with its status. Select one to see
   its evidence: the numbers it rests on.
+- **Notices** and **Diary**: what the instrument wrote while recording.
 - **Segments**: the unbroken stretches of the recording, and the gaps
   between them.
-- **Notices**, **Diary**, **Signals**, **Details**: what the instrument
-  wrote, and everything known about the recording.
 
 Nothing here is a result yet: it is what the files say, checked.
+
+::: {.content-visible when-meta="pictures"}
+![The Data section: the session's recordings on the left, the signal and its checks in the middle, the review sheet on the right.](../images/window/data.png){fig-alt="The Data section with three recordings listed, the signal of the fruiting body plotted, a table of checks, and the review sheet with its fields."}
+:::
 
 ## 4. Review it
 
@@ -131,6 +138,10 @@ thing. Templates are ready-made patches, each answering one question.
    and press **Use…**.
 3. Choose the session **{{< var example.session >}}**, then **Open the patch**.
 
+::: {.content-visible when-meta="pictures"}
+![The templates, grouped by what they look at, each with its question.](../images/window/gallery.png){fig-alt="The template gallery with cards for First look, Cleaning, Noise and the instrument, Pulses and others."}
+:::
+
 The patch opens on the canvas: its nodes in columns, linked from left to
 right, and framed in steps that say what each part does and why. Select a
 node to read, on the right, what it does and its parameters.
@@ -140,14 +151,22 @@ writes its result on itself in one plain sentence. A node in amber has a
 **warning**: select it to read why. A warning does not stop anything; it
 tells you something worth knowing before trusting the number.
 
+::: {.content-visible when-meta="pictures"}
+![First look after a run: its five steps in frames, each node with its result in a sentence.](../images/window/patch.png){fig-alt="The Patch section with the First look patch: frames for five steps, nodes linked from left to right, a result written on each node."}
+:::
+
 ## 6. Read the report
 
 Go to **Results** (<kbd>Ctrl</kbd>+<kbd>5</kbd>). The report of the run is
-at the top of the list: its sections follow the steps of the patch, with
-the figure of the signal, the table of each step and what each found.
+at the top of the list. It opens with **This run**: when it ran, which
+patch, which sessions, and which settings were not at their defaults. Then
+come its warnings, its key numbers, and a section for each step, with the
+figure of the signal, the table of each step and what each found.
 
-Beside it, **This run** says what made it: when it ran, which patch, which
-sessions, and which settings were not at their defaults. With
+::: {.content-visible when-meta="pictures"}
+![The report of First look, with what made it at the top.](../images/window/results.png){fig-alt="The Results section: a list with one report, and the report with its This run panel, warnings and key numbers."}
+:::
+ With
 **Export .md…** the report leaves as a Markdown file, its figures in a
 folder beside it.
 

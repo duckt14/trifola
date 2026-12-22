@@ -1,0 +1,103 @@
+---
+title: "Checking and versions"
+subtitle: "Examples, power checks, versions, the cache, and where a node runs."
+---
+
+## The example
+
+A node that declares `"example": "example"` has a function of that name,
+which gives inputs and parameters to try it on:
+
+```python
+def example(ctx):
+    """Inputs and parameters on which the node can be tried."""
+    return {"value": Scalar(3.0, "uV")}, {"factor": 2.0}
+```
+
+`mycelia node check` runs the node on them and checks that it gives every
+output it promises, of the right type. Make the example small and quick: it
+is there to show the node works, not to measure anything.
+
+## The power check
+
+A node that tests something should show that it can find what it looks
+for. Its power check builds data where the answer is known, runs the method
+on it, and says how many of the planted effects were found:
+
+```python
+def power(ctx):
+    """Plant ten pulses in noise: the node must find them."""
+    ...
+    return ctx.power_result(expected=10, found=len(found), minimum=9)
+```
+
+`minimum` is how many must be found for the check to pass (all of them, if
+not given). The node's page says whether it has one; a negative result from
+a node that has none deserves less trust, and MYCELIA says so.
+
+## Checking a node
+
+**Check node**, in the Library, and from the terminal:
+
+```{.bash .terminal}
+uv run mycelia node check pulse_rate.py
+```
+
+It checks, in order: that the declaration can be read, that the file has a
+docstring, that the parameters have labels, that the node works with this
+kit, that every reference is found, that the packages in `requires` are
+there, that `run` exists, that the example runs and gives its outputs, and
+that the power check passes. It ends with what passed, the errors, and the
+warnings.
+
+The check runs in the environment it is started in. To check a node in the
+environment that will run it:
+
+```{.bash .terminal}
+/path/to/that/python -m mycelia_sdk.check pulse_rate.py --json
+```
+
+## Versions
+
+A patch remembers the version of every node it uses. When it runs, MYCELIA
+uses the newest installed version **with the same first number** (the
+*major*), and says so if it is not the one saved. A different major is never
+used in its place: it may change the results.
+
+So, when you change a node:
+
+- **a fix that does not change what it computes** (a clearer message, a
+  faster loop): raise the last number, `1.2.0` → `1.2.1`;
+- **something new that does not change what it computed before** (a new
+  parameter with a default that keeps the old behaviour, a new output):
+  raise the middle number, `1.2.0` → `1.3.0`;
+- **a change in what it computes** (a different method, a different
+  default): raise the first, `1.2.0` → `2.0.0`.
+
+Adding or correcting references changes no result, so it needs no new
+version.
+
+## The cache
+
+Every result is kept under a fingerprint of everything that made it: the
+node, its version **and its code**, its parameters, its seed, its inputs,
+the review sheets, the versions of MYCELIA and of the kit. A node runs again
+only when one of them changes. So editing a node's file, even without
+raising its version, makes it run again at the next run: you never see a
+result of code that no longer exists.
+
+## Where it runs
+
+A node runs in MYCELIA's own Python unless another is chosen for it, for
+its project, or as the default ([Python environments](../using/environments.qmd)).
+Whatever runs it needs the kit, `mycelia-sdk`, and the packages listed in
+`requires`; a node that needs one that is missing stops before running, and
+says which.
+
+## Giving a node to someone
+
+A node is its file, and the `references.json` its references point to:
+copy them into the other project's `nodes` folder. A
+[discovery package](../using/discovery.qmd) carries the code of every node
+of a run, with the environment it ran in, so that whoever receives it can
+run them again.

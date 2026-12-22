@@ -20,6 +20,7 @@ project:
     - theme/assets/fonts/*
     - reference/*.json
     - example/*.zip
+    - images/window/*.png
 
 lang: en-GB
 
@@ -83,6 +84,18 @@ website:
           - href: reference/guardrails.qmd
           - href: reference/command-line.qmd
           - href: reference/bibliography.qmd
+      - section: "Writing nodes"
+        contents:
+          - href: writing/first-node.qmd
+          - href: writing/declaration.qmd
+          - href: writing/running.qmd
+          - href: writing/checking.qmd
+      - section: "About"
+        contents:
+          - href: about/licence.qmd
+          - href: about/citing.qmd
+          - href: about/changelog.qmd
+          - href: about/glossary.qmd
   page-footer:
     left: >
       Made with AI by a human, for humans.
@@ -103,6 +116,7 @@ format:
     toc-depth: 3
     number-sections: false
     code-copy: true
+    lightbox: auto
     code-overflow: wrap
     anchor-sections: true
     smooth-scroll: true

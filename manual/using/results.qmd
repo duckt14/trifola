@@ -16,7 +16,11 @@ cautions, and the warnings of its nodes.
 
 ## What made it
 
-Beside the report, **This run** says how it was made:
+::: {.content-visible when-meta="pictures"}
+![A report, with what made it at the top.](../images/window/results.png){fig-alt="The Results section with the report of First look."}
+:::
+
+At the top of the report, **This run** says how it was made:
 
 - when it ran, in which folder, with which patch, and which sessions it
   read;

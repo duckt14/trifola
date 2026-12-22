@@ -1,0 +1,115 @@
+---
+title: "Your first node"
+subtitle: "A Python file with a declaration and a function."
+---
+
+Every analysis MYCELIA runs is made of nodes, and a node is a Python file:
+a declaration that says what it takes, gives and can be set, and a function
+that does the work. The {{< var library.nodes >}} nodes of the library are
+written exactly this way, and the nodes you write sit beside them, with the
+same pages, the same checks and the same receipts.
+
+To write one you need to know some Python. You do not need to know how
+MYCELIA works inside: the kit, `mycelia-sdk`, gives you the types, the
+checks and the receipts.
+
+## Start from a working node
+
+In the **Library** section (<kbd>Ctrl</kbd>+<kbd>4</kbd>), press **New
+node…**, give it a name (*Pulse rate*, for example) and a category (*My
+nodes*, unless you want another). MYCELIA writes a working node into the
+project's `nodes` folder. **Open file** opens it in your editor.
+
+::: {.content-visible when-meta="pictures"}
+![The Library: every node with its page; the project's own appear beside the library's.](../images/window/library.png){fig-alt="The Library section with nodes listed by category and the page of Short pulses."}
+:::
+
+This is what it writes for *Pulse rate* in a project called *First steps*:
+
+```python
+"""Pulse rate: one line saying what it computes.
+
+Say here, for the people who will use it, what the node does, what it
+assumes about its input, and how to read its output. This text becomes the
+node's page in the Library.
+"""
+
+from mycelia_sdk import Scalar
+
+NODE = {
+    "id": "first_steps.nodes.pulse_rate",
+    "name": "Pulse rate",
+    "category": "My nodes",
+    "version": "0.1.0",
+    "sdk": ">=0.1.dev0,<1",
+    "inputs": {
+        "value": {"type": "Scalar", "label": "A number"},
+    },
+    "outputs": {
+        "result": {"type": "Scalar"},
+    },
+    "params": {
+        "factor": {"type": "float", "default": 2.0, "min": 0.0, "label": "Factor"},
+    },
+    "example": "example",
+}
+
+
+def run(inputs, params, ctx):
+    """Compute the outputs from the inputs and the parameters."""
+    value = inputs["value"]
+    ctx.progress(0.5, "multiplying")
+    return {"result": Scalar(value.value * params["factor"], value.unit)}
+
+
+def example(ctx):
+    """Inputs and parameters on which the node can be tried."""
+    return {"value": Scalar(3.0, "uV")}, {"factor": 2.0}
+```
+
+Three parts:
+
+- **the docstring**, at the top: what the node does and how, with its
+  sources. It is the node's page; once the node has its three plain lines
+  (see [the declaration](declaration.qmd#the-three-plain-lines)), it becomes
+  the *Method* part of it;
+- **`NODE`**, the declaration: an identifier, a name, a category, a
+  version, the kit it needs, its inputs, outputs and parameters, and the
+  name of a function that gives an example to try it on;
+- **`run(inputs, params, ctx)`**: given the inputs and the parameters, it
+  returns the outputs. `ctx`, the context, is how a node talks to MYCELIA
+  while it runs.
+
+## Change it, then reload
+
+Edit the file, save it, and press **Reload** in the Library: the node's page
+is rebuilt from the file. If the declaration cannot be read, the Library
+lists the file anyway, with the reason, so that nothing disappears in
+silence.
+
+Then:
+
+- **Check node** checks it: the declaration, the documentation, that
+  `run` exists, that the example runs and gives the outputs it promises,
+  and, if the node declares one, that its power check passes. The same
+  check from the terminal:
+
+  ```{.bash .terminal}
+  uv run mycelia node check ~/Documents/First-steps/nodes/pulse_rate.py
+  ```
+
+- **Add to patch** puts it on the canvas of the open patch, where it links
+  and runs like any other node.
+
+## What comes next
+
+- [The declaration](declaration.qmd): every key of `NODE`, for the pins
+  and the parameters too.
+- [Running](running.qmd): the context, the values a node receives and
+  returns, problems, headlines, warnings, guardrails, report sections and
+  figures.
+- [Checking and versions](checking.qmd): examples, power checks,
+  references, versions and the cache, and the environment a node needs.
+
+The library's own nodes are the best examples: every node's page in the
+[Reference](../reference/index.qmd) links to its source.

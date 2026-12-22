@@ -18,10 +18,18 @@ are built and run in the **Patch** section (<kbd>Ctrl</kbd>+<kbd>3</kbd>).
   [Reference](../reference/templates.qmd).
 - **New** starts an empty patch; **Open…** opens one saved before.
 
+::: {.content-visible when-meta="pictures"}
+![The templates, grouped by what they look at.](../images/window/gallery.png){fig-alt="The template gallery."}
+:::
+
 A template is a starting point, not a box: once open it is your patch, and
 you can change anything in it.
 
 ## The canvas
+
+::: {.content-visible when-meta="pictures"}
+![A patch after a run: frames for its steps, links by type, a result on every node; the inspector on the right, the preview below.](../images/window/patch.png){fig-alt="The Patch section with the First look patch run."}
+:::
 
 Nodes have their **inputs on the left** and their **outputs on the right**.
 To link two nodes, drag from an output to an input. Each pin has a type

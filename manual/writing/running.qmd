@@ -1,0 +1,176 @@
+---
+title: "Running"
+subtitle: "What a node receives, what it returns, and how it talks while it works."
+---
+
+## `run(inputs, params, ctx)`
+
+When a patch runs, MYCELIA calls the node's `run` in a separate process,
+in the Python environment chosen for it:
+
+- `inputs`: a dictionary, one entry per input pin, holding what arrived
+  along the link (a list, for a `multiple` input; nothing, for an optional
+  input left unlinked);
+- `params`: a dictionary of every parameter, with the defaults filled in
+  and the values checked against their type and bounds;
+- `ctx`: the context.
+
+It returns a dictionary, one entry per output pin. MYCELIA checks that each
+value is of the type the pin declares, stores it in the project's cache,
+and hands it on.
+
+## What travels along the links
+
+Each pin type has its class in `mycelia_sdk`. The most common:
+
+| Type | Class | What it holds |
+| --- | --- | --- |
+| `Recording` | `Recording` | One channel's samples in microvolts with their times (`arrays()` gives both), its `label`, `role`, `segments`, and everything known about it in `meta`: the organism, the session, the rate, the hours discarded, the excluded windows, whether its sheet is reviewed. |
+| `RecordingSet` | `RecordingSet` | Several recordings in order; `by_role("shorted input")` picks some. |
+| `Events` | `Events` | Events found in a recording, one row each, with at least `t_start`, `t_end`, `amplitude_uv`, and the threshold they were found at. |
+| `Table` | `Table` | A table with the unit of each column: `Table.of(frame, units={"rate": "1/h"})`, from pandas or pyarrow. |
+| `Scalar` | `Scalar` | A number with its unit and, when known, its uncertainty. |
+| `Verdict` | `Verdict` | The outcome of a test: the test, the answer, the statistic, *p*, the cautions, whether its power was checked, the correction applied. |
+| `Figure` | `Figure` | A finished figure: the PNG, its title, the same figure in other formats. |
+| `ReportSection` | `ReportSection` | What the node adds to a report. |
+
+Every type, with the nodes that give and take it: [Pin types](../reference/types.qmd).
+
+A recording is never joined across a gap: work segment by segment.
+`mycelia_sdk.filters` does it for you (band-pass filtering, the rate of
+evenly spaced samples, a robust sigma, the segments).
+
+## The context
+
+| | What it does |
+| --- | --- |
+| `ctx.headline("…")` | The node's result in one sentence: shown on the node, at the top of its receipt, in the terminal. |
+| `ctx.progress(0.5, "fitting")` | How far the node has come, and what it is doing. |
+| `ctx.log("…")` | A line for the node's log: the details, for whoever looks. |
+| `ctx.warn(code, "…")` | A warning: the node finishes, marked, and the warning reaches the report. |
+| `ctx.guard(rule, ok, detail)` | Applies a guardrail: see below. |
+| `ctx.cancelled()`, `ctx.check_cancelled()` | Whether the person asked to stop: a long loop should look now and then. |
+| `ctx.workdir` | The only folder the node may write files into. |
+| `ctx.seed` | The seed for every random number: `numpy.random.default_rng(ctx.seed)`. Never draw random numbers any other way, so that a run can be done again to the bit. |
+| `ctx.missing` | For a `tolerant` input: what did not arrive. |
+
+## Headlines
+
+Write the headline for a person who may not know the method, about every
+channel, never as a copy of a line of the log:
+
+```python
+from mycelia_sdk import wording as plain
+
+ctx.headline(
+    f"{plain.counted(len(found), 'short pulse')} in "
+    f"{plain.duration(seconds)}, in {plain.share(k, n, 'channel')}"
+)  # "1 432 short pulses in 4.5 days, in 3 of 4 channels"
+```
+
+A node that sets none shows the outcome of the first `Verdict` it returns.
+
+## When the node cannot go on
+
+When the data or the settings stop the node, raise `Problem` with three
+plain sentences: what happened, why, what to do.
+
+```python
+from mycelia_sdk import Problem
+
+raise Problem(
+    f"{recording.label} has too few samples to measure its rate.",
+    why="Resampling needs the rate it starts from.",
+    fix="Check the recording, or link another channel.",
+)
+```
+
+Any other exception is shown as a fault of the node, not of the person's
+data, with Python's account kept aside under *Technical details*.
+
+## Guardrails
+
+A node applies a rule of method with `ctx.guard`, saying whether the rule
+is respected:
+
+```python
+ctx.guard(
+    "threshold.common",
+    ok=specimen.threshold_uv == control.threshold_uv,
+    detail="the specimen's events were found at a different threshold.",
+)
+```
+
+What happens depends on the rule's grade: a rule that stops the run raises,
+unless it was overridden on the node with a reason (then the node warns,
+with the reason); a rule that warns, warns; a note goes to the log. `guard`
+returns whether the rule held, so the node can say more. List the rules in
+the declaration's `guardrails`, so that its page shows them. Every rule:
+[Guardrails](../reference/guardrails.qmd).
+
+## Report sections
+
+A node with something to say in a report gives an output `section` of type
+`ReportSection`, built with `mycelia_sdk.report`:
+
+```python
+from mycelia_sdk.report import number, say
+from mycelia_sdk.report import section as report_section
+
+section = report_section(
+    ctx,
+    NODE,
+    params,
+    say("Short pulses: {label}", label=recording.label),
+    subject=recording.label,
+    paragraphs=[say("Pulses beyond {threshold:.2f} µV.", threshold=threshold)],
+    numbers=[
+        number(
+            say("{label}: short pulses", label=recording.label),
+            say("{count} in {hours} h", count=len(found), hours=round(hours, 2)),
+            key=True,  # goes into the report's key numbers
+        )
+    ],
+    verdict=verdict,
+)
+```
+
+Every sentence is an English template with named values: the *Report* node
+writes it in the language chosen, looking the template up in the kit's
+translations; a template without a translation stays in English, and the
+report says how many did. Names and a person's own words go in as values,
+and are never translated.
+
+## Figures and live charts
+
+A node that draws gives a `Figure`: the PNG people look at, and the same
+figure in other formats beside it. Among them it can add a chart MYCELIA
+draws live (zoom, values under the pointer, a legend that hides curves),
+built with `mycelia_sdk.charts`:
+
+```python
+import numpy as np
+from mycelia_sdk.charts import Chart, Panel, Series, write
+
+t = np.linspace(0, 60, 600)
+chart = Chart(
+    title="Potential",
+    panels=(Panel(0, 0, x_label="time (s)", y_label="µV",
+                  series=(Series("line", t, np.sin(t), label="specimen"),)),),
+)
+path = write(chart, ctx.workdir / "potential.chart.npz")
+figure = Figure(png, "Potential", alternates=(svg, path))
+```
+
+Colours given as roles (`series0`, `series1`, …, `critical`, `ink`) take
+the theme's tones; any other colour is drawn as written.
+
+## Helpers in the kit
+
+| Module | For |
+| --- | --- |
+| `mycelia_sdk.filters` | Band-pass filtering, the rate of evenly spaced samples, a robust sigma, the segments: always segment by segment, never across a gap. The band-pass needs SciPy. |
+| `mycelia_sdk.activity` | An activity table as one series per channel on its regular grid, with its pieces between gaps; `coarser` averages it into blocks. |
+| `mycelia_sdk.nulls` | Tests against slow, autocorrelated series: phase-randomised and ranked surrogates, an empirical *p* that is never zero, the Benjamini-Hochberg correction. NumPy only. |
+| `mycelia_sdk.clusters` | The silhouette of a partition, and the adjusted Rand index between two. NumPy only. |
+| `mycelia_sdk.wording` | Counts, durations and shares said as a person would. |

@@ -1,0 +1,143 @@
+---
+title: "The declaration"
+subtitle: "Every key of `NODE`, for the node, its pins and its parameters."
+---
+
+`NODE` is a dictionary written literally in the file: MYCELIA reads it
+without running the file, so it must hold plain values (text, numbers,
+lists, dictionaries), not computed ones. A declaration that cannot be read
+is refused with every problem listed at once.
+
+## The node
+
+| Key | Required | What it holds |
+| --- | --- | --- |
+| `id` | yes | The node's identifier, for ever: lower case, at least three parts separated by dots (`first_steps.nodes.pulse_rate`). Patches refer to the node by it. |
+| `name` | yes | What people call it: *Pulse rate*. |
+| `category` | yes | Where the Library and the Reference list it. |
+| `version` | yes | Three numbers, `1.2.0`: see [versions](checking.qmd#versions). |
+| `sdk` | yes | The versions of the kit it works with, as `">=0.1.dev0,<1"`. |
+| `inputs` | yes | Its input pins, by name (may be empty). |
+| `outputs` | yes | Its output pins, by name (may be empty). |
+| `params` | | Its parameters, by name. |
+| `summary` | | Its three plain lines: `does`, `when`, `gives`. |
+| `references` | | The published works it rests on. |
+| `guardrails` | | The identifiers of the [guardrails](../reference/guardrails.qmd) it applies, so that its page lists them. |
+| `example` | | The name of a function that gives inputs and parameters to try it on. |
+| `power_check` | | The name of a function that shows the node finds what it should. |
+| `requires` | | Python packages it needs beyond the kit and NumPy: `["scipy", "pandas"]`. |
+| `band` | | A frequency band it is meant for, shown on its page. |
+
+Any other key is refused, so that a misspelt one is never silently ignored.
+
+## The three plain lines
+
+Every node says, for a person who may not know the method, what it does,
+when to use it and what you get, one sentence each:
+
+```python
+"summary": {
+    "does": "Finds short pulses: rare, large, brief departures from the baseline.",
+    "when": "To count spikes, or to compare the specimen's with a control's.",
+    "gives": "Every pulse with its size, direction and duration, and a summary.",
+},
+```
+
+They open the node's page, in the window and in the Reference, and the
+patch editor searches them. The docstring stays the method, with its
+sources, shown under *Method* at the end of the page.
+
+## Pins
+
+An input or output pin is a dictionary:
+
+| Key | What it says |
+| --- | --- |
+| `type` | One of the [pin types](../reference/types.qmd): `Recording`, `RecordingSet`, `Events`, `Table`, `Verdict`, `Figure`… A link joins only pins of the same type. |
+| `label` | What the canvas shows (*Pulses*). |
+| `description` | What it takes or gives, in a sentence or two: shown in the pin's tooltip and the node's page. |
+| `optional` | An input that may stay unlinked (`True`), or an output the node may not give. |
+| `multiple` | An input that takes several links; the node receives a list. |
+| `tolerant` | With `multiple`: the node runs even when some of its sources failed, and `ctx.missing` says which. |
+| `roles` | The roles of recordings an input is meant for, shown on the page. |
+| `answers` | For a `Verdict` output: each answer it can give, with what it means. |
+
+```python
+"outputs": {
+    "pulses": {
+        "type": "Events",
+        "label": "Pulses",
+        "description": "Every short pulse: when, how large, which way, how long.",
+    },
+    "verdict": {
+        "type": "Verdict",
+        "answers": {
+            "excess": "A has more events per hour than B, beyond chance.",
+            "no excess": "A has no more events per hour than B.",
+        },
+    },
+},
+```
+
+A few pins that many nodes have alike need no description of their own:
+the `recording` and `recordings` inputs, the `environment` input, and the
+`section` and `figure` outputs share one.
+
+## Parameters
+
+| Key | What it says |
+| --- | --- |
+| `type` | `float`, `int`, `bool`, `str`, `choice`, `path`, `session` (a session of the project, handed to the node ready to read) or `catalogue` (catalogues of motifs). |
+| `default` | The value when a patch gives none. Either this or `required`. |
+| `required` | `True` when a patch must give a value. |
+| `min`, `max` | Bounds, for numbers. |
+| `choices` | The values allowed, for a `choice`. |
+| `unit` | Shown next to the value: `µV`, `h`, `Hz`. |
+| `label` | What the inspector shows. |
+| `description` | What it decides, and what changes when it is raised or lowered. |
+| `source` | For a `path`: the node reads that file, so its content enters the fingerprint. |
+| `fills` | For a `choice`: a preset, see below. |
+
+Parameter names are lower case with underscores. Every parameter should
+have a `label` and a `description`: `mycelia node check` warns about a
+missing label.
+
+### Presets
+
+A `choice` can fill other parameters when a value is chosen in the window:
+
+```python
+"preset": {
+    "type": "choice",
+    "default": "custom",
+    "choices": ["custom", "my organism (Author 2024)"],
+    "fills": {"my organism (Author 2024)": {"f_low_hz": 0.001, "f_high_hz": 0.05}},
+    "label": "Band preset",
+},
+```
+
+The parameters filled stay editable; the node runs with the values they
+hold. Name the source of a preset in its name.
+
+## References
+
+A node may cite the published works it rests on, each with its role and a
+note of a few words:
+
+```python
+"references": [
+    {"key": "mann1947", "role": "method",
+     "note": "good blocks against discarded ones, without assuming normality"},
+],
+```
+
+- `method`: the node computes what the work describes;
+- `adapted`: it follows the work, with the changes said in the note;
+- `background`: evidence, a known pitfall, a reason.
+
+The works themselves are described once, in CSL-JSON (the format of
+Zotero, Pandoc and Quarto), in a file called `references.json`: the nearest
+one in the node's folder or above it. A node that travels alone can carry
+its work under `work` instead. A node that only moves data cites nothing:
+cite only what the node uses. `mycelia node check` says which keys are found
+nowhere.

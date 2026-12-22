@@ -19,6 +19,10 @@ the reports. In the **Project** section:
 - **Campaigns** and **Latest runs** list the organisms followed across
   sessions and the analyses run, with their outcome.
 
+::: {.content-visible when-meta="pictures"}
+![A project with one session, its campaigns and its latest run.](../images/window/project.png){fig-alt="The Project section: description, one session in place with its sheets, three proposed campaigns, and a completed run of first_look."}
+:::
+
 A project never copies or changes the recordings: it remembers where they
 are and the fingerprint of every file. When you open it, MYCELIA checks that
 each session is still **in place**. A session that was moved is **missing**:
@@ -52,6 +56,10 @@ files, and you check it.
 
 Press **Import CSV files…** and choose the folder. One window opens with
 everything in view.
+
+::: {.content-visible when-meta="pictures"}
+![Everything in view: the structure, the first rows, what MYCELIA saw and what the import would give.](../images/window/import.png){fig-alt="The Import CSV files window."}
+:::
 
 ### Start from
 

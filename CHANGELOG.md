@@ -6,6 +6,31 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the manual, 4 of 4: Writing nodes, About, pictures of the window
+
+- *Writing nodes*: **Your first node** (from *New node…* to the patch,
+  with the very file it writes), **The declaration** (every key of `NODE`,
+  of a pin and of a parameter; presets; references), **Running** (what a
+  node receives and returns, the context, headlines, problems, guardrails,
+  report sections, figures and live charts, the helpers of the kit) and
+  **Checking and versions** (examples, power checks, `mycelia node check`,
+  versions, the cache, where a node runs, giving a node away).
+- *About*: **Licence**, **Citing MYCELIA** (with BibTeX and the methods'
+  works), **Changelog** (taken from `CHANGELOG.md` at each render) and a
+  **Glossary**.
+- Pictures of the real window in the manual: `python -m
+  mycelia.gui.screenshots` opens it without a screen, in a scratch project
+  with scratch settings, goes through the first session with its recording
+  (import, look, template, run, report, Library, Settings) and saves each
+  step. The manual's generator runs it when the window is installed, again
+  only when the recording or the window's code change; the Manual workflow
+  requires it. Pictures open larger on a click.
+
+### Changed
+
+- In the Data section the four buttons above the list sit on two rows, so
+  that no label is cut when the list is narrow.
+
 ### Added — the manual, 3 of 4: Start here and Using MYCELIA
 
 - *Start here*: **Installing** (uv, the repository, the window, updating,

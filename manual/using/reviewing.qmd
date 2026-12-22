@@ -51,9 +51,12 @@ The tabs under the plot:
 - **Diary**: the session's diary, when the instrument keeps one.
 - **Segments**: each unbroken stretch, when it begins and ends, its samples
   and its measured rate, and why it begins (the start, a reboot, a gap).
-- **Signals** and **Details**: everything else known about the recording.
 
 ## The review sheet
+
+::: {.content-visible when-meta="pictures"}
+![A recording and its review sheet: two fields to look at, proposed by the checks.](../images/window/data.png){fig-alt="The Data section with a recording's signal and checks, and on the right its review sheet with Role and Initial hours to discard marked To look at."}
+:::
 
 On the right. Each field says who decided it: *auto* (the checks, with the
 evidence) or *manual* (you, with the date).
