@@ -1,0 +1,112 @@
+---
+title: "Reviewing a session"
+subtitle: "The checks propose; a person decides."
+---
+
+Every recording that comes in is checked, and from the checks MYCELIA
+proposes a **review sheet**: what the recording is, what to leave out of it.
+Only a person knows what was really recorded, so the sheet waits for you to
+confirm or correct it. This page is about the **Data** section
+(<kbd>Ctrl</kbd>+<kbd>2</kbd>), where both happen.
+
+## Finding a recording
+
+On the left, **Sessions and campaigns** lists every session of the project
+with its recordings. Each recording says where its sheet stands:
+
+| Status | Meaning |
+| --- | --- |
+| **No sheet** | The session was imported before sheets existed: import it again. |
+| **Unreviewed** | The sheet was proposed and never confirmed. |
+| **To look at** | Some fields are guesses the checks are not sure of. |
+| **Reviewed** | The sheet is confirmed. |
+
+Choose a recording to see it.
+
+## The signal
+
+In the middle, the recording's signal, whole, in microvolts, on the wall
+clock; under it, the environmental readings of the session, if any. Drag to
+move, use the wheel to zoom. Gaps are drawn as gaps: MYCELIA never joins
+two segments by drawing a line between them.
+
+On the plot you also see, and can move:
+
+- the **initial transient**, the hours left out at the start: a line you
+  drag;
+- the **excluded windows**, bands you drag by their edges.
+
+## What the checks found
+
+The tabs under the plot:
+
+- **Checks**: one line per check, with its status and a summary. Select one
+  to see its **evidence**, the numbers it rests on. The checks ask whether
+  every file was read, whether the samples are in order and without
+  duplicates, whether the rate is the one declared, where the gaps and
+  reboots are, whether jumps crowd at the edges of gaps, and whether the
+  values are plausible. A check that does not apply (the files carry no
+  quality flags, for instance) says so.
+- **Notices**: what the instrument itself wrote while recording.
+- **Diary**: the session's diary, when the instrument keeps one.
+- **Segments**: each unbroken stretch, when it begins and ends, its samples
+  and its measured rate, and why it begins (the start, a reboot, a gap).
+- **Signals** and **Details**: everything else known about the recording.
+
+## The review sheet
+
+On the right. Each field says who decided it: *auto* (the checks, with the
+evidence) or *manual* (you, with the date).
+
+**Role.** What the recording is:
+
+| Role | When |
+| --- | --- |
+| *living specimen* | The electrodes are on the living organism. |
+| *shorted input* | The instrument's input is shorted: what remains is the instrument's own noise. |
+| *inert substrate* | The electrodes are on something not alive: water, agar, the substrate alone. |
+| *killed specimen* | The organism, killed: what a living one does that a dead one does not. |
+| *other* | Anything else; say what in the note. |
+
+Controls are how MYCELIA rules things out: a signal that a shorted input or
+an inert substrate also shows is not the organism's. Analyses use the role
+to choose what to compare with what.
+
+**Initial hours to discard.** When electrodes are placed, the signal drifts
+while they settle. The checks propose how much to leave out, with their
+confidence; drag the line on the plot to change it.
+
+**Excluded windows.** Stretches to leave out: someone moved the pot, a
+storm, a test. **Add window** (<kbd>Ctrl</kbd>+<kbd>E</kbd>) puts one in the
+middle of what is in view; drag its edges, and say why. Nodes receive them
+and leave them out.
+
+**Note.** Anything worth knowing. It is required for the roles *other* and
+*killed specimen*.
+
+**Reason for your changes.** Optional, and recorded with every change you
+make: a sheet explains itself.
+
+A field marked **To look at** is a guess: look at it, then **Accept** it
+(or change it). When the sheet is right, **Confirm sheet**
+(<kbd>Ctrl</kbd>+<kbd>Return</kbd>).
+
+## Versions
+
+A confirmed sheet is never changed: a correction opens a new version, and
+the **History** keeps every one, with what changed and why. **Revert…**
+goes back to an earlier version (the history stays).
+
+The version of a sheet is part of the fingerprint of every result built on
+it. So:
+
+- results built on a sheet not yet confirmed are marked **unreviewed**;
+- after a correction, results built on the earlier version are **out of
+  date**, and the nodes concerned run again at the next run, the others not.
+
+::: {.callout-tip}
+## Review before analysing, but not forever
+A first look at a recording (the template *First look*) often tells you what
+to exclude. It is fine to run it on an unreviewed sheet, correct the sheet,
+and run it again: only what changed is computed again.
+:::

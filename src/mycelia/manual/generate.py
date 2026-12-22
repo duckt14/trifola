@@ -15,7 +15,7 @@ from pathlib import Path
 from mycelia.cli.commands import LIBRARY, bundled_patches
 from mycelia.engine.registry import Registry
 from mycelia.licence import version_of
-from mycelia.manual import reference
+from mycelia.manual import example, reference
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.references import BIBLIOGRAPHY
 
@@ -61,7 +61,7 @@ def facts() -> Facts:
     )
 
 
-def variables_text(found: Facts) -> str:
+def variables_text(found: Facts, example: list[str] | None = None) -> str:
     """``_variables.yml``, in the plain YAML Quarto reads."""
     return "\n".join(
         [
@@ -73,6 +73,7 @@ def variables_text(found: Facts) -> str:
             f"  templates: {found.templates}",
             f"  guardrails: {found.guardrails}",
             f"  works: {found.works}",
+            *(example or []),
             "",
         ]
     )
@@ -117,8 +118,12 @@ def _copy_if_changed(source: Path, target: Path) -> bool:
 def generate(manual: Path) -> list[Path]:
     """Write the generated files into ``manual``; return those that changed."""
     changed: list[Path] = []
+    told: list[str] = []
+    if (manual / example.DESCRIPTOR).is_file():
+        values, made = example.prepare(manual, _write_if_changed)
+        told, changed = example.variables_yaml(values), made
     variables = manual / VARIABLES
-    if _write_if_changed(variables, variables_text(facts())):
+    if _write_if_changed(variables, variables_text(facts(), told)):
         changed.append(variables)
     assets = manual / ASSETS
     (assets / "fonts").mkdir(parents=True, exist_ok=True)

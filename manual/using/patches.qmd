@@ -1,0 +1,120 @@
+---
+title: "Patches"
+subtitle: "Analyses built from nodes, like a modular synth for data."
+---
+
+An analysis in MYCELIA is a **patch**: nodes linked together, each doing one
+thing, from the recordings on the left to the report on the right. Patches
+are built and run in the **Patch** section (<kbd>Ctrl</kbd>+<kbd>3</kbd>).
+
+## Starting
+
+- **From a template…** opens the templates: ready-made patches, each
+  answering one question, step by step. Choose one and press **Use…**, then
+  choose the session (or, for templates about long experiments, the
+  campaign) to analyse; **Open the patch**. The window says if the session
+  lacks something the template needs, such as a control or environmental
+  readings. Every template is described in the
+  [Reference](../reference/templates.qmd).
+- **New** starts an empty patch; **Open…** opens one saved before.
+
+A template is a starting point, not a box: once open it is your patch, and
+you can change anything in it.
+
+## The canvas
+
+Nodes have their **inputs on the left** and their **outputs on the right**.
+To link two nodes, drag from an output to an input. Each pin has a type
+(a recording, events, a table, a verdict, a figure), and a link joins only
+pins of the same type: when it cannot, the editor says why. The colour of a
+pin is its type: **Help → Pin types** lists them.
+
+| To | Do |
+| --- | --- |
+| Add a node | <kbd>Tab</kbd> on the canvas, or **Add node…** (<kbd>Ctrl</kbd>+<kbd>K</kbd>): search by name, category or what it does |
+| Add a note | <kbd>N</kbd> on the canvas; double-click it to write (light Markdown) |
+| Frame a step | **Add comment frame** (<kbd>Ctrl</kbd>+<kbd>G</kbd>): a title and what the step does, and why; moving the frame moves the nodes inside |
+| Comment a node | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>: a short line shown above it |
+| Delete | <kbd>Delete</kbd> |
+| Copy, paste, duplicate | <kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd> |
+| Arrange in columns | **Arrange** (<kbd>Ctrl</kbd>+<kbd>L</kbd>) |
+| See the whole patch | <kbd>F</kbd> |
+| Zoom, move | <kbd>Ctrl</kbd>+wheel or pinch; <kbd>Space</kbd>+drag or the middle button |
+| Undo, redo | <kbd>Ctrl</kbd>+<kbd>Z</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> |
+
+Two nodes compute nothing and help a patch stay readable. A **router**
+carries one output to several inputs, so long links can be tidied; a
+**viewer** shows a result on the canvas after each run (double-click it for
+the full preview). A patch with them computes exactly what it computes
+without them.
+
+In **Settings → Patch editor** you choose how links are drawn (curved,
+straight or at right angles) and whether nodes snap to a grid (hold
+<kbd>Shift</kbd> while dragging to do the opposite).
+
+## The inspector
+
+Select a node to see, on the right:
+
+- **Comment**, and **Key**: the node's name in this patch (it also sets its
+  random seed);
+- **Parameters**: each with what it decides, its range and its unit; a
+  changed value can be reset to its default;
+- **Documentation**: the node's page, as in the Library and in the
+  [Reference](../reference/index.qmd);
+- **Receipt**: after a run, what made the result;
+- **Guardrails**: the rules the node applies. A rule that stops the node can
+  be overridden here, with a reason in writing: the reason is kept in the
+  patch and printed in the report;
+- **Python**: an interpreter for this node only, if it needs one (see
+  [Python environments](environments.qmd)).
+
+With nothing selected, the inspector shows the patch's name and its
+**seed**: every node that draws random numbers starts from it, so that a
+run can be done again to the bit.
+
+## Running
+
+| Button | What it runs | Keys |
+| --- | --- | --- |
+| **Run** | the whole patch | <kbd>Ctrl</kbd>+<kbd>R</kbd> |
+| **Run to here** | only what the selected node needs | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd> |
+| **Stop** | asks the running nodes to end | <kbd>Ctrl</kbd>+<kbd>.</kbd> |
+| **Auto-run** | runs again after every change | |
+
+Each node writes its result on itself in one plain sentence. Nodes whose
+inputs and parameters did not change since an earlier run are not computed
+again: their result comes from the project's cache, at once.
+
+- A node with a **warning** finished, and has something to tell you before
+  you trust its number: select it to read why. Warnings reach the report.
+- A node that **stopped** says why, and what to do: a guardrail it applies,
+  or something missing in its inputs. **Why, and what to do** gives the
+  details. When the fault is in the node and not in your data or settings,
+  it says so, with the technical details to send to whoever maintains it.
+- The nodes after a stopped node do not run.
+
+The **Preview** panel shows any output of a node that has run:
+choose the recording and the output; an overview, the table, or a plot.
+
+## Saving
+
+**Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) keeps the patch in the project's
+`patches` folder; **Save patch as…** under another name. Changes not yet
+saved are kept aside by themselves: if MYCELIA closes before you save, it
+offers to bring them back.
+
+A patch is a JSON file: it can be sent to someone else, opened, run on their
+data, and compared.
+
+## From the terminal
+
+```{.bash .terminal}
+uv run mycelia run PATCH --project PROJECT
+uv run mycelia run first_look --project PROJECT --set load.session=SESSION
+```
+
+`PATCH` is a patch file (the project's are in its `patches` folder) or
+the name of a template. `--set` changes a
+parameter: the node's key, a dot, the parameter's name. More in
+[From the terminal](terminal.qmd).

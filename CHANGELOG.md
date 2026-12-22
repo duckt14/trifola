@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the manual, 3 of 4: Start here and Using MYCELIA
+
+- *Start here*: **Installing** (uv, the repository, the window, updating,
+  without a screen, what to do when something goes wrong), **Your first
+  session** (a real recording to download, from the project to the report,
+  in the window and from the terminal) and **Concepts in five minutes**.
+- *Using MYCELIA*: **Bringing in data** (projects, the guided import of
+  CSV files, USNEA sessions, campaigns), **Input structures** (the format,
+  key by key), **Reviewing a session**, **Patches**, **Results and
+  reports**, **Sharing recordings**, **The catalogue of motifs**,
+  **Discovery packages**, **From the terminal** and **Python environments**.
+- The first session's recording is named in `manual/example.json`; before
+  each render it is offered for download and imported as a reader would,
+  and its names, roles and hours enter the text, with the steps for CSV
+  files or for a USNEA session. Changing the descriptor is enough to use
+  another recording.
+- Blocks of commands can be copied with one click, and wrap instead of
+  hiding past the edge.
+
+### Changed
+
+- The Project section no longer says that MYCELIA reads only USNEA, nor
+  that analyses run only from the terminal: patches run in the Patch section.
+
 ### Changed — the manual, easier on the eye
 
 - Every block of code sits on its own slab, a shade away from the page, and

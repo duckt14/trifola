@@ -83,9 +83,9 @@ class Welcome(QWidget):
         layout.addWidget(title)
         words = Paragraph(
             tr(
-                "Analysis of plant and fungal electrophysiology recorded by "
-                "USNEA. A project keeps the sessions you link, their review "
-                "sheets, and every result."
+                "Analysis of plant and fungal electrophysiology. A project "
+                "keeps the sessions you link, their review sheets, and every "
+                "result."
             ),
             "muted",
             width=520,
@@ -217,8 +217,8 @@ class Overview(QWidget):
         layout.addWidget(
             label(
                 tr(
-                    "Analyses are run from the terminal with "
-                    "“mycelia run” until the Patch section arrives."
+                    "Patches run in the Patch section, or from the terminal "
+                    "with “mycelia run”, appear here."
                 ),
                 "caption",
                 wrap=True,

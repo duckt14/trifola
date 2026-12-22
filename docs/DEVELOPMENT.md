@@ -218,6 +218,17 @@ declarations, the rules, the parser and `references.json`
 (`src/mycelia/manual/reference.py`). None of these files is kept in git;
 never type a number of nodes, templates, guardrails or works by hand, and
 never edit a page of the Reference: change the program, and the page follows.
+
+The recording of *Your first session* is named in `manual/example.json`: an
+archive or a folder, the name of the folder readers get, and the input
+structure that reads it (`null` for a USNEA session). Before each render it
+is offered for download (`manual/example/`) and imported into a scratch
+project, and what the import gives (the session, each recording's name,
+role and hours) becomes `{{< var example.… >}}` in the text, with
+`start/_metadata.yml` choosing the steps for CSV files or for a USNEA
+session. The import is done again only when the recording, the descriptor or
+MYCELIA's version change. To use another recording, change the descriptor:
+the page follows.
 Every argument of the command line needs its `help`, or a test fails.
 
 A new page must also be added to the sidebar in `manual/_quarto.yml`: a test

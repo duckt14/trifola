@@ -1,0 +1,184 @@
+---
+title: "Your first session"
+subtitle: "From a real recording to a report, step by step."
+---
+
+This page goes once through everything MYCELIA does, with a real recording
+you can download: bringing it in, looking at it, reviewing it, analysing it
+with a ready-made patch, and reading the report. It takes about a quarter of
+an hour. Every step is explained in more detail in
+[Using MYCELIA](../using/data.qmd); here the aim is to see the whole path
+once.
+
+## The recording
+
+**{{< var example.title >}}.** {{< var example.description >}}
+
+It holds {{< var example.count >}} recordings: {{< var example.names >}}.
+The recordings are shared by {{< var example.credit >}} under
+{{< var example.licence >}}: you may use them for anything, as long as you
+credit them.
+
+[Download the recording ({{< var example.zip >}})](../example/{{< var example.zip >}}){.btn .btn-primary download="{{< var example.zip >}}"}
+
+Unpack it wherever you like: you get a folder called
+`{{< var example.folder >}}`. Leave it where it is from now on: MYCELIA
+reads recordings where they are and never copies or changes them.
+
+## 1. Make a project
+
+A **project** is a folder where MYCELIA keeps everything about one study:
+the sessions you bring in, how you reviewed them, your patches and every
+result.
+
+1. Open MYCELIA (`uv run mycelia-gui`, see [Installing](installing.qmd)).
+2. In the **Project** section, press **New project…** (<kbd>Ctrl</kbd>+<kbd>N</kbd>).
+3. Choose an empty folder, or make a new one: for example
+   `First steps`, in your documents.
+
+The project opens. Its page will list the sessions, the campaigns and the
+latest runs; for now they are empty.
+
+::: {.callout-note}
+## On a Mac
+Wherever this manual says <kbd>Ctrl</kbd>, press <kbd>⌘</kbd>.
+:::
+
+## 2. Bring the recording in
+
+::: {.content-visible when-meta="example.csv"}
+The recording is a folder of CSV files, as many instruments write them.
+MYCELIA reads such folders with an **input structure**: a short description
+of what the files are (which column is the time, which the signal, in which
+unit). One for this recorder comes with MYCELIA, *{{< var example.structure_title >}}*.
+
+1. Go to the **Data** section (<kbd>Ctrl</kbd>+<kbd>2</kbd>) and press
+   **Import CSV files…** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>).
+2. Choose the folder `{{< var example.folder >}}`.
+3. A window opens with everything in view. At the top, **Start from**
+   already shows *{{< var example.structure_title >}}*: MYCELIA found that it
+   can read these files. Below, **What the import would give** lists the
+   {{< var example.count >}} recordings, each with its role, its samples,
+   its duration and a small plot of its first files.
+4. Leave the session's name as it is, and press **Import**.
+:::
+
+::: {.content-visible when-meta="example.usnea"}
+The recording is a session written by USNEA, which describes itself:
+MYCELIA reads it as it is.
+
+1. Go to the **Data** section (<kbd>Ctrl</kbd>+<kbd>2</kbd>) and press
+   **Import session…** (<kbd>Ctrl</kbd>+<kbd>I</kbd>).
+2. Choose the folder `{{< var example.folder >}}`.
+:::
+
+MYCELIA reads every file, checks it, and says what it found: *Imported
+{{< var example.session >}}: {{< var example.count >}} recording(s)*. The
+session appears on the left, under **Sessions and campaigns**.
+
+## 3. Look at a recording
+
+Choose **{{< var example.first >}}** in the list on the left. In the middle
+you see its signal, whole, in microvolts; drag to move along it, and use the
+wheel to zoom. Under the plot, tabs say what the automatic checks found:
+
+- **Checks**: one line per check, each with its status. Select one to see
+  its evidence: the numbers it rests on.
+- **Segments**: the unbroken stretches of the recording, and the gaps
+  between them.
+- **Notices**, **Diary**, **Signals**, **Details**: what the instrument
+  wrote, and everything known about the recording.
+
+Nothing here is a result yet: it is what the files say, checked.
+
+## 4. Review it
+
+On the right is the recording's **review sheet**. The checks have
+*proposed* what they could: its role, how many hours to leave out at the
+start while the electrodes settle, windows to exclude. A person must
+confirm them, because only you know what was recorded.
+
+- **Role**: proposed *{{< var example.first_role >}}*. The role says what the
+  recording is: the living organism, or a control (an input shorted, the
+  electrodes on an inert substrate or on a killed specimen). Analyses use it
+  to choose what to compare with what.
+- **Initial hours to discard**: you can also drag the line at the start of
+  the plot.
+- **Excluded windows**: stretches to leave out, with a reason (none are
+  needed here).
+- A field marked **To look at** is a guess the checks are not sure of:
+  look at it, then press **Accept** beside it.
+
+When the sheet is as it should be, press **Confirm sheet**
+(<kbd>Ctrl</kbd>+<kbd>Return</kbd>). Do the same for
+{{< var example.controls >}}.
+
+::: {.callout-tip}
+## Why confirm
+A result built on a recording whose sheet is not confirmed says so: it is
+marked *unreviewed*. And if you change a sheet later, every result built on
+the earlier version is marked out of date, and runs again the next time.
+:::
+
+## 5. Run a first patch
+
+An analysis in MYCELIA is a **patch**: nodes linked together, each doing one
+thing. Templates are ready-made patches, each answering one question.
+
+1. Go to the **Patch** section (<kbd>Ctrl</kbd>+<kbd>3</kbd>) and press
+   **From a template…**.
+2. Choose **First look**, *What did I record, and how much of it can I use?*,
+   and press **Use…**.
+3. Choose the session **{{< var example.session >}}**, then **Open the patch**.
+
+The patch opens on the canvas: its nodes in columns, linked from left to
+right, and framed in steps that say what each part does and why. Select a
+node to read, on the right, what it does and its parameters.
+
+Press **Run** (<kbd>Ctrl</kbd>+<kbd>R</kbd>). Each node runs in turn, and
+writes its result on itself in one plain sentence. A node in amber has a
+**warning**: select it to read why. A warning does not stop anything; it
+tells you something worth knowing before trusting the number.
+
+## 6. Read the report
+
+Go to **Results** (<kbd>Ctrl</kbd>+<kbd>5</kbd>). The report of the run is
+at the top of the list: its sections follow the steps of the patch, with
+the figure of the signal, the table of each step and what each found.
+
+Beside it, **This run** says what made it: when it ran, which patch, which
+sessions, and which settings were not at their defaults. With
+**Export .md…** the report leaves as a Markdown file, its figures in a
+folder beside it.
+
+## The same, from the terminal
+
+Everything above can also be done without the window. From the `mycelia`
+folder, with the path of your own folders in place of these:
+
+::: {.content-visible when-meta="example.csv"}
+```{.bash .terminal}
+uv run mycelia import ~/Downloads/{{< var example.folder >}} --structure {{< var example.structure >}} --project ~/Documents/First-steps
+uv run mycelia run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
+```
+:::
+
+::: {.content-visible when-meta="example.usnea"}
+```{.bash .terminal}
+uv run mycelia import ~/Downloads/{{< var example.folder >}} --project ~/Documents/First-steps
+uv run mycelia run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
+```
+:::
+
+The first command imports the session and prints every check. The second
+runs the template and prints one line per node, then where the report is.
+Review sheets are confirmed in the window: from the terminal, the results
+say that they are unreviewed until then.
+
+## Where to go from here
+
+- What a project, a session, a node or a receipt is: [Concepts in five
+  minutes](concepts.qmd).
+- Your own recordings: [Bringing in data](../using/data.qmd).
+- Other questions, other templates: [Patches](../using/patches.qmd), and
+  every template in the [Reference](../reference/templates.qmd).

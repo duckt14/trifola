@@ -1,0 +1,166 @@
+---
+title: "Bringing in data"
+subtitle: "Projects, sessions from any instrument, and campaigns."
+---
+
+## Projects
+
+Everything begins in a project: a folder that keeps the sessions you link,
+their review sheets, the campaigns, your patches, the cache of results and
+the reports. In the **Project** section:
+
+- **New project…** (<kbd>Ctrl</kbd>+<kbd>N</kbd>) makes one in an empty
+  folder; **Open project…** (<kbd>Ctrl</kbd>+<kbd>O</kbd>) opens one;
+  **Recent projects** lists the last ones.
+- **Description**: what the project is about, in a few lines.
+- **Sessions** lists every session linked, with its recordings and how many
+  of their sheets are reviewed and confirmed. Double-click one to see it in
+  **Data**.
+- **Campaigns** and **Latest runs** list the organisms followed across
+  sessions and the analyses run, with their outcome.
+
+A project never copies or changes the recordings: it remembers where they
+are and the fingerprint of every file. When you open it, MYCELIA checks that
+each session is still **in place**. A session that was moved is **missing**:
+**Locate…** shows MYCELIA where it is now, and the files are checked to be
+the same. A session whose files **changed** since it was imported can be
+**imported again**: every file is checked anew, and the review sheets of the
+recordings that changed are proposed again.
+
+## Three ways in
+
+In the **Data** section (<kbd>Ctrl</kbd>+<kbd>2</kbd>), and in the **File**
+menu:
+
+| Button | For | Keys |
+| --- | --- | --- |
+| **Import CSV files…** | A folder of CSV files from any instrument. | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> |
+| **Import session…** | A session written by USNEA, or the folder of an open package someone shared. | <kbd>Ctrl</kbd>+<kbd>I</kbd> |
+| **Import a package…** | An open package, as its `.zip` or its folder. | |
+
+Once in, the three are the same thing: the same checks, review sheets,
+campaigns and nodes. The rest of this page is about the first, which works
+with any instrument; [Sharing recordings](sharing.qmd) is about packages.
+
+## CSV files from any instrument
+
+Most instruments can write their measurements as text tables: one row per
+sample, one column for the time and one or more for the signal. MYCELIA
+reads such folders with an **input structure**, a short description of what
+the files are. You do not need to write one: MYCELIA proposes it from the
+files, and you check it.
+
+Press **Import CSV files…** and choose the folder. One window opens with
+everything in view.
+
+### Start from
+
+A saved structure that can read the folder (its files match, its columns are
+there) is chosen by itself. Otherwise MYCELIA proposes one from the files.
+Both stay in the list, so you can compare.
+
+### What MYCELIA saw
+
+For each part of the proposal, the evidence it rests on: *'timestamp_ns'
+grows steadily: the instrument's own clock*; *typical value 0.000177:
+volts*. A triangle marks a guess: look at it.
+
+### The first rows
+
+The first rows of a file, with the role of each column written under its
+name. **Right-click a column's name** to say what it is: the time, the wall
+clock, a signal, an environmental reading, or nothing to read.
+
+### What the import would give
+
+Each recording with its role, samples, duration, rate, unbroken stretches
+and range of values in microvolts, and a plot. It reads the first files of
+each recording and is redrawn as you change anything; **read every file**
+reads them all.
+
+::: {.callout-warning}
+## Look at the values
+A wrong unit shows here as values a thousand times off: a signal of a few
+hundred microvolts that appears as a few hundred thousand was read in the
+wrong unit. Correct it before importing.
+:::
+
+### Session name, and where the structure is kept
+
+At the bottom: the session's name (the folder's, unless you change it), and
+whether to keep the structure **in this project**, **in my structures, for
+every project**, or not at all. The session keeps its own copy in any case,
+so changing a structure later never changes how a session already imported
+reads.
+
+Press **Import**. MYCELIA reads every file, runs the checks, and proposes a
+review sheet for each recording.
+
+### What MYCELIA guesses, and how
+
+- **Which files**: the most common table suffix, and a common start of their
+  names (`data_*.csv`).
+- **How they are written**: the separator that splits most lines into the
+  same number of fields; a decimal comma when numbers are written `3,14`; a
+  header when the first line is mostly words; lines to skip before the table.
+- **The time**: seconds (or milliseconds, microseconds, nanoseconds) since
+  1970; an instrument's own count, recognised by its name (`_ns`, `millis`,
+  `elapsed`), with the wall clock beside it if there is one; dates written as
+  text, read in your computer's time zone (to check); otherwise a fixed rate,
+  for you to give.
+- **The signal**: columns named like one (`channel`, `CH1`, `adc`, `V`), or
+  the numbers left. The unit is read from the name (`CH1 (mV)`) or guessed
+  from the typical value: below 0.1, volts; below 200, millivolts (to check);
+  whole numbers in the thousands, raw codes that need a scale.
+- **The environment**: columns named `Temp`, `RH`, `Pressure`, `Lux`.
+- **The recordings**: one per subfolder, when the files sit in several
+  subfolders.
+
+How a structure is written, key by key, is in [Input structures](input-structures.qmd).
+
+### Saved structures
+
+**Library → Input structures** lists the structures saved in the project,
+yours (for every project) and those that come with MYCELIA. For each:
+**Edit…** (the same window), **Duplicate…**, **Rename…**, **Delete**,
+**Export…** to share it; **New from a folder…** and **Import a file…** add
+one. Those that come with MYCELIA cannot be changed: editing one saves a
+copy.
+
+## Sessions from USNEA
+
+A session written by USNEA, a program for recording plants and fungi live,
+describes itself:
+its nodes, organisms, electrodes and environment are in its own files.
+**Import session…** and its folder are enough. MYCELIA reads it as it is,
+following the USNEA session format, and never writes into it.
+
+## Campaigns
+
+A **campaign** follows one organism across sessions. After each import
+MYCELIA proposes, for every recording, the campaign it belongs to (from the
+organism's name and, with USNEA, the device that recorded it). In **Data**,
+under **Campaigns**, choose one to see:
+
+- its **members**, the recordings of each session, each link **confirmed**
+  or **proposed**: **Confirm link** to accept one;
+- the **gaps between members**: between two sessions there is always a
+  declared gap, never an assumed continuity, even when the times meet;
+- its **organism**: **Describe the organism…** says what it is and how the
+  electrodes touch it. It is needed to [share the recordings](sharing.qmd)
+  and to catalogue [motifs](catalogue.qmd); the rest (common name,
+  substrate, origin, conditions) is welcome but never required.
+
+A single session is a campaign of one session. Templates for long
+experiments read a whole campaign instead of one session.
+
+## From the terminal
+
+```{.bash .terminal}
+uv run mycelia structure propose FOLDER
+uv run mycelia import FOLDER --structure NAME --project PROJECT
+uv run mycelia import SESSION --project PROJECT
+uv run mycelia organism set CAMPAIGN --project PROJECT --kind fungus --scientific-name "Schizophyllum commune"
+```
+
+Every command and option: [Command line](../reference/command-line.qmd).

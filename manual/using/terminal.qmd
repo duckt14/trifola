@@ -1,0 +1,82 @@
+---
+title: "From the terminal"
+subtitle: "Everything the window does, with the `mycelia` command."
+---
+
+The `mycelia` command does from the terminal what the window does, and
+gives the same results with the same receipts. It is useful to analyse many
+sessions in a script, to work on a computer without a screen, or to run a
+long analysis overnight. This page shows the usual path; every command and
+option is in the [Reference](../reference/command-line.qmd).
+
+Commands are typed from the `mycelia` folder, after `uv run`. Paths can be
+written in full, or with `~` for your home folder.
+
+## The usual path
+
+```{.bash .terminal}
+uv run mycelia info
+uv run mycelia import FOLDER --structure NAME --project PROJECT
+uv run mycelia run PATCH --project PROJECT --set load.session=SESSION
+```
+
+1. `info` says which MYCELIA, which Python, and whether the window is
+   available.
+2. `import` reads a session into a project (made if the folder is empty or
+   absent), runs the checks and prints them, and proposes a review sheet for
+   each recording. `--structure` names the input structure of a folder of
+   CSV files; a USNEA session or an open package needs none.
+3. `run` runs a patch: a file, or the name of a template. `--set` changes a
+   parameter, as `KEY.PARAMETER=VALUE`, where `KEY` is the node's key in
+   the patch.
+
+`run` prints one line per node as it goes, then a table with each node's
+state, time and result in one sentence, the warnings, and where the report
+and the record of the run are.
+
+## Checking without a project
+
+```{.bash .terminal}
+uv run mycelia import SESSION
+uv run mycelia structure propose FOLDER
+```
+
+`import` without `--project` reads a session and prints its checks, and
+writes nothing; `structure propose` prints the input structure MYCELIA would propose for a
+folder of CSV files, with its reasons.
+
+## Nodes and environments
+
+```{.bash .terminal}
+uv run mycelia node references mycelia.states.recurrence
+uv run mycelia node check MY_NODE.py
+uv run mycelia env list --project PROJECT
+```
+
+`node references` lists the works a node rests on (`--csl` for the whole
+bibliography, for a reference manager); `node check` checks a node of your
+own; `env` finds the Python environments that can run nodes
+([Python environments](environments.qmd)).
+
+## Sharing, the catalogue, discoveries
+
+`mycelia share`, `mycelia catalogue` and `mycelia discovery` do what the
+windows of [Sharing recordings](sharing.qmd), [the catalogue of
+motifs](catalogue.qmd) and [Discovery packages](discovery.qmd) do; each page
+ends with its commands.
+
+## In a script
+
+Every command ends with a number the shell can test: 0 when done, 1 when
+a session was read but a check failed, 3 when something could not be read
+at all, 130 when stopped with <kbd>Ctrl</kbd>+<kbd>C</kbd>. For example, to
+import every session of a folder and stop at the first that cannot be read:
+
+```{.bash .terminal}
+for session in ~/recordings/*/; do
+  uv run mycelia import "$session" --project ~/projects/garden || break
+done
+```
+
+Review sheets are confirmed in the window. Until they are, results made from
+the terminal say that they are unreviewed.

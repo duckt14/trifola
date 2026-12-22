@@ -11,3 +11,5 @@
 
 **/*.quarto_ipynb
 /reference/
+/example/
+/start/_metadata.yml

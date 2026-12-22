@@ -1,0 +1,76 @@
+---
+title: "Python environments"
+subtitle: "Where nodes run, and how to choose."
+---
+
+Every node is a small Python program. By default, nodes run in MYCELIA's own
+Python, which has everything the library's nodes need: nothing to set up.
+A node of your own may need something else, a library MYCELIA does not
+have, or a version of one; then it can run in another **Python
+environment**: one made with conda, micromamba, pyenv, or a virtual
+environment.
+
+## Which environment runs a node
+
+Three levels choose, the most specific first:
+
+1. **the node's own**: in the patch, in the inspector's **Python** field;
+2. **the project's**: `"environment"` in the project's `project.json`, the
+   path of an interpreter;
+3. **the general default**: in **Settings → Default Python environment**.
+
+Without any of them, nodes run in MYCELIA's own Python.
+
+## The kit
+
+An environment can run nodes only if it has MYCELIA's kit for nodes,
+`mycelia-sdk`, in a version that matches MYCELIA's. MYCELIA checks this and,
+when the kit is missing, shows the command that installs it. It never
+installs anything without being asked.
+
+## In the window
+
+**Settings → Default Python environment** lists every environment MYCELIA
+finds on the computer: conda and micromamba environments, pyenv versions,
+virtual environments inside the project, the system's Python. For each: its
+kind, its Python, and whether it has the kit.
+
+- **Search again** looks for them anew.
+- Select one and press **Use as default**; **Use MYCELIA's own** goes back.
+- Select one without the kit to see the command that installs it: copy it
+  into a terminal.
+
+## From the terminal
+
+```{.bash .terminal}
+uv run mycelia env list --project PROJECT
+uv run mycelia env probe /path/to/python
+uv run mycelia env default /path/to/python
+uv run mycelia env default --clear
+```
+
+`list` shows what MYCELIA finds (with the project's own, marked); `probe`
+checks one interpreter; `default` sets or removes the general default.
+
+## Making an environment for a node
+
+For example with conda, for a node that needs a library of its own:
+
+```{.bash .terminal}
+conda create -n my-nodes python=3.12
+conda activate my-nodes
+pip install THE-LIBRARY
+```
+
+Then install the kit with the command MYCELIA shows in **Settings** for
+that environment, and choose it for the node, the project, or as the
+default. With micromamba, pyenv or `python -m venv` it is the same: an
+environment with Python 3.12 or later, the libraries the node needs, and the
+kit.
+
+::: {.callout-note}
+## The environment travels with discoveries
+When you make a [discovery package](discovery.qmd), the environment the
+nodes ran in (Python, the system, every library with its version) goes with
+it, so that whoever does it again can rebuild it.
+:::

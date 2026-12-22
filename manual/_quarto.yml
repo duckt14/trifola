@@ -8,8 +8,9 @@
 #
 # Before each render Quarto runs `python -m mycelia.manual`, which writes
 # what is taken from the program: _variables.yml (the numbers quoted in the
-# text), theme/assets/ (typeface and logo) and reference/ (every page of
-# the Reference). None of it is kept in git.
+# text), theme/assets/ (typeface and logo), reference/ (every page of the
+# Reference), and example/ with start/_metadata.yml (the recording of the
+# first session, described in example.json). None of it is kept in git.
 
 project:
   type: website
@@ -18,6 +19,7 @@ project:
   resources:
     - theme/assets/fonts/*
     - reference/*.json
+    - example/*.zip
 
 lang: en-GB
 
@@ -54,6 +56,23 @@ website:
     contents:
       - text: "Welcome"
         href: index.qmd
+      - section: "Start here"
+        contents:
+          - href: start/installing.qmd
+          - href: start/first-session.qmd
+          - href: start/concepts.qmd
+      - section: "Using MYCELIA"
+        contents:
+          - href: using/data.qmd
+          - href: using/input-structures.qmd
+          - href: using/reviewing.qmd
+          - href: using/patches.qmd
+          - href: using/results.qmd
+          - href: using/sharing.qmd
+          - href: using/catalogue.qmd
+          - href: using/discovery.qmd
+          - href: using/terminal.qmd
+          - href: using/environments.qmd
       - section: "Reference"
         href: reference/index.qmd
         contents:

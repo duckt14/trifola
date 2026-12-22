@@ -49,6 +49,8 @@ div.sourceCode, pre:not(.sourceCode) {
 div.sourceCode pre.sourceCode { background: transparent !important; border: 0; margin: 0; }
 pre, pre code, pre.sourceCode code { color: var(--mycelia-term-fg) !important; }
 pre { padding: 1rem 1.2rem; font-size: 0.86rem; line-height: 1.6; }
+// a command never hides past the edge: it wraps, as a terminal does
+pre.terminal, pre.terminal code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
 :not(pre) > code {
   padding: 0.12em 0.4em; border-radius: 6px;
   background: var(--mycelia-tint); color: inherit;
@@ -69,6 +71,10 @@ div.sourceCode:has(> pre.terminal)::before, pre.terminal:not(.sourceCode)::befor
   letter-spacing: 0.09em; text-transform: uppercase;
   color: var(--mycelia-faint);
 }
+
+// a terminal shows commands, not colours: one ink, comments quieter
+div.sourceCode:has(> pre.terminal) code span { color: inherit !important; font-style: normal !important; font-weight: inherit !important; }
+div.sourceCode:has(> pre.terminal) code span.co { color: var(--mycelia-faint) !important; }
 
 // ---- tables ---------------------------------------------------------------
 .table > thead > tr > th, table > thead > tr > th {

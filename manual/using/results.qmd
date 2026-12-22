@@ -1,0 +1,50 @@
+---
+title: "Results and reports"
+subtitle: "What a run found, and everything that made it."
+---
+
+Every patch with a *Report* node writes a report when it runs, and every
+report appears in the **Results** section (<kbd>Ctrl</kbd>+<kbd>5</kbd>),
+newest first. Reports made from the terminal appear there too.
+
+## Reading a report
+
+Choose a report in the list (**Filter reports** narrows it). A report
+follows the steps of its patch: for each, what it found in plain words, its
+tables and its figures, the verdicts of its tests with their numbers and
+cautions, and the warnings of its nodes.
+
+## What made it
+
+Beside the report, **This run** says how it was made:
+
+- when it ran, in which folder, with which patch, and which sessions it
+  read;
+- which settings were **not at their defaults**, node by node;
+- **what changed since** the previous run of the same patch: each setting
+  before and now. When nothing in the settings changed and the result still
+  differs, it says so: what the run read changed (the code of a node, a
+  review sheet).
+
+## Comparing, exporting, tidying
+
+- **Compare with…** shows a second report beside the first.
+- **Export .md…** saves the report as a Markdown file, its figures in a
+  folder beside it, to read, print or turn into another format anywhere.
+- **Open folder** shows the report's files.
+- **Remove duplicates…** deletes results identical to a newer one of the
+  same patch (the newest is kept): running a patch twice with nothing
+  changed gives the same result twice.
+
+## Where results live
+
+In the project: `results/` holds a folder per report, `logs/` a record of
+every run (what ran, with which receipts), and `cache/` every node's result,
+so that nothing is computed twice. The cache can be deleted at any time: it
+is only made again.
+
+## Discovery packages
+
+Two more buttons turn a result into something others can check:
+**Make a discovery package…** and **Open a discovery package…**. They are
+described in [Discovery packages](discovery.qmd).

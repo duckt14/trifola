@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -21,7 +22,7 @@ from mycelia.cli import main as cli
 from mycelia.cli.commands import LIBRARY, bundled_patches
 from mycelia.engine import passive
 from mycelia.engine.registry import Registry
-from mycelia.manual import Facts, facts, find_manual, generate, reference
+from mycelia.manual import Facts, example, facts, find_manual, generate, reference
 from mycelia.manual.generate import ASSETS, FONTS, LOGO, VARIABLES, main, variables_text
 from mycelia_sdk.guardrails import RULES
 from mycelia_sdk.types import TYPES
@@ -60,9 +61,22 @@ def test_the_variables_are_plain_yaml_quarto_reads() -> None:
 
 
 def test_every_variable_a_page_uses_is_written() -> None:
-    written = {"version"} | {
-        f"library.{key}" for key in ("nodes", "templates", "guardrails", "works")
-    }
+    told = example.variables(
+        {"title": "t", "folder": "f"},
+        {
+            "session": "s",
+            "structure": "",
+            "structure_title": "",
+            "recordings": [
+                {"name": "a", "role": "living specimen", "hours": 1.0},
+            ],
+        },
+    )
+    written = (
+        {"version"}
+        | {f"library.{key}" for key in ("nodes", "templates", "guardrails", "works")}
+        | {f"example.{key}" for key in told}
+    )
     used = {
         name
         for page in _pages()
@@ -115,10 +129,14 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Path:
     folder = tmp_path_factory.mktemp("manual")
     for path in MANUAL.rglob("*"):
         parts = set(path.relative_to(MANUAL).parts)
-        if path.is_file() and not parts & {"_site", ".quarto", "reference", "assets"}:
+        generated = {"_site", ".quarto", "reference", "assets", "example"}
+        if path.is_file() and not parts & generated and path.name != "_metadata.yml":
             target = folder / path.relative_to(MANUAL)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(path.read_bytes())
+    descriptor = json.loads((MANUAL / example.DESCRIPTOR).read_text("utf-8"))
+    descriptor["source"] = str((MANUAL / descriptor["source"]).resolve())
+    (folder / example.DESCRIPTOR).write_text(json.dumps(descriptor), "utf-8")
     generate(folder)
     return folder
 
@@ -275,3 +293,60 @@ def test_nothing_private_is_written(built: Path) -> None:
     for text in _reference(built).values():
         assert home not in text
         assert str(ROOT) not in text
+
+
+# ------------------------------------------------------------ the example --
+
+SESSION = ROOT / "tests" / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
+
+
+def test_the_example_is_described_and_found() -> None:
+    descriptor = example.read_descriptor(MANUAL)
+    assert descriptor["source_path"].exists()
+    assert descriptor["licence"] and descriptor["credit"]
+    assert re.fullmatch(r"[\w-]+", descriptor["folder"])
+
+
+def test_the_example_is_offered_imported_and_told(built: Path) -> None:
+    folder = built / example.FOLDER
+    descriptor = example.read_descriptor(MANUAL)
+    with zipfile.ZipFile(folder / f"{descriptor['folder']}.zip") as archive:
+        names = archive.namelist()
+    assert names and all(n.startswith(descriptor["folder"] + "/") for n in names)
+    facts = json.loads((folder / example.FACTS).read_text("utf-8"))
+    assert facts["recordings"] and facts["session"] == descriptor["folder"]
+    values = (built / VARIABLES).read_text("utf-8")
+    assert f'  zip: "{descriptor["folder"]}.zip"' in values
+    for recording in facts["recordings"]:
+        assert recording["name"] in values
+    meta = (built / example.METADATA).read_text("utf-8")
+    assert ("csv: true" in meta) == bool(descriptor.get("structure"))
+
+
+def test_a_usnea_session_shows_its_own_steps(tmp_path: Path) -> None:
+    (tmp_path / example.DESCRIPTOR).write_text(
+        json.dumps({"title": "A plant", "source": str(SESSION), "folder": "a-session"}),
+        "utf-8",
+    )
+    values, changed = example.prepare(tmp_path, _write)
+    assert values["structure"] == "" and values["count"] == "1"
+    assert "usnea: true" in (tmp_path / example.METADATA).read_text("utf-8")
+    assert (tmp_path / example.FOLDER / "a-session.zip").is_file()
+    assert changed
+    again, unchanged = example.prepare(tmp_path, _write)  # not imported twice
+    assert again == values and unchanged == []
+
+
+def _write(path: Path, text: str) -> bool:
+    if path.is_file() and path.read_text("utf-8") == text:
+        return False
+    path.write_text(text, "utf-8")
+    return True
+
+
+def test_a_missing_recording_is_said(tmp_path: Path) -> None:
+    (tmp_path / example.DESCRIPTOR).write_text(
+        json.dumps({"title": "t", "source": "nowhere", "folder": "f"}), "utf-8"
+    )
+    with pytest.raises(SystemExit, match="no recording"):
+        example.read_descriptor(tmp_path)

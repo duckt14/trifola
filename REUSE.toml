@@ -34,7 +34,7 @@ SPDX-FileCopyrightText = "2026 Enrico Turletti"
 SPDX-License-Identifier = "CC-BY-4.0"
 
 [[annotations]]
-path = ["manual/**/*.qmd"]
+path = ["manual/**/*.qmd", "manual/example.json"]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Enrico Turletti"
 SPDX-License-Identifier = "CC-BY-4.0"
