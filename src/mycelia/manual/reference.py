@@ -362,14 +362,19 @@ def _declared(function: str | None) -> str:
 
 def node_section(library: Library, d: Declaration, here: str) -> str:
     """A node's section: what its page in the window says, in Markdown."""
-    out = [f"## {d.name} {{#{node_anchor(d.id)}}}", ""]
-    out.append(f"`{d.id}` · version {d.version} · [source]({source_link(d)})")
-    out.append("")
+    out = [f"## {d.name} {{#{node_anchor(d.id)} .node}}", ""]
+    out += [
+        "::: {.meta}",
+        f"`{d.id}` · version {d.version} · [source]({source_link(d)})",
+        ":::",
+        "",
+    ]
     if d.summary:
+        out.append("::: {.summary}")
         for key in SUMMARY_KEYS:
             if key in d.summary:
-                out.append(f"**{SUMMARY_WORDS[key]}.** {d.summary[key]}")
-                out.append("")
+                out += [f"**{SUMMARY_WORDS[key]}.** {d.summary[key]}", ""]
+        out += [":::", ""]
     elif d.doc.strip():
         out += [demoted(d.doc.strip(), 2), ""]
     out += ["### Inputs", ""]
@@ -448,7 +453,9 @@ def node_section(library: Library, d: Declaration, here: str) -> str:
             "",
             "*How the node works, with its sources: for whoever wants the science.*",
             "",
+            "::: {.method}",
             demoted(d.doc.strip(), 3),
+            ":::",
             "",
         ]
     cited = citations_of(d)
@@ -536,24 +543,26 @@ def templates_text(library: Library) -> str:
     ]
     for name, data in library.templates:
         meta = data["view"]["template"]
-        out += [f"## {meta['title']} {{#{'template-' + slug(name)}}}", ""]
+        out += [f"## {meta['title']} {{#template-{slug(name)} .template}}", ""]
         if meta.get("question"):
-            out += [f"*{meta['question']}*", ""]
-        out += [f"`{name}`" + (f" · {meta['theme']}" if meta.get("theme") else ""), ""]
-        if meta.get("gives"):
-            out += [f"**What you get.** {meta['gives']}", ""]
-        if meta.get("needs"):
-            out += ["**What it needs.** " + ", ".join(meta["needs"]) + ".", ""]
+            out += ["::: {.question}", meta["question"], ":::", ""]
+        theme = f" · {meta['theme']}" if meta.get("theme") else ""
+        out += ["::: {.meta}", f"`{name}`{theme}", ":::", ""]
+        if meta.get("gives") or meta.get("needs"):
+            out.append("::: {.summary}")
+            if meta.get("gives"):
+                out += [f"**What you get.** {meta['gives']}", ""]
+            if meta.get("needs"):
+                out += ["**What it needs.** " + ", ".join(meta["needs"]) + ".", ""]
+            out += [":::", ""]
         frames = [f for f in data["view"].get("frames", []) if f.get("title")]
         if frames:
-            out += ["### Its steps", ""]
+            out += ["### Its steps", "", "::: {.steps}"]
             for frame in frames:
                 title = cell(frame["title"])
-                title += "" if title.endswith(("?", "!", ".")) else "."
-                out.append(
-                    f"- **{title}** " + " ".join(str(frame.get("text", "")).split())
-                )
-            out.append("")
+                text = " ".join(str(frame.get("text", "")).split())
+                out += [f"- **{title}**  ", f"  {text}" if text else ""]
+            out += [":::", ""]
         used = []
         for node in data.get("nodes", []):
             if node["node"] not in used:
@@ -591,9 +600,11 @@ def types_text(library: Library) -> str:
     ]
     for name, info in TYPES.items():
         out += [
-            f"## {info.title} {{#{type_anchor(name)}}}",
+            f"## {info.title} {{#{type_anchor(name)} .ptype}}",
             "",
+            "::: {.meta}",
             f"`{name}`",
+            ":::",
             "",
             info.description,
             "",
@@ -650,7 +661,7 @@ def guardrails_text(library: Library) -> str:
             [
                 [
                     f"[{cell(r.title)}](#{rule_anchor(r.id)})",
-                    GRADE_WORDS.get(r.grade, r.grade),
+                    f"[{GRADE_WORDS.get(r.grade, r.grade)}]{{.grade .grade-{r.grade}}}",
                 ]
                 for r in RULES.values()
             ],
@@ -658,9 +669,12 @@ def guardrails_text(library: Library) -> str:
         "",
     ]
     for rule in RULES.values():
-        out += [f"## {rule.title} {{#{rule_anchor(rule.id)}}}", ""]
+        out += [f"## {rule.title} {{#{rule_anchor(rule.id)} .rule}}", ""]
         out += [
-            f"**{GRADE_WORDS.get(rule.grade, rule.grade)}** · `{rule.id}`",
+            "::: {.meta}",
+            f"[{GRADE_WORDS.get(rule.grade, rule.grade)}]{{.grade .grade-{rule.grade}}}"
+            f" · `{rule.id}`",
+            ":::",
             "",
             rule.why,
             "",
@@ -693,6 +707,14 @@ def _subcommands(
     return found
 
 
+def as_code(text: str) -> str:
+    """Options named in a text set as code, so that ``--project`` keeps its dashes.
+
+    Left as plain text, Pandoc's typography would turn ``--`` into a dash.
+    """
+    return re.sub(r"(?<![\w`-])(--?[a-z][\w-]*)", r"`\1`", text)
+
+
 def _argument_rows(parser: argparse.ArgumentParser) -> list[list[str]]:
     rows = []
     for action in parser._actions:
@@ -704,7 +726,9 @@ def _argument_rows(parser: argparse.ArgumentParser) -> list[list[str]]:
                 name += f" `{action.metavar or action.dest.upper()}`"
         else:
             name = f"`{action.metavar or action.dest}`"
-        text = cell(str(action.help or "").replace("%(default)s", str(action.default)))
+        text = as_code(
+            cell(str(action.help or "").replace("%(default)s", str(action.default)))
+        )
         extra = []
         if action.choices and not isinstance(action.choices, dict):
             extra.append("one of " + ", ".join(f"`{c}`" for c in action.choices))
@@ -731,34 +755,38 @@ def command_line_text() -> str:
             "explains "
             "itself: `mycelia COMMAND --help`.",
             "",
-            "```",
+            "```{.terminal}",
             root.format_usage().strip(),
             "```",
             "",
-            table(["Option", "What it does"], _argument_rows(root)),
+            table(["Option", "What it does"], _argument_rows(root), (34, 66)),
             "",
         ]
 
         def walk(parser: argparse.ArgumentParser, path: list[str], level: int) -> None:
             for name, help_text, sub in _subcommands(parser):
                 full = " ".join([*path, name])
-                out.extend([f"{'#' * level} `{full}` {{#cmd-{slug(full)}}}", ""])
+                out.extend(
+                    [f"{'#' * level} `{full}` {{#cmd-{slug(full)} .command}}", ""]
+                )
                 if help_text:
-                    out.extend([help_text, ""])
+                    out.extend([as_code(help_text), ""])
                 if sub.description and sub.description != help_text:
-                    out.extend([" ".join(sub.description.split()), ""])
+                    out.extend([as_code(" ".join(sub.description.split())), ""])
                 children = _subcommands(sub)
                 usage = sub.format_usage().strip().removeprefix("usage: ")
-                out.extend(["```", usage, "```", ""])
+                out.extend(["```{.terminal}", usage, "```", ""])
                 rows = _argument_rows(sub)
                 if rows:
-                    out.extend([table(["Argument", "What it gives"], rows), ""])
+                    out.extend(
+                        [table(["Argument", "What it gives"], rows, (34, 66)), ""]
+                    )
                 if children:
                     walk(sub, [*path, name], min(level + 1, 4))
 
         walk(root, ["mycelia"], 2)
         out += [
-            "## What the command answers {#cmd-exit}",
+            "## What the command answers {#cmd-exit .command}",
             "",
             "Every command ends with a number the shell can test (`$?`):",
             "",

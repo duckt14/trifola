@@ -21,16 +21,28 @@ $navbar-hl: #6B4FC2;
 $sidebar-bg: #F7F5F0;
 $footer-bg: #F7F5F0;
 $code-color: #1D1B18;
-$code-block-bg: #FBFAF7;
+$code-block-bg: #EFECE5;
 $callout-color-note: #6B4FC2;
 $callout-color-tip: #2F7A52;
 $callout-color-warning: #9A6410;
 $callout-color-caution: #9A6410;
 $callout-color-important: #B93A34;
+$pre-color: #1D1B18;
 $table-border-color: #E2DED5;
 
 /*-- scss:rules --*/
 :root {
+  --mycelia-surface: #FFFFFF;
+  --mycelia-sidebar: #EFECE5;
+  --mycelia-line-strong: #C9C3B7;
+  --mycelia-muted: #615C53;
+  --mycelia-faint: #938D82;
+  --mycelia-term-bg: #EFECE5;
+  --mycelia-term-head: #E6E2D9;
+  --mycelia-term-fg: #1D1B18;
+  --mycelia-term-line: #DDD8CD;
+  --mycelia-problem-tint: #F8E5E3;
+  --mycelia-caution-tint: #F7EDDC;
   --mycelia-line: #E2DED5;
   --mycelia-tint: #ECE7F8;
   --mycelia-accent: #6B4FC2;

@@ -37,9 +37,93 @@ a:hover { text-underline-offset: 3px; }
 .sidebar-item-section > .sidebar-item-container .sidebar-item-text { font-weight: 600; }
 .sidebar-link.active { font-weight: 600; }
 
-// code: dark slabs, as on the website
-div.sourceCode, pre.sourceCode { border-radius: $border-radius-lg; border: 1px solid var(--mycelia-line); }
-:not(pre) > code { padding: 0.12em 0.4em; border-radius: 6px; background: var(--mycelia-tint); color: inherit; }
+// ---- code -----------------------------------------------------------------
+// Every block of code sits on its own slab, a shade away from the page, and
+// its text follows the theme: never black on the dark theme.
+div.sourceCode, pre:not(.sourceCode) {
+  background: var(--mycelia-term-bg) !important;
+  border: 1px solid var(--mycelia-term-line);
+  border-radius: $border-radius-lg;
+  margin: 1rem 0 1.4rem;
+}
+div.sourceCode pre.sourceCode { background: transparent !important; border: 0; margin: 0; }
+pre, pre code, pre.sourceCode code { color: var(--mycelia-term-fg) !important; }
+pre { padding: 1rem 1.2rem; font-size: 0.86rem; line-height: 1.6; }
+:not(pre) > code {
+  padding: 0.12em 0.4em; border-radius: 6px;
+  background: var(--mycelia-tint); color: inherit;
+}
+
+// a block of terminal: a strip on top with its name, like a window
+div.sourceCode:has(> pre.terminal), pre.terminal:not(.sourceCode) {
+  position: relative;
+  padding-top: 2rem;
+  background:
+    linear-gradient(var(--mycelia-term-head), var(--mycelia-term-head)) top / 100% 1.85rem no-repeat,
+    var(--mycelia-term-bg) !important;
+}
+div.sourceCode:has(> pre.terminal)::before, pre.terminal:not(.sourceCode)::before {
+  content: "Terminal";
+  position: absolute; top: 0.55rem; left: 1.2rem;
+  font: 600 0.68rem/1 $font-family-sans-serif;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--mycelia-faint);
+}
+
+// ---- tables ---------------------------------------------------------------
+.table > thead > tr > th, table > thead > tr > th {
+  font-size: 0.74rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase;
+  color: var(--mycelia-muted); border-bottom: 1px solid var(--mycelia-line-strong) !important;
+  padding-bottom: 0.6rem;
+}
+.table > tbody > tr > td { border-bottom: 1px solid var(--mycelia-line); vertical-align: top; }
+.table small { color: var(--mycelia-muted); }
+.table { margin: 0.6rem 0 1.6rem; }
+
+// ---- the Reference: one thing at a time ----------------------------------
+// Each node, template, rule and type opens with a rule across the page and
+// room above it; its parts are labelled in small capitals, so that the eye
+// finds where one ends and the next begins.
+section.node, section.template, section.rule, section.ptype, section.command.level2 {
+  margin-top: 4.5rem;
+  padding-top: 2.4rem;
+  border-top: 1px solid var(--mycelia-line-strong);
+}
+section.command.level3 { margin-top: 2.6rem; }
+section.node > h2, section.template > h2, section.rule > h2, section.ptype > h2,
+section.command.level2 > h2 {
+  font-size: 2rem; margin-top: 0; margin-bottom: 0.3rem;
+}
+section.command.level3 > h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
+section.node h3, section.template h3 {
+  font-size: 0.76rem; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--mycelia-muted); margin: 2.4rem 0 0.7rem;
+}
+.meta { font-size: 0.9rem; color: var(--mycelia-muted); margin: 0 0 1.4rem; }
+.meta p { margin: 0; }
+.meta code { font-size: 0.85em; }
+.summary {
+  background: var(--mycelia-surface); border: 1px solid var(--mycelia-line);
+  border-radius: $border-radius-lg; padding: 1.1rem 1.35rem; margin: 0 0 0.6rem;
+}
+.summary p { margin: 0 0 0.6rem; }
+.summary p:last-child { margin-bottom: 0; }
+.summary strong { color: var(--mycelia-accent); font-weight: 600; }
+.method { border-left: 3px solid var(--mycelia-tint); padding-left: 1.3rem; }
+.question p { font-size: 1.22rem; line-height: 1.45; margin: 0.2rem 0 0.6rem; }
+.steps ul { list-style: none; padding: 0; margin: 0; }
+.steps li {
+  border-left: 2px solid var(--mycelia-line-strong); padding: 0.15rem 0 0.15rem 1rem;
+  margin: 0 0 0.9rem;
+}
+.steps li strong { display: inline-block; margin-bottom: 0.15rem; }
+.grade {
+  display: inline-block; padding: 0.12rem 0.65rem; border-radius: 999px;
+  font-weight: 600; font-size: 0.85em;
+}
+.grade-block { background: var(--mycelia-problem-tint); color: var(--mycelia-problem); }
+.grade-warning { background: var(--mycelia-caution-tint); color: var(--mycelia-caution); }
+.grade-note { background: var(--mycelia-tint); color: var(--mycelia-accent); }
 
 // callouts in the status colours of the interface, never colour alone
 .callout { border-radius: $border-radius; border-left-width: 4px !important; box-shadow: none !important; }
@@ -56,5 +140,6 @@ kbd { font-family: $font-family-sans-serif; font-size: 0.85em; border-radius: 5p
 
 // the Reference: a type never breaks over two lines, a work stands apart
 .nowrap { white-space: nowrap; }
-.work { margin: 0 0 1.1rem; }
-.work small { display: block; margin-top: 0.25rem; color: $text-muted; }
+.work { margin: 0; padding: 0.95rem 0; border-bottom: 1px solid var(--mycelia-line); }
+.work p { margin: 0; }
+.work small { display: block; margin-top: 0.35rem; color: var(--mycelia-muted); }

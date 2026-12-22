@@ -187,7 +187,7 @@ def test_every_node_has_its_section_on_its_category_page(built: Path) -> None:
     assert len(library.nodes) == facts().nodes + len(passive.DECLARATIONS)
     for d in library.nodes:
         page = written[library.pages[d.id]]
-        assert f"## {d.name} {{#{reference.node_anchor(d.id)}}}" in page
+        assert f"## {d.name} {{#{reference.node_anchor(d.id)} .node}}" in page
         assert f"`{d.id}` · version {d.version}" in page
         for name in (*d.inputs, *d.outputs, *d.params):
             assert f"`{name}`" in page, f"{d.id}: {name} is not on its page"
@@ -205,14 +205,16 @@ def test_every_guardrail_template_type_and_work_is_written(built: Path) -> None:
     written = _reference(built)
     library = reference.read_library()
     for rule in RULES.values():
-        assert f"{{#{reference.rule_anchor(rule.id)}}}" in written["guardrails.qmd"]
+        assert (
+            f"{{#{reference.rule_anchor(rule.id)} .rule}}" in written["guardrails.qmd"]
+        )
     for name, _data in library.templates:
         assert f"`{name}`" in written["templates.qmd"]
     assert len(library.templates) == facts().templates
     for work in library.works:
         assert f"#work-{reference.slug(work['id'])} " in written["bibliography.qmd"]
     for type_name in TYPES:
-        assert f"{{#{reference.type_anchor(type_name)}}}" in written["types.qmd"]
+        assert f"{{#{reference.type_anchor(type_name)} .ptype}}" in written["types.qmd"]
     assert (built / reference.FOLDER / reference.CSL_FILE).is_file()
 
 
@@ -222,7 +224,7 @@ def test_every_command_is_written(built: Path) -> None:
     def walk(parser: argparse.ArgumentParser, path: list[str]) -> None:
         for name, _help, sub in reference._subcommands(parser):
             full = " ".join([*path, name])
-            assert f"`{full}` {{#cmd-{reference.slug(full)}}}" in page
+            assert f"`{full}` {{#cmd-{reference.slug(full)} .command}}" in page
             walk(sub, [*path, name])
 
     walk(cli._build_parser(), ["mycelia"])

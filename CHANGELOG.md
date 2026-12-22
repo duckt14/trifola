@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — the manual, easier on the eye
+
+- Every block of code sits on its own slab, a shade away from the page, and
+  its text follows the theme: on the dark theme it was black, and unreadable.
+  The usage lines of the Command line look like a terminal, with a strip on
+  top that says so; options keep their two dashes instead of becoming a dash.
+- In the Reference each node, template, guardrail, pin type and command
+  opens with a line across the page and room above it; its three plain lines
+  sit together in a box, its parts are labelled in small capitals, its
+  method is set apart, and a guardrail's grade is a coloured label. Table
+  headers are small capitals over a firmer line.
+
 ### Added — the manual, 2 of 4: the Reference
 
 - The manual's Reference is written from the program each time the manual
