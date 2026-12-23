@@ -6,6 +6,21 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — a palette of earth, easy on the eyes
+
+- The chrome takes the colours of the earth truffles grow in: warm paper
+  and umber ink in the light theme, humus and pale hyphae in the dark one.
+  The accent is the violet-black of a ripe black truffle's flesh
+  (*Tuber melanosporum*), the one hue that the earthy pin types never take,
+  so a selection always stands out. The program, the website and the
+  manual share the same colours.
+- Reading comes first: secondary and faint text, the status colours and
+  the edges of controls are darker in the light theme and lighter in the
+  dark one, so that every text reads at 4.5:1 or more on every background
+  (body text 11:1 or more), controls show their edges at 3:1, and dark-theme
+  text no longer glares. `tests/test_gui_palette.py` holds the program and
+  the website to these figures.
+
 ### Changed — MYCELIA is now TRIFOLA
 
 - The program, its development kit, its commands, its formats and its

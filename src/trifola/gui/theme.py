@@ -3,12 +3,20 @@
 
 """How TRIFOLA looks: two themes, one accent, one typeface.
 
-The palette is TRIFOLA's own. The light theme is paper and ink, the dark
-theme is humus with pale hyphae for text. A single accent, the violet of the
-amethyst deceiver (*Laccaria amethystina*, a fungus that lives in mycorrhiza
-with trees), marks what can be acted on and what is selected; nothing else
-in the chrome is coloured. Status colours (good, look at this, problem) are
+The palette is TRIFOLA's own, the colours of the earth truffles grow in.
+The light theme is warm paper and umber ink, the dark theme is humus with
+pale hyphae for text. A single accent, the violet-black of a ripe black
+truffle's flesh (*Tuber melanosporum*), deepened in light and lightened in
+dark, marks what can be acted on and what is selected; nothing else in the
+chrome is coloured. It is the one hue the earthy colours of pin types never
+take, so a selection always stands out. Status colours (good, look at this, problem) are
 used only for status, and always next to an icon or a word, never alone.
+
+Everything is made to be read for hours without strain (and checked by
+``tests/test_gui_palette.py``): body text at least 11:1 on every background
+it sits on, but never pure black on white or white on black; secondary text
+at least 6:1, faint text and status colours at least 4.5:1, the edges of
+controls at least 3:1; the accent far from every tone of pin types.
 
 Data have their own colours, kept apart from the chrome: the three series
 colours validated for colour blindness in the October figures (blue, orange,
@@ -91,29 +99,29 @@ class Theme:
 LIGHT = Theme(
     name="light",
     dark=False,
-    window="#F7F5F0",
-    sidebar="#EFECE5",
+    window="#F6F1E8",
+    sidebar="#EDE6DA",
     surface="#FFFFFF",
-    raised="#FBFAF7",
-    line="#E2DED5",
-    line_strong="#C9C3B7",
-    text="#1D1B18",
-    text_muted="#615C53",
-    text_faint="#938D82",
-    accent="#6B4FC2",
-    accent_hover="#5A40AD",
-    accent_tint="#ECE7F8",
+    raised="#FBF8F2",
+    line="#E3DACB",
+    line_strong="#978974",
+    text="#1F1812",
+    text_muted="#5C4D40",
+    text_faint="#726453",
+    accent="#623E87",
+    accent_hover="#522D74",
+    accent_tint="#EDE6F6",
     on_accent="#FFFFFF",
-    good="#2F7A52",
-    caution="#9A6410",
-    problem="#B93A34",
+    good="#216E47",
+    caution="#8A5500",
+    problem="#B1332E",
     good_tint="#E5F1EA",
     caution_tint="#F7EDDC",
     problem_tint="#F8E5E3",
     series=("#2a78d6", "#eb6834", "#1baf7a"),
     plot_background="#FFFFFF",
-    grid="#ECE9E2",
-    gap_tint="#E9E6DF",
+    grid="#EDE6DB",
+    gap_tint="#EAE3D7",
     transient_tint="#F5E6C8",
     excluded_tint="#E4E1EC",
     saturation_tint="#F6D9D6",
@@ -124,19 +132,19 @@ LIGHT = Theme(
 DARK = Theme(
     name="dark",
     dark=True,
-    window="#141311",
-    sidebar="#191815",
-    surface="#1F1D1A",
-    raised="#26241F",
-    line="#33302A",
-    line_strong="#4A463E",
-    text="#ECE8DF",
-    text_muted="#A8A296",
-    text_faint="#757064",
-    accent="#A996EE",
-    accent_hover="#BBABF3",
-    accent_tint="#2C2740",
-    on_accent="#141311",
+    window="#16120E",
+    sidebar="#1B1612",
+    surface="#211B16",
+    raised="#2A231C",
+    line="#382E25",
+    line_strong="#736558",
+    text="#E8DFD1",
+    text_muted="#B7A895",
+    text_faint="#9B8C7B",
+    accent="#BC96E7",
+    accent_hover="#CFA9FB",
+    accent_tint="#2C2138",
+    on_accent="#16120E",
     good="#7FC59C",
     caution="#E0B35E",
     problem="#EC8A82",
@@ -144,14 +152,14 @@ DARK = Theme(
     caution_tint="#332A19",
     problem_tint="#3A2321",
     series=("#5B9BEA", "#F08A5D", "#3CC895"),
-    plot_background="#1A1916",
-    grid="#2A2823",
-    gap_tint="#2B2924",
+    plot_background="#1C1713",
+    grid="#2D251E",
+    gap_tint="#2E2620",
     transient_tint="#3A3121",
     excluded_tint="#2B2838",
     saturation_tint="#41262A",
-    note="#28251E",
-    note_line="#4A4434",
+    note="#2A231B",
+    note_line="#4C4132",
 )
 
 

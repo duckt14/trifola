@@ -4,48 +4,48 @@
 // The dark theme: humus, with pale hyphae for text.
 
 /*-- scss:defaults --*/
-$body-bg: #141311;
-$body-color: #ECE8DF;
-$primary: #A996EE;
-$secondary: #A8A296;
+$body-bg: #16120E;
+$body-color: #E8DFD1;
+$primary: #BC96E7;
+$secondary: #B7A895;
 $success: #7FC59C;
 $warning: #E0B35E;
 $danger: #EC8A82;
-$info: #A996EE;
-$link-color: #A996EE;
-$text-muted: #A8A296;
-$border-color: #33302A;
-$navbar-bg: #141311;
-$navbar-fg: #ECE8DF;
-$navbar-hl: #A996EE;
-$sidebar-bg: #141311;
-$footer-bg: #141311;
-$code-color: #ECE8DF;
-$code-block-bg: #1E1C19;
-$callout-color-note: #A996EE;
+$info: #BC96E7;
+$link-color: #BC96E7;
+$text-muted: #B7A895;
+$border-color: #382E25;
+$navbar-bg: #16120E;
+$navbar-fg: #E8DFD1;
+$navbar-hl: #BC96E7;
+$sidebar-bg: #16120E;
+$footer-bg: #16120E;
+$code-color: #E8DFD1;
+$code-block-bg: #1F1914;
+$callout-color-note: #BC96E7;
 $callout-color-tip: #7FC59C;
 $callout-color-warning: #E0B35E;
 $callout-color-caution: #E0B35E;
 $callout-color-important: #EC8A82;
-$pre-color: #ECE8DF;
-$table-border-color: #33302A;
+$pre-color: #E8DFD1;
+$table-border-color: #382E25;
 
 /*-- scss:rules --*/
 :root {
-  --trifola-surface: #1F1D1A;
-  --trifola-sidebar: #191815;
-  --trifola-line-strong: #4A463E;
-  --trifola-muted: #A8A296;
-  --trifola-faint: #757064;
-  --trifola-term-bg: #1E1C19;
-  --trifola-term-head: #26241F;
-  --trifola-term-fg: #ECE8DF;
-  --trifola-term-line: #36332C;
+  --trifola-surface: #211B16;
+  --trifola-sidebar: #1B1612;
+  --trifola-line-strong: #736558;
+  --trifola-muted: #B7A895;
+  --trifola-faint: #9B8C7B;
+  --trifola-term-bg: #1F1914;
+  --trifola-term-head: #2A231C;
+  --trifola-term-fg: #E8DFD1;
+  --trifola-term-line: #3A3027;
   --trifola-problem-tint: #3A2321;
   --trifola-caution-tint: #332A19;
-  --trifola-line: #33302A;
-  --trifola-tint: #2C2740;
-  --trifola-accent: #A996EE;
+  --trifola-line: #382E25;
+  --trifola-tint: #2C2138;
+  --trifola-accent: #BC96E7;
   --trifola-good: #7FC59C;
   --trifola-caution: #E0B35E;
   --trifola-problem: #EC8A82;
