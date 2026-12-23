@@ -243,3 +243,27 @@ A new page must also be added to the sidebar in `manual/_quarto.yml`: a test
 fails if a page is unreachable or the sidebar links a page that is missing.
 `scripts/check.sh` renders the manual when Quarto is installed, and the
 Manual workflow renders it on every change.
+
+## The website
+
+The website is three hand-written pages in `site/` (`index.html`, the landing
+page; `story.html`; `roadmap.html`), each one file with its own styles and
+script, plus `site/fonts.css`. Open them straight in a browser to see them;
+the links to the manual (`manual/…`) work once the two are put together:
+
+```
+quarto render manual
+uv run python -m mycelia.manual.publish _pages
+python -m http.server --directory _pages 8000   # then open http://localhost:8000
+```
+
+`mycelia.manual.publish` copies the pages, the Inter typeface and the logo
+(from the interface) and the rendered manual, under `manual/`, into the
+folder it is given. The landing page shows four numbers (nodes, templates,
+guardrails, works) written in its HTML: when the program changes them,
+`publish` refuses, says the numbers to write, and so does a test.
+
+The *Pages* workflow (`.github/workflows/pages.yml`) does the same at every
+push to `main` and publishes the result on GitHub Pages, at
+<https://duckt14.github.io/mycelia/>. It needs, once, *Settings → Pages →
+Source: GitHub Actions* in the repository.

@@ -4,27 +4,30 @@ Post-hoc analysis of plant and fungal electrophysiology.
 
 MYCELIA reads sessions recorded by [USNEA](#relationship-with-usnea), and
 folders of CSV files from other instruments described by an
-[input structure](docs/INPUT_STRUCTURES.md); it checks them, analyses them with typed node patches and produces reproducible tables,
+[input structure](https://duckt14.github.io/mycelia/manual/using/input-structures.html); it checks them, analyses them with typed node patches and produces reproducible tables,
 figures and reports — for a single session or for a campaign of months.
 
-> **Status: pre-alpha.** Stages 0 to 3 and 4a–4b are done: reading and
-> checking sessions, the engine, the interface, the node editor and the
-> library that rebuilds the October analysis with its report. Stage 4c, the
-> importers, is under way. See [the development plan](#development-plan).
+> **Status: pre-alpha.** Stages 0 to 6 are done: reading and checking
+> sessions, the engine, the interface, the node editor, the reports and the
+> reviewed library, with the website and the manual. Stage 7, the installers,
+> is next. See [the development plan](#development-plan).
+
+**Website:** <https://duckt14.github.io/mycelia/> ·
+**Manual:** <https://duckt14.github.io/mycelia/manual/>
 
 ## What it is for
 
-- **Open sharing.** Recordings leave as an [open package](docs/SHARING.md)
+- **Open sharing.** Recordings leave as an [open package](https://duckt14.github.io/mycelia/manual/using/sharing.html)
   anyone can read without MYCELIA: microvolts, UTC times, plain tables, a
   Croissant 1.1 description and a SHA-256 for every file; the licence, the
   place's detail and every name and note are the sharer's choice.
 - **A catalogue of motifs.** Families of motifs found beyond chance are
-  [catalogued](docs/CATALOGUE.md) with their organism, method, prototype and
+  [catalogued](https://duckt14.github.io/mycelia/manual/using/catalogue.html) with their organism, method, prototype and
   provenance, compared only when computed the same way, and shared as open
   packages; later sightings say how far each one holds. The Motif
   catalogue section is where you decide what runs propose and look after
   your catalogues.
-- **Discovery packages.** A run with its [claims](docs/DISCOVERY.md),
+- **Discovery packages.** A run with its [claims](https://duckt14.github.io/mycelia/manual/using/discovery.html),
   positive or negative, and everything needed to check them: the data, the
   patch, the nodes' code, the environment and the results expected.
   Whoever receives one checks it and does it again, from Results or the
@@ -91,11 +94,13 @@ uv run mycelia info
 uv run mycelia-gui
 ```
 
-## The manual
+## The website and the manual
 
-The manual is in [`manual/`](manual/), built with [Quarto](https://quarto.org);
-it will be published at <https://duckt14.github.io/mycelia/manual/>. How to
-build it: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#the-manual).
+The website is in [`site/`](site/) (three pages: the landing page, the story
+and the roadmap); the manual is in [`manual/`](manual/), built with
+[Quarto](https://quarto.org). Both are published together on GitHub Pages at
+<https://duckt14.github.io/mycelia/>, by the *Pages* workflow, at every push
+to `main`. How to build them: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#the-manual).
 
 ## Licence
 

@@ -1,7 +1,7 @@
 {
   "about": "The recording the manual's first session uses. To use another, change this file: the manual's words follow (names, roles, hours, the steps for CSV files or for a USNEA session).",
-  "title": "A fungal fruiting body, with two controls",
-  "description": "About ten hours each from the fruiting body of a fungus and from two controls of the same recorder: its input shorted, and its electrodes in water. Recorded in October 2026 as hourly CSV files, with the recorder's own clock and the computer's time.",
+  "title": "A fruiting body of *Schizophyllum commune*, with two controls",
+  "description": "About ten hours each from a fruiting body of the split-gill fungus, *Schizophyllum commune*, and from two controls of the same recorder: its input shorted, and its electrodes in water. Recorded in October 2026 as hourly CSV files, with the recorder's own clock and the computer's time.",
   "source": "../tests/regression/october/recordings.tar.xz",
   "folder": "mycelia-example",
   "structure": "october_2026_recorder",

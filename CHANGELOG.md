@@ -6,6 +6,30 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the website, and its publication with the manual
+
+- **The website** in `site/`: the landing page, the story and the roadmap,
+  with Inter served from the site itself (nothing is loaded from other
+  sites) and links to the manual, to its guardrails, its bibliography and
+  its installation page. The roadmap now says the website and the manual
+  are done and the installers are under way.
+- `python -m mycelia.manual.publish OUT` puts the website, the typeface,
+  the logo and the rendered manual (under `manual/`) together; it refuses a
+  landing page whose numbers (nodes, templates, guardrails, works) are not
+  the program's, and says which to write.
+- **The Pages workflow** builds the manual with its pictures, puts it
+  together with the website and publishes both on GitHub Pages, at
+  <https://duckt14.github.io/mycelia/>, at every push to `main`.
+
+### Changed — the documentation points to the manual
+
+- `docs/INPUT_STRUCTURES.md`, `SHARING.md`, `CATALOGUE.md` and
+  `DISCOVERY.md` are now short pages that lead to the same chapters of the
+  manual, the one text kept up to date; the README links the manual's
+  pages, the website, and says stages 0 to 6 are done.
+- The manual's example recording names its species: a fruiting body of
+  *Schizophyllum commune*.
+
 ### Added — the manual, 4 of 4: Writing nodes, About, pictures of the window
 
 - *Writing nodes*: **Your first node** (from *New node…* to the patch,
