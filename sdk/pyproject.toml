@@ -6,9 +6,9 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mycelia-sdk"
+name = "trifola-sdk"
 dynamic = ["version"]
-description = "The kit for writing and running MYCELIA nodes."
+description = "The kit for writing and running TRIFOLA nodes."
 readme = "README.md"
 requires-python = ">=3.12"
 license = "GPL-3.0-or-later"
@@ -30,11 +30,11 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://duckt14.github.io/mycelia/"
-Source = "https://github.com/duckt14/mycelia"
+Homepage = "https://trifola.org/"
+Source = "https://github.com/duckt14/trifola"
 
 [tool.hatch.version]
-path = "src/mycelia_sdk/_version.py"
+path = "src/trifola_sdk/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mycelia_sdk"]
+packages = ["src/trifola_sdk"]

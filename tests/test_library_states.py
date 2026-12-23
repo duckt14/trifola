@@ -18,9 +18,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Table
-from mycelia_sdk.guardrails import RULES
 from support.run_node import run_node
+from trifola_sdk import Context, Table
+from trifola_sdk.guardrails import RULES
 
 CTX = Context(Path(), 0)
 
@@ -29,7 +29,7 @@ CTX = Context(Path(), 0)
 
 
 def test_bands_are_read_and_checked() -> None:
-    from mycelia.library.states._features import bands_of
+    from trifola.library.states._features import bands_of
 
     bands = bands_of("very slow: 1800-86400; slow: 120-7200")
     assert [b.key for b in bands] == ["very_slow", "slow"]
@@ -43,7 +43,7 @@ def test_bands_are_read_and_checked() -> None:
 
 
 def test_features_tell_the_two_states_apart_and_skip_the_gap() -> None:
-    from mycelia.library.states import state_features
+    from trifola.library.states import state_features
 
     inputs, params = state_features.example(CTX)
     out, ctx = run_node("states/state_features.py", inputs, params)
@@ -64,7 +64,7 @@ def test_features_tell_the_two_states_apart_and_skip_the_gap() -> None:
 
 
 def test_features_take_the_environment_apart() -> None:
-    from mycelia.library.states import state_features
+    from trifola.library.states import state_features
 
     recording = state_features.synthetic(0, days=1.0)
     t = recording.arrays()[0]
@@ -87,7 +87,7 @@ def test_features_take_the_environment_apart() -> None:
 
 
 def test_the_index_follows_the_states_and_exports_for_a_device(tmp_path: Path) -> None:
-    from mycelia.library.states import state_index
+    from trifola.library.states import state_index
 
     inputs, params = state_index.example(CTX)
     out, ctx = run_node(
@@ -107,11 +107,11 @@ def test_the_index_follows_the_states_and_exports_for_a_device(tmp_path: Path) -
     weights = out["weights"].data.to_pandas()
     assert (weights["agreement"] > 0.9).all()
     exported = json.loads((tmp_path / "lights.json").read_text())
-    assert exported["format"] == "mycelia-state-index"
+    assert exported["format"] == "trifola-state-index"
     assert len(exported["features"][0]["thresholds"]) == 31
     assert exported["bands"] == []  # the example's features carry no bands
     # the index is an activity: rhythm and environment nodes read it
-    from mycelia_sdk.activity import activity_of
+    from trifola_sdk.activity import activity_of
 
     assert activity_of(out["index"])[0].step == 1800.0
 
@@ -150,7 +150,7 @@ def test_weights_that_change_between_periods_are_flagged(tmp_path: Path) -> None
 
 
 def test_classes_are_found_only_when_they_recur() -> None:
-    from mycelia.library.states import state_classes
+    from trifola.library.states import state_classes
 
     params = {"resamplings": 10, "null_clouds": 15, "k_max": 4}
     out, _ = run_node(
@@ -184,9 +184,9 @@ def test_outliers_split_from_a_cloud_are_suspicious() -> None:
             "kurtosis": x[:, 2],
         }
     )
-    from mycelia.library.states._features import normal_scores
-    from mycelia.library.states.state_classes import kmeans
-    from mycelia_sdk.clusters import adjusted_rand
+    from trifola.library.states._features import normal_scores
+    from trifola.library.states.state_classes import kmeans
+    from trifola_sdk.clusters import adjusted_rand
 
     # on raw values two classes isolate the outliers, perfectly stable
     labels, _, _ = kmeans(x, 2, rng)
@@ -202,7 +202,7 @@ def test_outliers_split_from_a_cloud_are_suspicious() -> None:
 
 
 def test_relaxation_is_measured_through_the_noise() -> None:
-    from mycelia.library.states import relaxation_dynamics
+    from trifola.library.states import relaxation_dynamics
 
     inputs, params = relaxation_dynamics.example(CTX)
     out, _ = run_node("states/relaxation_dynamics.py", inputs, params)
@@ -215,7 +215,7 @@ def test_relaxation_is_measured_through_the_noise() -> None:
 
 
 def test_two_time_scales_and_groups_by_a_variable() -> None:
-    from mycelia.library.states import relaxation_dynamics
+    from trifola.library.states import relaxation_dynamics
 
     rng = np.random.default_rng(0)
     n = 4320
@@ -247,7 +247,7 @@ def test_two_time_scales_and_groups_by_a_variable() -> None:
 
 
 def test_class_power_holds() -> None:
-    from mycelia.library.states import state_classes
+    from trifola.library.states import state_classes
 
     assert state_classes.power(CTX).passed
 

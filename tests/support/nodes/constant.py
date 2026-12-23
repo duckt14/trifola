@@ -18,7 +18,7 @@ NODE = {
 
 def run(inputs, params, ctx):
     ctx.progress(0.5, "choosing")
-    return {"value": __import__("mycelia_sdk").Scalar(params["value"], "uV")}
+    return {"value": __import__("trifola_sdk").Scalar(params["value"], "uV")}
 
 
 def example(ctx):

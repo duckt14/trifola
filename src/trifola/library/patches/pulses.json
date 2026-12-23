@@ -1,0 +1,669 @@
+{
+  "format": "trifola-patch",
+  "revision": "1.2",
+  "name": "pulses",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "trifola.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        240.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        411.0
+      ]
+    },
+    {
+      "key": "pick_control",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "inert substrate"
+      },
+      "position": [
+        24.0,
+        604.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        240.0
+      ]
+    },
+    {
+      "key": "settle_control",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        455.0
+      ]
+    },
+    {
+      "key": "pulses_specimen",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        664.0,
+        240.0
+      ]
+    },
+    {
+      "key": "pulses_control",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        664.0,
+        455.0
+      ]
+    },
+    {
+      "key": "coupling",
+      "node": "trifola.origin.control_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        984.0,
+        240.0
+      ]
+    },
+    {
+      "key": "common",
+      "node": "trifola.statistics.common_amplitude",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        984.0,
+        455.0
+      ]
+    },
+    {
+      "key": "polarity",
+      "node": "trifola.origin.polarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1304.0,
+        240.0
+      ]
+    },
+    {
+      "key": "polarities",
+      "node": "trifola.origin.polarity_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1304.0,
+        455.0
+      ]
+    },
+    {
+      "key": "durations",
+      "node": "trifola.origin.duration_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1304.0,
+        670.0
+      ]
+    },
+    {
+      "key": "drift",
+      "node": "trifola.origin.drift_association",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1304.0,
+        885.0
+      ]
+    },
+    {
+      "key": "shapes",
+      "node": "trifola.events.event_shapes",
+      "version": "1.0.1",
+      "params": {},
+      "position": [
+        1624.0,
+        240.0
+      ]
+    },
+    {
+      "key": "pulse_figure",
+      "node": "trifola.figures.pulse_shapes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1624.0,
+        455.0
+      ]
+    },
+    {
+      "key": "event_figure",
+      "node": "trifola.figures.event_figures",
+      "version": "1.0.1",
+      "params": {},
+      "position": [
+        1624.0,
+        714.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "trifola.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Pulses"
+      },
+      "position": [
+        1944.0,
+        240.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_control",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_control",
+        "first"
+      ],
+      "to": [
+        "settle_control",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulses_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_control",
+        "recording"
+      ],
+      "to": [
+        "pulses_control",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "coupling",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "settle_control",
+        "recording"
+      ],
+      "to": [
+        "coupling",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "common",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "pulses_control",
+        "pulses"
+      ],
+      "to": [
+        "common",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarity",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_control",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_control",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "drift",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "drift",
+        "pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "shapes",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "shapes",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulse_figure",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "pulse_figure",
+        "specimen_pulses"
+      ]
+    },
+    {
+      "from": [
+        "settle_control",
+        "recording"
+      ],
+      "to": [
+        "pulse_figure",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_control",
+        "pulses"
+      ],
+      "to": [
+        "pulse_figure",
+        "control_pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "event_figure",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "event_figure",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulses_control",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "coupling",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "common",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarities",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "durations",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "drift",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "shapes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulse_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "event_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Pulses",
+      "theme": "Events",
+      "order": 4,
+      "question": "Are there pulses, and do they come from the organism?",
+      "gives": "The pulses of specimen and control, whether the specimen has more size for size, whether they look like the organism's or like artefacts, their shapes, figures and a report.",
+      "needs": [
+        "session",
+        "control"
+      ],
+      "roles": {
+        "specimen": "living specimen",
+        "control": "inert substrate"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ],
+        "control": [
+          [
+            "pick_control",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. The control is the electrodes in the substrate without the organism: what they record too is not the organism's. If your control is another channel, choose its role."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle",
+        "rect": [
+          320.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Find the pulses",
+        "rect": [
+          640.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Short pulses finds rare, large, brief departures from the local baseline, on the specimen and on the control alike."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · More than the control?",
+        "rect": [
+          960.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Control coupling checks that the comparison is fair. Counts at a common amplitude asks whether the specimen has more pulses, size for size: each channel finds its pulses at its own threshold, so counting them as they are would let the noise decide."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Are they the organism's?",
+        "rect": [
+          1280.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Artefacts often go both ways alike, last like the control's pulses, or come where the electrode slides. Polarity, Polarity comparison, Duration comparison and Drift association look at each."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · Their shapes",
+        "rect": [
+          1600.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Event shapes measures every pulse: peak, rise, decay, width. The two figures draw them, the specimen's beside the control's."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Report",
+        "rect": [
+          1920.0,
+          0.0,
+          264.0,
+          1084.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

@@ -7,14 +7,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MYCELIA — post-hoc analysis of plant and fungal electrophysiology</title>
-<meta name="description" content="MYCELIA is a free program for analysing electrophysiological recordings of plants and fungi, with every number traceable to where it came from.">
+<title>TRIFOLA — post-hoc analysis of plant and fungal electrophysiology</title>
+<meta name="description" content="TRIFOLA is a free program for analysing electrophysiological recordings of plants and fungi, with every number traceable to where it came from.">
 <!-- Inter, the typeface of the program, served with the site (fonts.css) -->
 <link rel="stylesheet" href="fonts.css">
-<link rel="icon" href="mycelia-logo.svg" type="image/svg+xml">
+<link rel="icon" href="trifola-logo.svg" type="image/svg+xml">
 <style>
 /* ---------------------------------------------------------------
-   Palette: MYCELIA's own (src/mycelia/gui/theme.py).
+   Palette: TRIFOLA's own (src/trifola/gui/theme.py).
    Light: paper and ink. Dark: humus with pale hyphae.
    One accent, the violet of the amethyst deceiver.
    --------------------------------------------------------------- */
@@ -404,9 +404,9 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
 <!-- ======================= NAVBAR ======================= -->
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="MYCELIA, back to the top">
+    <a class="brand" href="#top" aria-label="TRIFOLA, back to the top">
       <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"><path d="M32 34 C 26 30, 20 30, 13 24 M20 29 C 17 33, 12 35, 8 36"/><path d="M32 34 C 38 29, 45 29, 51 22 M44 29 C 47 33, 52 34, 56 37"/><path d="M32 34 C 31 42, 27 48, 22 55 M29 45 C 33 49, 34 53, 33 57"/><path d="M32 34 C 35 41, 40 46, 45 52 M38 44 C 34 47, 34 51, 33 57"/><path d="M13 24 C 15 18, 19 13, 26 9 M51 22 C 48 16, 44 12, 38 9"/></g><circle cx="32" cy="34" r="3.8" fill="var(--accent)"/></svg>
-      MYCELIA
+      TRIFOLA
     </a>
     <ul class="nav-links" id="navLinks">
       <li><a href="#what">What it does</a></li>
@@ -417,7 +417,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
       <li><a href="roadmap.html">Roadmap</a></li>
     </ul>
     <div class="nav-end">
-      <a class="icon-link" href="https://github.com/duckt14/mycelia" aria-label="MYCELIA on GitHub">
+      <a class="icon-link" href="https://github.com/duckt14/trifola" aria-label="TRIFOLA on GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.7 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
       </a>
       <a class="btn btn-primary" href="#download">Download</a>
@@ -436,11 +436,11 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
   <div class="wrap">
     <div>
       <h1>The quiet electrical life of plants and fungi, <em>read carefully.</em></h1>
-      <p class="lead">MYCELIA is a free program for analysing electrophysiological recordings of plants and fungi. It takes you from a single night to a campaign of months, and every number it gives you can be traced back to where it came from.</p>
+      <p class="lead">TRIFOLA is a free program for analysing electrophysiological recordings of plants and fungi. It takes you from a single night to a campaign of months, and every number it gives you can be traced back to where it came from.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>
-          Get MYCELIA <span style="opacity:.75;font-weight:500">macOS and Linux</span>
+          Get TRIFOLA <span style="opacity:.75;font-weight:500">macOS and Linux</span>
         </a>
         <a class="btn btn-ghost" href="manual/">Read the manual</a>
       </div>
@@ -451,7 +451,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
     </div>
 
     <!-- a recording becomes a patch, the patch a result -->
-    <div class="app reveal" aria-label="The MYCELIA window, with a patch of four nodes and a recording underneath">
+    <div class="app reveal" aria-label="The TRIFOLA window, with a patch of four nodes and a recording underneath">
       <div class="app-bar"><i></i><i></i><i></i><span>basil-on-the-windowsill — Patch</span></div>
       <div class="app-body">
         <div class="app-side">
@@ -523,7 +523,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
 
     <div class="steps" id="steps">
       <svg class="steps-line" id="stepsLine" aria-hidden="true"></svg>
-      <div class="step"><span class="num">1</span><h3>Bring in your data</h3><p>Recordings from whatever equipment you use, as folders of CSV files: describe them once, and MYCELIA reads them from then on.</p></div>
+      <div class="step"><span class="num">1</span><h3>Bring in your data</h3><p>Recordings from whatever equipment you use, as folders of CSV files: describe them once, and TRIFOLA reads them from then on.</p></div>
       <div class="step"><span class="num">2</span><h3>Review it</h3><p>An automatic check proposes; a person confirms or corrects.</p></div>
       <div class="step"><span class="num">3</span><h3>Patch it</h3><p>Start from one of 16 ready-made patches — a first look, rhythms, states, motifs — or build your own from 82 nodes.</p></div>
       <div class="step"><span class="num">4</span><h3>Run it</h3><p>Each result carries a receipt: node, version, parameters and the fingerprints of its inputs. Parts that have not changed are never computed twice.</p></div>
@@ -552,7 +552,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
         </div>
       </div>
       <div class="way reveal">
-        <div class="way-text"><h3>From the terminal</h3><p>The <code>mycelia</code> command, to script your analyses or run them on a machine with no screen.</p></div>
+        <div class="way-text"><h3>From the terminal</h3><p>The <code>trifola</code> command, to script your analyses or run them on a machine with no screen.</p></div>
         <div class="way-vis term" id="term" aria-label="A terminal running a bundled patch"></div>
       </div>
     </div>
@@ -566,7 +566,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
     <div class="guard-aside">
       <p class="eyebrow">Guardrails</p>
       <h2 class="reveal">Mistakes we have already made, so you don’t have to</h2>
-      <p class="lead">MYCELIA carries 20 rules. Each one was written after a real mistake in a real analysis. Some only warn; others stop the run until you give a reason in writing.</p>
+      <p class="lead">TRIFOLA carries 20 rules. Each one was written after a real mistake in a real analysis. Some only warn; others stop the run until you give a reason in writing.</p>
       <div class="note-card reveal"><strong>Overriding a rule is allowed</strong>, but never in silence: the reason is written into the patch, next to the node.</div>
       <a class="text-link" href="manual/reference/guardrails.html">All 20 rules, in the manual
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
@@ -576,7 +576,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
       <div class="rule reveal"><h3>Gaps are never crossed in silence</h3><span class="grade block"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>Stops the run</span><p>Sorting by time once made the gaps in a recording invisible.</p></div>
       <div class="rule reveal"><h3>A test that finds nothing must show it could have</h3><span class="grade warn"><svg viewBox="0 0 12 12"><path d="M6 1.5 11 10.5H1Z" fill="currentColor"/></svg>Warns</span><p>A negative result without a power check proves nothing.</p></div>
       <div class="rule reveal"><h3>Many tests, corrected</h3><span class="grade block"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>Stops the run</span><p>Judging many channels, bands or days one by one, the best of them always looks significant.</p></div>
-      <div class="rule reveal"><h3>Excluding origins, never proving one</h3><span class="grade block"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>Stops the run</span><p>“A differs from B, so A is the fungus” was once written. MYCELIA’s nodes rule things out; they don’t claim.</p></div>
+      <div class="rule reveal"><h3>Excluding origins, never proving one</h3><span class="grade block"><svg viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" rx="1.5" fill="currentColor"/></svg>Stops the run</span><p>“A differs from B, so A is the fungus” was once written. TRIFOLA’s nodes rule things out; they don’t claim.</p></div>
     </div>
   </div>
 </section>
@@ -643,7 +643,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
     <div class="open-grid">
       <div class="open-list">
         <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"/></svg><div><h3>Free software</h3><p>The program and its kit for nodes are under the GPL, version 3 or later. Read it, change it, share it.</p></div></div>
-        <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><div><h3>Packages anyone can open</h3><p>Recordings leave as plain tables in microvolts and UTC times, with a Croissant 1.1 description and a SHA-256 checksum for every file. No MYCELIA needed to read them.</p></div></div>
+        <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><div><h3>Packages anyone can open</h3><p>Recordings leave as plain tables in microvolts and UTC times, with a Croissant 1.1 description and a SHA-256 checksum for every file. No TRIFOLA needed to read them.</p></div></div>
         <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z"/><path d="m9 12 2 2 4-4"/></svg><div><h3>Your choice, always</h3><p>The licence of your data, how precisely the place is given, every name and note: you decide what leaves.</p></div></div>
         <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15m0 5v-5h5"/></svg><div><h3>Results others can redo</h3><p>A discovery package holds the claims of a run, positive or negative, with the data, the patch, the nodes’ code and the results expected. Whoever receives it can check it and run it again.</p></div></div>
         <div class="open-item reveal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><div><h3>A shared catalogue of motifs</h3><p>Motif families found beyond chance are catalogued with their organism, method and provenance, and compared only when they were computed the same way.</p></div></div>
@@ -664,16 +664,16 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
     <div>
       <p class="eyebrow">Your own nodes</p>
       <h2 class="reveal">A node is a Python file</h2>
-      <p class="lead">If you can write a Python function, you can write a node. The kit, mycelia-sdk, gives you the types, the checks and the receipts; you write the method.</p>
+      <p class="lead">If you can write a Python function, you can write a node. The kit, trifola-sdk, gives you the types, the checks and the receipts; you write the method.</p>
       <p style="color:var(--muted);margin-top:22px;font-size:16px">Nodes run in the Python environment you choose:</p>
       <div class="envs"><span>conda</span><span>micromamba</span><span>pyenv</span><span>venv</span></div>
     </div>
     <div class="code reveal">
       <div class="code-head"><span>segments.py</span><span>a node from the library, shortened</span></div>
-<pre><span class="k">from</span> mycelia_sdk <span class="k">import</span> Context, Recording, Table
+<pre><span class="k">from</span> trifola_sdk <span class="k">import</span> Context, Recording, Table
 
 <span class="n">NODE</span> = {
-    <span class="s">"id"</span>: <span class="s">"mycelia.quality.segments"</span>,
+    <span class="s">"id"</span>: <span class="s">"trifola.quality.segments"</span>,
     <span class="s">"name"</span>: <span class="s">"Segments"</span>,
     <span class="s">"summary"</span>: {
         <span class="s">"does"</span>: <span class="s">"Lists the unbroken segments of a recording."</span>,
@@ -711,8 +711,8 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
 <section id="download" class="dl">
   <div class="wrap">
     <p class="eyebrow">Download</p>
-    <h2 class="reveal">Get MYCELIA</h2>
-    <p class="lead">MYCELIA runs on macOS (Apple Silicon) and Linux, with Python 3.12 or later.</p>
+    <h2 class="reveal">Get TRIFOLA</h2>
+    <p class="lead">TRIFOLA runs on macOS (Apple Silicon) and Linux, with Python 3.12 or later.</p>
     <div class="dl-grid">
       <div class="os reveal">
         <div class="os-head"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9s-1.8-.9-3-.8a4.5 4.5 0 0 0-3.8 2.3c-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3a10 10 0 0 0 1.3-2.6 3.9 3.9 0 0 1-2.5-3.8ZM14.1 5.8A3.6 3.6 0 0 0 15 3a3.7 3.7 0 0 0-2.4 1.3 3.4 3.4 0 0 0-.9 2.6 3 3 0 0 0 2.4-1.1Z"/></svg><div><h3>macOS</h3><small>Apple Silicon · Python 3.12 or later</small></div></div>
@@ -725,10 +725,10 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
     </div>
     <div class="source reveal">
       <button class="copy" id="copyBtn">Copy</button>
-<pre id="sourceCode"><span class="p">$ </span>git clone https://github.com/duckt14/mycelia
-<span class="p">$ </span>cd mycelia
+<pre id="sourceCode"><span class="p">$ </span>git clone https://github.com/duckt14/trifola
+<span class="p">$ </span>cd trifola
 <span class="p">$ </span>uv sync --extra gui
-<span class="p">$ </span>uv run mycelia-gui</pre>
+<span class="p">$ </span>uv run trifola-gui</pre>
     </div>
     <div class="dl-foot"><span>Until the installers arrive, install it from source with <a href="https://docs.astral.sh/uv/">uv</a>.</span><a class="text-link" style="margin:0" href="manual/start/installing.html">Step-by-step, in the manual →</a></div>
   </div>
@@ -762,17 +762,17 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-linecap="round" stroke-width="2.4"><path d="M32 34 C 26 30, 20 30, 13 24 M20 29 C 17 33, 12 35, 8 36"/><path d="M32 34 C 38 29, 45 29, 51 22 M44 29 C 47 33, 52 34, 56 37"/><path d="M32 34 C 31 42, 27 48, 22 55 M29 45 C 33 49, 34 53, 33 57"/><path d="M32 34 C 35 41, 40 46, 45 52 M38 44 C 34 47, 34 51, 33 57"/><path d="M13 24 C 15 18, 19 13, 26 9 M51 22 C 48 16, 44 12, 38 9"/></g><circle cx="32" cy="34" r="3.8" fill="var(--accent)"/></svg><span style="color:var(--text)">MYCELIA</span></a>
+        <a class="brand" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true" style="width:26px;height:26px"><g fill="none" stroke="currentColor" stroke-opacity=".55" stroke-linecap="round" stroke-width="2.4"><path d="M32 34 C 26 30, 20 30, 13 24 M20 29 C 17 33, 12 35, 8 36"/><path d="M32 34 C 38 29, 45 29, 51 22 M44 29 C 47 33, 52 34, 56 37"/><path d="M32 34 C 31 42, 27 48, 22 55 M29 45 C 33 49, 34 53, 33 57"/><path d="M32 34 C 35 41, 40 46, 45 52 M38 44 C 34 47, 34 51, 33 57"/><path d="M13 24 C 15 18, 19 13, 26 9 M51 22 C 48 16, 44 12, 38 9"/></g><circle cx="32" cy="34" r="3.8" fill="var(--accent)"/></svg><span style="color:var(--text)">TRIFOLA</span></a>
         <p style="margin:10px 0 0">Post-hoc analysis of plant and fungal electrophysiology.</p>
         <p class="motto">Made with AI by a human, for humans.</p>
       </div>
       <nav class="foot-links" aria-label="Footer">
-        <a href="https://github.com/duckt14/mycelia">Source</a><a href="manual/">Manual</a><a href="story.html">Story</a><a href="roadmap.html">Roadmap</a><a href="https://github.com/duckt14/mycelia/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/duckt14/mycelia/issues">Report a problem</a>
+        <a href="https://github.com/duckt14/trifola">Source</a><a href="manual/">Manual</a><a href="story.html">Story</a><a href="roadmap.html">Roadmap</a><a href="https://github.com/duckt14/trifola/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/duckt14/trifola/issues">Report a problem</a>
       </nav>
     </div>
     <div class="legal">
       <span>The program and its kit for nodes are free software under the <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU GPL, version 3 or later</a>. This site and the manual are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. The Inter typeface is under the SIL Open Font Licence.</span>
-      <span>Using MYCELIA in your work? <a href="https://github.com/duckt14/mycelia/blob/main/CITATION.cff">Cite it</a>. · © 2026 Enrico Turletti</span>
+      <span>Using TRIFOLA in your work? <a href="https://github.com/duckt14/trifola/blob/main/CITATION.cff">Cite it</a>. · © 2026 Enrico Turletti</span>
     </div>
   </div>
 </footer>
@@ -945,7 +945,7 @@ footer { border-top: 1px solid var(--line); padding: 60px 0 46px; font-size: 14.
   /* ---------- terminal: types once, when seen ---------- */
   const term = document.getElementById('term');
   const script = [
-    ['cmd', 'mycelia run first_look --project basil-on-the-windowsill'],
+    ['cmd', 'trifola run first_look --project basil-on-the-windowsill'],
     ['out', '<span class="m">Load session</span>      4 recordings, 9 days'],
     ['out', '<span class="m">Segments</span>          3 unbroken segments, the longest 4.5 days'],
     ['out', '<span class="m">Signal strips</span>     a figure for every channel'],

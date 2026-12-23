@@ -13,10 +13,10 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from mycelia.cli import catalogue as cli
-from mycelia.cli.main import main
-from mycelia.core import catalogue as catalogues
-from mycelia.core.catalogue import (
+from trifola.cli import catalogue as cli
+from trifola.cli.main import main
+from trifola.core import catalogue as catalogues
+from trifola.core.catalogue import (
     Catalogue,
     CatalogueError,
     Method,
@@ -24,9 +24,9 @@ from mycelia.core.catalogue import (
     Taxon,
     credibility,
 )
-from mycelia.core.organisms import Organism
-from mycelia.engine import catalogue_package, sharing
-from mycelia.engine.sharing import Author, SharingError
+from trifola.core.organisms import Organism
+from trifola.engine import catalogue_package, sharing
+from trifola.engine.sharing import Author, SharingError
 
 FIRST = "11111111000000000000000000000001"
 SECOND = "22222222000000000000000000000002"
@@ -68,7 +68,7 @@ def test_taxa_agree_at_the_closest_level_they_share() -> None:
 
 
 def test_methods_compare_only_when_computed_the_same_way() -> None:
-    shape = Method("mycelia.motifs.motif_search", "1", "shape", "activity index", 32)
+    shape = Method("trifola.motifs.motif_search", "1", "shape", "activity index", 32)
     assert shape.comparable(replace(shape))
     assert not shape.comparable(replace(shape, series="state index"))
     assert not shape.comparable(replace(shape, version="2"))
@@ -216,16 +216,16 @@ def test_sightings_add_up_and_never_repeat(tmp_path: Path) -> None:
 def test_files_say_what_they_are_and_their_revision(tmp_path: Path) -> None:
     catalogue = made(tmp_path / "c")
     document = json.loads((catalogue.folder / "catalogue.json").read_text())
-    assert document["format"] == "mycelia-catalogue"
+    assert document["format"] == "trifola-catalogue"
     entry = json.loads((catalogue.folder / "entries" / f"{FIRST}.json").read_text())
-    assert entry["format"] == "mycelia-catalogue-entry"
+    assert entry["format"] == "trifola-catalogue-entry"
     assert entry["revision"] == "1.0"
     later = dict(document, revision="2.0")
     (catalogue.folder / "catalogue.json").write_text(json.dumps(later))
-    with pytest.raises(CatalogueError, match="update MYCELIA"):
+    with pytest.raises(CatalogueError, match="update TRIFOLA"):
         Catalogue(catalogue.folder)
     (catalogue.folder / "catalogue.json").write_text('{"format": "other"}')
-    with pytest.raises(CatalogueError, match="is not a mycelia-catalogue"):
+    with pytest.raises(CatalogueError, match="is not a trifola-catalogue"):
         Catalogue(catalogue.folder)
 
 
@@ -357,7 +357,7 @@ def test_a_changed_package_is_not_received(tmp_path: Path) -> None:
 def test_a_zip_without_a_catalogue_is_not_received(tmp_path: Path) -> None:
     archive = tmp_path / "x.zip"
     with zipfile.ZipFile(archive, "w") as z:
-        z.writestr("x/mycelia-package.json", "{}")
+        z.writestr("x/trifola-package.json", "{}")
     with pytest.raises(CatalogueError, match="no package"):
         catalogues.receive(archive)
 

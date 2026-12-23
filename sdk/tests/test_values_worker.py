@@ -16,7 +16,7 @@ from typing import Any
 import pyarrow as pa
 import pytest
 
-from mycelia_sdk import (
+from trifola_sdk import (
     Cancelled,
     Context,
     Data,
@@ -27,14 +27,14 @@ from mycelia_sdk import (
     Table,
     Verdict,
 )
-from mycelia_sdk.check import check_node
-from mycelia_sdk.loader import load_node
-from mycelia_sdk.values import StorageError, check, decode, encode, is_storable
-from mycelia_sdk.worker import PROTOCOL, missing_requirements, run_job
+from trifola_sdk.check import check_node
+from trifola_sdk.loader import load_node
+from trifola_sdk.values import StorageError, check, decode, encode, is_storable
+from trifola_sdk.worker import PROTOCOL, missing_requirements, run_job
 
 NODE_HEADER = '''"""{doc}"""
 
-from mycelia_sdk import Scalar
+from trifola_sdk import Scalar
 
 NODE = {{
     "id": "tests.sdk.{name}",
@@ -285,7 +285,7 @@ def test_the_worker_process_speaks_the_protocol(tmp_path: Path) -> None:
         [
             sys.executable,
             "-m",
-            "mycelia_sdk.worker",
+            "trifola_sdk.worker",
             "--port",
             str(server.getsockname()[1]),
             "--token",
@@ -387,7 +387,7 @@ def test_node_check_command(tmp_path: Path) -> None:
         "def run(inputs, params, ctx):\n    return {'value': Scalar(1)}\n",
     )
     done = subprocess.run(
-        [sys.executable, "-m", "mycelia_sdk.check", str(node), "--json"],
+        [sys.executable, "-m", "trifola_sdk.check", str(node), "--json"],
         capture_output=True,
         text=True,
         check=False,
@@ -396,7 +396,7 @@ def test_node_check_command(tmp_path: Path) -> None:
     broken = tmp_path / "broken.py"
     broken.write_text("x = 1\n")
     done = subprocess.run(
-        [sys.executable, "-m", "mycelia_sdk.check", str(broken)],
+        [sys.executable, "-m", "trifola_sdk.check", str(broken)],
         capture_output=True,
         text=True,
         check=False,

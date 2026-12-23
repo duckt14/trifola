@@ -23,18 +23,18 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli import catalogue as catalogue_cli
-from mycelia.cli.commands import registry_for
-from mycelia.core import catalogue as catalogues
-from mycelia.engine import discovery, reproduction
-from mycelia.engine.discovery import DiscoveryError
-from mycelia.engine.reports import export_reports
-from mycelia.gui.app import create_application
-from mycelia.gui.discovery import STEPS, DiscoveryWindow, OpenDiscoveryWindow
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import MainWindow
 from test_discovery import made, plan_of
 from test_reproduction import receipt_for
+from trifola.cli import catalogue as catalogue_cli
+from trifola.cli.commands import registry_for
+from trifola.core import catalogue as catalogues
+from trifola.engine import discovery, reproduction
+from trifola.engine.discovery import DiscoveryError
+from trifola.engine.reports import export_reports
+from trifola.gui.app import create_application
+from trifola.gui.discovery import STEPS, DiscoveryWindow, OpenDiscoveryWindow
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 __all__ = ["made"]  # the fixture, shared with the discovery's tests
 

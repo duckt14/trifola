@@ -17,17 +17,17 @@ from typing import Any
 
 import pytest
 
-from mycelia.cli.commands import LIBRARY, bundled_patches, registry_for
-from mycelia.core.project import Project
-from mycelia.engine import editing
-from mycelia.engine import templates as gallery
-from mycelia.engine.patch import Patch, PatchNode
-from mycelia.engine.registry import Registry
-from mycelia.engine.runner import Engine
-from mycelia_sdk.declaration import Declaration
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project
 from support.station import days_with_environment, reference_week
+from trifola.cli.commands import LIBRARY, bundled_patches, registry_for
+from trifola.core.project import Project
+from trifola.engine import editing
+from trifola.engine import templates as gallery
+from trifola.engine.patch import Patch, PatchNode
+from trifola.engine.registry import Registry
+from trifola.engine.runner import Engine
+from trifola_sdk.declaration import Declaration
 
 WHEN = datetime(2026, 11, 30, 12, tzinfo=UTC)
 

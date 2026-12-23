@@ -16,10 +16,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia.cli import catalogue as cli
-from mycelia.cli.main import main
-from mycelia.core import catalogue as catalogues
-from mycelia.core.catalogue import (
+from support.station import reference_week
+from trifola.cli import catalogue as cli
+from trifola.cli.main import main
+from trifola.core import catalogue as catalogues
+from trifola.core.catalogue import (
     Catalogue,
     CatalogueError,
     Entry,
@@ -29,16 +30,15 @@ from mycelia.core.catalogue import (
     Provenance,
     Taxon,
 )
-from mycelia.core.project import Project
-from mycelia.engine import catalogue_input, catalogue_proposals
-from mycelia.engine.runner import State
-from mycelia.engine.sessions import session_token, to_kit
-from mycelia.library.motifs import catalogue_match as match
-from mycelia.library.motifs import catalogue_propose as propose
-from mycelia_sdk import Context, Table
-from mycelia_sdk.catalogue import method_key, shared_level, taxon_name
-from mycelia_sdk.series import recording_from_arrays
-from support.station import reference_week
+from trifola.core.project import Project
+from trifola.engine import catalogue_input, catalogue_proposals
+from trifola.engine.runner import State
+from trifola.engine.sessions import session_token, to_kit
+from trifola.library.motifs import catalogue_match as match
+from trifola.library.motifs import catalogue_propose as propose
+from trifola_sdk import Context, Table
+from trifola_sdk.catalogue import method_key, shared_level, taxon_name
+from trifola_sdk.series import recording_from_arrays
 
 COMMUNE = {
     "kind": "fungus",
@@ -68,7 +68,7 @@ def recording(taxon: dict[str, Any], campaign: str = "A", session: str = "s1") -
 
 
 def test_the_kit_reads_methods_and_organisms_as_the_catalogue_does() -> None:
-    method = Method("mycelia.motifs.motif_search", "1", "shape", "a series", 32)
+    method = Method("trifola.motifs.motif_search", "1", "shape", "a series", 32)
     assert method_key(method.__dict__) == method.key()
     for taxon in (
         Taxon("fungus", "Schizophyllum", "commune"),
@@ -331,7 +331,7 @@ def test_proposals_wait_once_in_the_project(tmp_path: Path) -> None:
     assert again == []
     assert len(catalogue_proposals.load(project)) == 3
     document = json.loads((project / "catalogue" / "proposals.json").read_text())
-    assert document["format"] == "mycelia-catalogue-proposals"
+    assert document["format"] == "trifola-catalogue-proposals"
 
 
 def test_a_person_accepts_records_or_declines(tmp_path: Path) -> None:
@@ -431,7 +431,7 @@ def test_proposals_from_an_unknown_revision_are_refused(tmp_path: Path) -> None:
     path = project / "catalogue" / "proposals.json"
     document = json.loads(path.read_text())
     path.write_text(json.dumps({**document, "revision": "2.0"}))
-    with pytest.raises(CatalogueError, match="update MYCELIA"):
+    with pytest.raises(CatalogueError, match="update TRIFOLA"):
         catalogue_proposals.load(project)
 
 

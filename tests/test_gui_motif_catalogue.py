@@ -22,21 +22,21 @@ pytest.importorskip("pyqtgraph")
 from PySide6.QtWidgets import QComboBox
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli import catalogue as cli
-from mycelia.core import catalogue as catalogues
-from mycelia.core import settings
-from mycelia.engine import catalogue_package, catalogue_proposals
-from mycelia.engine.sharing import Author
-from mycelia.gui.app import create_application
-from mycelia.gui.motif_catalogue import prototype_chart
-from mycelia.gui.patch.inspector import ParamField
-from mycelia.gui.sections.motif_catalogue import MotifCatalogueSection
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import SECTIONS, MainWindow, section_titles
-from mycelia.library.motifs import catalogue_match as match
-from mycelia.library.motifs import catalogue_propose as propose
-from mycelia_sdk.declaration import Param
 from test_catalogue_nodes import PROPOSE, context, matching, recording, run_of
+from trifola.cli import catalogue as cli
+from trifola.core import catalogue as catalogues
+from trifola.core import settings
+from trifola.engine import catalogue_package, catalogue_proposals
+from trifola.engine.sharing import Author
+from trifola.gui.app import create_application
+from trifola.gui.motif_catalogue import prototype_chart
+from trifola.gui.patch.inspector import ParamField
+from trifola.gui.sections.motif_catalogue import MotifCatalogueSection
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import SECTIONS, MainWindow, section_titles
+from trifola.library.motifs import catalogue_match as match
+from trifola.library.motifs import catalogue_propose as propose
+from trifola_sdk.declaration import Param
 
 
 @pytest.fixture
@@ -286,7 +286,7 @@ def test_the_node_offers_the_catalogues_by_name(
     assert combo.currentData() == "all"
 
 
-def test_proposals_from_a_newer_mycelia_are_said_not_hidden(
+def test_proposals_from_a_newer_trifola_are_said_not_hidden(
     window: MainWindow, tmp_path: Path
 ) -> None:
     folder = opened(window, tmp_path)
@@ -295,4 +295,4 @@ def test_proposals_from_a_newer_mycelia_are_said_not_hidden(
     document: dict[str, Any] = json.loads(path.read_text())
     path.write_text(json.dumps({**document, "revision": "2.0"}))
     shown = section(window)
-    assert shown.strip.kind == "problem" and "update MYCELIA" in shown.strip.full
+    assert shown.strip.kind == "problem" and "update TRIFOLA" in shown.strip.full

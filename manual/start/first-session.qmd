@@ -3,11 +3,11 @@ title: "Your first session"
 subtitle: "From a real recording to a report, step by step."
 ---
 
-This page goes once through everything MYCELIA does, with a real recording
+This page goes once through everything TRIFOLA does, with a real recording
 you can download: bringing it in, looking at it, reviewing it, analysing it
 with a ready-made patch, and reading the report. It takes about a quarter of
 an hour. Every step is explained in more detail in
-[Using MYCELIA](../using/data.qmd); here the aim is to see the whole path
+[Using TRIFOLA](../using/data.qmd); here the aim is to see the whole path
 once.
 
 ## The recording
@@ -22,16 +22,16 @@ credit them.
 [Download the recording ({{< var example.zip >}})](../example/{{< var example.zip >}}){.btn .btn-primary download="{{< var example.zip >}}"}
 
 Unpack it wherever you like: you get a folder called
-`{{< var example.folder >}}`. Leave it where it is from now on: MYCELIA
+`{{< var example.folder >}}`. Leave it where it is from now on: TRIFOLA
 reads recordings where they are and never copies or changes them.
 
 ## 1. Make a project
 
-A **project** is a folder where MYCELIA keeps everything about one study:
+A **project** is a folder where TRIFOLA keeps everything about one study:
 the sessions you bring in, how you reviewed them, your patches and every
 result.
 
-1. Open MYCELIA (`uv run mycelia-gui`, see [Installing](installing.qmd)).
+1. Open TRIFOLA (`uv run trifola-gui`, see [Installing](installing.qmd)).
 2. In the **Project** section, press **New project…** (<kbd>Ctrl</kbd>+<kbd>N</kbd>).
 3. Choose an empty folder, or make a new one: for example
    `First steps`, in your documents.
@@ -48,15 +48,15 @@ Wherever this manual says <kbd>Ctrl</kbd>, press <kbd>⌘</kbd>.
 
 ::: {.content-visible when-meta="example.csv"}
 The recording is a folder of CSV files, as many instruments write them.
-MYCELIA reads such folders with an **input structure**: a short description
+TRIFOLA reads such folders with an **input structure**: a short description
 of what the files are (which column is the time, which the signal, in which
-unit). One for this recorder comes with MYCELIA, *{{< var example.structure_title >}}*.
+unit). One for this recorder comes with TRIFOLA, *{{< var example.structure_title >}}*.
 
 1. Go to the **Data** section (<kbd>Ctrl</kbd>+<kbd>2</kbd>) and press
    **Import CSV files…** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd>).
 2. Choose the folder `{{< var example.folder >}}`.
 3. A window opens with everything in view. At the top, **Start from**
-   already shows *{{< var example.structure_title >}}*: MYCELIA found that it
+   already shows *{{< var example.structure_title >}}*: TRIFOLA found that it
    can read these files. Below, **What the import would give** lists the
    {{< var example.count >}} recordings, each with its role, its samples,
    its duration and a small plot of its first files.
@@ -69,14 +69,14 @@ unit). One for this recorder comes with MYCELIA, *{{< var example.structure_titl
 
 ::: {.content-visible when-meta="example.usnea"}
 The recording is a session written by USNEA, which describes itself:
-MYCELIA reads it as it is.
+TRIFOLA reads it as it is.
 
 1. Go to the **Data** section (<kbd>Ctrl</kbd>+<kbd>2</kbd>) and press
    **Import session…** (<kbd>Ctrl</kbd>+<kbd>I</kbd>).
 2. Choose the folder `{{< var example.folder >}}`.
 :::
 
-MYCELIA reads every file, checks it, and says what it found: *Imported
+TRIFOLA reads every file, checks it, and says what it found: *Imported
 {{< var example.session >}}: {{< var example.count >}} recording(s)*. The
 session appears on the left, under **Sessions and campaigns**.
 
@@ -129,7 +129,7 @@ the earlier version is marked out of date, and runs again the next time.
 
 ## 5. Run a first patch
 
-An analysis in MYCELIA is a **patch**: nodes linked together, each doing one
+An analysis in TRIFOLA is a **patch**: nodes linked together, each doing one
 thing. Templates are ready-made patches, each answering one question.
 
 1. Go to the **Patch** section (<kbd>Ctrl</kbd>+<kbd>3</kbd>) and press
@@ -172,20 +172,20 @@ folder beside it.
 
 ## The same, from the terminal
 
-Everything above can also be done without the window. From the `mycelia`
+Everything above can also be done without the window. From the `trifola`
 folder, with the path of your own folders in place of these:
 
 ::: {.content-visible when-meta="example.csv"}
 ```{.bash .terminal}
-uv run mycelia import ~/Downloads/{{< var example.folder >}} --structure {{< var example.structure >}} --project ~/Documents/First-steps
-uv run mycelia run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
+uv run trifola import ~/Downloads/{{< var example.folder >}} --structure {{< var example.structure >}} --project ~/Documents/First-steps
+uv run trifola run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
 ```
 :::
 
 ::: {.content-visible when-meta="example.usnea"}
 ```{.bash .terminal}
-uv run mycelia import ~/Downloads/{{< var example.folder >}} --project ~/Documents/First-steps
-uv run mycelia run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
+uv run trifola import ~/Downloads/{{< var example.folder >}} --project ~/Documents/First-steps
+uv run trifola run first_look --project ~/Documents/First-steps --set load.session={{< var example.session >}}
 ```
 :::
 

@@ -17,14 +17,14 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Table
-from mycelia_sdk.activity import Activity, activity_of_recording, series_of
-from mycelia_sdk.declaration import read_declaration
-from mycelia_sdk.series import recording_from_arrays
 from support.run_node import run_node
+from trifola_sdk import Context, Table
+from trifola_sdk.activity import Activity, activity_of_recording, series_of
+from trifola_sdk.declaration import read_declaration
+from trifola_sdk.series import recording_from_arrays
 
 CTX = Context(Path(), 0)
-LIBRARY = Path(__file__).parents[1] / "src" / "mycelia" / "library"
+LIBRARY = Path(__file__).parents[1] / "src" / "trifola" / "library"
 
 
 def red(n: int, seed: int, phi: float = 0.9) -> np.ndarray:
@@ -49,7 +49,7 @@ def activity(values: np.ndarray, step: float = 600.0, name: str = "c") -> Table:
 
 
 def test_the_continuum_null_keeps_the_shape_and_drops_the_line() -> None:
-    from mycelia.library.rhythms._spectra import (
+    from trifola.library.rhythms._spectra import (
         background,
         continuum_surrogate,
         periodogram,
@@ -87,7 +87,7 @@ def test_recordings_are_read_as_series_only_when_evenly_sampled() -> None:
 
 
 def test_search_finds_the_rhythm_and_nothing_in_noise() -> None:
-    from mycelia.library.rhythms import rhythm_search
+    from trifola.library.rhythms import rhythm_search
 
     inputs, params = rhythm_search.example(CTX)
     out, _ = run_node("rhythms/rhythm_search.py", inputs, params)
@@ -148,7 +148,7 @@ def test_search_presets_fill_the_range() -> None:
 
 
 def test_fit_measures_the_period_from_short_pieces_with_a_common_phase() -> None:
-    from mycelia.library.rhythms import rhythm_fit
+    from trifola.library.rhythms import rhythm_fit
 
     inputs, params = rhythm_fit.example(CTX)
     out, _ = run_node("rhythms/rhythm_fit.py", inputs, params)
@@ -166,7 +166,7 @@ def test_fit_measures_the_period_from_short_pieces_with_a_common_phase() -> None
 
 
 def test_a_best_period_at_the_edge_is_not_an_estimate() -> None:
-    from mycelia.library.rhythms import rhythm_fit
+    from trifola.library.rhythms import rhythm_fit
 
     out, _ = run_node(
         "rhythms/rhythm_fit.py",
@@ -181,7 +181,7 @@ def test_a_best_period_at_the_edge_is_not_an_estimate() -> None:
 
 
 def test_the_average_cycle_has_its_shape_and_its_place_in_the_day() -> None:
-    from mycelia.library.rhythms import average_cycle
+    from trifola.library.rhythms import average_cycle
 
     inputs, params = average_cycle.example(CTX)
     periods = Table.of(pd.DataFrame({"channel": ["channel"], "period_h": [24.0]}))
@@ -209,7 +209,7 @@ def test_the_average_cycle_has_its_shape_and_its_place_in_the_day() -> None:
 
 
 def test_a_harmonic_is_told_from_an_independent_rhythm() -> None:
-    from mycelia.library.rhythms import harmonic_test
+    from trifola.library.rhythms import harmonic_test
 
     params = {"surrogates": 40, "power_realisations": 6}
     out, _ = run_node(
@@ -257,5 +257,5 @@ def test_without_power_a_missing_lock_proves_nothing() -> None:
 def test_power_checks_hold(name: str) -> None:
     import importlib
 
-    module = importlib.import_module(f"mycelia.library.rhythms.{name}")
+    module = importlib.import_module(f"trifola.library.rhythms.{name}")
     assert module.power(CTX).passed

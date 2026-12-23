@@ -3,7 +3,7 @@ title: "Reviewing a session"
 subtitle: "The checks propose; a person decides."
 ---
 
-Every recording that comes in is checked, and from the checks MYCELIA
+Every recording that comes in is checked, and from the checks TRIFOLA
 proposes a **review sheet**: what the recording is, what to leave out of it.
 Only a person knows what was really recorded, so the sheet waits for you to
 confirm or correct it. This page is about the **Data** section
@@ -27,7 +27,7 @@ Choose a recording to see it.
 
 In the middle, the recording's signal, whole, in microvolts, on the wall
 clock; under it, the environmental readings of the session, if any. Drag to
-move, use the wheel to zoom. Gaps are drawn as gaps: MYCELIA never joins
+move, use the wheel to zoom. Gaps are drawn as gaps: TRIFOLA never joins
 two segments by drawing a line between them.
 
 On the plot you also see, and can move:
@@ -71,7 +71,7 @@ evidence) or *manual* (you, with the date).
 | *killed specimen* | The organism, killed: what a living one does that a dead one does not. |
 | *other* | Anything else; say what in the note. |
 
-Controls are how MYCELIA rules things out: a signal that a shorted input or
+Controls are how TRIFOLA rules things out: a signal that a shorted input or
 an inert substrate also shows is not the organism's. Analyses use the role
 to choose what to compare with what.
 

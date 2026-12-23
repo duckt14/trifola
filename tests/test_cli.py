@@ -13,9 +13,9 @@ from pathlib import Path
 
 import pytest
 
-import mycelia
-from mycelia.cli.main import EXIT_CHECKS_FAILED, EXIT_OK, EXIT_REFUSED, main
+import trifola
 from support.usnea import SessionBuilder
+from trifola.cli.main import EXIT_CHECKS_FAILED, EXIT_OK, EXIT_REFUSED, main
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -27,31 +27,31 @@ def test_version(capsys: pytest.CaptureFixture[str]) -> None:
         main(["--version"])
     assert stop.value.code == 0
     shown = capsys.readouterr().out.strip().splitlines()
-    assert shown[0] == f"MYCELIA {mycelia.__version__}"
+    assert shown[0] == f"TRIFOLA {trifola.__version__}"
     assert any("GPL-3.0-or-later" in line for line in shown)
 
 
 def test_info_lists_versions_and_formats(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["info"]) == EXIT_OK
     out = capsys.readouterr().out
-    assert mycelia.__version__ in out
+    assert trifola.__version__ in out
     assert "usnea-sessione" in out
     assert "1.2" in out
 
 
 def test_no_command_prints_help(capsys: pytest.CaptureFixture[str]) -> None:
     assert main([]) == EXIT_OK
-    assert "usage: mycelia" in capsys.readouterr().out
+    assert "usage: trifola" in capsys.readouterr().out
 
 
 def test_module_entry_point() -> None:
     result = subprocess.run(
-        [sys.executable, "-m", "mycelia", "--version"],
+        [sys.executable, "-m", "trifola", "--version"],
         capture_output=True,
         text=True,
         check=True,
     )
-    assert result.stdout.splitlines()[0] == f"MYCELIA {mycelia.__version__}"
+    assert result.stdout.splitlines()[0] == f"TRIFOLA {trifola.__version__}"
 
 
 def test_import_without_a_project_writes_nothing(
@@ -114,7 +114,7 @@ def project_with_nodes(tmp_path: Path) -> tuple[Path, Path]:
     project.mkdir()
     shutil.copytree(NODES, project / "nodes")
     patch = {
-        "format": "mycelia-patch",
+        "format": "trifola-patch",
         "revision": "1.0",
         "name": "sum",
         "nodes": [
@@ -140,7 +140,7 @@ def test_run_a_patch(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None
         == EXIT_OK
     )
     out = capsys.readouterr().out
-    assert "Created a MYCELIA project" in out and "Done      t" in out
+    assert "Created a TRIFOLA project" in out and "Done      t" in out
     assert (project / "project.json").is_file() and (project / "nodes").is_dir()
     assert main(["run", str(patch), "--project", str(project), "--quiet"]) == EXIT_OK
     out = capsys.readouterr().out
@@ -218,7 +218,7 @@ def test_env_commands(
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / ".config"))
     assert main(["env", "list"]) == EXIT_OK
-    assert "MYCELIA" in capsys.readouterr().out
+    assert "TRIFOLA" in capsys.readouterr().out
     assert main(["env", "check", sys.executable]) == EXIT_OK
     assert "It can run nodes." in capsys.readouterr().out
     bare = tmp_path / "bare"

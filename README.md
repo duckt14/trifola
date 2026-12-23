@@ -1,10 +1,10 @@
-# MYCELIA
+# TRIFOLA
 
 Post-hoc analysis of plant and fungal electrophysiology.
 
-MYCELIA reads sessions recorded by [USNEA](#relationship-with-usnea), and
+TRIFOLA reads sessions recorded by [USNEA](#relationship-with-usnea), and
 folders of CSV files from other instruments described by an
-[input structure](https://duckt14.github.io/mycelia/manual/using/input-structures.html); it checks them, analyses them with typed node patches and produces reproducible tables,
+[input structure](https://trifola.org/manual/using/input-structures.html); it checks them, analyses them with typed node patches and produces reproducible tables,
 figures and reports — for a single session or for a campaign of months.
 
 > **Status: pre-alpha.** Stages 0 to 6 are done: reading and checking
@@ -12,22 +12,22 @@ figures and reports — for a single session or for a campaign of months.
 > reviewed library, with the website and the manual. Stage 7, the installers,
 > is next. See [the development plan](#development-plan).
 
-**Website:** <https://duckt14.github.io/mycelia/> ·
-**Manual:** <https://duckt14.github.io/mycelia/manual/>
+**Website:** <https://trifola.org/> ·
+**Manual:** <https://trifola.org/manual/>
 
 ## What it is for
 
-- **Open sharing.** Recordings leave as an [open package](https://duckt14.github.io/mycelia/manual/using/sharing.html)
-  anyone can read without MYCELIA: microvolts, UTC times, plain tables, a
+- **Open sharing.** Recordings leave as an [open package](https://trifola.org/manual/using/sharing.html)
+  anyone can read without TRIFOLA: microvolts, UTC times, plain tables, a
   Croissant 1.1 description and a SHA-256 for every file; the licence, the
   place's detail and every name and note are the sharer's choice.
 - **A catalogue of motifs.** Families of motifs found beyond chance are
-  [catalogued](https://duckt14.github.io/mycelia/manual/using/catalogue.html) with their organism, method, prototype and
+  [catalogued](https://trifola.org/manual/using/catalogue.html) with their organism, method, prototype and
   provenance, compared only when computed the same way, and shared as open
   packages; later sightings say how far each one holds. The Motif
   catalogue section is where you decide what runs propose and look after
   your catalogues.
-- **Discovery packages.** A run with its [claims](https://duckt14.github.io/mycelia/manual/using/discovery.html),
+- **Discovery packages.** A run with its [claims](https://trifola.org/manual/using/discovery.html),
   positive or negative, and everything needed to check them: the data, the
   patch, the nodes' code, the environment and the results expected.
   Whoever receives one checks it and does it again, from Results or the
@@ -50,20 +50,20 @@ macOS on Apple Silicon and Linux, Python 3.12 or later.
 ## Relationship with USNEA
 
 USNEA acquires the data, monitors it live and drives sound through OSC.
-MYCELIA analyses it afterwards. MYCELIA reads USNEA sessions as they are,
+TRIFOLA analyses it afterwards. TRIFOLA reads USNEA sessions as they are,
 following the *USNEA session format, revision 1.0*, and never writes into them.
 
 ## Repository layout
 
 ```
-src/mycelia/          the application
+src/trifola/          the application
   core/               data model, USNEA reader, CSV importer, format revisions
   engine/             graph, fingerprints, cache, worker processes
   library/            standard nodes, bundled patches and input structures
-  cli/                the `mycelia` command
+  cli/                the `trifola` command
   gui/                the graphical interface (PySide6)
   manual/             what the manual takes from the program
-sdk/                  mycelia-sdk, the kit for writing nodes (separate package)
+sdk/                  trifola-sdk, the kit for writing nodes (separate package)
 tests/                application tests, including the layer rules
 docs/                 conventions, development set-up, decisions
 manual/               the manual (Quarto)
@@ -75,7 +75,7 @@ manual/               the manual (Quarto)
 | --- | --- | --- |
 | **0** | **Foundations** | **checks green on macOS Apple Silicon and Linux** |
 | 1 | USNEA reader, sessions and campaigns, import | every case of the format covered by a test |
-| 2 | Engine without interface, `mycelia run` | the October analysis rebuilt as a patch, identical numbers |
+| 2 | Engine without interface, `trifola run` | the October analysis rebuilt as a patch, identical numbers |
 | 3 | First interface: Project, Data, Results | import, review and view a session without a terminal |
 | 4 | Node editor and base library | every node with its power check |
 | 5 | Reports, presets, exports | the October report rebuilt from the interface |
@@ -90,8 +90,8 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md). In short, with
 ```
 uv sync --all-extras
 scripts/check.sh
-uv run mycelia info
-uv run mycelia-gui
+uv run trifola info
+uv run trifola-gui
 ```
 
 ## The website and the manual
@@ -99,16 +99,16 @@ uv run mycelia-gui
 The website is in [`site/`](site/) (three pages: the landing page, the story
 and the roadmap); the manual is in [`manual/`](manual/), built with
 [Quarto](https://quarto.org). Both are published together on GitHub Pages at
-<https://duckt14.github.io/mycelia/>, by the *Pages* workflow, at every push
+<https://trifola.org/>, by the *Pages* workflow, at every push
 to `main`. How to build them: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md#the-manual).
 
 ## Licence
 
-MYCELIA is free software: you can redistribute it and/or modify it under the
+TRIFOLA is free software: you can redistribute it and/or modify it under the
 terms of the [GNU General Public License](LICENSE) as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
-later version. The same holds for the kit for writing nodes, `mycelia-sdk`.
-MYCELIA is distributed in the hope that it will be useful, but without any
+later version. The same holds for the kit for writing nodes, `trifola-sdk`.
+TRIFOLA is distributed in the hope that it will be useful, but without any
 warranty; see the licence for the details.
 
 | What | Licence |
@@ -121,4 +121,4 @@ warranty; see the licence for the details.
 Each file says which applies, following the [REUSE](https://reuse.software)
 specification: two SPDX lines at the top, or, for files that cannot carry
 them, [REUSE.toml](REUSE.toml); the full texts are in [LICENSES](LICENSES).
-To cite MYCELIA, see [CITATION.cff](CITATION.cff).
+To cite TRIFOLA, see [CITATION.cff](CITATION.cff).

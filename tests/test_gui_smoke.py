@@ -17,7 +17,7 @@ pytest.importorskip("pytestqt")
 
 from pytestqt.qtbot import QtBot
 
-from mycelia.gui.app import APPLICATION_NAME, create_application, create_main_window
+from trifola.gui.app import APPLICATION_NAME, create_application, create_main_window
 
 
 def test_main_window_opens(qtbot: QtBot) -> None:
@@ -35,8 +35,8 @@ def test_application_is_created_once(qtbot: QtBot) -> None:
 def test_about_shows_the_licence_and_what_it_is_built_on(qtbot: QtBot) -> None:
     from PySide6.QtGui import QAction
 
-    from mycelia import __version__
-    from mycelia.gui.window import MainWindow
+    from trifola import __version__
+    from trifola.gui.window import MainWindow
 
     window = create_main_window()
     assert isinstance(window, MainWindow)
@@ -52,7 +52,7 @@ def test_about_shows_the_licence_and_what_it_is_built_on(qtbot: QtBot) -> None:
     assert __version__ in text
     assert "GNU General Public License" in text
     assert "WITHOUT ANY WARRANTY" in text
-    assert "github.com/duckt14/mycelia" in text
+    assert "github.com/duckt14/trifola" in text
     for work in ("PySide6", "NumPy", "Inter typeface", "OFL-1.1"):
         assert work in text
     window.about_dialog.close()

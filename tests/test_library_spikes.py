@@ -17,24 +17,24 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Events, RecordingSet
-from mycelia_sdk.declaration import (
+from support.run_node import run_node
+from trifola_sdk import Context, Events, RecordingSet
+from trifola_sdk.declaration import (
     DeclarationError,
     parse_declaration,
     read_declaration,
 )
-from mycelia_sdk.guardrails import GuardrailBlocked
-from mycelia_sdk.series import Segment, recording_from_arrays
-from support.run_node import run_node
+from trifola_sdk.guardrails import GuardrailBlocked
+from trifola_sdk.series import Segment, recording_from_arrays
 
-LIBRARY = Path(__file__).parents[1] / "src" / "mycelia" / "library"
+LIBRARY = Path(__file__).parents[1] / "src" / "trifola" / "library"
 
 
 # ----------------------------------------------------------------- presets --
 
 
 def test_presets_agree_with_their_source_and_are_checked() -> None:
-    from mycelia.library.events._bands import PRESET_FILLS
+    from trifola.library.events._bands import PRESET_FILLS
 
     for name in ("band_events", "propagation"):
         declared = read_declaration(LIBRARY / "events" / f"{name}.py").params["preset"]
@@ -70,7 +70,7 @@ def test_presets_agree_with_their_source_and_are_checked() -> None:
 
 
 def test_band_events_find_events_and_leave_noise() -> None:
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     out, _ = run_node(
         "events/band_events.py",
@@ -94,7 +94,7 @@ def test_band_events_find_events_and_leave_noise() -> None:
 
 
 def test_a_band_the_recording_cannot_hold_is_set_aside() -> None:
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     short = band_events.synthetic(5, 2, hours=3.0)
     out, ctx = run_node(
@@ -109,7 +109,7 @@ def test_a_band_the_recording_cannot_hold_is_set_aside() -> None:
 
 
 def test_several_channels_are_corrected_together_unless_overridden() -> None:
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     channels = RecordingSet(
         (band_events.synthetic(40, 1), band_events.synthetic(0, 103))
@@ -138,7 +138,7 @@ def test_uneven_samples_are_refused() -> None:
 
 
 def test_the_common_mode_goes_and_the_local_event_stays() -> None:
-    from mycelia.library.quality import common_mode
+    from trifola.library.quality import common_mode
 
     inputs, _ = common_mode.example(Context(Path(), 0))
     out, _ = run_node("quality/common_mode.py", inputs)
@@ -169,7 +169,7 @@ def test_the_common_mode_goes_and_the_local_event_stays() -> None:
 
 
 def test_shapes_are_measured_against_the_line_between_the_ends() -> None:
-    from mycelia.library.events import event_shapes
+    from trifola.library.events import event_shapes
 
     inputs, _ = event_shapes.example(Context(Path(), 0))
     out, _ = run_node("events/event_shapes.py", inputs)
@@ -212,7 +212,7 @@ def test_intervals_across_gaps_are_flagged() -> None:
 
 
 def test_coincidence_finds_shared_events_and_their_delay() -> None:
-    from mycelia.library.events import coincidence
+    from trifola.library.events import coincidence
 
     out, _ = run_node(
         "events/coincidence.py",
@@ -243,7 +243,7 @@ def test_coincidence_finds_shared_events_and_their_delay() -> None:
 
 
 def test_propagation_finds_the_delay_its_sign_and_the_speed() -> None:
-    from mycelia.library.events import propagation
+    from trifola.library.events import propagation
 
     inputs, params = propagation.example(Context(Path(), 0))
     out, _ = run_node("events/propagation.py", inputs, params)
@@ -258,7 +258,7 @@ def test_propagation_finds_the_delay_its_sign_and_the_speed() -> None:
 
 
 def test_propagation_power_holds() -> None:
-    from mycelia.library.events import propagation
+    from trifola.library.events import propagation
 
     assert propagation.power(Context(Path(), 0)).passed
 
@@ -267,7 +267,7 @@ def test_propagation_power_holds() -> None:
 
 
 def test_quality_nodes_assume_nothing_about_the_instrument() -> None:
-    from mycelia.library.quality import block_quality
+    from trifola.library.quality import block_quality
 
     plain = recording_from_arrays(
         np.arange(7200.0), np.random.default_rng(0).normal(0, 5, 7200), label="any"
@@ -288,7 +288,7 @@ def test_quality_nodes_assume_nothing_about_the_instrument() -> None:
 
 
 def test_shapes_follow_band_events_and_refuse_a_channel_linked_twice() -> None:
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     recording = band_events.synthetic(40, 1)
     found, _ = run_node(

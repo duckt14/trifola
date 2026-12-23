@@ -1,0 +1,456 @@
+{
+  "format": "trifola-patch",
+  "revision": "1.2",
+  "name": "states_in_time",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "trifola.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        224.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        395.0
+      ]
+    },
+    {
+      "key": "environment",
+      "node": "trifola.input.load_environment",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        588.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        224.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "trifola.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        224.0
+      ]
+    },
+    {
+      "key": "activity",
+      "node": "trifola.activity.activity_index",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        224.0
+      ]
+    },
+    {
+      "key": "changes",
+      "node": "trifola.states.change_points",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        224.0
+      ]
+    },
+    {
+      "key": "features",
+      "node": "trifola.states.state_features",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        224.0
+      ]
+    },
+    {
+      "key": "classes",
+      "node": "trifola.states.state_classes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        439.0
+      ]
+    },
+    {
+      "key": "order",
+      "node": "trifola.motifs.motif_syntax",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        1816.0,
+        224.0
+      ]
+    },
+    {
+      "key": "relaxation",
+      "node": "trifola.states.relaxation_dynamics",
+      "version": "1.0.0",
+      "params": {
+        "compare": "variable"
+      },
+      "position": [
+        2136.0,
+        224.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "trifola.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "States in time"
+      },
+      "position": [
+        2456.0,
+        224.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "activity",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "changes",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "environment",
+        "environment"
+      ],
+      "to": [
+        "changes",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "features",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "environment",
+        "environment"
+      ],
+      "to": [
+        "features",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "features",
+        "features"
+      ],
+      "to": [
+        "classes",
+        "features"
+      ]
+    },
+    {
+      "from": [
+        "classes",
+        "classes"
+      ],
+      "to": [
+        "order",
+        "classes"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "activity"
+      ],
+      "to": [
+        "relaxation",
+        "activity"
+      ]
+    },
+    {
+      "from": [
+        "environment",
+        "environment"
+      ],
+      "to": [
+        "relaxation",
+        "environment"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "activity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "changes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "features",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "classes",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "order",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "relaxation",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "States in time",
+      "theme": "States",
+      "order": 13,
+      "question": "When does the organism change state for good, does one state follow another in an order, and did the environment change then?",
+      "gives": "The lasting changes of level and of the environment at the same moments, the states window by window and the order they follow, how the dynamics differ between warm and cold, and a report.",
+      "needs": [
+        "session",
+        "environment"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ],
+          [
+            "environment",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          743.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. Load environment reads the readings of the same session: a change of state is set beside them. Lasting changes need days."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          743.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Activity over time",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          743.0
+        ],
+        "text": "Activity index turns the signal into one number per ten minutes: how active it is there."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Changes for good",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          743.0
+        ],
+        "text": "Change points finds when the level of activity changes and stays changed (at least a day apart), against shuffled copies, and whether the environment changed at the same moments."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · States, and their order",
+        "rect": [
+          1536.0,
+          0.0,
+          520.0,
+          743.0
+        ],
+        "text": "State features describes every hour; State classes asks whether it falls into states. Motif syntax then asks whether the states follow one another in an order, beyond shuffles within each day."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · Warm and cold",
+        "rect": [
+          2112.0,
+          0.0,
+          264.0,
+          743.0
+        ],
+        "text": "Relaxation dynamics measures how fast the activity returns to its level and how hard it is pushed, in bands of temperature: does the organism move differently when warm? Change Variable for another reading."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Report",
+        "rect": [
+          2432.0,
+          0.0,
+          264.0,
+          743.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

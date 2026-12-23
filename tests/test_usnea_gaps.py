@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.core.model import Interruption
-from mycelia.core.notices import Severity
-from mycelia.core.usnea import read_session
-from mycelia.core.usnea.segments import covered
-from mycelia.core.usnea.words import Quality
 from support.usnea import START_T, SessionBuilder, covers
+from trifola.core.model import Interruption
+from trifola.core.notices import Severity
+from trifola.core.usnea import read_session
+from trifola.core.usnea.segments import covered
+from trifola.core.usnea.words import Quality
 
 
 def build_with_gap(
@@ -183,7 +183,7 @@ def test_gap_rows_for_unknown_nodes_and_bad_rows(tmp_path: Path) -> None:
 
 
 def test_coverage_of_a_missing_run_by_several_gap_rows() -> None:
-    from mycelia.core.model import Gap
+    from trifola.core.model import Gap
 
     def gap(first: int, count: int) -> Gap:
         return Gap(

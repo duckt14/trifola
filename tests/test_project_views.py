@@ -13,9 +13,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from mycelia.core import settings
-from mycelia.core.project import Project, ProjectError, SessionStatus
-from mycelia.core.usnea import read_session, reopen_session
+from trifola.core import settings
+from trifola.core.project import Project, ProjectError, SessionStatus
+from trifola.core.usnea import read_session, reopen_session
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -53,7 +53,7 @@ def test_the_import_record_keeps_notices_checks_and_labels(
     project, _session = imported
     record = project.import_record(FIXTURE.name)
     assert record is not None
-    assert record["format"] == "mycelia-import" and record["session"] == FIXTURE.name
+    assert record["format"] == "trifola-import" and record["session"] == FIXTURE.name
     assert record["labels"]["1"]["organism"] == "Monstera"
     checks = record["recordings"]["1"]
     assert len(checks) == 11

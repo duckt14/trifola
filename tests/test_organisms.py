@@ -7,7 +7,7 @@ A description is complete when it says what was recorded (a kind and a
 scientific name, or *not identified yet* with a description; a control
 needs no name) and how the electrodes touch it. It lives in the project's
 ``organisms.json``, one entry per campaign, and is written from the Data
-section or with ``mycelia organism``.
+section or with ``trifola organism``.
 """
 
 from __future__ import annotations
@@ -18,16 +18,16 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli.main import main
-from mycelia.core import revisions
-from mycelia.core.organisms import (
+from trifola.cli.main import main
+from trifola.core import revisions
+from trifola.core.organisms import (
     KINDS,
     NEEDED,
     Organism,
     OrganismError,
     Organisms,
 )
-from mycelia.core.project import Project
+from trifola.core.project import Project
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -96,7 +96,7 @@ def test_descriptions_are_kept_by_campaign(tmp_path: Path) -> None:
     path = tmp_path / "organisms.json"
     organisms.save(path)
     document = json.loads(path.read_text("utf-8"))
-    assert document["format"] == "mycelia-organisms"
+    assert document["format"] == "trifola-organisms"
     assert document["revision"] == str(revisions.ORGANISMS)
     assert Organisms.load(path) == organisms
     assert Organisms.load(tmp_path / "absent.json") == Organisms()
@@ -107,7 +107,7 @@ def test_unreadable_files_say_why(tmp_path: Path) -> None:
     path.write_text('{"format": "something else"}', "utf-8")
     with pytest.raises(OrganismError, match="not an organisms file"):
         Organisms.load(path)
-    path.write_text('{"format": "mycelia-organisms", "revision": "9.0"}', "utf-8")
+    path.write_text('{"format": "trifola-organisms", "revision": "9.0"}', "utf-8")
     with pytest.raises(OrganismError, match="cannot be read by this build"):
         Organisms.load(path)
     path.write_text("{", "utf-8")
@@ -117,7 +117,7 @@ def test_unreadable_files_say_why(tmp_path: Path) -> None:
     path.write_text(
         json.dumps(
             {
-                "format": "mycelia-organisms",
+                "format": "trifola-organisms",
                 "revision": "1.0",
                 "organisms": [{"campaign": "A", "kind": "plant", "later": 1}],
             }

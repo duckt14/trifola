@@ -1,6 +1,6 @@
 # Open packages
 
-This page now lives in the manual: **[Open packages](https://duckt14.github.io/mycelia/manual/using/sharing.html)**.
+This page now lives in the manual: **[Open packages](https://trifola.org/manual/using/sharing.html)**.
 
 What an open package holds, how to write one and how to read one back.
 

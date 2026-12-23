@@ -5,7 +5,7 @@
 
 import numpy as np
 
-from mycelia_sdk import Problem, Scalar
+from trifola_sdk import Problem, Scalar
 
 NODE = {
     "id": "tests.basic.problem",

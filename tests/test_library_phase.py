@@ -17,8 +17,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Table
 from support.run_node import run_node
+from trifola_sdk import Context, Table
 
 CTX = Context(Path(), 0)
 
@@ -27,7 +27,7 @@ CTX = Context(Path(), 0)
 
 
 def test_circular_helpers_are_right() -> None:
-    from mycelia.library.rhythms._phase import (
+    from trifola.library.rhythms._phase import (
         best_drift,
         change_point,
         rayleigh_p,
@@ -54,7 +54,7 @@ def test_circular_helpers_are_right() -> None:
 
 
 def test_phase_over_time_tells_drift_jump_and_steadiness() -> None:
-    from mycelia.library.rhythms import phase_over_time as pot
+    from trifola.library.rhythms import phase_over_time as pot
 
     inputs, params = pot.example(CTX)
     out, _ = run_node("rhythms/phase_over_time.py", inputs, params)
@@ -90,7 +90,7 @@ def test_phase_over_time_tells_drift_jump_and_steadiness() -> None:
 
 
 def test_anchors_find_sunset_and_refuse_other_periods() -> None:
-    from mycelia.library.rhythms import phase_anchors
+    from trifola.library.rhythms import phase_anchors
 
     inputs, params = phase_anchors.example(CTX)
     out, _ = run_node("rhythms/phase_anchors.py", inputs, params)
@@ -105,7 +105,7 @@ def test_anchors_find_sunset_and_refuse_other_periods() -> None:
 
 
 def test_anchors_use_a_variables_daily_peak() -> None:
-    from mycelia.library.rhythms import phase_anchors
+    from trifola.library.rhythms import phase_anchors
 
     cycles, _ = phase_anchors.synthetic(False, 4)
     frame = cycles.data.to_pandas()
@@ -127,7 +127,7 @@ def test_anchors_use_a_variables_daily_peak() -> None:
 
 
 def test_period_by_temperature_and_its_q10() -> None:
-    from mycelia.library.rhythms import period_by_condition as pbc
+    from trifola.library.rhythms import period_by_condition as pbc
 
     inputs, params = pbc.example(CTX)
     out, _ = run_node("rhythms/period_by_condition.py", inputs, params)
@@ -147,7 +147,7 @@ def test_period_by_temperature_and_its_q10() -> None:
 
 
 def test_period_by_a_value_per_day() -> None:
-    from mycelia.library.rhythms import period_by_condition as pbc
+    from trifola.library.rhythms import period_by_condition as pbc
 
     cycles, _ = pbc.synthetic(True, 3)
     frame = cycles.data.to_pandas()
@@ -172,7 +172,7 @@ def test_period_by_a_value_per_day() -> None:
 
 
 def test_amplitude_coupling_tells_modulation_from_broadband() -> None:
-    from mycelia.library.rhythms import amplitude_coupling as ac
+    from trifola.library.rhythms import amplitude_coupling as ac
 
     inputs, params = ac.example(CTX)
     out, _ = run_node("rhythms/amplitude_coupling.py", inputs, params)
@@ -200,7 +200,7 @@ def test_amplitude_coupling_tells_modulation_from_broadband() -> None:
 
 
 def test_the_tracker_follows_the_rhythm_and_its_fading() -> None:
-    from mycelia.library.rhythms import phase_tracker
+    from trifola.library.rhythms import phase_tracker
 
     inputs, params = phase_tracker.example(CTX)
     out, _ = run_node("rhythms/phase_tracker.py", inputs, params)
@@ -234,5 +234,5 @@ def test_the_tracker_follows_the_rhythm_and_its_fading() -> None:
 def test_power_checks_hold(name: str) -> None:
     import importlib
 
-    module = importlib.import_module(f"mycelia.library.rhythms.{name}")
+    module = importlib.import_module(f"trifola.library.rhythms.{name}")
     assert module.power(CTX).passed

@@ -20,7 +20,7 @@ kinds:
 | **negative** (*not found*) | No hidden oscillation: a plain return to the level describes the activity. |
 | **descriptive** (*described*) | The activity rises at night. |
 
-MYCELIA drafts one claim per verdict of the run, with the test, its p, its
+TRIFOLA drafts one claim per verdict of the run, with the test, its p, its
 cautions and whether its power was checked, and one per entry of the motif
 catalogue that was accepted from this run. Verdicts of tests that were not
 made (*not tested*, *not compared*) are not drafted. The kind is drafted from
@@ -37,7 +37,7 @@ the test's power was checked.
 
 ```
 <name>/
-  discovery.json            "mycelia-discovery" 1.1: claims, data, run, versions
+  discovery.json            "trifola-discovery" 1.1: claims, data, run, versions
   README.md                 the claims in words, and how to check them
   LICENSE.txt, SHA256SUMS
   ro-crate-metadata.json    Provenance Run Crate (RO-Crate 1.1, profiles 0.5)
@@ -73,7 +73,7 @@ removed or changed as for any package (`--texts`).
 code of every node (the project's own nodes as well as the library's), the
 copies of the catalogues of motifs a node compared with, and the
 environment: the version of Python, the system, every library with its
-version, MYCELIA's own. A parameter that names a file on your computer
+version, TRIFOLA's own. A parameter that names a file on your computer
 leaves as the file's name only. For those who want a container, a
 `Dockerfile` is there; it is not needed to check a discovery. The published
 works the nodes rest on travel with their code (`method/nodes/references.json`),
@@ -101,18 +101,18 @@ them again instead of writing them twice.
 
 Published on Zenodo, a discovery fits its versions: Zenodo gives each
 version a DOI of its own and one DOI for all of them, and accepts up to 100
-files per record, which is why MYCELIA also writes the `.zip` (`--zip`).
+files per record, which is why TRIFOLA also writes the `.zip` (`--zip`).
 
 ## Checking
 
-`mycelia discovery verify FOLDER` checks every file against its SHA-256,
+`trifola discovery verify FOLDER` checks every file against its SHA-256,
 and the data: inside, or beside (found by their folder's name), or where
 `--data` says. It says whether they are the data the discovery was made
-from. `sha256sum -c SHA256SUMS` checks the files without MYCELIA.
+from. `sha256sum -c SHA256SUMS` checks the files without TRIFOLA.
 
 ## Doing it again
 
-`mycelia discovery rerun FOLDER --into NEW-FOLDER` does a discovery again:
+`trifola discovery rerun FOLDER --into NEW-FOLDER` does a discovery again:
 
 1. it checks the discovery (every file against its SHA-256) and its data
    (inside, beside, or where `--data` says): they must be the data it was
@@ -127,9 +127,9 @@ from. `sha256sum -c SHA256SUMS` checks the files without MYCELIA.
    `--rebuild-environment` it first rebuilds the discovery's environment in
    the project's `environment/` (with `uv` when installed, which also
    fetches the very version of Python; otherwise with this Python): the
-   discovery's libraries at their versions, those of MYCELIA's window and
-   development left out, then MYCELIA's kit. It needs the network and some
-   room; without it, the nodes run in MYCELIA's own environment;
+   discovery's libraries at their versions, those of TRIFOLA's window and
+   development left out, then TRIFOLA's kit. It needs the network and some
+   room; without it, the nodes run in TRIFOLA's own environment;
 4. it compares what it obtained with what the discovery expected, and says
    it at one of four levels, the same for everybody:
 
@@ -151,7 +151,7 @@ on the same data, and checks the work. Both are needed.
 
 ## The receipt
 
-Doing it again writes `reproduction.json` (`mycelia-reproduction` 1.0) in
+Doing it again writes `reproduction.json` (`trifola-reproduction` 1.0) in
 the new project: which discovery (its id, version and fingerprint, the
 data's fingerprint), the level, each claim and whether it held, the
 differences, the outputs whose content is not exactly the one expected, the
@@ -159,9 +159,9 @@ notes (a node's code that differs from the library here, a seed that
 changed), the environment it ran in, who did it and when, and the content
 fingerprint of every output obtained. It is **sealed**: its last field is
 the SHA-256 of all the others, so that a receipt changed after it was
-written is noticed (`mycelia discovery receipt`).
+written is noticed (`trifola discovery receipt`).
 
-Sent back to the discovery's authors, `mycelia discovery record RECEIPT`
+Sent back to the discovery's authors, `trifola discovery record RECEIPT`
 keeps it in their catalogue of motifs: one reproduction for each claim that
 rests on a catalogued entry, beside its sightings
 (`reproductions/<entry>.json`). An entry then says how far it holds also
@@ -173,7 +173,7 @@ it*.
 Everything above is also done from the interface, in two places.
 
 **Results → *Make a discovery package…*** Choose a report in the list (a
-report of a run, with its record) and press the button. MYCELIA runs the
+report of a run, with its record) and press the button. TRIFOLA runs the
 patch of that report again, from the cache when nothing changed, and refuses
 if the patch, its nodes or its data changed since the report was made: the
 claims must be those of the results you are looking at. A window then goes
@@ -209,27 +209,27 @@ level reached and whether each claim held. The new project can then be
 opened, and the receipt shown.
 
 **Motif catalogue → *Record a reproduction…*** Receipts sent back to you
-are kept in your catalogue from here, as `mycelia discovery record` does,
+are kept in your catalogue from here, as `trifola discovery record` does,
 and the entries' pages show them in a table beside the sightings.
 
 ## The command line
 
 ```{.bash .terminal}
-uv run mycelia discovery claims --project P --patch NAME [--set KEY.PARAM=VALUE]
-uv run mycelia discovery create --project P --patch NAME [--set ...] --out FOLDER
+uv run trifola discovery claims --project P --patch NAME [--set KEY.PARAM=VALUE]
+uv run trifola discovery create --project P --patch NAME [--set ...] --out FOLDER
                                 --title "…" --author "Name <https://orcid.org/…>"
                          [--claim ID[=KIND]]... [--words ID=TEXT]... [--say TEXT]...
                          [--description …] [--keyword …] [--licence cc-by-4.0|cc0-1.0]
                          [--embed auto|always|never] [--limit-mb 200] [--data-url URL]
                          [--texts FILE] [--format csv|parquet|both]
                          [--version-of ID --changes "…"] [--zip]
-uv run mycelia discovery list --project P
-uv run mycelia discovery show FOLDER
-uv run mycelia discovery verify FOLDER [--data FOLDER]
-uv run mycelia discovery rerun FOLDER --into NEW-FOLDER [--data FOLDER]
+uv run trifola discovery list --project P
+uv run trifola discovery show FOLDER
+uv run trifola discovery verify FOLDER [--data FOLDER]
+uv run trifola discovery rerun FOLDER --into NEW-FOLDER [--data FOLDER]
                                [--author "Name <https://orcid.org/…>"] [--rebuild-environment]
-uv run mycelia discovery receipt RECEIPT
-uv run mycelia discovery record RECEIPT [--notes "…"]
+uv run trifola discovery receipt RECEIPT
+uv run trifola discovery record RECEIPT [--notes "…"]
 ```
 
 `claims` and `create` run the patch first: from the cache when nothing

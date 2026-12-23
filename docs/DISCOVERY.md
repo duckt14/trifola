@@ -1,6 +1,6 @@
 # Discovery packages
 
-This page now lives in the manual: **[Discovery packages](https://duckt14.github.io/mycelia/manual/using/discovery.html)**.
+This page now lives in the manual: **[Discovery packages](https://trifola.org/manual/using/discovery.html)**.
 
 A claim with everything needed to check it: what a package holds, how it is checked and done again.
 

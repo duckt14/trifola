@@ -23,5 +23,5 @@ htmlcov/
 .idea/
 .vscode/
 
-# The website and the manual, put together (python -m mycelia.manual.publish)
+# The website and the manual, put together (python -m trifola.manual.publish)
 /_pages/

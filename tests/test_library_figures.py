@@ -24,11 +24,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-from mycelia.cli.commands import LIBRARY
-from mycelia_sdk import Context, Figure, Recording
-from mycelia_sdk.check import check_node
-from mycelia_sdk.guardrails import GuardrailBlocked
-from mycelia_sdk.loader import load_node
 from support.regression import (
     ARCHIVE,
     discarded,
@@ -37,6 +32,11 @@ from support.regression import (
     script_arrays,
 )
 from support.run_node import run_node
+from trifola.cli.commands import LIBRARY
+from trifola_sdk import Context, Figure, Recording
+from trifola_sdk.check import check_node
+from trifola_sdk.guardrails import GuardrailBlocked
+from trifola_sdk.loader import load_node
 
 FIGURES = (
     "noise_figure",
@@ -359,11 +359,11 @@ def test_the_figures_on_the_october_recordings(
 
 
 def test_a_figure_through_the_engine(tmp_path: Path) -> None:
-    from mycelia.cli.commands import registry_for
-    from mycelia.core.project import Project
-    from mycelia.engine.patch import Link, Patch, PatchNode
-    from mycelia.engine.runner import Engine
-    from mycelia_sdk.values import decode
+    from trifola.cli.commands import registry_for
+    from trifola.core.project import Project
+    from trifola.engine.patch import Link, Patch, PatchNode
+    from trifola.engine.runner import Engine
+    from trifola_sdk.values import decode
 
     fixture = (
         Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -374,12 +374,12 @@ def test_a_figure_through_the_engine(tmp_path: Path) -> None:
     project.import_session(session, when=datetime(2026, 11, 23, 12, tzinfo=UTC))
     nodes = (
         PatchNode(
-            "load", "mycelia.input.load_session", "1.0.0", {"session": fixture.name}
+            "load", "trifola.input.load_session", "1.0.0", {"session": fixture.name}
         ),
-        PatchNode("pick", "mycelia.input.select_recordings", "1.0.0"),
+        PatchNode("pick", "trifola.input.select_recordings", "1.0.0"),
         PatchNode(
             "strips",
-            "mycelia.figures.signal_strips",
+            "trifola.figures.signal_strips",
             "1.0.0",
             {"dpi": 60, "zoom_hours": 0.05},
         ),
@@ -401,7 +401,7 @@ def test_a_figure_through_the_engine(tmp_path: Path) -> None:
 
 def test_figures_label_what_they_show() -> None:
     """The analysis tables say which recording they come from."""
-    from mycelia_sdk.series import recording_from_arrays
+    from trifola_sdk.series import recording_from_arrays
 
     rng = np.random.default_rng(3)
     t = np.arange(int(3 * 3600 * 5.0)) / 5.0

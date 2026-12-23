@@ -10,10 +10,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia.core.checks import CHECKS, Confidence, Role, Status, run_checks
-from mycelia.core.usnea import read_session
-from mycelia.core.usnea.words import Quality
 from support.usnea import START_T, SessionBuilder
+from trifola.core.checks import CHECKS, Confidence, Role, Status, run_checks
+from trifola.core.usnea import read_session
+from trifola.core.usnea.words import Quality
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"

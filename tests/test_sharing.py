@@ -6,7 +6,7 @@
 A package holds the signals in microvolts, plain tables, a Croissant 1.1
 description, a README and a SHA-256 for every file. What leaves is the
 person's choice: the licence, how precisely the place is said, every name
-and note. The organisms must be described. MYCELIA reads a package back
+and note. The organisms must be described. TRIFOLA reads a package back
 without any input structure, after checking every file, and proposes what
 the package says of each recording in the new review sheets.
 """
@@ -24,15 +24,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia.cli.main import main
-from mycelia.core import package
-from mycelia.core.organisms import Organism
-from mycelia.core.project import Project, ProjectError, SheetState
-from mycelia.engine import sharing
-from mycelia.engine.sessions import to_kit
-from mycelia.engine.sharing import Author, Place, SharePlan, SharingError
 from support.regression import ARCHIVE, october_project
 from support.station import reference_week
+from trifola.cli.main import main
+from trifola.core import package
+from trifola.core.organisms import Organism
+from trifola.core.project import Project, ProjectError, SheetState
+from trifola.engine import sharing
+from trifola.engine.sessions import to_kit
+from trifola.engine.sharing import Author, Place, SharePlan, SharingError
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -188,7 +188,7 @@ def test_a_package_describes_and_fingerprints_itself(
         "README.md",
         "LICENSE.txt",
         "croissant.json",
-        "mycelia-package.json",
+        "trifola-package.json",
         "sessions.csv",
         "recordings.csv",
         "segments.csv",
@@ -409,7 +409,7 @@ def test_a_package_reads_back_as_it_left(project: Project, tmp_path: Path) -> No
     assert organism.complete and organism.scientific_name == "Monstera deliciosa"
     # the kit says where the recording comes from
     kit = to_kit(other, SESSION).recordings[0]
-    assert "an open package written by MYCELIA" in kit.meta["source"]
+    assert "an open package written by TRIFOLA" in kit.meta["source"]
     # the session is checked like any other, and imports again keeping the sheets
     assert other.verify_session(SESSION).status.value == "found"
     [again] = other.import_package(out, when=WHEN)
@@ -446,7 +446,7 @@ def test_a_session_of_the_same_name_from_elsewhere_is_refused(
     sharing.write_package(project, plan(), out, when=WHEN)
     with pytest.raises(ProjectError, match="already has a session named"):
         project.import_package(out)
-    with pytest.raises(ProjectError, match="not a package MYCELIA can open"):
+    with pytest.raises(ProjectError, match="not a package TRIFOLA can open"):
         project.import_package(tmp_path)
 
 
@@ -635,11 +635,11 @@ def test_a_package_received_as_a_zip(project: Project, tmp_path: Path) -> None:
     stray = tmp_path / "stray.zip"
     with zipfile.ZipFile(stray, "w") as written:
         written.writestr("notes.txt", "nothing")
-    with pytest.raises(ProjectError, match="holds no package MYCELIA can open"):
+    with pytest.raises(ProjectError, match="holds no package TRIFOLA can open"):
         other.import_package(stray)
     evil = tmp_path / "evil.zip"
     with zipfile.ZipFile(evil, "w") as written:
-        written.writestr("pkg/mycelia-package.json", "{}")
+        written.writestr("pkg/trifola-package.json", "{}")
         written.writestr("pkg/../../outside.txt", "no")
     with pytest.raises(ProjectError, match="names a file outside its package"):
         other.import_package(evil)

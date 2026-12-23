@@ -22,11 +22,11 @@ from typing import Any
 
 import numpy as np
 
-from mycelia.core import structure
-from mycelia.core.project import Project
-from mycelia.engine.sessions import to_kit
-from mycelia_sdk import Recording
 from support.run_node import run_node
+from trifola.core import structure
+from trifola.core.project import Project
+from trifola.engine.sessions import to_kit
+from trifola_sdk import Recording
 
 HERE = Path(__file__).parents[1] / "regression" / "october"
 ARCHIVE = HERE / "recordings.tar.xz"

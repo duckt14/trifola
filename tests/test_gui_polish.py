@@ -24,12 +24,12 @@ pytest.importorskip("markdown_it")
 from PySide6.QtGui import QColor, QImage
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli.main import EXIT_OK, main
-from mycelia.engine import reports
-from mycelia.gui import pages, rich
-from mycelia.gui.app import create_application
-from mycelia.gui.theme import DARK, LIGHT, Mode, ThemeManager
-from mycelia.gui.window import MainWindow
+from trifola.cli.main import EXIT_OK, main
+from trifola.engine import reports
+from trifola.gui import pages, rich
+from trifola.gui.app import create_application
+from trifola.gui.theme import DARK, LIGHT, Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 
 @pytest.fixture
@@ -95,7 +95,7 @@ def test_a_view_fits_its_figures_to_its_width(qtbot: QtBot, tmp_path: Path) -> N
 def test_pages_say_everything_a_node_declares(window: MainWindow) -> None:
     library = window.library
     library.refresh()
-    assert library.select("mycelia.reports.save_figure")
+    assert library.select("trifola.reports.save_figure")
     text = library.page.toPlainText()
     for words in ("Save figure", "Inputs", "Figure", "Parameters", "dpi", "300"):
         assert words in text, words
@@ -103,7 +103,7 @@ def test_pages_say_everything_a_node_declares(window: MainWindow) -> None:
     declaration = next(
         d
         for d in window.node_index.latest()
-        if d.id == "mycelia.origin.polarity_comparison"
+        if d.id == "trifola.origin.polarity_comparison"
     )
     page = pages.node_page(LIGHT, declaration).text()
     assert "Guardrails" in page and "block" in page
@@ -114,13 +114,13 @@ def test_pages_say_everything_a_node_declares(window: MainWindow) -> None:
 
 def report_patch(folder: Path) -> Path:
     patch = {
-        "format": "mycelia-patch",
+        "format": "trifola-patch",
         "revision": "1.0",
         "name": "summary",
         "nodes": [
             {
                 "key": "report",
-                "node": "mycelia.reports.report",
+                "node": "trifola.reports.report",
                 "version": "1.0.0",
                 "params": {"title": "First look"},
             }
@@ -172,7 +172,7 @@ def test_results_tell_runs_apart_export_and_tidy(
     results.refresh()
     assert results.list.count() == 3
     results.list.setCurrentRow(2)
-    assert "Fixed before MYCELIA recorded its runs" in results.left.toPlainText()
+    assert "Fixed before TRIFOLA recorded its runs" in results.left.toPlainText()
     results.ask_tidy()
     assert results.banner.action.text() == "Delete 1"
     results.banner.action.click()

@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Enrico Turletti
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""MYCELIA's licence: the texts are there, every source file says it, and
+"""TRIFOLA's licence: the texts are there, every source file says it, and
 the program shows its notice.
 
 The repository follows the REUSE specification: files that can carry a
@@ -16,8 +16,8 @@ from pathlib import Path
 
 import pytest
 
-from mycelia import __version__, licence
-from mycelia.cli.main import main
+from trifola import __version__, licence
+from trifola.cli.main import main
 
 ROOT = Path(__file__).resolve().parents[1]
 # REUSE-IgnoreStart
@@ -80,7 +80,7 @@ def test_the_command_line_shows_the_notice(capsys: pytest.CaptureFixture[str]) -
     with pytest.raises(SystemExit):
         main(["--version"])
     shown = capsys.readouterr().out
-    assert shown.splitlines()[0] == f"MYCELIA {__version__}"
+    assert shown.splitlines()[0] == f"TRIFOLA {__version__}"
     assert len(shown.splitlines()) == 6
     assert "GPL-3.0-or-later" in shown
     assert "NO WARRANTY" in shown

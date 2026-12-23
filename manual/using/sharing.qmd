@@ -1,10 +1,10 @@
 ---
 title: "Sharing recordings"
-subtitle: "Open packages anyone can read, with or without MYCELIA."
+subtitle: "Open packages anyone can read, with or without TRIFOLA."
 ---
 
 An **open package** holds recordings so that anyone can read them, with or
-without MYCELIA. Whoever receives one needs neither your instrument nor the
+without TRIFOLA. Whoever receives one needs neither your instrument nor the
 input structure that read it: the signals are in microvolts, the times in
 UTC, every table is plain CSV, and every file is described in words
 (`README.md`) and for machines (`croissant.json`, the
@@ -18,7 +18,7 @@ In the **Data** section, **Share…** opens a window that asks one thing per
 step, and shows everything that will leave before writing anything.
 
 1. **What to share**: the sessions, and the package's title (left empty,
-   MYCELIA writes one from what was recorded), a description and keywords.
+   TRIFOLA writes one from what was recorded), a description and keywords.
 2. **Organisms**: whoever receives the recordings must know what was
    recorded. Every organism of the sessions chosen must be described: what
    it is (a scientific name, or *not identified yet* with a description),
@@ -57,7 +57,7 @@ The authors and the licence are remembered for the next time.
 | `LICENSE.txt` | The licence and what it allows. |
 | `croissant.json` | The description for machines: [Croissant 1.1](https://docs.mlcommons.org/croissant/docs/croissant-spec-1.1.html), JSON-LD on Schema.org, with the SHA-256 of every file and the type and meaning of every column. |
 | `SHA256SUMS` | The SHA-256 of every other file, as `sha256sum` writes it: `sha256sum -c SHA256SUMS` (Linux) or `shasum -a 256 -c SHA256SUMS` (macOS) checks them. |
-| `mycelia-package.json` | Lets MYCELIA open the package (`"format": "mycelia-package"`, revision 1.0). Nobody else needs it. |
+| `trifola-package.json` | Lets TRIFOLA open the package (`"format": "trifola-package"`, revision 1.0). Nobody else needs it. |
 | `signals/<session>/node_NN.csv` | One recording: `t_unix` (seconds since 1970-01-01 UTC), `time_utc` (the same, ISO 8601), `value_uv` (microvolts), `segment` (the continuous stretch, from 1), and `t_clock` (seconds on the instrument's own clock) when the instrument counted time itself. `.parquet` the same, `time_utc` as a timestamp. |
 | `environment/<session>/node_NN.csv` | Environmental readings: `t_unix`, `time_utc`, `temperature_c`, `humidity_pct`, `pressure_hpa`, `light_lux` (empty where a sensor is missing). |
 | `sessions.csv` | Each session: span, recordings, environmental nodes, the original format in words. |
@@ -69,14 +69,14 @@ The authors and the licence are remembered for the next time.
 | `environment.csv` | The environmental nodes of each session. |
 | `provenance/<session>/` | Only if asked: the original files (`files/`) and `input_structure.json`. |
 
-Anyone can check a package without MYCELIA: `sha256sum -c SHA256SUMS`
+Anyone can check a package without TRIFOLA: `sha256sum -c SHA256SUMS`
 on Linux, `shasum -a 256 -c SHA256SUMS` on a Mac.
 
 ## Receiving a package
 
 **Import a package…** in the **Data** section takes the `.zip` or the
 folder (a `.zip` is unpacked into the project's `received/` folder first).
-MYCELIA first checks every file against `SHA256SUMS`: a package that changed
+TRIFOLA first checks every file against `SHA256SUMS`: a package that changed
 since it was written is refused, naming the files. Each session is then
 imported under its name in the package (a session of the same name from
 elsewhere is refused: rename one). The signals, segments and the
@@ -90,12 +90,12 @@ kept.
 ## From the terminal
 
 ```{.bash .terminal}
-uv run mycelia organism list --project PROJECT
-uv run mycelia share texts --project PROJECT --template texts.json
-uv run mycelia share create --project PROJECT --out PACKAGE --title "…" --author "Name"
-uv run mycelia share verify PACKAGE
-uv run mycelia import PACKAGE --project PROJECT
+uv run trifola organism list --project PROJECT
+uv run trifola share texts --project PROJECT --template texts.json
+uv run trifola share create --project PROJECT --out PACKAGE --title "…" --author "Name"
+uv run trifola share verify PACKAGE
+uv run trifola import PACKAGE --project PROJECT
 ```
 
 `share texts` writes every name and note to a file you edit; `share create
---texts` uses it. Every option: [Command line](../reference/command-line.qmd#cmd-mycelia-share).
+--texts` uses it. Every option: [Command line](../reference/command-line.qmd#cmd-trifola-share).

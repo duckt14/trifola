@@ -3,21 +3,21 @@ title: "Your first node"
 subtitle: "A Python file with a declaration and a function."
 ---
 
-Every analysis MYCELIA runs is made of nodes, and a node is a Python file:
+Every analysis TRIFOLA runs is made of nodes, and a node is a Python file:
 a declaration that says what it takes, gives and can be set, and a function
 that does the work. The {{< var library.nodes >}} nodes of the library are
 written exactly this way, and the nodes you write sit beside them, with the
 same pages, the same checks and the same receipts.
 
 To write one you need to know some Python. You do not need to know how
-MYCELIA works inside: the kit, `mycelia-sdk`, gives you the types, the
+TRIFOLA works inside: the kit, `trifola-sdk`, gives you the types, the
 checks and the receipts.
 
 ## Start from a working node
 
 In the **Library** section (<kbd>Ctrl</kbd>+<kbd>4</kbd>), press **New
 node…**, give it a name (*Pulse rate*, for example) and a category (*My
-nodes*, unless you want another). MYCELIA writes a working node into the
+nodes*, unless you want another). TRIFOLA writes a working node into the
 project's `nodes` folder. **Open file** opens it in your editor.
 
 ::: {.content-visible when-meta="pictures"}
@@ -34,7 +34,7 @@ assumes about its input, and how to read its output. This text becomes the
 node's page in the Library.
 """
 
-from mycelia_sdk import Scalar
+from trifola_sdk import Scalar
 
 NODE = {
     "id": "first_steps.nodes.pulse_rate",
@@ -77,7 +77,7 @@ Three parts:
   version, the kit it needs, its inputs, outputs and parameters, and the
   name of a function that gives an example to try it on;
 - **`run(inputs, params, ctx)`**: given the inputs and the parameters, it
-  returns the outputs. `ctx`, the context, is how a node talks to MYCELIA
+  returns the outputs. `ctx`, the context, is how a node talks to TRIFOLA
   while it runs.
 
 ## Change it, then reload
@@ -95,7 +95,7 @@ Then:
   check from the terminal:
 
   ```{.bash .terminal}
-  uv run mycelia node check ~/Documents/First-steps/nodes/pulse_rate.py
+  uv run trifola node check ~/Documents/First-steps/nodes/pulse_rate.py
   ```
 
 - **Add to patch** puts it on the canvas of the open patch, where it links

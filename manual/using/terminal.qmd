@@ -1,26 +1,26 @@
 ---
 title: "From the terminal"
-subtitle: "Everything the window does, with the `mycelia` command."
+subtitle: "Everything the window does, with the `trifola` command."
 ---
 
-The `mycelia` command does from the terminal what the window does, and
+The `trifola` command does from the terminal what the window does, and
 gives the same results with the same receipts. It is useful to analyse many
 sessions in a script, to work on a computer without a screen, or to run a
 long analysis overnight. This page shows the usual path; every command and
 option is in the [Reference](../reference/command-line.qmd).
 
-Commands are typed from the `mycelia` folder, after `uv run`. Paths can be
+Commands are typed from the `trifola` folder, after `uv run`. Paths can be
 written in full, or with `~` for your home folder.
 
 ## The usual path
 
 ```{.bash .terminal}
-uv run mycelia info
-uv run mycelia import FOLDER --structure NAME --project PROJECT
-uv run mycelia run PATCH --project PROJECT --set load.session=SESSION
+uv run trifola info
+uv run trifola import FOLDER --structure NAME --project PROJECT
+uv run trifola run PATCH --project PROJECT --set load.session=SESSION
 ```
 
-1. `info` says which MYCELIA, which Python, and whether the window is
+1. `info` says which TRIFOLA, which Python, and whether the window is
    available.
 2. `import` reads a session into a project (made if the folder is empty or
    absent), runs the checks and prints them, and proposes a review sheet for
@@ -37,20 +37,20 @@ and the record of the run are.
 ## Checking without a project
 
 ```{.bash .terminal}
-uv run mycelia import SESSION
-uv run mycelia structure propose FOLDER
+uv run trifola import SESSION
+uv run trifola structure propose FOLDER
 ```
 
 `import` without `--project` reads a session and prints its checks, and
-writes nothing; `structure propose` prints the input structure MYCELIA would propose for a
+writes nothing; `structure propose` prints the input structure TRIFOLA would propose for a
 folder of CSV files, with its reasons.
 
 ## Nodes and environments
 
 ```{.bash .terminal}
-uv run mycelia node references mycelia.states.recurrence
-uv run mycelia node check MY_NODE.py
-uv run mycelia env list --project PROJECT
+uv run trifola node references trifola.states.recurrence
+uv run trifola node check MY_NODE.py
+uv run trifola env list --project PROJECT
 ```
 
 `node references` lists the works a node rests on (`--csl` for the whole
@@ -60,7 +60,7 @@ own; `env` finds the Python environments that can run nodes
 
 ## Sharing, the catalogue, discoveries
 
-`mycelia share`, `mycelia catalogue` and `mycelia discovery` do what the
+`trifola share`, `trifola catalogue` and `trifola discovery` do what the
 windows of [Sharing recordings](sharing.qmd), [the catalogue of
 motifs](catalogue.qmd) and [Discovery packages](discovery.qmd) do; each page
 ends with its commands.
@@ -74,7 +74,7 @@ import every session of a folder and stop at the first that cannot be read:
 
 ```{.bash .terminal}
 for session in ~/recordings/*/; do
-  uv run mycelia import "$session" --project ~/projects/garden || break
+  uv run trifola import "$session" --project ~/projects/garden || break
 done
 ```
 

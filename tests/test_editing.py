@@ -9,14 +9,14 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli.commands import LIBRARY
-from mycelia.engine import editing
-from mycelia.engine.editing import EditError
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.reference import module_name, new_node_source, node_reference
-from mycelia.engine.registry import Registry
-from mycelia_sdk.check import check_node
-from mycelia_sdk.declaration import Declaration, read_declaration
+from trifola.cli.commands import LIBRARY
+from trifola.engine import editing
+from trifola.engine.editing import EditError
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.reference import module_name, new_node_source, node_reference
+from trifola.engine.registry import Registry
+from trifola_sdk.check import check_node
+from trifola_sdk.declaration import Declaration, read_declaration
 
 NODES = Path(__file__).parent / "support" / "nodes"
 

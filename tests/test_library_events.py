@@ -21,8 +21,6 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Events, Recording, Verdict
-from mycelia_sdk.guardrails import GuardrailBlocked
 from support.regression import (
     ARCHIVE,
     discarded,
@@ -33,6 +31,8 @@ from support.regression import (
     script_arrays,
 )
 from support.run_node import run_node
+from trifola_sdk import Context, Events, Recording, Verdict
+from trifola_sdk.guardrails import GuardrailBlocked
 
 october_data = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
@@ -290,7 +290,7 @@ def test_every_value_is_bit_for_bit_the_scripts(
     scripts: Any,
     tmp_path_factory: pytest.TempPathFactory,
 ) -> None:
-    from mycelia_sdk import events as ev
+    from trifola_sdk import events as ev
 
     rapidi, anomalie, origine = (
         scripts["eventi_rapidi"],
@@ -477,9 +477,9 @@ def test_rate_comparison_only_at_the_same_threshold(tmp_path: Path) -> None:
     with pytest.raises(GuardrailBlocked, match="Counts compared at the same threshold"):
         run_node("statistics/rate_comparison.py", different, {"check_power": False})
     # overridden with a reason, it goes on and says so
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk.declaration import coerce, read_declaration
-    from mycelia_sdk.loader import load_node
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk.declaration import coerce, read_declaration
+    from trifola_sdk.loader import load_node
 
     path = LIBRARY / "statistics" / "rate_comparison.py"
     declaration = read_declaration(path)
@@ -547,8 +547,8 @@ def test_a_negative_without_power_is_inconclusive() -> None:
 
 
 def test_level_changes_tell_steps_from_pulses() -> None:
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk.loader import load_node
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk.loader import load_node
 
     node = load_node(LIBRARY / "events" / "level_changes.py")
     for kind in ("pulses", "steps"):
@@ -558,8 +558,8 @@ def test_level_changes_tell_steps_from_pulses() -> None:
     # a scale scan with no credible scale suggests nothing, and the search
     # falls back on its own window
     suggestion = pd.DataFrame([{"window_s": None, "weak": False}])
-    from mycelia_sdk import Table
-    from mycelia_sdk.series import recording_from_arrays
+    from trifola_sdk import Table
+    from trifola_sdk.series import recording_from_arrays
 
     time, values = node.synthetic("steps")
     outputs, _ = run_node(
@@ -580,8 +580,8 @@ def test_the_drift_test_misses_locally_detected_pulses() -> None:
     import importlib
     import sys
 
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk.events import drift_test
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk.events import drift_test
 
     sys.path.insert(0, str(LIBRARY / "origin"))
     try:
@@ -595,9 +595,9 @@ def test_the_drift_test_misses_locally_detected_pulses() -> None:
 
 
 def test_defaults_are_the_methods_constants() -> None:
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk import events as ev
-    from mycelia_sdk.declaration import read_declaration
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk import events as ev
+    from trifola_sdk.declaration import read_declaration
 
     def default(relative: str, name: str) -> Any:
         return read_declaration(LIBRARY / relative).params[name].default
@@ -614,8 +614,8 @@ def test_defaults_are_the_methods_constants() -> None:
 
 
 def test_every_new_node_passes_its_check() -> None:
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk.check import check_node
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk.check import check_node
 
     paths = [LIBRARY / "quality" / "remove_pulses.py"]
     for folder in ("events", "statistics", "origin"):
@@ -636,11 +636,11 @@ def test_the_nodes_through_the_engine(tmp_path: Path) -> None:
     import shutil
     from datetime import UTC, datetime
 
-    from mycelia.cli.commands import registry_for
-    from mycelia.core.project import Project
-    from mycelia.engine.patch import Link, Patch, PatchNode
-    from mycelia.engine.runner import Engine
-    from mycelia_sdk.values import decode
+    from trifola.cli.commands import registry_for
+    from trifola.core.project import Project
+    from trifola.engine.patch import Link, Patch, PatchNode
+    from trifola.engine.runner import Engine
+    from trifola_sdk.values import decode
 
     fixture = (
         Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -651,13 +651,13 @@ def test_the_nodes_through_the_engine(tmp_path: Path) -> None:
     project.import_session(session, when=datetime(2026, 11, 23, 12, tzinfo=UTC))
     nodes = (
         PatchNode(
-            "load", "mycelia.input.load_session", "1.0.0", {"session": fixture.name}
+            "load", "trifola.input.load_session", "1.0.0", {"session": fixture.name}
         ),
-        PatchNode("pick", "mycelia.input.select_recordings", "1.0.0"),
-        PatchNode("pulses", "mycelia.events.short_pulses", "1.0.0"),
-        PatchNode("clean", "mycelia.quality.remove_pulses", "1.0.0"),
+        PatchNode("pick", "trifola.input.select_recordings", "1.0.0"),
+        PatchNode("pulses", "trifola.events.short_pulses", "1.0.0"),
+        PatchNode("clean", "trifola.quality.remove_pulses", "1.0.0"),
         PatchNode(
-            "polarity", "mycelia.origin.polarity", "1.0.0", {"check_power": False}
+            "polarity", "trifola.origin.polarity", "1.0.0", {"check_power": False}
         ),
     )
     links = (

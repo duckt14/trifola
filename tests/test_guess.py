@@ -17,9 +17,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia.core import guess, structure, tables
-from mycelia.core.structure import Place, StructureError
 from support.regression import ARCHIVE, unpack
+from trifola.core import guess, structure, tables
+from trifola.core.structure import Place, StructureError
 
 october_data = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
@@ -182,7 +182,7 @@ def test_local_zone_and_rates_in_words(monkeypatch: pytest.MonkeyPatch) -> None:
 def make(name: str = "logger") -> structure.Structure:
     parsed, _, _ = structure.parse(
         {
-            "format": "mycelia-input-structure",
+            "format": "trifola-input-structure",
             "revision": "1.0",
             "name": name,
             "title": "Logger",
@@ -233,12 +233,12 @@ def test_structures_are_stored_copied_renamed_and_removed(tmp_path: Path) -> Non
 def test_the_command_line_proposes(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from mycelia.cli.main import EXIT_OK, EXIT_REFUSED, main
+    from trifola.cli.main import EXIT_OK, EXIT_REFUSED, main
 
     rows = ["time,ch_1"] + [f"{1_790_000_000 + i},{i * 1e-5:.6f}" for i in range(30)]
     write(tmp_path / "p" / "a.csv", "\n".join(rows) + "\n")
     assert main(["structure", "propose", str(tmp_path / "p")]) == EXIT_OK
     out = capsys.readouterr().out
-    assert "Proposed for p" in out and '"format": "mycelia-input-structure"' in out
+    assert "Proposed for p" in out and '"format": "trifola-input-structure"' in out
     (tmp_path / "e").mkdir()
     assert main(["structure", "propose", str(tmp_path / "e")]) == EXIT_REFUSED

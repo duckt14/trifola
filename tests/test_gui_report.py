@@ -27,12 +27,12 @@ from PySide6.QtGui import QWheelEvent
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-from mycelia.gui import rich
-from mycelia.gui.app import create_application
-from mycelia.gui.report_view import FigureBlock, PageText, ReportView
-from mycelia.gui.theme import DARK, LIGHT, Mode, ThemeManager
-from mycelia_sdk import charts
 from support.charts import sample_chart
+from trifola.gui import rich
+from trifola.gui.app import create_application
+from trifola.gui.report_view import FigureBlock, PageText, ReportView
+from trifola.gui.theme import DARK, LIGHT, Mode, ThemeManager
+from trifola_sdk import charts
 
 
 def report(folder: Path, live: bool = True) -> Path:
@@ -169,8 +169,8 @@ def test_a_chart_that_cannot_be_read_leaves_the_picture(
 
 
 def test_results_draw_a_report_live(qtbot: QtBot, tmp_path: Path) -> None:
-    from mycelia.gui.sections.results import ResultsSection
-    from mycelia.gui.state import AppState
+    from trifola.gui.sections.results import ResultsSection
+    from trifola.gui.state import AppState
 
     application = create_application()
     themes = ThemeManager(application, Mode.LIGHT)
@@ -196,7 +196,7 @@ def test_results_draw_a_report_live(qtbot: QtBot, tmp_path: Path) -> None:
     section.list.setCurrentRow(0)
     left = section.left
     assert isinstance(left, ReportView) and len(left.figures) == 1
-    assert "Fixed before MYCELIA recorded its runs" in left.toPlainText()
+    assert "Fixed before TRIFOLA recorded its runs" in left.toPlainText()
     section.list.setCurrentRow(1)  # the older one, fixed without a chart
     assert left.figures == []
     # a page read before is put back as it was, not built again

@@ -6,14 +6,14 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "mycelia"
+name = "trifola"
 dynamic = ["version"]
 description = "Post-hoc analysis of plant and fungal electrophysiology, with typed node patches."
 readme = "README.md"
 requires-python = ">=3.12"
 # The program is GPL; the Inter typeface it carries keeps its own licence.
 license = "GPL-3.0-or-later AND OFL-1.1"
-license-files = ["LICENSE", "src/mycelia/gui/resources/fonts/OFL.txt"]
+license-files = ["LICENSE", "src/trifola/gui/resources/fonts/OFL.txt"]
 authors = [{ name = "Enrico Turletti" }]
 classifiers = [
     "Development Status :: 2 - Pre-Alpha",
@@ -28,7 +28,7 @@ classifiers = [
 # Lower bounds only. The exact versions every check runs on are pinned in
 # uv.lock, which covers macOS on Apple Silicon and Linux in one file.
 dependencies = [
-    "mycelia-sdk",
+    "trifola-sdk",
     "numpy>=2.1",
     "pandas>=2.2",
     "pyarrow>=17",
@@ -62,21 +62,21 @@ gui-test = [
 ]
 
 [project.urls]
-Homepage = "https://duckt14.github.io/mycelia/"
-Source = "https://github.com/duckt14/mycelia"
-Changelog = "https://github.com/duckt14/mycelia/blob/main/CHANGELOG.md"
+Homepage = "https://trifola.org/"
+Source = "https://github.com/duckt14/trifola"
+Changelog = "https://github.com/duckt14/trifola/blob/main/CHANGELOG.md"
 
 [project.scripts]
-mycelia = "mycelia.cli.main:main"
+trifola = "trifola.cli.main:main"
 
 [project.gui-scripts]
-mycelia-gui = "mycelia.gui.app:main"
+trifola-gui = "trifola.gui.app:main"
 
 [tool.hatch.version]
-path = "src/mycelia/_version.py"
+path = "src/trifola/_version.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/mycelia"]
+packages = ["src/trifola"]
 
 # --------------------------------------------------------------- workspace --
 # Two distributions live in this repository: the application (here) and the
@@ -85,7 +85,7 @@ packages = ["src/mycelia"]
 members = ["sdk"]
 
 [tool.uv.sources]
-mycelia-sdk = { workspace = true }
+trifola-sdk = { workspace = true }
 
 # -------------------------------------------------------------------- ruff --
 [tool.ruff]
@@ -120,9 +120,9 @@ convention = "google"
 "tests/**" = ["D"]
 "sdk/tests/**" = ["D"]
 # The stylesheet is one long CSS-like string: its lines are not code.
-"src/mycelia/gui/theme.py" = ["E501"]
+"src/trifola/gui/theme.py" = ["E501"]
 # Qt's own methods (paint, boundingRect, mousePressEvent…) are documented by Qt.
-"src/mycelia/gui/patch/{scene,view,preview}.py" = ["D102"]
+"src/trifola/gui/patch/{scene,view,preview}.py" = ["D102"]
 
 # -------------------------------------------------------------------- mypy --
 [tool.mypy]
@@ -147,11 +147,11 @@ markers = ["slow: takes minutes (the October regression)"]
 addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
 # No "qt_api" key: with --strict-config it would be an unknown key, and an
 # error, wherever pytest-qt is not installed. PySide6 is the only binding
-# MYCELIA uses, so pytest-qt finds it on its own.
+# TRIFOLA uses, so pytest-qt finds it on its own.
 filterwarnings = ["error"]
 
 [tool.coverage.run]
-source = ["mycelia", "mycelia_sdk"]
+source = ["trifola", "trifola_sdk"]
 branch = true
 omit = ["*/regression/october/scripts/*"]
 

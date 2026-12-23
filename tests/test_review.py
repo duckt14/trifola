@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.core.checks import RecordingChecks, run_checks
-from mycelia.core.review import FORMAT_NAME, Origin, ReviewError, ReviewSheet
-from mycelia.core.usnea import read_session
+from trifola.core.checks import RecordingChecks, run_checks
+from trifola.core.review import FORMAT_NAME, Origin, ReviewError, ReviewSheet
+from trifola.core.usnea import read_session
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"

@@ -10,7 +10,7 @@ is scientific: each entry says exactly what was found, how, in what, by whom,
 and why it is not chance, and how far it has held since.
 
 The motif catalogue is not the Library: the Library lists the nodes (the
-analyses MYCELIA can run); the motif catalogue keeps what those analyses
+analyses TRIFOLA can run); the motif catalogue keeps what those analyses
 found in organisms.
 
 ## What a catalogue holds
@@ -21,7 +21,7 @@ or by *Event sequence motifs* for rhythms). It holds:
 | Part | What it says |
 | --- | --- |
 | Name and kind | A name a person gives; `shape` (of a series) or `rhythm` (of intervals between events). |
-| Organism | Its kind (fungus, plant, lichen…), genus and species, or *not identified yet* with a description: taken from the campaign's description (`mycelia organism`). |
+| Organism | Its kind (fungus, plant, lichen…), genus and species, or *not identified yet* with a description: taken from the campaign's description (`trifola organism`). |
 | Method | The node that found it and its major version, what counted as alike (`shape`, `centred` or `raw`), the series it was found in (`dispersion (MAD), windows of 600 s`; `intervals between events (…)`), the points of the signature. |
 | Prototype | The family's typical member (its medoid), how far members lie from it point by point, the shortest, median and longest member, how many motifs and occurrences. |
 | Against chance | The test, its outcome and its p value, as the node said them. |
@@ -68,7 +68,7 @@ phenomenon; a reproduction checks the work.
 Both nodes follow *Motif families* in the templates *Motifs in the signal*
 and *Motifs in trains of pulses*, and both take the families, the shapes
 they were made from and the recordings (whose campaign and organism they
-read: describe the organism first, in the Data section or with `mycelia
+read: describe the organism first, in the Data section or with `trifola
 organism set`).
 
 **Catalogue propose** turns each family found beyond chance (with at least
@@ -101,7 +101,7 @@ changes, the node's result is stale and runs again.
 ## Deciding
 
 After every run, what the nodes propose waits in the project, in
-`catalogue/proposals.json` (`mycelia-catalogue-proposals` 1.0). The same
+`catalogue/proposals.json` (`trifola-catalogue-proposals` 1.0). The same
 proposal made again (the same patch run twice) is not proposed twice, and a
 decision stays. A person then:
 
@@ -142,9 +142,9 @@ catalogues, yours only, or each received catalogue by name.
 
 ## Where catalogues live
 
-Catalogues live outside projects, beside MYCELIA's settings (on Linux
-`~/.config/mycelia/catalogues/`, on macOS
-`~/Library/Application Support/MYCELIA/catalogues/`; `MYCELIA_SETTINGS` moves
+Catalogues live outside projects, beside TRIFOLA's settings (on Linux
+`~/.config/trifola/catalogues/`, on macOS
+`~/Library/Application Support/TRIFOLA/catalogues/`; `TRIFOLA_SETTINGS` moves
 both):
 
 ```
@@ -162,13 +162,13 @@ when; you cannot change them. Receiving the same catalogue again (a newer
 copy, same id) replaces the earlier copy; your own is never replaced.
 
 Every file says what it is (`"format"`) and its revision (`"revision"`):
-`mycelia-catalogue`, `mycelia-catalogue-entry` and
-`mycelia-catalogue-sightings`, revision 1.0. A later minor revision reads
-here; a later major revision is refused with a request to update MYCELIA.
+`trifola-catalogue`, `trifola-catalogue-entry` and
+`trifola-catalogue-sightings`, revision 1.0. A later minor revision reads
+here; a later major revision is refused with a request to update TRIFOLA.
 
 ## Sharing a catalogue
 
-`mycelia catalogue export` writes a catalogue as a package, as recordings
+`trifola catalogue export` writes a catalogue as a package, as recordings
 are ([Sharing recordings](sharing.qmd)): the catalogue's own files, plus
 
 | File | What it holds |
@@ -190,19 +190,19 @@ recordings it was found in.
 ## The command line
 
 ```{.bash .terminal}
-uv run mycelia catalogue list [--catalogue NAME] [--retired]
-uv run mycelia catalogue show ENTRY [--catalogue NAME]
-uv run mycelia catalogue export --out FOLDER --author "Name <https://orcid.org/...>"
+uv run trifola catalogue list [--catalogue NAME] [--retired]
+uv run trifola catalogue show ENTRY [--catalogue NAME]
+uv run trifola catalogue export --out FOLDER --author "Name <https://orcid.org/...>"
                                 [--catalogue NAME] [--licence cc-by-4.0|cc0-1.0] [--zip]
-uv run mycelia catalogue import FOLDER-OR-ZIP
-uv run mycelia catalogue retire ENTRY --because "why"
-uv run mycelia catalogue example (--out FOLDER | --mine)
+uv run trifola catalogue import FOLDER-OR-ZIP
+uv run trifola catalogue retire ENTRY --because "why"
+uv run trifola catalogue example (--out FOLDER | --mine)
 
-uv run mycelia catalogue proposals --project FOLDER [--all]
-uv run mycelia catalogue accept PROPOSAL --project FOLDER --name "a name"
+uv run trifola catalogue proposals --project FOLDER [--all]
+uv run trifola catalogue accept PROPOSAL --project FOLDER --name "a name"
                                 [--author "Name <https://orcid.org/...>"] [--notes ...]
-uv run mycelia catalogue record PROPOSAL --project FOLDER [--author ...] [--notes ...]
-uv run mycelia catalogue decline PROPOSAL --project FOLDER --because "why"
+uv run trifola catalogue record PROPOSAL --project FOLDER [--author ...] [--notes ...]
+uv run trifola catalogue decline PROPOSAL --project FOLDER --because "why"
 ```
 
 A proposal is named by its id or its first eight characters. Without
@@ -222,5 +222,5 @@ Their names begin with *Example* and their notes say they are not findings.
 The two shapes are recorded as found in `dispersion (MAD), windows of 600 s`,
 the activity the motif templates search: *Catalogue match* compares new
 motifs of *Schizophyllum commune* with them.
-To keep your real catalogue clean, try `--mine` with `MYCELIA_SETTINGS`
+To keep your real catalogue clean, try `--mine` with `TRIFOLA_SETTINGS`
 pointing to a scratch folder.

@@ -8,10 +8,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from mycelia.cli.commands import LIBRARY
-from mycelia_sdk import Context
-from mycelia_sdk.declaration import coerce, read_declaration
-from mycelia_sdk.loader import load_node
+from trifola.cli.commands import LIBRARY
+from trifola_sdk import Context
+from trifola_sdk.declaration import coerce, read_declaration
+from trifola_sdk.loader import load_node
 
 
 def run_node(

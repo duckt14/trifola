@@ -1,10 +1,10 @@
 # Input structures
 
-This page now lives in the manual: **[Input structures](https://duckt14.github.io/mycelia/manual/using/input-structures.html)**.
+This page now lives in the manual: **[Input structures](https://trifola.org/manual/using/input-structures.html)**.
 
-How MYCELIA reads folders of CSV files from any instrument: where structures live, an example, every key, what the import does and says.
+How TRIFOLA reads folders of CSV files from any instrument: where structures live, an example, every key, what the import does and says.
 
-The guided import and saved structures are in [Bringing in data](https://duckt14.github.io/mycelia/manual/using/data.html).
+The guided import and saved structures are in [Bringing in data](https://trifola.org/manual/using/data.html).
 
 Its sections:
 

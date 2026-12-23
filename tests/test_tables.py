@@ -20,15 +20,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia.cli.main import EXIT_OK, EXIT_REFUSED, main
-from mycelia.core import fingerprint, structure, tables
-from mycelia.core.checks import Status, run_checks
-from mycelia.core.model import CLOCK_COLUMN, Interruption
-from mycelia.core.project import Project, SessionStatus
-from mycelia.core.structure import Place, StructureError
-from mycelia.core.usnea import SessionReadError
-from mycelia.engine.sessions import session_token, to_kit
 from support.regression import ARCHIVE, HERE, NAMES, unpack
+from trifola.cli.main import EXIT_OK, EXIT_REFUSED, main
+from trifola.core import fingerprint, structure, tables
+from trifola.core.checks import Status, run_checks
+from trifola.core.model import CLOCK_COLUMN, Interruption
+from trifola.core.project import Project, SessionStatus
+from trifola.core.structure import Place, StructureError
+from trifola.core.usnea import SessionReadError
+from trifola.engine.sessions import session_token, to_kit
 
 october_data = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
@@ -38,7 +38,7 @@ october_data = pytest.mark.skipif(
 def document(**changes: Any) -> dict[str, Any]:
     """A structure document: unix seconds, one µV column, one folder."""
     found: dict[str, Any] = {
-        "format": "mycelia-input-structure",
+        "format": "trifola-input-structure",
         "revision": "1.0",
         "name": "test",
         "title": "Test logger",
@@ -332,7 +332,7 @@ def test_nothing_to_read_is_refused(tmp_path: Path) -> None:
             {"time": {"kind": "unix", "column": "t", "wall_clock": {"column": "w"}}},
             "elapsed",
         ),
-        ({"format": "something-else"}, "not 'mycelia-input-structure'"),
+        ({"format": "something-else"}, "not 'trifola-input-structure'"),
         ({"revision": "2.0"}, "major revision 1 only"),
         ({"revision": "one"}, "major.minor"),
     ],

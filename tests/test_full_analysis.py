@@ -21,13 +21,13 @@ from typing import Any
 
 import pytest
 
-from mycelia.cli.commands import LIBRARY, bundled_patches, registry_for
-from mycelia.core.project import Project
-from mycelia.engine.patch import Patch, PatchNode
-from mycelia.engine.runner import Engine, State
-from mycelia_sdk.values import decode
 from support import full_analysis
 from support.regression import ARCHIVE, HERE, SESSION, october_project
+from trifola.cli.commands import LIBRARY, bundled_patches, registry_for
+from trifola.core.project import Project
+from trifola.engine.patch import Patch, PatchNode
+from trifola.engine.runner import Engine, State
+from trifola_sdk.values import decode
 
 october_data = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
@@ -227,16 +227,16 @@ def run(inputs, params, ctx):
         (
             PatchNode(
                 "notes",
-                "mycelia.reports.text_section",
+                "trifola.reports.text_section",
                 "1.0.0",
                 {"title": "Set-up", "text": "One pair."},
             ),
             PatchNode("broken", "tests.check.breaks", "1.0.0"),
-            PatchNode("report", "mycelia.reports.report", "1.0.0", {"language": "it"}),
+            PatchNode("report", "trifola.reports.report", "1.0.0", {"language": "it"}),
         ),
         (),
     )
-    from mycelia.engine.patch import Link
+    from trifola.engine.patch import Link
 
     patch = Patch(
         patch.name,
@@ -267,7 +267,7 @@ def run(inputs, params, ctx):
         .read_text()
         .replace(
             'raise RuntimeError("on purpose")',
-            "from mycelia_sdk import ReportSection\n"
+            "from trifola_sdk import ReportSection\n"
             '    return {"section": ReportSection("Mended")}',
         )
     )
@@ -279,11 +279,11 @@ def run(inputs, params, ctx):
 def test_every_sentence_of_the_library_has_its_italian() -> None:
     import ast
 
-    from mycelia_sdk.report import catalogue
+    from trifola_sdk.report import catalogue
 
     italian = catalogue("it")
     lacking = []
-    for root in (LIBRARY, Path(__file__).parents[1] / "sdk" / "src" / "mycelia_sdk"):
+    for root in (LIBRARY, Path(__file__).parents[1] / "sdk" / "src" / "trifola_sdk"):
         for path in sorted(root.rglob("*.py")):
             for call in ast.walk(ast.parse(path.read_text("utf-8"))):
                 if not isinstance(call, ast.Call) or not call.args:

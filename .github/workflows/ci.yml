@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Every change runs the same checks as scripts/check.sh, on the two platforms
-# MYCELIA supports: macOS on Apple Silicon and Linux. Stage 0 is complete when
+# TRIFOLA supports: macOS on Apple Silicon and Linux. Stage 0 is complete when
 # this workflow is green on both.
 #
 # The macOS label is pinned to a version, not to macos-latest, so that the
@@ -72,8 +72,8 @@ jobs:
 
       - name: Build both distributions
         run: |
-          uv build --package mycelia
-          uv build --package mycelia-sdk
+          uv build --package trifola
+          uv build --package trifola-sdk
 
   # The engine and the command line must install and run without Qt
   # (docs/DECISIONS.md, 2026-11-19). The job above installs every extra and
@@ -105,4 +105,4 @@ jobs:
         run: uv run pytest
 
       - name: The command line works
-        run: uv run mycelia info
+        run: uv run trifola info

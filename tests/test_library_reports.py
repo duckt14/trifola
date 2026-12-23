@@ -9,13 +9,13 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli.commands import LIBRARY
-from mycelia_sdk import Context, Figure
-from mycelia_sdk.check import check_node
-from mycelia_sdk.declaration import DeclarationError, read_declaration
-from mycelia_sdk.report import literal, missing_translations, number, render, say
-from mycelia_sdk.report import section as report_section
 from support.run_node import run_node
+from trifola.cli.commands import LIBRARY
+from trifola_sdk import Context, Figure
+from trifola_sdk.check import check_node
+from trifola_sdk.declaration import DeclarationError, read_declaration
+from trifola_sdk.report import literal, missing_translations, number, render, say
+from trifola_sdk.report import section as report_section
 
 
 @pytest.mark.parametrize("name", ["report", "text_section", "save_figure"])
@@ -52,7 +52,7 @@ def test_a_section_carries_its_node_numbers_and_warnings(tmp_path: Path) -> None
     ctx.warn("guardrail.transient.same", "different hours discarded")
     section = report_section(
         ctx,
-        {"id": "mycelia.x.y", "name": "Y", "version": "1.0.0"},
+        {"id": "trifola.x.y", "name": "Y", "version": "1.0.0"},
         {"sigmas": 8.0},
         say("Short pulses: {label}", label="A"),
         subject="A",
@@ -65,7 +65,7 @@ def test_a_section_carries_its_node_numbers_and_warnings(tmp_path: Path) -> None
     )
     assert section.title == "Short pulses: A"
     assert section.key_numbers == (("A: short pulses", "3"),)
-    assert section.meta["node"]["id"] == "mycelia.x.y"
+    assert section.meta["node"]["id"] == "trifola.x.y"
     assert section.meta["params"] == {"sigmas": 8.0}
     assert section.meta["warnings"] == [
         ["guardrail.transient.same", "different hours discarded"]

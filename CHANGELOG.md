@@ -1,10 +1,28 @@
 # Changelog
 
-All notable changes to MYCELIA are recorded here. The format follows
+All notable changes to TRIFOLA are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 semantic versioning.
 
 ## [Unreleased]
+
+### Changed — MYCELIA is now TRIFOLA
+
+- The program, its development kit, its commands, its formats and its
+  website take the name **TRIFOLA**: *trifola* is Piedmontese for truffle,
+  a fungus that lives underground, bound to the roots of trees. The new
+  name is free where the program needs it (Python packages, domain); the
+  old one was not.
+- Python packages `trifola` and `trifola-sdk` (modules `trifola`,
+  `trifola_sdk`); commands `trifola` and `trifola-gui`; file formats
+  `trifola-package`, `trifola-patch`, `trifola-input-structure`,
+  `trifola-catalogue` and the others; environment variables
+  `TRIFOLA_SETTINGS` and `TRIFOLA_MANUAL_PICTURES`; settings in the
+  `trifola` folder of the system's configuration folder. Files written
+  under the old name are not read: nothing had been published.
+- The website and the manual are published at <https://trifola.org/>
+  (`publish` writes the `CNAME` file); the repository becomes
+  `duckt14/trifola`.
 
 ### Added — the website, and its publication with the manual
 
@@ -13,13 +31,13 @@ semantic versioning.
   sites) and links to the manual, to its guardrails, its bibliography and
   its installation page. The roadmap now says the website and the manual
   are done and the installers are under way.
-- `python -m mycelia.manual.publish OUT` puts the website, the typeface,
+- `python -m trifola.manual.publish OUT` puts the website, the typeface,
   the logo and the rendered manual (under `manual/`) together; it refuses a
   landing page whose numbers (nodes, templates, guardrails, works) are not
   the program's, and says which to write.
 - **The Pages workflow** builds the manual with its pictures, puts it
   together with the website and publishes both on GitHub Pages, at
-  <https://duckt14.github.io/mycelia/>, at every push to `main`.
+  <https://trifola.org/>, at every push to `main`.
 
 ### Changed — the documentation points to the manual
 
@@ -37,13 +55,13 @@ semantic versioning.
   of a pin and of a parameter; presets; references), **Running** (what a
   node receives and returns, the context, headlines, problems, guardrails,
   report sections, figures and live charts, the helpers of the kit) and
-  **Checking and versions** (examples, power checks, `mycelia node check`,
+  **Checking and versions** (examples, power checks, `trifola node check`,
   versions, the cache, where a node runs, giving a node away).
-- *About*: **Licence**, **Citing MYCELIA** (with BibTeX and the methods'
+- *About*: **Licence**, **Citing TRIFOLA** (with BibTeX and the methods'
   works), **Changelog** (taken from `CHANGELOG.md` at each render) and a
   **Glossary**.
 - Pictures of the real window in the manual: `python -m
-  mycelia.gui.screenshots` opens it without a screen, in a scratch project
+  trifola.gui.screenshots` opens it without a screen, in a scratch project
   with scratch settings, goes through the first session with its recording
   (import, look, template, run, report, Library, Settings) and saves each
   step. The manual's generator runs it when the window is installed, again
@@ -55,13 +73,13 @@ semantic versioning.
 - In the Data section the four buttons above the list sit on two rows, so
   that no label is cut when the list is narrow.
 
-### Added — the manual, 3 of 4: Start here and Using MYCELIA
+### Added — the manual, 3 of 4: Start here and Using TRIFOLA
 
 - *Start here*: **Installing** (uv, the repository, the window, updating,
   without a screen, what to do when something goes wrong), **Your first
   session** (a real recording to download, from the project to the report,
   in the window and from the terminal) and **Concepts in five minutes**.
-- *Using MYCELIA*: **Bringing in data** (projects, the guided import of
+- *Using TRIFOLA*: **Bringing in data** (projects, the guided import of
   CSV files, USNEA sessions, campaigns), **Input structures** (the format,
   key by key), **Reviewing a session**, **Patches**, **Results and
   reports**, **Sharing recordings**, **The catalogue of motifs**,
@@ -76,7 +94,7 @@ semantic versioning.
 
 ### Changed
 
-- The Project section no longer says that MYCELIA reads only USNEA, nor
+- The Project section no longer says that TRIFOLA reads only USNEA, nor
   that analyses run only from the terminal: patches run in the Patch section.
 
 ### Changed — the manual, easier on the eye
@@ -115,8 +133,8 @@ semantic versioning.
 - The manual has a home: `manual/`, a Quarto website with the palette, the
   typeface and the logo of the program, a light and a dark theme that follow
   the system, and a first page, *Welcome*. It will be published at
-  duckt14.github.io/mycelia/manual/.
-- `python -m mycelia.manual`, run by Quarto before every render, writes
+  trifola.org/manual/.
+- `python -m trifola.manual`, run by Quarto before every render, writes
   what the manual takes from the program: the version and the size of the
   library (nodes, templates, guardrails, works), quoted in the text so that
   no number is ever typed by hand, and the typeface and logo of the
@@ -164,10 +182,10 @@ semantic versioning.
 - A node may declare the published works it rests on (`references`), each
   with its role (method, adapted, background) and a note; the works are
   described once in a `references.json` in CSL-JSON, the nearest above the
-  node. MYCELIA's library has its own, every DOI checked.
-- A node's page lists its references; `mycelia node references` lists one
+  node. TRIFOLA's library has its own, every DOI checked.
+- A node's page lists its references; `trifola node references` lists one
   node's or every node's (`--csl` for Zotero, Pandoc and Quarto);
-  `mycelia node check` says which keys are found nowhere.
+  `trifola node check` says which keys are found nowhere.
 - A discovery package carries the works its nodes cite
   (`method/nodes/references.json`), lists them in its README and names them
   in its crate as each tool's `citation` (format 1.1).
@@ -177,15 +195,15 @@ semantic versioning.
 
 ### Added — the licence
 
-- MYCELIA and its kit for nodes, `mycelia-sdk`, are free software under the
+- TRIFOLA and its kit for nodes, `trifola-sdk`, are free software under the
   GNU General Public License, version 3 or any later version
   (`GPL-3.0-or-later`); the documentation and the tests' recordings are under
   CC BY 4.0; the Inter typeface keeps the SIL Open Font License 1.1. Every
   file says which applies (REUSE 3.3: SPDX lines, or `REUSE.toml`).
-- *Help → About MYCELIA* shows the notice of the GPL, links to the licence
-  and the source code, and the works MYCELIA is built on with their versions
-  and licences; `mycelia --version` and `mycelia info` show the licence too.
-- `CITATION.cff`, to cite MYCELIA with its version.
+- *Help → About TRIFOLA* shows the notice of the GPL, links to the licence
+  and the source code, and the works TRIFOLA is built on with their versions
+  and licences; `trifola --version` and `trifola info` show the licence too.
+- `CITATION.cff`, to cite TRIFOLA with its version.
 
 ### Added — the discovery package, 3 of 3: the windows
 
@@ -201,7 +219,7 @@ semantic versioning.
 
 ### Added — the discovery package, 2 of 3: doing it again
 
-- `mycelia discovery rerun` does a discovery again in a new project: it
+- `trifola discovery rerun` does a discovery again in a new project: it
   checks the files and the data, imports the data with their review, runs
   the patch with the discovery's own nodes and the catalogues it compared
   with (optionally in its environment rebuilt from its list of libraries,
@@ -209,7 +227,7 @@ semantic versioning.
   equivalent (to a millionth), conclusions confirmed, different. Each claim
   is said to have held or not.
 - The **receipt** of a reproduction, `reproduction.json`, sealed with the
-  SHA-256 of its content (`mycelia discovery receipt`). `mycelia discovery
+  SHA-256 of its content (`trifola discovery receipt`). `trifola discovery
   record` keeps it in the catalogue of motifs, beside the sightings: an
   entry says how many people reproduced it, and when a reproduction did not
   confirm it. Catalogue packages carry the reproductions.
@@ -234,7 +252,7 @@ semantic versioning.
   (RO-Crate 1.1).
 - Versions keep their id; the project keeps only a small record of each,
   and data that did not change are referred to, not written again.
-- `mycelia discovery claims | create | list | show | verify`.
+- `trifola discovery claims | create | list | show | verify`.
 
 ### Added — the catalogue of motifs, 3 of 3: the Motif catalogue section
 
@@ -266,7 +284,7 @@ semantic versioning.
   forms with the same spectrum, and proposes the sightings. Both join the
   templates *Motifs in the signal* and *Motifs in trains of pulses*.
 - Nothing enters a catalogue without a person: proposals wait in the
-  project (`catalogue/proposals.json`) and `mycelia catalogue proposals |
+  project (`catalogue/proposals.json`) and `trifola catalogue proposals |
   accept | record | decline` decide them; an entry is accepted with a name
   of your own.
 - A new kind of node parameter, **catalogue** (all, yours, or one received):
@@ -292,10 +310,10 @@ semantic versioning.
   matches in new data, add up without changing the entry, and say in words
   how far it holds: *found once*, *found again in the same organism*, *seen
   in 4 organisms of Schizophyllum commune, by 2 people*.
-- `mycelia catalogue list | show | export | import | retire`: a catalogue
+- `trifola catalogue list | show | export | import | retire`: a catalogue
   leaves as a package anyone can read (plain tables, README, licence,
   Croissant 1.1, SHA-256 of every file) and is received read-only, with who
-  shared it. `mycelia catalogue example` writes a made-up catalogue to try
+  shared it. `trifola catalogue example` writes a made-up catalogue to try
   the commands.
 
 ### Fixed — reading packages back
@@ -303,7 +321,7 @@ semantic versioning.
 - A package whose signals were written only as Parquet could not be read
   back: its environmental readings were looked for as CSV.
 - A package received as a `.zip` can be imported as it is: **Import a
-  package…** in Data (or `mycelia import PACKAGE.zip`) unpacks it into the
+  package…** in Data (or `trifola import PACKAGE.zip`) unpacks it into the
   project's `received/` folder, refusing an archive that names a file
   outside its own folder; the same zip again reuses its folder.
 - **Import session…** says that it opens shared packages too.
@@ -330,22 +348,22 @@ semantic versioning.
 
 ### Added — open sharing, 2 of 3: open packages
 
-- `mycelia share create` writes an **open package** anyone can read without
-  MYCELIA: the signals in microvolts with UTC times (CSV, Parquet or both),
+- `trifola share create` writes an **open package** anyone can read without
+  TRIFOLA: the signals in microvolts with UTC times (CSV, Parquet or both),
   plain tables of sessions, recordings, segments, organisms and
   environmental readings, a `README.md` in words, a Croissant 1.1
   description (`croissant.json`) and the SHA-256 of every file
   (`SHA256SUMS`). `docs/SHARING.md` describes it file by file.
 - The person sharing chooses the licence (CC BY 4.0 or CC0), how precisely
   the place is said (not at all by default; in words; to about 10 km or
-  1 km; exactly), every name and note that leaves (`mycelia share texts`
+  1 km; exactly), every name and note that leaves (`trifola share texts`
   lists them; a file of replacements changes or removes them), and whether
   the original files go too, as provenance.
 - Nothing leaves while an organism is undescribed, an author is missing, or
   the place's detail lacks what it needs: the refusal says what to do.
 - The review sheets' judgements travel apart from the data, saying who
   decided each one (the checks or a person), when and why.
-- `mycelia share verify` checks a package's files; `mycelia import` (and
+- `trifola share verify` checks a package's files; `trifola import` (and
   **Import session…** in Data) reads a package back, after checking every
   file: its sessions, with what it says of each recording proposed in the
   new review sheets, and the organisms' descriptions.
@@ -360,9 +378,9 @@ semantic versioning.
   saying what to write; the window says as you type whether the
   description is ready for sharing or what it still needs. The campaign
   and its line in the list show it too ("to describe").
-- `mycelia organism list | show | set` does the same from the command line.
+- `trifola organism list | show | set` does the same from the command line.
 - Descriptions are kept in the project's `organisms.json`
-  (`mycelia-organisms` 1.0), one per campaign, and will go with the
+  (`trifola-organisms` 1.0), one per campaign, and will go with the
   recordings whenever they are shared.
 
 ### Fixed — the run without the interface
@@ -371,7 +389,7 @@ semantic versioning.
   headless job of CI): `tests/test_templates.py` imported the gallery, and
   with it Qt. What the templates need without the interface (reading them,
   the roles of sessions and campaigns, filling them in) moved to
-  `mycelia.engine.templates`; the gallery shows it. A test now checks that
+  `trifola.engine.templates`; the gallery shows it. A test now checks that
   no test outside the interface's own imports the interface.
 
 ### Added — patch templates, the last four
@@ -545,7 +563,7 @@ semantic versioning.
   hour to hour, 4.8 times more than chance would give". The last line of
   the log no longer stands in for a result (Load session showed its last
   channel's line), and terse verdicts ("excess", "pulses", "inconclusive")
-  are said in full. New in the kit: `mycelia_sdk.wording`, for plurals,
+  are said in full. New in the kit: `trifola_sdk.wording`, for plurals,
   durations, shares of channels and the plain names of the environment's
   readings; a test runs every node's example and checks its headline.
 - The node shows **its state and its result**: "Cached · 1 warning", "Done",
@@ -605,7 +623,7 @@ semantic versioning.
   step against first-order Markov sequences.
 - *Motif detector export*: the motifs (or one per confirmed family) as
   detectors for a device, in a table and a JSON file (format
-  `mycelia-motif-detector`) with the algorithm a firmware must follow;
+  `trifola-motif-detector`) with the algorithm a firmware must follow;
   checked on a series exactly as a device would run them.
 - *Motif search* and *Event sequence motifs* give each motif its template as
   compared, its radius and its floor of spread.
@@ -628,9 +646,9 @@ semantic versioning.
   within a band) and durations, the number of families chosen against
   random forms with the same spectra, with stability and no lone member;
   occurrences labelled with their family.
-- Kit: `mycelia_sdk.clusters` (silhouette from distances, adjusted Rand
-  index); `ranked_surrogate` moves to `mycelia_sdk.nulls` and `coarser` to
-  `mycelia_sdk.activity`, so that the state and motif nodes share them.
+- Kit: `trifola_sdk.clusters` (silhouette from distances, adjusted Rand
+  index); `ranked_surrogate` moves to `trifola_sdk.nulls` and `coarser` to
+  `trifola_sdk.activity`, so that the state and motif nodes share them.
 
 ### Fixed — corrections of the station's motif scripts
 
@@ -768,9 +786,9 @@ semantic versioning.
   - *Harmonic or independent* — exact ratio, phase lock, amplitudes,
     survival after the whole shape is removed, with a power check before
     a missing lock is believed.
-- `mycelia_sdk.activity`: activity tables and evenly sampled recordings as
+- `trifola_sdk.activity`: activity tables and evenly sampled recordings as
   series on a grid, shared by the environment and rhythm nodes;
-  `mycelia_sdk.nulls.bridged_surrogate`.
+  `trifola_sdk.nulls.bridged_surrogate`.
 
 ### Fixed — corrections of the station's rhythm scripts
 
@@ -832,7 +850,7 @@ semantic versioning.
     asymmetry; with a power check;
   - *Remove environment* — the activity without the part that follows the
     environment, to ask what survives.
-- `mycelia_sdk.nulls`: phase-randomised surrogates, empirical p,
+- `trifola_sdk.nulls`: phase-randomised surrogates, empirical p,
   Benjamini-Hochberg, for any node.
 
 ### Fixed — corrections of the station's environment scripts
@@ -877,7 +895,7 @@ semantic versioning.
   (`"fills"` in the declaration); the inspector sets them in one step,
   they stay editable. Band presets name their source (for now the three
   families of *S. commune*, Adamatzky and others 2023).
-- `mycelia_sdk.filters`: band-pass, even rate, robust sigma and segments,
+- `trifola_sdk.filters`: band-pass, even rate, robust sigma and segments,
   every one working segment by segment, for any node.
 - Guardrails *band.underdetermined* (warning) and *fdr.default* (block).
 
@@ -982,7 +1000,7 @@ semantic versioning.
 - In a narrow Preview words keep off the data: legends sit under the panel
   title, long titles wrap, colour scales keep their width and shorten their
   name (whole in the tooltip).
-- Any node can write a chart beside its figure with `mycelia_sdk.charts`
+- Any node can write a chart beside its figure with `trifola_sdk.charts`
   (see the kit's README).
 - A figure without a chart (made before this version, or one that could not
   be read) shows its image as before. Figure results computed by earlier
@@ -1006,9 +1024,9 @@ semantic versioning.
 - Neither computes anything. Before a patch is planned, links through
   routers become direct links and routers and viewers go: a patch with them
   plans, runs and fingerprints exactly as without them, and finds the same
-  results in the cache; `mycelia run` works the same.
-- Patch files are revision 1.2 of `mycelia-patch` (nodes
-  `mycelia.patch.router` and `mycelia.patch.viewer`).
+  results in the cache; `trifola run` works the same.
+- Patch files are revision 1.2 of `trifola-patch` (nodes
+  `trifola.patch.router` and `trifola.patch.viewer`).
 
 ### Added — interface polish R3.1, words on the canvas
 
@@ -1026,7 +1044,7 @@ semantic versioning.
   Inspector's *Comment* field writes it (up to 160 characters, one line).
   It follows the node when renamed, copied, pasted or duplicated; frames
   around nodes include it, and *Arrange* leaves room for it.
-- Patch files are revision 1.1 of `mycelia-patch`: a node's `comment` and
+- Patch files are revision 1.1 of `trifola-patch`: a node's `comment` and
   the `view`'s `notes`. Neither changes what the patch computes, its
   fingerprints or its cached results; files of revision 1.0 read as before.
 
@@ -1116,8 +1134,8 @@ semantic versioning.
   give, with a plot, before importing. A saved structure that fits the
   folder is offered by itself.
 - *Library → Input structures*: see, edit, duplicate, rename, delete, export
-  and import structures; MYCELIA's own are copied before being changed.
-- `mycelia structure propose FOLDER`.
+  and import structures; TRIFOLA's own are copied before being changed.
+- `trifola structure propose FOLDER`.
 
 ### Changed
 
@@ -1133,10 +1151,10 @@ semantic versioning.
   rate), the signal columns and their unit, how files make recordings, and
   environmental columns. After the import they are sessions like USNEA's:
   checks, review sheets, campaigns, cache and nodes.
-- Structures live in the project, in your own folder, or come with MYCELIA
+- Structures live in the project, in your own folder, or come with TRIFOLA
   (`october_2026_recorder`); the structure used is kept with the session.
-- `mycelia import FOLDER --structure NAME [--name NAME]`,
-  `mycelia structure list` and `mycelia structure check FILE`.
+- `trifola import FOLDER --structure NAME [--name NAME]`,
+  `trifola structure list` and `trifola structure check FILE`.
 - Every recording's meta carries what is known of its instrument (from the
   USNEA manifest, or declared by the structure); panel D of *Noise figure*
   writes it when no lines are given.
@@ -1157,7 +1175,7 @@ semantic versioning.
 ### Fixed
 
 - Typing a value in a numeric field of the inspector and pressing Enter
-  (for instance 96 in the *dpi* of *Save figure*) closed MYCELIA at once.
+  (for instance 96 in the *dpi* of *Save figure*) closed TRIFOLA at once.
   The edit rebuilt the parameter form while the field was still sending its
   signal, and the field was destroyed under it. The form's widgets are now
   removed after the edit has finished; every kind of control is tested by
@@ -1172,7 +1190,7 @@ semantic versioning.
   missing*, warnings; British English or Italian), *Text section* (a part
   written by hand) and *Save figure* (PNG or JPG at the dpi chosen, into a
   folder of the project).
-- `mycelia_sdk.report` (sentences as translatable templates, sections) and
+- `trifola_sdk.report` (sentences as translatable templates, sections) and
   the Italian catalogue of every sentence of the library.
 - Tolerant multiple inputs: a node can run with the sources that arrived,
   and `ctx.missing` says which did not.
@@ -1218,8 +1236,8 @@ semantic versioning.
   verdicts say what they exclude, never that a signal is biological.
 - Quality: *Remove pulses*, the October cleaning (samples replaced by the
   local baseline, never deleted).
-- `mycelia_sdk.events` (the October methods, operation for operation) and
-  `mycelia_sdk.comparison`; guardrails applied: `threshold.common`,
+- `trifola_sdk.events` (the October methods, operation for operation) and
+  `trifola_sdk.comparison`; guardrails applied: `threshold.common`,
   `origin.exclusion`, `control.coupling`, `transient.same`, `power.checked`.
 - `Tabular.of()` and `with_meta()` are typed as returning their own class.
 - Regression: the scan, search, pulse count (local and common threshold)
@@ -1243,7 +1261,7 @@ semantic versioning.
 - Time-frequency: *Spectrogram* (logarithmic bands, band amplitudes) and
   *Row-by-row contrast* (general modulation, bouts at one scale, or nothing
   that noise does not explain, with its power check).
-- `mycelia_sdk.methods`: the October numerical methods, operation for
+- `trifola_sdk.methods`: the October numerical methods, operation for
   operation; `Recording.arrays()` and `Recording.subset()`.
 - A negative verdict (stationary, not near gaps, nothing in the contrast)
   without a passed power check comes out *inconclusive*, through the
@@ -1255,14 +1273,14 @@ semantic versioning.
 
 ### Added — stage 4b.1, data types, guardrails, sessions as inputs
 
-- The kit's analysis types (`mycelia_sdk.series`): `Recording`,
+- The kit's analysis types (`trifola_sdk.series`): `Recording`,
   `RecordingSet`, `TimeSeries`, `Events`, `AllanCurve`, `Spectrum`. Each is a
   table plus a small meta (unit, clock, segments, review sheet, band,
   threshold…), stored in the result folder as Arrow and JSON.
 - A recording's time column is `t`, in seconds on the clock named by
   `meta["clock"]` (`unix` for USNEA, `node` for the October recorder), with
   `t0_unix` as the wall-clock anchor.
-- Guardrails (`mycelia_sdk.guardrails`): ten rules from the design, graded
+- Guardrails (`trifola_sdk.guardrails`): ten rules from the design, graded
   block, warning or note; `ctx.guard(rule, ok, detail)` applies one. A block
   can be overridden on one node with a reason in writing, stored in the
   patch's `overrides`, part of the fingerprint, printed in the receipt.
@@ -1301,7 +1319,7 @@ semantic versioning.
     numeric column), figures, numbers, verdicts, report sections and
     reports.
   - *Run*, *Run to here*, *Stop*, *Auto-run*: in the background, with the
-    engine, cache and logs of `mycelia run`; reports go to `results/` and
+    engine, cache and logs of `trifola run`; reports go to `results/` and
     appear in Results. Before running, the problems of the patch are listed.
   - The open patch is saved by itself every 30 s and before each run in
     `patches/.recovery/`; after a crash the section offers to bring the
@@ -1310,9 +1328,9 @@ semantic versioning.
 - Library section: nodes by category with their generated page, the
   project's own nodes first, unreadable node files listed with the reason,
   *New node…* (a working example in the project's `nodes/`), *Check node*
-  (the checks of `mycelia node check`), *Add to patch*.
-- `mycelia.engine.editing`: every edit of a patch as a pure function, with
-  links checked as the plan checks them; `mycelia.engine.reference`: node
+  (the checks of `trifola node check`), *Add to patch*.
+- `trifola.engine.editing`: every edit of a patch as a pure function, with
+  links checked as the plan checks them; `trifola.engine.reference`: node
   reference pages and the new-node template.
 - Edit and Patch menus; new shortcuts listed with F1.
 
@@ -1333,7 +1351,7 @@ semantic versioning.
   Patch and Library say they arrive in stage 4; Settings holds the theme and
   the default Python environment, nothing else. Every action has a keyboard
   shortcut, listed with F1.
-- MYCELIA's own palette, light (“paper and ink”) and dark (“humus”), one
+- TRIFOLA's own palette, light (“paper and ink”) and dark (“humus”), one
   violet accent, three data colours; colour never carries a meaning alone:
   every state has a shape and a word. Inter 4.1 is bundled (four static
   weights, 1.7 MB, SIL Open Font Licence) so the window looks the same on
@@ -1351,26 +1369,26 @@ semantic versioning.
   Confirm, Revert and history; campaign links confirmed one by one.
 - Results: the Markdown reports in `results/` with their figures, a filter,
   and two reports side by side.
-- Import record (`mycelia-import` 1.0, `reviews/<session>/import.json`): the
+- Import record (`trifola-import` 1.0, `reviews/<session>/import.json`): the
   notices, check results and recording labels of the last import, so the
   interface shows them without reading the session again.
 - `reopen_session`: a linked session rebuilt from its cached sample tables
-  and its small files. `mycelia.core.settings`: the user's settings file,
-  shared by the interface and `mycelia env default`.
+  and its small files. `trifola.core.settings`: the user's settings file,
+  shared by the interface and `trifola env default`.
 - Every text goes through Qt's translation system; a `.qm` file for the
   system's language is loaded at start when present.
 
 
 ### Added — stage 2, the engine without the interface
 
-- Node kit (`mycelia-sdk`): `NODE` declarations read from source without
+- Node kit (`trifola-sdk`): `NODE` declarations read from source without
   importing and checked in full; pin types (the design's, plus namespaced
   ones); values `Scalar`, `Verdict`, `Table`, `Figure`, `ReportSection`,
   `Report` and `Data`, stored as files with JSON descriptors; the run context
   `ctx` (progress, log, warnings, cancellation, work folder, seed, power
-  result); the worker process; `python -m mycelia_sdk.check` for a node's
+  result); the worker process; `python -m trifola_sdk.check` for a node's
   declaration, documentation, example and power check.
-- Engine (`mycelia.engine`): patch files (`mycelia-patch` 1.0); a registry of
+- Engine (`trifola.engine`): patch files (`trifola-patch` 1.0); a registry of
   nodes by identifier and version (same major only); plans with every link
   checked and every fingerprint computed before running (node code or whole
   node package, normalised parameters, content of source files, upstream
@@ -1383,16 +1401,16 @@ semantic versioning.
   environments and the system Python are found and probed; node, project and
   general default levels; the command that installs the kit is shown, never
   run on the user's behalf.
-- `mycelia run PATCH --project DIR [--set NODE.PARAM=VALUE]`, `mycelia node
-  check FILE [--python PATH]`, `mycelia env list|check|default`.
-- Provisional October nodes (`mycelia.library.october`) and the bundled
+- `trifola run PATCH --project DIR [--set NODE.PARAM=VALUE]`, `trifola node
+  check FILE [--python PATH]`, `trifola env list|check|default`.
+- Provisional October nodes (`trifola.library.october`) and the bundled
   patch `analisi_completa`: the October 2026 analysis re-run as a patch, with
   its scripts kept verbatim. The regression test finds the reference numbers
   of 29 October 2026 identical.
 
 ### Added — stage 1, reading and checking USNEA sessions
 
-- `mycelia.core.usnea`: reader of the USNEA session format, revision 1.2,
+- `trifola.core.usnea`: reader of the USNEA session format, revision 1.2,
   which also reads revisions 1.0 and 1.1 with the allowances the format lists
   for them, and refuses an unknown major revision. It reads the manifest,
   the daily samples files, `buchi.csv`, `ambiente.csv` and `diario.jsonl`;
@@ -1400,25 +1418,25 @@ semantic versioning.
   code; cuts each recording into continuous segments; and compares every
   statement of the manifest and of `buchi.csv` with the files. Each departure
   is a notice with a stable code, a severity and the paragraph of the format.
-- `mycelia.core.checks`: the eleven automatic checks of the design document,
+- `trifola.core.checks`: the eleven automatic checks of the design document,
   with the proposals they lead to (role, initial transient, windows to
   exclude) and the evidence behind each.
-- `mycelia.core.review`: the review sheet, format `mycelia-review` 1.0, with
+- `trifola.core.review`: the review sheet, format `trifola-review` 1.0, with
   per-field origin (auto with evidence, manual with date and reason),
   uncertain fields to look at before confirming, versions and revert.
-- `mycelia.core.campaign`: `campaigns.json`, links proposed from organism name
+- `trifola.core.campaign`: `campaigns.json`, links proposed from organism name
   and MAC address, always to be confirmed; a declared gap between sessions.
-- `mycelia.core.project`: the project folder, `sessions.json` (format
-  `mycelia-sessions` 1.0, sessions linked by relative path and fingerprints),
+- `trifola.core.project`: the project folder, `sessions.json` (format
+  `trifola-sessions` 1.0, sessions linked by relative path and fingerprints),
   and the import of a session into a project.
-- `mycelia.core.cache` and `mycelia.core.fingerprint`: Parquet copies of the
+- `trifola.core.cache` and `trifola.core.fingerprint`: Parquet copies of the
   samples, named by a BLAKE2b fingerprint of reader version and files.
-- `mycelia import SESSION [--project DIR]`: reads and checks a session and
+- `trifola import SESSION [--project DIR]`: reads and checks a session and
   prints a report; with `--project` it links the session, caches the samples
   and proposes review sheets and campaigns. Exit status 0, 1 (a check
   failed), 3 (refused).
 - A project may be created in a folder that already holds other files
-  (`mycelia run` does so); those files and an existing `.gitignore` are left
+  (`trifola run` does so); those files and an existing `.gitignore` are left
   untouched.
 - Tests: a builder of synthetic sessions and a coverage matrix that fails if
   any case of the format document has no test; the session written by
@@ -1440,18 +1458,18 @@ semantic versioning.
 
 ### Added — stage 0, foundations
 
-- Repository with two distributions: the application (`mycelia`) and the node
-  kit (`mycelia-sdk`), in one uv workspace with a lock file covering macOS on
+- Repository with two distributions: the application (`trifola`) and the node
+  kit (`trifola-sdk`), in one uv workspace with a lock file covering macOS on
   Apple Silicon and Linux.
 - Package layout `core`, `engine`, `library`, `cli`, `gui`, each with its
   responsibility and import boundary stated in its docstring.
 - Layer rules enforced by `tests/test_architecture.py`, with a power check
   showing the checker detects violations.
-- `mycelia.core.revisions`: the `major.minor` revision rule of the file
+- `trifola.core.revisions`: the `major.minor` revision rule of the file
   formats, shared with the USNEA session format.
-- `mycelia` command with `--version` and `info`; `import`, `run` and `node`
+- `trifola` command with `--version` and `info`; `import`, `run` and `node`
   reserved, each stating the stage in which it arrives.
-- `mycelia-gui`: an empty main window, opened and closed by a smoke test on
+- `trifola-gui`: an empty main window, opened and closed by a smoke test on
   both platforms.
 - Checks: ruff (lint and formatting), mypy in strict mode, pytest with
   Hypothesis and coverage; `scripts/check.sh` runs them all.

@@ -13,13 +13,14 @@ from typing import Any
 import pandas as pd
 import pytest
 
-from mycelia.cli import catalogue as catalogue_cli
-from mycelia.cli.commands import registry_for
-from mycelia.cli.main import main
-from mycelia.core import catalogue as catalogues
-from mycelia.core.catalogue import Reproduction, credibility
-from mycelia.engine import catalogue_input, discovery, reproduction
-from mycelia.engine.reproduction import (
+from test_discovery import made, plan_of
+from trifola.cli import catalogue as catalogue_cli
+from trifola.cli.commands import registry_for
+from trifola.cli.main import main
+from trifola.core import catalogue as catalogues
+from trifola.core.catalogue import Reproduction, credibility
+from trifola.engine import catalogue_input, discovery, reproduction
+from trifola.engine.reproduction import (
     FORMAT_NAME,
     ReproductionError,
     compare,
@@ -29,8 +30,7 @@ from mycelia.engine.reproduction import (
     rerun,
     seal_of,
 )
-from mycelia.engine.sharing import Author
-from test_discovery import made, plan_of
+from trifola.engine.sharing import Author
 
 __all__ = ["made"]  # the fixture, shared with the discovery's tests
 
@@ -246,7 +246,7 @@ def test_the_libraries_of_the_window_are_not_rebuilt() -> None:
     wanted = reproduction._wanted
     assert wanted("numpy==2.5.5") and wanted("scipy==1.18.1")
     assert not wanted("PySide6==6.10.0") and not wanted("pytest-qt==4.5.0")
-    assert not wanted("# mycelia==0.1") and not wanted("")
+    assert not wanted("# trifola==0.1") and not wanted("")
 
 
 def test_the_commands_do_it_again(

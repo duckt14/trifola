@@ -3,7 +3,7 @@
 
 """Multiply a number by a factor kept in a helper module."""
 
-from mycelia_sdk import Scalar
+from trifola_sdk import Scalar
 
 from ._helper import FACTOR
 

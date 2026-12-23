@@ -23,13 +23,13 @@ from PySide6.QtCore import QPointF, Qt
 from PySide6.QtTest import QTest
 from pytestqt.qtbot import QtBot
 
-from mycelia.core.revisions import PATCH
-from mycelia.engine import editing
-from mycelia.gui.app import create_application
-from mycelia.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NoteItem
-from mycelia.gui.theme import DARK, Mode, ThemeManager
-from mycelia.gui.window import MainWindow
 from support import full_analysis
+from trifola.core.revisions import PATCH
+from trifola.engine import editing
+from trifola.gui.app import create_application
+from trifola.gui.patch.notes import COMMENT_GAP, COMMENT_HEIGHT, NoteItem
+from trifola.gui.theme import DARK, Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 
 @pytest.fixture

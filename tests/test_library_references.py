@@ -3,8 +3,8 @@
 
 """The library's bibliography: every work well described, every citation found.
 
-MYCELIA's nodes cite the published works they rest on
-(``src/mycelia/library/references.json``, CSL-JSON). Every work there is
+TRIFOLA's nodes cite the published works they rest on
+(``src/trifola/library/references.json``, CSL-JSON). Every work there is
 cited by some node, every citation of a node is found there, and every
 work says enough to be found again.
 """
@@ -14,10 +14,10 @@ from __future__ import annotations
 import json
 import re
 
-from mycelia.cli.commands import LIBRARY
-from mycelia.cli.main import main
-from mycelia.engine.registry import Registry
-from mycelia_sdk.references import BIBLIOGRAPHY, citations_of, item_problems
+from trifola.cli.commands import LIBRARY
+from trifola.cli.main import main
+from trifola.engine.registry import Registry
+from trifola_sdk.references import BIBLIOGRAPHY, citations_of, item_problems
 
 DOI = re.compile(r"^10\.\d{4,9}/\S+$")
 
@@ -58,7 +58,7 @@ def test_the_command_line_lists_them(capsys) -> None:  # type: ignore[no-untyped
     shown = capsys.readouterr().out
     assert "Hampel, F. R. (1974)" in shown
     assert "cited by: " in shown
-    assert main(["node", "references", "mycelia.quality.resample", "--csl"]) == 0
+    assert main(["node", "references", "trifola.quality.resample", "--csl"]) == 0
     works = json.loads(capsys.readouterr().out)
     assert {w["id"] for w in works} == {
         "butterworth1930",
@@ -66,6 +66,6 @@ def test_the_command_line_lists_them(capsys) -> None:  # type: ignore[no-untyped
         "shannon1949",
         "adamatzky2023",
     }
-    assert main(["node", "references", "mycelia.input.load_session"]) == 0
+    assert main(["node", "references", "trifola.input.load_session"]) == 0
     assert "cites no published work" in capsys.readouterr().out
     assert main(["node", "references", "nobody.no.node"]) == 3

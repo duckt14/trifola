@@ -23,13 +23,13 @@ pytest.importorskip("pytestqt")
 from PySide6.QtCore import QPointF
 from pytestqt.qtbot import QtBot
 
-from mycelia.engine import editing, passive
-from mycelia.engine.patch import Link
-from mycelia.gui.app import create_application
-from mycelia.gui.patch.passive_items import RouterItem, ViewerItem
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import MainWindow
-from mycelia_sdk.declaration import Declaration
+from trifola.engine import editing, passive
+from trifola.engine.patch import Link
+from trifola.gui.app import create_application
+from trifola.gui.patch.passive_items import RouterItem, ViewerItem
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import MainWindow
+from trifola_sdk.declaration import Declaration
 
 NODES = Path(__file__).parent / "support" / "nodes"
 WAIT_MS = 60_000

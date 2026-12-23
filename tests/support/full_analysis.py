@@ -22,10 +22,10 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-from mycelia.cli.commands import LIBRARY
-from mycelia.engine.editing import arrange
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.registry import Registry
+from trifola.cli.commands import LIBRARY
+from trifola.engine.editing import arrange
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.registry import Registry
 
 PATH = Path(__file__).parent / "patches" / "full_analysis.json"
 """Kept with the tests: it checks the library against the October analysis;
@@ -49,7 +49,7 @@ def build() -> Patch:
     links: list[Link] = []
 
     def node(key: str, identifier: str, **params: Any) -> str:
-        nodes.append(PatchNode(key, f"mycelia.{identifier}", "1.0.0", dict(params)))
+        nodes.append(PatchNode(key, f"trifola.{identifier}", "1.0.0", dict(params)))
         return key
 
     def link(source: str, pin: str, target: str, into: str) -> None:

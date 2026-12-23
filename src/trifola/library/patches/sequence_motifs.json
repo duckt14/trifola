@@ -1,0 +1,559 @@
+{
+  "format": "trifola-patch",
+  "revision": "1.2",
+  "name": "sequence_motifs",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "trifola.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        256.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        427.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        256.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "trifola.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        256.0
+      ]
+    },
+    {
+      "key": "pulses",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        256.0
+      ]
+    },
+    {
+      "key": "search",
+      "node": "trifola.motifs.event_sequence_motifs",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        1240.0,
+        256.0
+      ]
+    },
+    {
+      "key": "families",
+      "node": "trifola.motifs.motif_families",
+      "version": "1.2.0",
+      "params": {},
+      "position": [
+        1560.0,
+        256.0
+      ]
+    },
+    {
+      "key": "context",
+      "node": "trifola.motifs.motif_context",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        256.0
+      ]
+    },
+    {
+      "key": "syntax",
+      "node": "trifola.motifs.motif_syntax",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        1880.0,
+        493.0
+      ]
+    },
+    {
+      "key": "detectors",
+      "node": "trifola.motifs.motif_detector_export",
+      "version": "1.0.1",
+      "params": {},
+      "position": [
+        2200.0,
+        256.0
+      ]
+    },
+    {
+      "key": "match",
+      "node": "trifola.motifs.catalogue_match",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2520.0,
+        256.0
+      ]
+    },
+    {
+      "key": "propose",
+      "node": "trifola.motifs.catalogue_propose",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2520.0,
+        493.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "trifola.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Motifs in trains of pulses"
+      },
+      "position": [
+        2840.0,
+        256.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulses",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses",
+        "pulses"
+      ],
+      "to": [
+        "search",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "search",
+        "signals"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "shapes"
+      ],
+      "to": [
+        "families",
+        "shapes"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "occurrences"
+      ],
+      "to": [
+        "families",
+        "occurrences"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "occurrences"
+      ],
+      "to": [
+        "context",
+        "occurrences"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "occurrences"
+      ],
+      "to": [
+        "syntax",
+        "occurrences"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "motifs"
+      ],
+      "to": [
+        "detectors",
+        "motifs"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "families"
+      ],
+      "to": [
+        "detectors",
+        "families"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "families"
+      ],
+      "to": [
+        "match",
+        "families"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "shapes"
+      ],
+      "to": [
+        "match",
+        "shapes"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "match",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "families"
+      ],
+      "to": [
+        "propose",
+        "families"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "shapes"
+      ],
+      "to": [
+        "propose",
+        "shapes"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "propose",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "occurrences"
+      ],
+      "to": [
+        "propose",
+        "occurrences"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "search",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "families",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "context",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "syntax",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "detectors",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "match",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "propose",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Motifs in trains of pulses",
+      "theme": "Motifs",
+      "order": 15,
+      "question": "Do the pulses come in rhythms that return?",
+      "gives": "The patterns of intervals between pulses that return beyond chance, gathered into families, the hours they prefer and the order they follow, detectors for a device, what the catalogue has seen before and proposes, and a report.",
+      "needs": [
+        "session"
+      ],
+      "roles": {
+        "specimen": "living specimen"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          714.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · The pulses",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Short pulses finds the pulses: their times make the train whose rhythms are looked at. Steps or slow events can be linked instead."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Rhythms that return",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Event sequence motifs looks for patterns of three to twelve intervals that return, at any tempo, and keeps those that beat shuffled trains. Intervals across a gap of the recording are left out."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Families of motifs",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Motif families gathers the motifs that resemble each other, in shape and in duration, and asks whether the families are real: stable on resampling, beyond a random cloud of shapes."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · When, and in what order?",
+        "rect": [
+          1856.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Motif context asks whether a family prefers an hour of the day, against the same occurrences shifted in time. Motif syntax asks whether families follow one another in an order, beyond shuffles within each day."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · Detectors for a device",
+        "rect": [
+          2176.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Motif detector export turns each family into a detector a small device can run as the signal arrives. Write a folder in Export folder to get the file."
+      },
+      {
+        "id": "frame_8",
+        "title": "8 · The catalogue",
+        "rect": [
+          2496.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Catalogue match compares each family with the motifs already catalogued (yours and those received), against chance: a family that matches is a sighting, waiting for you to record it. Catalogue propose turns each family found beyond chance into a proposed entry, waiting for you to accept it with a name of your own, or to decline it. Nothing enters a catalogue without your decision."
+      },
+      {
+        "id": "frame_9",
+        "title": "9 · Report",
+        "rect": [
+          2816.0,
+          0.0,
+          264.0,
+          714.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

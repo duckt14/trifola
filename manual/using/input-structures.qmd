@@ -11,7 +11,7 @@ proposes it from the files, and **Library → Input structures** keeps those
 you save. This page is for whoever wants to read one, or write one for an
 instrument of their own.
 
-The format is called `mycelia-input-structure`, revision **1.0**.
+The format is called `trifola-input-structure`, revision **1.0**.
 
 ## Where structures live
 
@@ -19,9 +19,9 @@ Structures are looked up by name, in this order:
 
 1. the project's `structures/` folder (for that project only);
 2. your own structures, in `structures/` next to the general settings
-   (`~/Library/Application Support/MYCELIA/structures/` on macOS,
-   `~/.config/mycelia/structures/` on Linux), for every project;
-3. those that come with MYCELIA (`october_2026_recorder`).
+   (`~/Library/Application Support/TRIFOLA/structures/` on macOS,
+   `~/.config/trifola/structures/` on Linux), for every project;
+3. those that come with TRIFOLA (`october_2026_recorder`).
 
 The first structure of a given name wins. A file path ending in `.json` can
 be given instead of a name.
@@ -32,17 +32,17 @@ changes how that session reads; importing it again with a different
 structure is a new import.
 
 ```{.bash .terminal}
-uv run mycelia structure list --project PROJECT
-uv run mycelia structure check my_logger.json
-uv run mycelia import FOLDER --structure my_logger
-uv run mycelia import FOLDER --structure my_logger --project PROJECT --name garden_june
+uv run trifola structure list --project PROJECT
+uv run trifola structure check my_logger.json
+uv run trifola import FOLDER --structure my_logger
+uv run trifola import FOLDER --structure my_logger --project PROJECT --name garden_june
 ```
 
 ## An example
 
 ```json
 {
-  "format": "mycelia-input-structure",
+  "format": "trifola-input-structure",
   "revision": "1.0",
   "name": "garden_logger",
   "title": "Garden logger",
@@ -71,7 +71,7 @@ a default.
 
 | Key | Meaning |
 | --- | --- |
-| `format` | Always `"mycelia-input-structure"`. |
+| `format` | Always `"trifola-input-structure"`. |
 | `revision` | `"1.0"`. A newer minor revision is read (what is not known is ignored); another major is refused. |
 | `name` | Lower-case letters, digits, `_` and `-`; the file is usually `<name>.json`. |
 | `title`, `description` | For people. The title is shown wherever the session's format is named. |

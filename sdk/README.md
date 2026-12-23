@@ -1,6 +1,6 @@
-# mycelia-sdk
+# trifola-sdk
 
-The kit for writing and running nodes for [MYCELIA](../README.md).
+The kit for writing and running nodes for [TRIFOLA](../README.md).
 
 A node is a Python file with a literal `NODE` declaration (inputs, outputs,
 parameters) and a `run(inputs, params, ctx)` function. This package provides
@@ -19,7 +19,7 @@ plain sentences, so that the person running it knows what happened, why, and
 what to do:
 
 ```python
-from mycelia_sdk import Problem
+from trifola_sdk import Problem
 
 raise Problem(
     f"{recording.label} has too few samples to measure its rate.",
@@ -39,7 +39,7 @@ for a person who may not know the method, about every channel, never as a
 copy of a line of the log (the log keeps the details):
 
 ```python
-from mycelia_sdk import wording as plain
+from trifola_sdk import wording as plain
 
 ctx.headline(
     f"{plain.counted(len(found), 'short pulse')} in "
@@ -98,9 +98,9 @@ that only moves data cites nothing, and a node cites only what it uses.
 The works themselves are described once, in CSL-JSON (the format of Zotero,
 Pandoc and Quarto), in a file named `references.json`: the nearest one in
 the node's folder or above it is the node's bibliography. A node that
-travels alone can carry its work instead, under `work`. `mycelia node check`
+travels alone can carry its work instead, under `work`. `trifola node check`
 says which keys are found nowhere; the node's page lists its references, and
-`mycelia node references` lists every node's. Adding or correcting
+`trifola node references` lists every node's. Adding or correcting
 references changes no result, and so not the node's version.
 
 ## Pins and their descriptions
@@ -122,18 +122,18 @@ page and in the page of pin types (Help, Pin types):
 A few pins that many nodes have alike share a text and need none of their
 own: the `section` output (a `ReportSection`), the `recording` and
 `recordings` inputs, the `environment` input (a `Table`) and the `figure`
-output (`mycelia_sdk.declaration.SHARED_PINS`). The types themselves have a
-name for people and a description in `mycelia_sdk.types.TYPES`
+output (`trifola_sdk.declaration.SHARED_PINS`). The types themselves have a
+name for people and a description in `trifola_sdk.types.TYPES`
 ("Recording set" for `RecordingSet`).
 
 ## Report sections
 
 A node that has something to say in a report declares an optional output
-`section` of type `ReportSection` and builds it with `mycelia_sdk.report`:
+`section` of type `ReportSection` and builds it with `trifola_sdk.report`:
 
 ```python
-from mycelia_sdk.report import number, say
-from mycelia_sdk.report import section as report_section
+from trifola_sdk.report import number, say
+from trifola_sdk.report import section as report_section
 
 section = report_section(
     ctx,
@@ -155,7 +155,7 @@ section = report_section(
 
 Every sentence is an English template with named values. The *Report* node
 writes it in the language chosen, looking the template up in
-`mycelia_sdk/translations/<language>.json` (English template → translated
+`trifola_sdk/translations/<language>.json` (English template → translated
 template, same placeholders); a template without a translation stays in
 English and the report says how many did. Numbers are formatted by the
 template, the same in every language. Names and a person's own words go in
@@ -164,13 +164,13 @@ as values, or as `literal(text)`, and are never translated.
 ## Live charts
 
 A node that returns a `Figure` can add, among its alternates, the same
-figure as a chart that MYCELIA draws live (zoom, values under the pointer,
-legend that hides curves). Build it with `mycelia_sdk.charts` and write it
+figure as a chart that TRIFOLA draws live (zoom, values under the pointer,
+legend that hides curves). Build it with `trifola_sdk.charts` and write it
 beside the image; the program finds it by its `.npz` suffix:
 
 ```python
 import numpy as np
-from mycelia_sdk.charts import Chart, Panel, Series, write
+from trifola_sdk.charts import Chart, Panel, Series, write
 
 t = np.linspace(0, 60, 600)
 chart = Chart(
@@ -214,14 +214,14 @@ hold. Name the source of a preset in its name.
 
 ## Filters
 
-`mycelia_sdk.filters` holds band-pass filtering, the rate of evenly spaced
+`trifola_sdk.filters` holds band-pass filtering, the rate of evenly spaced
 samples, a robust sigma and the segments of a recording, all working
 segment by segment, never across a gap. The band-pass needs SciPy in the
 node's environment.
 
 ## Activity series
 
-`mycelia_sdk.activity` reads an activity table (one row per window and
+`trifola_sdk.activity` reads an activity table (one row per window and
 channel: `t`, `activity`, `segment`, `channel`) as one series per channel on
 its regular grid, empty windows as NaN, with its pieces between gaps; an
 evenly sampled recording can be read the same way. `coarser` averages a
@@ -230,7 +230,7 @@ without breaking its grid.
 
 ## Nulls
 
-`mycelia_sdk.nulls` holds what a node that tests needs against slow,
+`trifola_sdk.nulls` holds what a node that tests needs against slow,
 autocorrelated series: phase-randomised surrogates (each piece with its own
 spectrum and random phases, or drawn once across the gaps of the whole
 series so that a rhythm keeps its phase), ranked surrogates that keep the
@@ -240,6 +240,6 @@ Benjamini-Hochberg correction. NumPy only.
 
 ## Clusters
 
-`mycelia_sdk.clusters` measures a partition: the silhouette from any matrix
+`trifola_sdk.clusters` measures a partition: the silhouette from any matrix
 of distances, and the adjusted Rand index between two partitions. NumPy
 only.

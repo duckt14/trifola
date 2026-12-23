@@ -12,10 +12,10 @@ from typing import Any
 
 import pytest
 
-from mycelia.core.notices import Severity
-from mycelia.core.revisions import Revision
-from mycelia.core.usnea import SessionReadError, read_session
 from support.usnea import START_T, SessionBuilder, covers, node_of
+from trifola.core.notices import Severity
+from trifola.core.revisions import Revision
+from trifola.core.usnea import SessionReadError, read_session
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"

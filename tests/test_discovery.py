@@ -16,23 +16,23 @@ import pandas as pd
 import pyarrow as pa
 import pytest
 
-from mycelia.cli import discovery as cli
-from mycelia.cli.commands import registry_for
-from mycelia.cli.main import main
-from mycelia.core.project import Project
-from mycelia.engine import discovery
-from mycelia.engine.discovery import (
+from support.station import days_with_environment
+from test_templates import ready
+from trifola.cli import discovery as cli
+from trifola.cli.commands import registry_for
+from trifola.cli.main import main
+from trifola.core.project import Project
+from trifola.engine import discovery
+from trifola.engine.discovery import (
     Claim,
     DiscoveryError,
     DiscoveryPlan,
     content_of,
     kind_of,
 )
-from mycelia.engine.runner import Engine, RunResult, State
-from mycelia.engine.sharing import Author
-from mycelia_sdk.values import Figure, Table, Verdict
-from support.station import days_with_environment
-from test_templates import ready
+from trifola.engine.runner import Engine, RunResult, State
+from trifola.engine.sharing import Author
+from trifola_sdk.values import Figure, Table, Verdict
 
 ADA = (Author("Ada", "https://orcid.org/0000-0002-1825-0097"),)
 
@@ -363,7 +363,7 @@ def test_a_later_revision_is_refused(made: tuple[Any, ...], tmp_path: Path) -> N
     )
     path = report.folder / "discovery.json"
     path.write_text(json.dumps({**json.loads(path.read_text()), "revision": "2.0"}))
-    with pytest.raises(DiscoveryError, match="update MYCELIA"):
+    with pytest.raises(DiscoveryError, match="update TRIFOLA"):
         discovery.read(report.folder)
     with pytest.raises(DiscoveryError, match="not a discovery"):
         discovery.read(tmp_path)

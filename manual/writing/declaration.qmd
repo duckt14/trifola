@@ -3,7 +3,7 @@ title: "The declaration"
 subtitle: "Every key of `NODE`, for the node, its pins and its parameters."
 ---
 
-`NODE` is a dictionary written literally in the file: MYCELIA reads it
+`NODE` is a dictionary written literally in the file: TRIFOLA reads it
 without running the file, so it must hold plain values (text, numbers,
 lists, dictionaries), not computed ones. A declaration that cannot be read
 is refused with every problem listed at once.
@@ -99,7 +99,7 @@ the `recording` and `recordings` inputs, the `environment` input, and the
 | `fills` | For a `choice`: a preset, see below. |
 
 Parameter names are lower case with underscores. Every parameter should
-have a `label` and a `description`: `mycelia node check` warns about a
+have a `label` and a `description`: `trifola node check` warns about a
 missing label.
 
 ### Presets
@@ -139,5 +139,5 @@ The works themselves are described once, in CSL-JSON (the format of
 Zotero, Pandoc and Quarto), in a file called `references.json`: the nearest
 one in the node's folder or above it. A node that travels alone can carry
 its work under `work` instead. A node that only moves data cites nothing:
-cite only what the node uses. `mycelia node check` says which keys are found
+cite only what the node uses. `trifola node check` says which keys are found
 nowhere.

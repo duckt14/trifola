@@ -5,7 +5,7 @@ subtitle: "What a node receives, what it returns, and how it talks while it work
 
 ## `run(inputs, params, ctx)`
 
-When a patch runs, MYCELIA calls the node's `run` in a separate process,
+When a patch runs, TRIFOLA calls the node's `run` in a separate process,
 in the Python environment chosen for it:
 
 - `inputs`: a dictionary, one entry per input pin, holding what arrived
@@ -15,13 +15,13 @@ in the Python environment chosen for it:
   and the values checked against their type and bounds;
 - `ctx`: the context.
 
-It returns a dictionary, one entry per output pin. MYCELIA checks that each
+It returns a dictionary, one entry per output pin. TRIFOLA checks that each
 value is of the type the pin declares, stores it in the project's cache,
 and hands it on.
 
 ## What travels along the links
 
-Each pin type has its class in `mycelia_sdk`. The most common:
+Each pin type has its class in `trifola_sdk`. The most common:
 
 | Type | Class | What it holds |
 | --- | --- | --- |
@@ -37,7 +37,7 @@ Each pin type has its class in `mycelia_sdk`. The most common:
 Every type, with the nodes that give and take it: [Pin types](../reference/types.qmd).
 
 A recording is never joined across a gap: work segment by segment.
-`mycelia_sdk.filters` does it for you (band-pass filtering, the rate of
+`trifola_sdk.filters` does it for you (band-pass filtering, the rate of
 evenly spaced samples, a robust sigma, the segments).
 
 ## The context
@@ -60,7 +60,7 @@ Write the headline for a person who may not know the method, about every
 channel, never as a copy of a line of the log:
 
 ```python
-from mycelia_sdk import wording as plain
+from trifola_sdk import wording as plain
 
 ctx.headline(
     f"{plain.counted(len(found), 'short pulse')} in "
@@ -76,7 +76,7 @@ When the data or the settings stop the node, raise `Problem` with three
 plain sentences: what happened, why, what to do.
 
 ```python
-from mycelia_sdk import Problem
+from trifola_sdk import Problem
 
 raise Problem(
     f"{recording.label} has too few samples to measure its rate.",
@@ -111,11 +111,11 @@ the declaration's `guardrails`, so that its page shows them. Every rule:
 ## Report sections
 
 A node with something to say in a report gives an output `section` of type
-`ReportSection`, built with `mycelia_sdk.report`:
+`ReportSection`, built with `trifola_sdk.report`:
 
 ```python
-from mycelia_sdk.report import number, say
-from mycelia_sdk.report import section as report_section
+from trifola_sdk.report import number, say
+from trifola_sdk.report import section as report_section
 
 section = report_section(
     ctx,
@@ -144,13 +144,13 @@ and are never translated.
 ## Figures and live charts
 
 A node that draws gives a `Figure`: the PNG people look at, and the same
-figure in other formats beside it. Among them it can add a chart MYCELIA
+figure in other formats beside it. Among them it can add a chart TRIFOLA
 draws live (zoom, values under the pointer, a legend that hides curves),
-built with `mycelia_sdk.charts`:
+built with `trifola_sdk.charts`:
 
 ```python
 import numpy as np
-from mycelia_sdk.charts import Chart, Panel, Series, write
+from trifola_sdk.charts import Chart, Panel, Series, write
 
 t = np.linspace(0, 60, 600)
 chart = Chart(
@@ -169,8 +169,8 @@ the theme's tones; any other colour is drawn as written.
 
 | Module | For |
 | --- | --- |
-| `mycelia_sdk.filters` | Band-pass filtering, the rate of evenly spaced samples, a robust sigma, the segments: always segment by segment, never across a gap. The band-pass needs SciPy. |
-| `mycelia_sdk.activity` | An activity table as one series per channel on its regular grid, with its pieces between gaps; `coarser` averages it into blocks. |
-| `mycelia_sdk.nulls` | Tests against slow, autocorrelated series: phase-randomised and ranked surrogates, an empirical *p* that is never zero, the Benjamini-Hochberg correction. NumPy only. |
-| `mycelia_sdk.clusters` | The silhouette of a partition, and the adjusted Rand index between two. NumPy only. |
-| `mycelia_sdk.wording` | Counts, durations and shares said as a person would. |
+| `trifola_sdk.filters` | Band-pass filtering, the rate of evenly spaced samples, a robust sigma, the segments: always segment by segment, never across a gap. The band-pass needs SciPy. |
+| `trifola_sdk.activity` | An activity table as one series per channel on its regular grid, with its pieces between gaps; `coarser` averages it into blocks. |
+| `trifola_sdk.nulls` | Tests against slow, autocorrelated series: phase-randomised and ranked surrogates, an empirical *p* that is never zero, the Benjamini-Hochberg correction. NumPy only. |
+| `trifola_sdk.clusters` | The silhouette of a partition, and the adjusted Rand index between two. NumPy only. |
+| `trifola_sdk.wording` | Counts, durations and shares said as a person would. |

@@ -13,15 +13,15 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia.cli.commands import LIBRARY, registry_for
-from mycelia.core.project import Project
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.runner import Engine, State
-from mycelia_sdk import AllanCurve, Context, RecordingSet, Spectrum
-from mycelia_sdk.check import check_node
-from mycelia_sdk.series import Segment, recording_from_arrays
-from mycelia_sdk.values import decode
 from support.run_node import run_node
+from trifola.cli.commands import LIBRARY, registry_for
+from trifola.core.project import Project
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.runner import Engine, State
+from trifola_sdk import AllanCurve, Context, RecordingSet, Spectrum
+from trifola_sdk.check import check_node
+from trifola_sdk.series import Segment, recording_from_arrays
+from trifola_sdk.values import decode
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -114,7 +114,7 @@ def test_discard_and_exclude_on_a_set_follow_each_sheet() -> None:
 
 
 def test_power_checks_do_not_pass_by_accident(tmp_path: Path) -> None:
-    from mycelia_sdk.loader import load_node
+    from trifola_sdk.loader import load_node
 
     stationarity = load_node(LIBRARY / "noise" / "hourly_stationarity.py")
     rng = np.random.default_rng(10)
@@ -146,17 +146,17 @@ def test_the_nodes_through_the_engine(tmp_path: Path) -> None:
     project.import_session(session, when=datetime(2026, 11, 23, 12, tzinfo=UTC))
     nodes = (
         PatchNode(
-            "load", "mycelia.input.load_session", "1.0.0", {"session": FIXTURE.name}
+            "load", "trifola.input.load_session", "1.0.0", {"session": FIXTURE.name}
         ),
-        PatchNode("pick", "mycelia.input.select_recordings", "1.0.0"),
-        PatchNode("windows", "mycelia.quality.exclude_windows", "1.0.0"),
+        PatchNode("pick", "trifola.input.select_recordings", "1.0.0"),
+        PatchNode("windows", "trifola.quality.exclude_windows", "1.0.0"),
         PatchNode(
-            "integrity", "mycelia.quality.integrity", "1.0.0", {"check_power": False}
+            "integrity", "trifola.quality.integrity", "1.0.0", {"check_power": False}
         ),
         PatchNode(
-            "allan", "mycelia.noise.allan_deviation", "1.0.0", {"minimum_samples": 1000}
+            "allan", "trifola.noise.allan_deviation", "1.0.0", {"minimum_samples": 1000}
         ),
-        PatchNode("spectrum", "mycelia.noise.spectral_density", "1.0.0"),
+        PatchNode("spectrum", "trifola.noise.spectral_density", "1.0.0"),
     )
     links = (
         Link("load", "recordings", "pick", "recordings"),

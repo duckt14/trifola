@@ -17,9 +17,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Table
-from mycelia_sdk.activity import Activity, series_of
 from support.run_node import run_node
+from trifola_sdk import Context, Table
+from trifola_sdk.activity import Activity, series_of
 
 CTX = Context(Path(), 0)
 
@@ -28,7 +28,7 @@ CTX = Context(Path(), 0)
 
 
 def test_coarser_blocks_keep_the_grid_and_the_segments() -> None:
-    from mycelia.library.states._grid import coarser
+    from trifola.library.states._grid import coarser
 
     values = np.arange(12, dtype=float)
     values[4:6] = np.nan
@@ -43,7 +43,7 @@ def test_coarser_blocks_keep_the_grid_and_the_segments() -> None:
 
 
 def test_ranked_surrogate_keeps_values_holes_and_spectrum() -> None:
-    from mycelia.library.states._grid import ranked_surrogate
+    from trifola.library.states._grid import ranked_surrogate
 
     rng = np.random.default_rng(0)
     x = np.exp(np.convolve(rng.normal(0, 1, 2000), np.ones(20) / 5, "same"))
@@ -60,7 +60,7 @@ def test_ranked_surrogate_keeps_values_holes_and_spectrum() -> None:
 
 
 def test_the_best_split_is_the_step() -> None:
-    from mycelia.library.states.change_points import best_split, scores
+    from trifola.library.states.change_points import best_split, scores
 
     x = np.r_[np.zeros(60), np.ones(40)] + np.random.default_rng(0).normal(0, 0.1, 100)
     k, score = best_split(x, 10)
@@ -69,7 +69,7 @@ def test_the_best_split_is_the_step() -> None:
 
 
 def test_a_step_is_found_on_its_day_and_red_noise_has_none() -> None:
-    from mycelia.library.states import change_points
+    from trifola.library.states import change_points
 
     params = {"shortest_h": 48.0, "max_changes": 2, "surrogates": 39, "alpha": 0.05}
     series = series_of(change_points.synthetic(2.0, 1))[0]
@@ -86,7 +86,7 @@ def test_a_step_is_found_on_its_day_and_red_noise_has_none() -> None:
 
 
 def test_a_change_between_segments_is_marked() -> None:
-    from mycelia.library.states import change_points
+    from trifola.library.states import change_points
 
     frame = change_points.synthetic(0.0, 2).data.to_pandas()
     frame.loc[frame["segment"] == 1, "activity"] += 3.0
@@ -101,7 +101,7 @@ def test_a_change_between_segments_is_marked() -> None:
 
 
 def test_a_change_of_weather_on_the_same_day_coincides() -> None:
-    from mycelia.library.states import change_points
+    from trifola.library.states import change_points
 
     activity = change_points.synthetic(2.0, 1)
     t0 = activity.data.to_pandas()["t"].min()
@@ -135,7 +135,7 @@ def test_a_change_of_weather_on_the_same_day_coincides() -> None:
 
 
 def test_change_power_holds() -> None:
-    from mycelia.library.states import change_points
+    from trifola.library.states import change_points
 
     assert change_points.power(CTX).passed
 
@@ -144,7 +144,7 @@ def test_change_power_holds() -> None:
 
 
 def test_lines_do_not_step_across_a_gap() -> None:
-    from mycelia.library.states.recurrence import quantify
+    from trifola.library.states.recurrence import quantify
 
     n = 8
     matrix = np.zeros((n, n), dtype=bool)
@@ -161,7 +161,7 @@ def test_lines_do_not_step_across_a_gap() -> None:
 
 
 def test_episodes_recur_and_red_noise_does_not() -> None:
-    from mycelia.library.states import recurrence
+    from trifola.library.states import recurrence
 
     params = {
         "remove_period_h": 24.0,
@@ -187,7 +187,7 @@ def test_episodes_recur_and_red_noise_does_not() -> None:
 
 
 def test_recurrence_node_reports_both_analyses() -> None:
-    from mycelia.library.states import recurrence
+    from trifola.library.states import recurrence
 
     out, _ = run_node(
         "states/recurrence.py",
@@ -202,7 +202,7 @@ def test_recurrence_node_reports_both_analyses() -> None:
 
 
 def test_recurrence_power_holds() -> None:
-    from mycelia.library.states import recurrence
+    from trifola.library.states import recurrence
 
     assert recurrence.power(CTX).passed
 
@@ -211,7 +211,7 @@ def test_recurrence_power_holds() -> None:
 
 
 def test_the_period_interval_closes_only_inside_the_range() -> None:
-    from mycelia.library.states.latent_oscillator import interval_of
+    from trifola.library.states.latent_oscillator import interval_of
 
     periods = np.linspace(20, 28, 9)
     peaked = -2.0 * (periods - 24.2) ** 2
@@ -225,7 +225,7 @@ def test_the_period_interval_closes_only_inside_the_range() -> None:
 
 
 def test_a_wandering_oscillator_is_found_and_relaxation_alone_is_not() -> None:
-    from mycelia.library.states import latent_oscillator
+    from trifola.library.states import latent_oscillator
 
     params = {
         "period_min_h": 20.0,
@@ -247,7 +247,7 @@ def test_a_wandering_oscillator_is_found_and_relaxation_alone_is_not() -> None:
 
 
 def test_a_grid_too_coarse_for_the_periods_is_refused() -> None:
-    from mycelia.library.states import latent_oscillator
+    from trifola.library.states import latent_oscillator
 
     with pytest.raises(ValueError, match="too coarse"):
         run_node(
@@ -258,7 +258,7 @@ def test_a_grid_too_coarse_for_the_periods_is_refused() -> None:
 
 
 def test_latent_oscillator_node_runs() -> None:
-    from mycelia.library.states import latent_oscillator
+    from trifola.library.states import latent_oscillator
 
     inputs, params = latent_oscillator.example(CTX)
     out, _ = run_node("states/latent_oscillator.py", inputs, params)
@@ -269,6 +269,6 @@ def test_latent_oscillator_node_runs() -> None:
 
 
 def test_latent_power_holds() -> None:
-    from mycelia.library.states import latent_oscillator
+    from trifola.library.states import latent_oscillator
 
     assert latent_oscillator.power(CTX).passed

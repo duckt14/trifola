@@ -26,15 +26,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QCheckBox, QTreeWidget, QTreeWidgetItem
 from pytestqt.qtbot import QtBot
 
-from mycelia.core import settings, structure
-from mycelia.core.project import Project
-from mycelia.gui import icons
-from mycelia.gui.app import create_application, install_translation
-from mycelia.gui.plots import saturation_zones, signal_arrays
-from mycelia.gui.sections.data import RECORDING, ROLE, RecordingView
-from mycelia.gui.theme import DARK, LIGHT, Mode, ThemeManager, resolve, stylesheet
-from mycelia.gui.widgets import duration, number
-from mycelia.gui.window import SECTIONS, MainWindow
+from trifola.core import settings, structure
+from trifola.core.project import Project
+from trifola.gui import icons
+from trifola.gui.app import create_application, install_translation
+from trifola.gui.plots import saturation_zones, signal_arrays
+from trifola.gui.sections.data import RECORDING, ROLE, RecordingView
+from trifola.gui.theme import DARK, LIGHT, Mode, ThemeManager, resolve, stylesheet
+from trifola.gui.widgets import duration, number
+from trifola.gui.window import SECTIONS, MainWindow
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -113,7 +113,7 @@ def test_creating_and_reopening_a_project(window: MainWindow, tmp_path: Path) ->
     folder = tmp_path / "project"
     window.project.create_folder(folder)
     assert window.state.project is not None
-    assert window.windowTitle() == "project — MYCELIA"
+    assert window.windowTitle() == "project — TRIFOLA"
     assert window.project.pages.currentWidget() is window.project.overview
     window.state.close_project()
     assert window.project.pages.currentWidget() is window.project.welcome
@@ -278,7 +278,7 @@ def test_a_session_of_csv_files_is_shown_and_imported_again(
         (folder / name / "a.csv").write_text("time,v\n" + "\n".join(rows) + "\n")
     found, _, _ = structure.parse(
         {
-            "format": "mycelia-input-structure",
+            "format": "trifola-input-structure",
             "revision": "1.0",
             "name": "logger",
             "title": "Garden logger",
@@ -359,7 +359,7 @@ def test_results_are_listed_rendered_and_compared(
 def test_no_results_invites_a_run(window: MainWindow, tmp_path: Path) -> None:
     window.project.create_folder(tmp_path / "empty")
     assert window.results.pages.currentWidget() is window.results.empty
-    assert "mycelia run" in window.results.empty.text.text()
+    assert "trifola run" in window.results.empty.text.text()
 
 
 # --------------------------------------------------------- theme and kit --
@@ -401,7 +401,7 @@ def test_translation_hook_finds_nothing_for_british_english(qtbot: QtBot) -> Non
 
 
 def test_plot_helpers_break_the_line_at_interruptions() -> None:
-    from mycelia.core.usnea import read_session
+    from trifola.core.usnea import read_session
 
     session = read_session(FIXTURE)
     x, y = signal_arrays(session, 1, 1000.0)
@@ -472,7 +472,7 @@ def test_describing_a_campaign_s_organism(
 def test_an_open_package_is_imported_with_what_it_says(
     window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
 ) -> None:
-    from mycelia.engine import sharing
+    from trifola.engine import sharing
 
     source = Project.create(tmp_path / "source")
     source.import_session(session)
@@ -505,8 +505,8 @@ def test_an_open_package_is_imported_with_what_it_says(
 def test_sharing_step_by_step(
     window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
 ) -> None:
-    from mycelia.engine import sharing
-    from mycelia.gui.share import STEPS
+    from trifola.engine import sharing
+    from trifola.gui.share import STEPS
 
     import_fixture(qtbot, window, tmp_path, session)
     data = window.data
@@ -634,7 +634,7 @@ def test_sharing_step_by_step(
 def test_a_package_s_zip_is_imported_from_data(
     window: MainWindow, qtbot: QtBot, tmp_path: Path, session: Path
 ) -> None:
-    from mycelia.engine import sharing
+    from trifola.engine import sharing
 
     source = Project.create(tmp_path / "source")
     source.import_session(session)

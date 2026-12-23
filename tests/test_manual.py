@@ -19,15 +19,15 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli import main as cli
-from mycelia.cli.commands import LIBRARY, bundled_patches
-from mycelia.engine import passive
-from mycelia.engine.reference import new_node_source
-from mycelia.engine.registry import Registry
-from mycelia.manual import Facts, example, facts, find_manual, generate, reference
-from mycelia.manual.generate import ASSETS, FONTS, LOGO, VARIABLES, main, variables_text
-from mycelia_sdk.guardrails import RULES
-from mycelia_sdk.types import TYPES
+from trifola.cli import main as cli
+from trifola.cli.commands import LIBRARY, bundled_patches
+from trifola.engine import passive
+from trifola.engine.reference import new_node_source
+from trifola.engine.registry import Registry
+from trifola.manual import Facts, example, facts, find_manual, generate, reference
+from trifola.manual.generate import ASSETS, FONTS, LOGO, VARIABLES, main, variables_text
+from trifola_sdk.guardrails import RULES
+from trifola_sdk.types import TYPES
 
 ROOT = Path(__file__).resolve().parents[1]
 MANUAL = ROOT / "manual"
@@ -122,7 +122,7 @@ def test_a_folder_without_a_manual_is_refused(
 
 
 def test_quarto_prepares_the_manual_before_every_render() -> None:
-    assert re.search(r"pre-render:\s*uv run python -m mycelia\.manual", _config())
+    assert re.search(r"pre-render:\s*uv run python -m trifola\.manual", _config())
 
 
 @pytest.fixture(scope="module")
@@ -132,8 +132,8 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
     Without pictures of the window: they need Qt, and are tested by
     ``test_gui_screenshots.py``.
     """
-    before = os.environ.get("MYCELIA_MANUAL_PICTURES")
-    os.environ["MYCELIA_MANUAL_PICTURES"] = "off"
+    before = os.environ.get("TRIFOLA_MANUAL_PICTURES")
+    os.environ["TRIFOLA_MANUAL_PICTURES"] = "off"
     folder = tmp_path_factory.mktemp("manual")
     for path in MANUAL.rglob("*"):
         parts = set(path.relative_to(MANUAL).parts)
@@ -150,9 +150,9 @@ def built(tmp_path_factory: pytest.TempPathFactory) -> Iterator[Path]:
         yield folder
     finally:
         if before is None:
-            os.environ.pop("MYCELIA_MANUAL_PICTURES", None)
+            os.environ.pop("TRIFOLA_MANUAL_PICTURES", None)
         else:
-            os.environ["MYCELIA_MANUAL_PICTURES"] = before
+            os.environ["TRIFOLA_MANUAL_PICTURES"] = before
 
 
 def _sidebar(config: str) -> tuple[list[str], list[str]]:
@@ -259,7 +259,7 @@ def test_every_command_is_written(built: Path) -> None:
             assert f"`{full}` {{#cmd-{reference.slug(full)} .command}}" in page
             walk(sub, [*path, name])
 
-    walk(cli._build_parser(), ["mycelia"])
+    walk(cli._build_parser(), ["trifola"])
 
 
 def test_every_argument_of_the_command_explains_itself() -> None:
@@ -279,7 +279,7 @@ def test_every_argument_of_the_command_explains_itself() -> None:
                     " ".join(path) + " " + (action.option_strings or [action.dest])[0]
                 )
 
-    walk(cli._build_parser(), ["mycelia"])
+    walk(cli._build_parser(), ["trifola"])
     assert not missing, missing
 
 
@@ -340,7 +340,7 @@ def test_the_example_is_offered_imported_and_told(built: Path) -> None:
 def test_a_usnea_session_shows_its_own_steps(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("MYCELIA_MANUAL_PICTURES", "off")
+    monkeypatch.setenv("TRIFOLA_MANUAL_PICTURES", "off")
     (tmp_path / example.DESCRIPTOR).write_text(
         json.dumps({"title": "A plant", "source": str(SESSION), "folder": "a-session"}),
         "utf-8",

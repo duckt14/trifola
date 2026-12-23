@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.manual import facts
-from mycelia.manual import publish as publishing
-from mycelia.manual.generate import FONTS, LOGO
+from trifola.manual import facts
+from trifola.manual import publish as publishing
+from trifola.manual.generate import FONTS, LOGO
 
 SITE = publishing.SITE
 PAGES = sorted(SITE.glob("*.html"))
@@ -90,7 +90,19 @@ def test_publish_puts_the_site_and_the_manual_together(tmp_path: Path) -> None:
         *(f"fonts/{name}" for name in FONTS),
         "manual/index.html",
         "manual/start/installing.html",
+        "CNAME",
     }
+    assert (out / "CNAME").read_text(encoding="utf-8") == "trifola.org\n"
+
+
+def test_the_domain_is_the_one_everything_names() -> None:
+    root = publishing.REPOSITORY
+    quarto = (root / "manual" / "_quarto.yml").read_text(encoding="utf-8")
+    assert f"site-url: https://{publishing.DOMAIN}/manual/" in quarto
+    for name in ("pyproject.toml", "CITATION.cff", "README.md"):
+        assert f"https://{publishing.DOMAIN}/" in (root / name).read_text(
+            encoding="utf-8"
+        )
 
 
 def test_publish_wants_the_manual_rendered_first(tmp_path: Path) -> None:
@@ -117,8 +129,8 @@ def test_the_pages_workflow_renders_and_publishes() -> None:
     workflow = (workflows / "pages.yml").read_text(encoding="utf-8")
     for step in (
         "quarto render manual",
-        "MYCELIA_MANUAL_PICTURES: required",
-        "python -m mycelia.manual.publish _pages",
+        "TRIFOLA_MANUAL_PICTURES: required",
+        "python -m trifola.manual.publish _pages",
         "actions/upload-pages-artifact",
         "actions/deploy-pages",
         "pages: write",

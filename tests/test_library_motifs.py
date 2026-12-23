@@ -17,9 +17,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Events, Table
-from mycelia_sdk.activity import series_of
 from support.run_node import run_node
+from trifola_sdk import Context, Events, Table
+from trifola_sdk.activity import series_of
 
 CTX = Context(Path(), 0)
 
@@ -29,7 +29,7 @@ CTX = Context(Path(), 0)
 
 @pytest.mark.parametrize("mode", ["shape", "centred", "raw"])
 def test_the_profile_matches_a_brute_force_search(mode: str) -> None:
-    from mycelia.library.motifs import _profile as kit
+    from trifola.library.motifs import _profile as kit
 
     rng = np.random.default_rng(0)
     x = rng.normal(0, 1, 400).cumsum()
@@ -61,7 +61,7 @@ def test_the_profile_matches_a_brute_force_search(mode: str) -> None:
 
 
 def test_no_stretch_crosses_a_hole() -> None:
-    from mycelia.library.motifs._profile import prepare
+    from trifola.library.motifs._profile import prepare
 
     x = np.arange(20, dtype=float)
     x[8] = np.nan
@@ -75,7 +75,7 @@ def test_no_stretch_crosses_a_hole() -> None:
 
 
 def test_a_returning_form_is_found_where_it_is() -> None:
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     params = {
         "shortest_h": 6.0,
@@ -99,7 +99,7 @@ def test_a_returning_form_is_found_where_it_is() -> None:
 
 
 def test_motif_search_node_gives_occurrences_for_the_figures() -> None:
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     inputs, params = motif_search.example(CTX)
     out, _ = run_node("motifs/motif_search.py", inputs, params)
@@ -117,7 +117,7 @@ def test_motif_search_node_gives_occurrences_for_the_figures() -> None:
 
 
 def test_a_motif_too_short_for_the_grid_is_refused() -> None:
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     with pytest.raises(ValueError, match="fewer than four windows"):
         run_node(
@@ -128,7 +128,7 @@ def test_a_motif_too_short_for_the_grid_is_refused() -> None:
 
 
 def test_motif_search_power_holds() -> None:
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     assert motif_search.power(CTX).passed
 
@@ -137,7 +137,7 @@ def test_motif_search_power_holds() -> None:
 
 
 def test_long_intervals_end_a_sequence() -> None:
-    from mycelia.library.motifs.event_sequence_motifs import intervals_of
+    from trifola.library.motifs.event_sequence_motifs import intervals_of
 
     times = np.array([0, 10, 20, 30, 1000, 1010, 1020.0])
     segment = np.zeros(len(times), dtype=np.int64)
@@ -151,7 +151,7 @@ def test_long_intervals_end_a_sequence() -> None:
 
 
 def test_shuffles_stay_within_blocks() -> None:
-    from mycelia.library.motifs.event_sequence_motifs import local_shuffle
+    from trifola.library.motifs.event_sequence_motifs import local_shuffle
 
     values = np.arange(40, dtype=float)
     piece = np.zeros(40, dtype=np.int64)
@@ -161,7 +161,7 @@ def test_shuffles_stay_within_blocks() -> None:
 
 
 def test_a_rhythm_at_changing_tempi_is_found() -> None:
-    from mycelia.library.motifs import event_sequence_motifs
+    from trifola.library.motifs import event_sequence_motifs
 
     out, _ = run_node(
         "motifs/event_sequence_motifs.py",
@@ -195,7 +195,7 @@ def test_too_few_events_are_said_plainly() -> None:
 
 
 def test_event_sequence_power_holds() -> None:
-    from mycelia.library.motifs import event_sequence_motifs
+    from trifola.library.motifs import event_sequence_motifs
 
     assert event_sequence_motifs.power(CTX).passed
 
@@ -204,7 +204,7 @@ def test_event_sequence_power_holds() -> None:
 
 
 def test_warping_forgives_a_small_shift_not_a_mirror() -> None:
-    from mycelia.library.motifs.motif_families import warping
+    from trifola.library.motifs.motif_families import warping
 
     u = np.linspace(0, 1, 32)
     form = np.exp(-((u - 0.5) ** 2) / 0.01)
@@ -216,7 +216,7 @@ def test_warping_forgives_a_small_shift_not_a_mirror() -> None:
 
 
 def test_three_families_are_found_and_random_forms_make_none() -> None:
-    from mycelia.library.motifs import motif_families
+    from trifola.library.motifs import motif_families
 
     params = {"null_clouds": 15, "resamplings": 8, "k_max": 6}
     out, _ = run_node(
@@ -238,7 +238,7 @@ def test_three_families_are_found_and_random_forms_make_none() -> None:
 
 
 def test_families_label_the_occurrences() -> None:
-    from mycelia.library.motifs import motif_families
+    from trifola.library.motifs import motif_families
 
     shapes = motif_families.synthetic("families", 2)
     names = shapes.data.to_pandas()["motif"].unique()
@@ -261,7 +261,7 @@ def test_families_label_the_occurrences() -> None:
 
 
 def test_too_few_motifs_are_each_a_family_of_their_own() -> None:
-    from mycelia.library.motifs import motif_families
+    from trifola.library.motifs import motif_families
 
     shapes = motif_families.synthetic("families", 2)
     frame = shapes.data.to_pandas()
@@ -292,7 +292,7 @@ def test_too_few_motifs_are_each_a_family_of_their_own() -> None:
 
 
 def test_shapes_of_two_kinds_are_refused() -> None:
-    from mycelia.library.motifs import motif_families
+    from trifola.library.motifs import motif_families
 
     one = motif_families.synthetic("families", 1)
     other = Table.of(one.data, label="x", kind="intervals", compare="centred")
@@ -301,7 +301,7 @@ def test_shapes_of_two_kinds_are_refused() -> None:
 
 
 def test_family_power_holds() -> None:
-    from mycelia.library.motifs import motif_families
+    from trifola.library.motifs import motif_families
 
     assert motif_families.power(CTX).passed
 
@@ -310,7 +310,7 @@ def test_family_power_holds() -> None:
 
 
 def test_the_clock_and_the_state_are_found_and_chance_is_not() -> None:
-    from mycelia.library.motifs import motif_context
+    from trifola.library.motifs import motif_context
 
     inputs, params = motif_context.example(CTX)
     out, _ = run_node("motifs/motif_context.py", inputs, params)
@@ -331,7 +331,7 @@ def test_the_clock_and_the_state_are_found_and_chance_is_not() -> None:
 
 
 def test_a_burst_on_one_day_is_not_an_hour() -> None:
-    from mycelia.library.motifs.motif_context import examine
+    from trifola.library.motifs.motif_context import examine
 
     rng = np.random.default_rng(2)
     start = 1_764_547_200.0
@@ -354,7 +354,7 @@ def test_a_burst_on_one_day_is_not_an_hour() -> None:
 
 
 def test_classes_as_state_are_read_as_categories() -> None:
-    from mycelia.library.motifs import motif_context
+    from trifola.library.motifs import motif_context
 
     events, state = motif_context.synthetic(2)
     frame = state.data.to_pandas()
@@ -372,7 +372,7 @@ def test_classes_as_state_are_read_as_categories() -> None:
 
 
 def test_context_power_holds() -> None:
-    from mycelia.library.motifs import motif_context
+    from trifola.library.motifs import motif_context
 
     assert motif_context.power(CTX).passed
 
@@ -381,7 +381,7 @@ def test_context_power_holds() -> None:
 
 
 def test_a_grammar_is_found_with_its_transitions() -> None:
-    from mycelia.library.motifs import motif_syntax
+    from trifola.library.motifs import motif_syntax
 
     inputs, params = motif_syntax.example(CTX)
     out, _ = run_node("motifs/motif_syntax.py", inputs, params)
@@ -404,7 +404,7 @@ def test_a_grammar_is_found_with_its_transitions() -> None:
 
 
 def test_memory_beyond_one_step_is_found() -> None:
-    from mycelia.library.motifs.motif_syntax import Sequence, examine
+    from trifola.library.motifs.motif_syntax import Sequence, examine
 
     # A B A C A B A C ...: after A, what comes depends on the symbol before A
     symbols = list("ABAC" * 80)
@@ -424,7 +424,7 @@ def test_memory_beyond_one_step_is_found() -> None:
 
 
 def test_classes_count_changes_of_state_only() -> None:
-    from mycelia.library.motifs.motif_syntax import from_classes
+    from trifola.library.motifs.motif_syntax import from_classes
 
     t = 1800.0 * np.arange(12)
     labels = [0, 0, 1, 1, 1, 2, 0, 0, 1, 1, 2, 2]
@@ -442,7 +442,7 @@ def test_classes_count_changes_of_state_only() -> None:
 
 
 def test_occurrences_or_classes_but_not_both() -> None:
-    from mycelia.library.motifs import motif_syntax
+    from trifola.library.motifs import motif_syntax
 
     with pytest.raises(ValueError, match="either"):
         run_node("motifs/motif_syntax.py", {}, {})
@@ -458,7 +458,7 @@ def test_occurrences_or_classes_but_not_both() -> None:
 
 
 def test_one_kind_of_motif_has_no_order_to_test() -> None:
-    from mycelia.library.motifs import motif_syntax
+    from trifola.library.motifs import motif_syntax
 
     frame = motif_syntax.synthetic(True, 1).data.to_pandas()
     one = frame[frame["family"] == frame["family"].iloc[0]]
@@ -471,7 +471,7 @@ def test_one_kind_of_motif_has_no_order_to_test() -> None:
 
 
 def test_syntax_power_holds() -> None:
-    from mycelia.library.motifs import motif_syntax
+    from trifola.library.motifs import motif_syntax
 
     assert motif_syntax.power(CTX).passed
 
@@ -480,7 +480,7 @@ def test_syntax_power_holds() -> None:
 
 
 def test_a_motif_alone_is_its_own_detector(tmp_path: Path) -> None:
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     activity = motif_search.synthetic(True, 1)
     found, _ = run_node(
@@ -515,7 +515,7 @@ def test_a_motif_alone_is_its_own_detector(tmp_path: Path) -> None:
 def test_detectors_fire_where_the_search_found_the_motif(tmp_path: Path) -> None:
     import json
 
-    from mycelia.library.motifs import motif_search
+    from trifola.library.motifs import motif_search
 
     activity = motif_search.synthetic(True, 1)
     found, _ = run_node(
@@ -539,7 +539,7 @@ def test_detectors_fire_where_the_search_found_the_motif(tmp_path: Path) -> None
     occurrences = int(found["motifs"].data.to_pandas()["occurrences"].iloc[0])
     assert abs(int(check["detections"].iloc[0]) - occurrences) <= 2
     written = json.loads((tmp_path / "device" / "lights.json").read_text())
-    assert written["format"] == "mycelia-motif-detector"
+    assert written["format"] == "trifola-motif-detector"
     assert written["compare"] == "shape"
     detector = written["detectors"][0]
     assert len(detector["template"]) == detector["length"] == 12
@@ -547,7 +547,7 @@ def test_detectors_fire_where_the_search_found_the_motif(tmp_path: Path) -> None
 
 
 def test_one_detector_per_confirmed_family(tmp_path: Path) -> None:
-    from mycelia.library.motifs.motif_detector_export import detectors_of
+    from trifola.library.motifs.motif_detector_export import detectors_of
 
     motifs = Table.of(
         pd.DataFrame(

@@ -3,7 +3,7 @@
 //
 // What the two themes share: type, shapes, spacing. The colours come from
 // light.scss and dark.scss, which repeat the palette of the interface
-// (src/mycelia/gui/theme.py) and of the website.
+// (src/trifola/gui/theme.py) and of the website.
 
 /*-- scss:defaults --*/
 // No web fonts from elsewhere: the manual serves its own typeface.
@@ -30,7 +30,7 @@ h2 { margin-top: 2.6rem; border-bottom: 0 !important; }
 p, li { max-width: 72ch; }
 a:hover { text-underline-offset: 3px; }
 
-.navbar { border-bottom: 1px solid var(--mycelia-line); box-shadow: none; }
+.navbar { border-bottom: 1px solid var(--trifola-line); box-shadow: none; }
 .navbar-brand { font-weight: 700; letter-spacing: 0.04em; }
 .navbar-logo { max-height: 30px; }
 .sidebar nav[role="doc-toc"] ul > li > a { border-left-width: 2px; }
@@ -41,19 +41,19 @@ a:hover { text-underline-offset: 3px; }
 // Every block of code sits on its own slab, a shade away from the page, and
 // its text follows the theme: never black on the dark theme.
 div.sourceCode, pre:not(.sourceCode) {
-  background: var(--mycelia-term-bg) !important;
-  border: 1px solid var(--mycelia-term-line);
+  background: var(--trifola-term-bg) !important;
+  border: 1px solid var(--trifola-term-line);
   border-radius: $border-radius-lg;
   margin: 1rem 0 1.4rem;
 }
 div.sourceCode pre.sourceCode { background: transparent !important; border: 0; margin: 0; }
-pre, pre code, pre.sourceCode code { color: var(--mycelia-term-fg) !important; }
+pre, pre code, pre.sourceCode code { color: var(--trifola-term-fg) !important; }
 pre { padding: 1rem 1.2rem; font-size: 0.86rem; line-height: 1.6; }
 // a command never hides past the edge: it wraps, as a terminal does
 pre.terminal, pre.terminal code { white-space: pre-wrap !important; overflow-wrap: anywhere; }
 :not(pre) > code {
   padding: 0.12em 0.4em; border-radius: 6px;
-  background: var(--mycelia-tint); color: inherit;
+  background: var(--trifola-tint); color: inherit;
 }
 
 // a block of terminal: a strip on top with its name, like a window
@@ -61,29 +61,29 @@ div.sourceCode:has(> pre.terminal), pre.terminal:not(.sourceCode) {
   position: relative;
   padding-top: 2rem;
   background:
-    linear-gradient(var(--mycelia-term-head), var(--mycelia-term-head)) top / 100% 1.85rem no-repeat,
-    var(--mycelia-term-bg) !important;
+    linear-gradient(var(--trifola-term-head), var(--trifola-term-head)) top / 100% 1.85rem no-repeat,
+    var(--trifola-term-bg) !important;
 }
 div.sourceCode:has(> pre.terminal)::before, pre.terminal:not(.sourceCode)::before {
   content: "Terminal";
   position: absolute; top: 0.55rem; left: 1.2rem;
   font: 600 0.68rem/1 $font-family-sans-serif;
   letter-spacing: 0.09em; text-transform: uppercase;
-  color: var(--mycelia-faint);
+  color: var(--trifola-faint);
 }
 
 // a terminal shows commands, not colours: one ink, comments quieter
 div.sourceCode:has(> pre.terminal) code span { color: inherit !important; font-style: normal !important; font-weight: inherit !important; }
-div.sourceCode:has(> pre.terminal) code span.co { color: var(--mycelia-faint) !important; }
+div.sourceCode:has(> pre.terminal) code span.co { color: var(--trifola-faint) !important; }
 
 // ---- tables ---------------------------------------------------------------
 .table > thead > tr > th, table > thead > tr > th {
   font-size: 0.74rem; font-weight: 650; letter-spacing: 0.07em; text-transform: uppercase;
-  color: var(--mycelia-muted); border-bottom: 1px solid var(--mycelia-line-strong) !important;
+  color: var(--trifola-muted); border-bottom: 1px solid var(--trifola-line-strong) !important;
   padding-bottom: 0.6rem;
 }
-.table > tbody > tr > td { border-bottom: 1px solid var(--mycelia-line); vertical-align: top; }
-.table small { color: var(--mycelia-muted); }
+.table > tbody > tr > td { border-bottom: 1px solid var(--trifola-line); vertical-align: top; }
+.table small { color: var(--trifola-muted); }
 .table { margin: 0.6rem 0 1.6rem; }
 
 // ---- the Reference: one thing at a time ----------------------------------
@@ -93,7 +93,7 @@ div.sourceCode:has(> pre.terminal) code span.co { color: var(--mycelia-faint) !i
 section.node, section.template, section.rule, section.ptype, section.command.level2 {
   margin-top: 4.5rem;
   padding-top: 2.4rem;
-  border-top: 1px solid var(--mycelia-line-strong);
+  border-top: 1px solid var(--trifola-line-strong);
 }
 section.command.level3 { margin-top: 2.6rem; }
 section.node > h2, section.template > h2, section.rule > h2, section.ptype > h2,
@@ -103,23 +103,23 @@ section.command.level2 > h2 {
 section.command.level3 > h3 { font-size: 1.15rem; margin-bottom: 0.5rem; }
 section.node h3, section.template h3 {
   font-size: 0.76rem; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase;
-  color: var(--mycelia-muted); margin: 2.4rem 0 0.7rem;
+  color: var(--trifola-muted); margin: 2.4rem 0 0.7rem;
 }
-.meta { font-size: 0.9rem; color: var(--mycelia-muted); margin: 0 0 1.4rem; }
+.meta { font-size: 0.9rem; color: var(--trifola-muted); margin: 0 0 1.4rem; }
 .meta p { margin: 0; }
 .meta code { font-size: 0.85em; }
 .summary {
-  background: var(--mycelia-surface); border: 1px solid var(--mycelia-line);
+  background: var(--trifola-surface); border: 1px solid var(--trifola-line);
   border-radius: $border-radius-lg; padding: 1.1rem 1.35rem; margin: 0 0 0.6rem;
 }
 .summary p { margin: 0 0 0.6rem; }
 .summary p:last-child { margin-bottom: 0; }
-.summary strong { color: var(--mycelia-accent); font-weight: 600; }
-.method { border-left: 3px solid var(--mycelia-tint); padding-left: 1.3rem; }
+.summary strong { color: var(--trifola-accent); font-weight: 600; }
+.method { border-left: 3px solid var(--trifola-tint); padding-left: 1.3rem; }
 .question p { font-size: 1.22rem; line-height: 1.45; margin: 0.2rem 0 0.6rem; }
 .steps ul { list-style: none; padding: 0; margin: 0; }
 .steps li {
-  border-left: 2px solid var(--mycelia-line-strong); padding: 0.15rem 0 0.15rem 1rem;
+  border-left: 2px solid var(--trifola-line-strong); padding: 0.15rem 0 0.15rem 1rem;
   margin: 0 0 0.9rem;
 }
 .steps li strong { display: inline-block; margin-bottom: 0.15rem; }
@@ -127,25 +127,25 @@ section.node h3, section.template h3 {
   display: inline-block; padding: 0.12rem 0.65rem; border-radius: 999px;
   font-weight: 600; font-size: 0.85em;
 }
-.grade-block { background: var(--mycelia-problem-tint); color: var(--mycelia-problem); }
-.grade-warning { background: var(--mycelia-caution-tint); color: var(--mycelia-caution); }
-.grade-note { background: var(--mycelia-tint); color: var(--mycelia-accent); }
+.grade-block { background: var(--trifola-problem-tint); color: var(--trifola-problem); }
+.grade-warning { background: var(--trifola-caution-tint); color: var(--trifola-caution); }
+.grade-note { background: var(--trifola-tint); color: var(--trifola-accent); }
 
 // callouts in the status colours of the interface, never colour alone
 .callout { border-radius: $border-radius; border-left-width: 4px !important; box-shadow: none !important; }
-.callout-note { border-left-color: var(--mycelia-accent) !important; }
-.callout-tip { border-left-color: var(--mycelia-good) !important; }
-.callout-warning, .callout-caution { border-left-color: var(--mycelia-caution) !important; }
-.callout-important { border-left-color: var(--mycelia-problem) !important; }
+.callout-note { border-left-color: var(--trifola-accent) !important; }
+.callout-tip { border-left-color: var(--trifola-good) !important; }
+.callout-warning, .callout-caution { border-left-color: var(--trifola-caution) !important; }
+.callout-important { border-left-color: var(--trifola-problem) !important; }
 
 table { font-size: 0.95em; }
 .table > :not(caption) > * > * { padding: 0.55rem 0.7rem; }
-figure img { border-radius: $border-radius-lg; border: 1px solid var(--mycelia-line); }
+figure img { border-radius: $border-radius-lg; border: 1px solid var(--trifola-line); }
 kbd { font-family: $font-family-sans-serif; font-size: 0.85em; border-radius: 5px; padding: 0.1em 0.45em; }
-.nav-footer { border-top: 1px solid var(--mycelia-line); font-size: 0.9rem; }
+.nav-footer { border-top: 1px solid var(--trifola-line); font-size: 0.9rem; }
 
 // the Reference: a type never breaks over two lines, a work stands apart
 .nowrap { white-space: nowrap; }
-.work { margin: 0; padding: 0.95rem 0; border-bottom: 1px solid var(--mycelia-line); }
+.work { margin: 0; padding: 0.95rem 0; border-bottom: 1px solid var(--trifola-line); }
 .work p { margin: 0; }
-.work small { display: block; margin-top: 0.35rem; color: var(--mycelia-muted); }
+.work small { display: block; margin-top: 0.35rem; color: var(--trifola-muted); }

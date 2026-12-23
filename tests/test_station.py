@@ -19,11 +19,11 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pytest
 
-from mycelia.core import station
-from mycelia.core.model import CLOCK_COLUMN, Interruption
-from mycelia.core.project import Project, SessionStatus
-from mycelia.core.usnea.reader import SessionReadError
 from support.station import reference_week, write_day
+from trifola.core import station
+from trifola.core.model import CLOCK_COLUMN, Interruption
+from trifola.core.project import Project, SessionStatus
+from trifola.core.usnea.reader import SessionReadError
 
 T0 = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
 ROME = ZoneInfo("Europe/Rome")

@@ -17,19 +17,19 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli.main import EXIT_OK, main
-from mycelia.engine import reports
+from trifola.cli.main import EXIT_OK, main
+from trifola.engine import reports
 
 
 def report_patch(tmp_path: Path) -> Path:
     patch = {
-        "format": "mycelia-patch",
+        "format": "trifola-patch",
         "revision": "1.0",
         "name": "summary",
         "nodes": [
             {
                 "key": "report",
-                "node": "mycelia.reports.report",
+                "node": "trifola.reports.report",
                 "version": "1.0.0",
                 "params": {"title": "First look"},
             }
@@ -108,7 +108,7 @@ def test_changes_between_records() -> None:
         return {
             "nodes": {
                 "scan": {
-                    "id": "mycelia.events.scale_scan",
+                    "id": "trifola.events.scale_scan",
                     "version": "1.0.0",
                     "name": "Scale scan",
                     "params": dict(params),
@@ -125,7 +125,7 @@ def test_changes_between_records() -> None:
     after["nodes"]["scan"]["version"] = "1.1.0"  # type: ignore[index]
     del after["nodes"]["other"]  # type: ignore[attr-defined]
     words = [c.words() for c in reports.changes_between(before, after)]
-    assert "Scale scan (scan) · version mycelia.events.scale_scan 1.0.0 → " in words[0]
+    assert "Scale scan (scan) · version trifola.events.scale_scan 1.0.0 → " in words[0]
     assert "Scale scan (scan) · Threshold factor 4 → 5" in words
     assert (
         "Scale scan (scan) · data or review sheets of the session october → changed"

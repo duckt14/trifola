@@ -1,12 +1,12 @@
 ---
 title: "Installing"
-subtitle: "MYCELIA on a Mac or a Linux computer, in a few commands."
+subtitle: "TRIFOLA on a Mac or a Linux computer, in a few commands."
 ---
 
-MYCELIA runs on **macOS** (Apple Silicon) and **Linux**, with Python 3.12 or
+TRIFOLA runs on **macOS** (Apple Silicon) and **Linux**, with Python 3.12 or
 later. Until the installers arrive, it is installed from its source code with
 [uv](https://docs.astral.sh/uv/), a small tool that fetches the right Python
-and every library MYCELIA needs, at the versions it was tested with. Nothing
+and every library TRIFOLA needs, at the versions it was tested with. Nothing
 is installed outside the folder you choose, apart from uv itself.
 
 ::: {.callout-note}
@@ -29,22 +29,22 @@ Close the terminal and open it again, so that it finds `uv`. To check:
 uv --version
 ```
 
-## 2. Get MYCELIA
+## 2. Get TRIFOLA
 
 With git, if you have it:
 
 ```{.bash .terminal}
-git clone https://github.com/duckt14/mycelia
-cd mycelia
+git clone https://github.com/duckt14/trifola
+cd trifola
 ```
 
-Without git: on [the repository's page](https://github.com/duckt14/mycelia),
+Without git: on [the repository's page](https://github.com/duckt14/trifola),
 **Code → Download ZIP**, unpack it where you like, and in the terminal go
 into its folder with `cd` followed by the folder's path.
 
 ## 3. Install it
 
-From the `mycelia` folder:
+From the `trifola` folder:
 
 ```{.bash .terminal}
 uv sync --extra gui
@@ -52,22 +52,22 @@ uv sync --extra gui
 
 The first time takes a minute or two: uv downloads Python, the window's
 libraries and the scientific ones. Everything goes into a folder called
-`.venv`, inside `mycelia`.
+`.venv`, inside `trifola`.
 
 ## 4. Check it
 
 ```{.bash .terminal}
-uv run mycelia info
+uv run trifola info
 ```
 
-It prints the versions of MYCELIA, of its kit for nodes and of Python,
+It prints the versions of TRIFOLA, of its kit for nodes and of Python,
 whether the window is available (`Interface  available`), the licence, and
-the formats MYCELIA reads. If it does, MYCELIA is installed.
+the formats TRIFOLA reads. If it does, TRIFOLA is installed.
 
 ## 5. Open the window
 
 ```{.bash .terminal}
-uv run mycelia-gui
+uv run trifola-gui
 ```
 
 The window opens on the **Project** section. From here, the manual goes on
@@ -75,14 +75,14 @@ with [your first session](first-session.qmd).
 
 ::: {.callout-tip}
 ## Every time after the first
-Open a terminal, go into the `mycelia` folder (`cd` and its path), then
-`uv run mycelia-gui`. Commands of the terminal (`mycelia run`,
-`mycelia import`…) are given the same way, after `uv run`.
+Open a terminal, go into the `trifola` folder (`cd` and its path), then
+`uv run trifola-gui`. Commands of the terminal (`trifola run`,
+`trifola import`…) are given the same way, after `uv run`.
 :::
 
 ## Updating
 
-From the `mycelia` folder, with git:
+From the `trifola` folder, with git:
 
 ```{.bash .terminal}
 git pull
@@ -90,7 +90,7 @@ uv sync --extra gui
 ```
 
 Without git, download the ZIP again and install it in a new folder. Your
-projects, settings and catalogues are never inside the `mycelia` folder, so
+projects, settings and catalogues are never inside the `trifola` folder, so
 nothing of yours is lost.
 
 ## Without the window
@@ -100,10 +100,10 @@ own:
 
 ```{.bash .terminal}
 uv sync
-uv run mycelia info
+uv run trifola info
 ```
 
-Everything MYCELIA does can then be done [from the terminal](../using/terminal.qmd).
+Everything TRIFOLA does can then be done [from the terminal](../using/terminal.qmd).
 
 ## If something goes wrong
 
@@ -113,5 +113,5 @@ Everything MYCELIA does can then be done [from the terminal](../using/terminal.q
   the window's library needs a system package that some distributions do
   not install. On Debian and Ubuntu it is `libxcb-cursor0`
   (`sudo apt install libxcb-cursor0`).
-- **Anything else**: `uv run mycelia info` says what MYCELIA sees. Copy what
-  it prints into a [report of the problem](https://github.com/duckt14/mycelia/issues).
+- **Anything else**: `uv run trifola info` says what TRIFOLA sees. Copy what
+  it prints into a [report of the problem](https://github.com/duckt14/trifola/issues).

@@ -1,6 +1,6 @@
 # Development set-up
 
-Two ways to work on MYCELIA. Both end in the same place; the first is the one
+Two ways to work on TRIFOLA. Both end in the same place; the first is the one
 the continuous integration uses and the one that guarantees identical
 versions of every dependency.
 
@@ -20,18 +20,18 @@ Then, from the repository root:
 ```
 uv sync --all-extras        # creates .venv with Python 3.12+, installs both packages
 scripts/check.sh            # every check the CI runs
-uv run mycelia info         # versions, formats, environment
-uv run mycelia-gui          # the interface
+uv run trifola info         # versions, formats, environment
+uv run trifola-gui          # the interface
 ```
 
-`uv sync` installs the application and `mycelia-sdk` in editable mode: a change
+`uv sync` installs the application and `trifola-sdk` in editable mode: a change
 to the source is live at the next run, without reinstalling.
 
 ## 2. With conda or micromamba
 
 ```
-conda create -n mycelia python=3.12
-conda activate mycelia
+conda create -n trifola python=3.12
+conda activate trifola
 pip install -e sdk -e ".[gui,gui-test,dev]"
 ```
 
@@ -53,7 +53,7 @@ machines:
 ```
 uv sync --extra dev
 uv run pytest               # the interface smoke test is skipped
-uv run mycelia info
+uv run trifola info
 ```
 
 Type checking (`mypy`) needs every extra, because it reads the interface code
@@ -78,8 +78,8 @@ uv run pytest tests/test_revisions.py -k parse
 ## Checking a session
 
 ```
-uv run mycelia import path/to/sessione_2026-11-23_11-45-56
-uv run mycelia import path/to/sessione_2026-11-23_11-45-56 --project ~/MYCELIA/Monstera
+uv run trifola import path/to/sessione_2026-11-23_11-45-56
+uv run trifola import path/to/sessione_2026-11-23_11-45-56 --project ~/TRIFOLA/Monstera
 ```
 
 The first command only reads and checks: it writes nothing. The second links
@@ -91,13 +91,13 @@ A folder of CSV files written by another instrument is read with an input
 structure ([INPUT_STRUCTURES.md](INPUT_STRUCTURES.md)):
 
 ```
-uv run mycelia structure list
-uv run mycelia import path/to/folder --structure october_2026_recorder --project ~/MYCELIA/ottobre --name october
+uv run trifola structure list
+uv run trifola import path/to/folder --structure october_2026_recorder --project ~/TRIFOLA/ottobre --name october
 ```
 
 ## Patch templates
 
-The templates in `src/mycelia/library/patches/` are written by
+The templates in `src/trifola/library/patches/` are written by
 `tests/support/templates.py`: each answers one question, its steps in comment
 frames whose text says what the nodes do and why, and `view["template"]` is
 its card in the gallery (title, theme, question, what it needs and gives,
@@ -118,7 +118,7 @@ as two sessions of one campaign (`support/station.py`).
 ## Running a patch
 
 ```
-uv run mycelia run noise_and_instrument --project ~/MYCELIA/ottobre --set load.session=october
+uv run trifola run noise_and_instrument --project ~/TRIFOLA/ottobre --set load.session=october
 ```
 
 `noise_and_instrument` is one of the bundled templates (the gallery in the
@@ -129,9 +129,9 @@ computed are reused from `cache/`; reports are copied into `results/`, and a
 record of the run goes into `logs/`. Ctrl-C stops the running nodes cleanly.
 
 ```
-uv run mycelia node check path/to/node.py
-uv run mycelia env list
-uv run mycelia env check /path/to/python
+uv run trifola node check path/to/node.py
+uv run trifola env list
+uv run trifola env check /path/to/python
 ```
 
 The October regression tests (`tests/test_library_*.py`,
@@ -150,7 +150,7 @@ on purpose in one place.
 
 ## Using the interface
 
-`uv run mycelia-gui` opens the window. A first look, with the session the
+`uv run trifola-gui` opens the window. A first look, with the session the
 tests use:
 
 1. *Project → New project…*, choose an empty folder.
@@ -163,15 +163,15 @@ tests use:
 4. Look at each field marked *To look at* (or correct it), then *Confirm
    sheet* (Ctrl+Return). Drag the orange line to change the initial hours;
    *Add window* (Ctrl+E) adds an excluded window to drag.
-5. *Results* lists the reports of `mycelia run` (see above), and of the
+5. *Results* lists the reports of `trifola run` (see above), and of the
    runs started in *Patch*.
 
 To try the editor on the October analysis:
 
 1. Extract the October recordings into a folder of their own:
-   `mkdir -p ~/MYCELIA/october-data && tar -xf tests/regression/october/recordings.tar.xz -C ~/MYCELIA/october-data`
+   `mkdir -p ~/TRIFOLA/october-data && tar -xf tests/regression/october/recordings.tar.xz -C ~/TRIFOLA/october-data`
 2. In a project, *Data → Import CSV files…* (Ctrl+Shift+I), choose
-   `~/MYCELIA/october-data`: the bundled structure *October 2026 recorder*
+   `~/TRIFOLA/october-data`: the bundled structure *October 2026 recorder*
    is offered; write `october` as the session's name and *Import*.
 3. In *Data*, look at and confirm each review sheet.
 4. *Patch → From a template…*: choose a card (for example *Noise and the
@@ -181,14 +181,14 @@ To try the editor on the October analysis:
 
 F1 lists every shortcut. The theme, the patch editor (shape of the links,
 magnetic or free grid) and the default Python environment are in *Settings*;
-they are saved, with the layout of the panels, in `~/Library/Application Support/MYCELIA/settings.json`
-on macOS and `~/.config/mycelia/settings.json` on Linux (the variable
-`MYCELIA_SETTINGS` names another file; the tests use it to never touch yours).
+they are saved, with the layout of the panels, in `~/Library/Application Support/TRIFOLA/settings.json`
+on macOS and `~/.config/trifola/settings.json` on Linux (the variable
+`TRIFOLA_SETTINGS` names another file; the tests use it to never touch yours).
 
 ## Translating the interface
 
 The interface is written in British English and every text goes through Qt's
-translation system; `src/mycelia/gui/translations/README.md` says how to add a
+translation system; `src/trifola/gui/translations/README.md` says how to add a
 language.
 
 ## The interface on Linux without a display
@@ -200,14 +200,14 @@ headless machine for a quick look, set `QT_QPA_PLATFORM=offscreen` yourself.
 
 The manual is in `manual/`, written in Quarto (`.qmd` pages, Markdown with a
 few additions). To build it you need [Quarto](https://quarto.org/docs/get-started/),
-version 1.11 or later, besides MYCELIA installed as above.
+version 1.11 or later, besides TRIFOLA installed as above.
 
 ```
 quarto preview manual      # a live preview in the browser while you write
 quarto render manual       # the finished site, in manual/_site/
 ```
 
-Before every render Quarto runs `uv run python -m mycelia.manual`, which
+Before every render Quarto runs `uv run python -m trifola.manual`, which
 writes what the manual takes from the program: `manual/_variables.yml` (the
 version and the size of the library, quoted in the text as
 `{{< var library.nodes >}}`) and `manual/theme/assets/` (the Inter typeface
@@ -215,7 +215,7 @@ and the logo, copied from the interface) and `manual/reference/`, the whole
 Reference: a page per category of nodes, the patch templates, the pin types,
 the guardrails, the command line and the bibliography, written from the
 declarations, the rules, the parser and `references.json`
-(`src/mycelia/manual/reference.py`). None of these files is kept in git;
+(`src/trifola/manual/reference.py`). None of these files is kept in git;
 never type a number of nodes, templates, guardrails or works by hand, and
 never edit a page of the Reference: change the program, and the page follows.
 
@@ -227,15 +227,15 @@ project, and what the import gives (the session, each recording's name,
 role and hours) becomes `{{< var example.… >}}` in the text, with
 `start/_metadata.yml` choosing the steps for CSV files or for a USNEA
 session. The import is done again only when the recording, the descriptor or
-MYCELIA's version change. To use another recording, change the descriptor:
+TRIFOLA's version change. To use another recording, change the descriptor:
 the page follows.
 
 When the window is installed, the generator also pictures it going through
-that first session (`python -m mycelia.gui.screenshots`, offscreen, in a
+that first session (`python -m trifola.gui.screenshots`, offscreen, in a
 scratch project with scratch settings) into `manual/images/window/`, again
 only when the recording or the window's code change. Without PySide6 the
 manual is built without pictures, and says so; the Manual workflow sets
-`MYCELIA_MANUAL_PICTURES=required`, so that a picture that cannot be made
+`TRIFOLA_MANUAL_PICTURES=required`, so that a picture that cannot be made
 stops it. The changelog page is taken from `CHANGELOG.md` at each render.
 Every argument of the command line needs its `help`, or a test fails.
 
@@ -253,11 +253,11 @@ the links to the manual (`manual/…`) work once the two are put together:
 
 ```
 quarto render manual
-uv run python -m mycelia.manual.publish _pages
+uv run python -m trifola.manual.publish _pages
 python -m http.server --directory _pages 8000   # then open http://localhost:8000
 ```
 
-`mycelia.manual.publish` copies the pages, the Inter typeface and the logo
+`trifola.manual.publish` copies the pages, the Inter typeface and the logo
 (from the interface) and the rendered manual, under `manual/`, into the
 folder it is given. The landing page shows four numbers (nodes, templates,
 guardrails, works) written in its HTML: when the program changes them,
@@ -265,5 +265,10 @@ guardrails, works) written in its HTML: when the program changes them,
 
 The *Pages* workflow (`.github/workflows/pages.yml`) does the same at every
 push to `main` and publishes the result on GitHub Pages, at
-<https://duckt14.github.io/mycelia/>. It needs, once, *Settings → Pages →
-Source: GitHub Actions* in the repository.
+<https://trifola.org/>. It needs, once, in the repository's *Settings →
+Pages*: *Source: GitHub Actions*, and *Custom domain: trifola.org*. The
+domain's DNS points to GitHub Pages (four `A` records for `trifola.org`,
+185.199.108.153 to 185.199.111.153, and a `CNAME` record for `www` to
+`duckt14.github.io`), and the domain is verified in the account's *Settings →
+Pages*. `publish` also writes a `CNAME` file with the domain
+(`trifola.manual.publish.DOMAIN`).

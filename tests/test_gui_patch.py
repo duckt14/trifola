@@ -43,24 +43,24 @@ from PySide6.QtWidgets import (
 )
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli.commands import registry_for
-from mycelia.core import structure
-from mycelia.core.project import Project
-from mycelia.engine import editing, passive
-from mycelia.engine.patch import Link, Patch
-from mycelia.engine.runner import Engine, State
-from mycelia.gui import pages
-from mycelia.gui.app import create_application
-from mycelia.gui.pages import receipt_page
-from mycelia.gui.patch.inspector import Inspector, ParamField
-from mycelia.gui.patch.passive_items import Shown, ViewerItem
-from mycelia.gui.patch.scene import FOOTER, RESULT_LINE, NodeItem, PatchScene
-from mycelia.gui.rich import Html, RichView, grid
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.widgets import guarded
-from mycelia.gui.window import MainWindow
-from mycelia_sdk.declaration import Declaration
 from support import full_analysis
+from trifola.cli.commands import registry_for
+from trifola.core import structure
+from trifola.core.project import Project
+from trifola.engine import editing, passive
+from trifola.engine.patch import Link, Patch
+from trifola.engine.runner import Engine, State
+from trifola.gui import pages
+from trifola.gui.app import create_application
+from trifola.gui.pages import receipt_page
+from trifola.gui.patch.inspector import Inspector, ParamField
+from trifola.gui.patch.passive_items import Shown, ViewerItem
+from trifola.gui.patch.scene import FOOTER, RESULT_LINE, NodeItem, PatchScene
+from trifola.gui.rich import Html, RichView, grid
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.widgets import guarded
+from trifola.gui.window import MainWindow
+from trifola_sdk.declaration import Declaration
 
 NODES = Path(__file__).parent / "support" / "nodes"
 ARCHIVE = Path(__file__).parent / "regression" / "october" / "recordings.tar.xz"
@@ -262,11 +262,11 @@ def test_typing_in_the_inspector_does_not_crash(
 
     Each edit changes the patch, which rebuilds the form while the edited
     widget is still sending its signal. The form used to delete that widget
-    there and then, and MYCELIA died (typing 96 in a ``dpi`` field did it).
+    there and then, and TRIFOLA died (typing 96 in a ``dpi`` field did it).
     """
     window.resize(1600, 1000)  # room for the inspector beside the canvas
     section = window.patch
-    section.add_node(node(window, "mycelia.reports.save_figure"), QPointF(0, 0))
+    section.add_node(node(window, "trifola.reports.save_figure"), QPointF(0, 0))
     section.add_node(node(window, "tests.basic.constant"), QPointF(0, 200))
     section.add_node(node(window, "tests.basic.add"), QPointF(0, 400))
     inspector = section.inspector
@@ -533,7 +533,7 @@ def test_reports_go_to_results(window: MainWindow, project: Path, qtbot: QtBot) 
     # a tiny report node in the project, so the run produces a Report
     (project / "nodes" / "tiny_report.py").write_text(
         '"""A one-line report, for tests."""\n'
-        "from mycelia_sdk import Report\n"
+        "from trifola_sdk import Report\n"
         'NODE = {"id": "tests.basic.tiny_report", "name": "Tiny report",\n'
         '        "category": "Tests", "version": "1.0.0", "sdk": ">=0.1.dev0,<1",\n'
         '        "inputs": {}, "outputs": {"report": {"type": "Report"}}}\n'
@@ -602,7 +602,7 @@ def test_library_lists_documents_and_creates_nodes(
 ) -> None:
     library = window.library
     window.show_section("library")
-    assert library.select("mycelia.figures.noise_figure")
+    assert library.select("trifola.figures.noise_figure")
     assert "Noise figure" in library.page.toPlainText()
     assert library.add_button.isEnabled()
     library.filter.setText("zzzz nothing")
@@ -751,16 +751,16 @@ def test_the_preview_shows_every_kind_of_value(tmp_path: Path, qtbot: QtBot) -> 
     import pandas as pd
     from PySide6.QtGui import QColor, QImage
 
-    from mycelia.gui.patch.preview import Preview
-    from mycelia.gui.theme import LIGHT
-    from mycelia_sdk.series import (
+    from trifola.gui.patch.preview import Preview
+    from trifola.gui.theme import LIGHT
+    from trifola_sdk.series import (
         AllanCurve,
         Events,
         RecordingSet,
         Spectrum,
         recording_from_arrays,
     )
-    from mycelia_sdk.values import (
+    from trifola_sdk.values import (
         Data,
         Figure,
         Report,
@@ -910,11 +910,11 @@ def test_session_parameters_and_guardrail_overrides(
     )
     copy = project.parent / "sessions" / fixture.name
     shutil.copytree(fixture, copy)
-    from mycelia.core.project import Project
+    from trifola.core.project import Project
 
     Project.open(project).import_session(copy)
     section = window.patch
-    section.add_node(node(window, "mycelia.input.load_session"), QPointF(0, 0))
+    section.add_node(node(window, "trifola.input.load_session"), QPointF(0, 0))
     section.scene.select_keys(["load_session"])
     inspector = section.inspector
     item = inspector.form.itemAt(0, inspector.form.ItemRole.FieldRole)
@@ -942,7 +942,7 @@ def test_a_preset_fills_its_fields_in_one_step(
     window: MainWindow, project: Path
 ) -> None:
     section = window.patch
-    section.add_node(node(window, "mycelia.events.band_events"), QPointF(0, 0))
+    section.add_node(node(window, "trifola.events.band_events"), QPointF(0, 0))
     section.scene.select_keys(["band_events"])
     inspector = section.inspector
     preset = "S. commune, fast (Adamatzky 2023)"

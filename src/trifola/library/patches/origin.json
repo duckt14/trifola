@@ -1,0 +1,1132 @@
+{
+  "format": "trifola-patch",
+  "revision": "1.2",
+  "name": "origin",
+  "seed": 0,
+  "nodes": [
+    {
+      "key": "load",
+      "node": "trifola.input.load_session",
+      "version": "1.0.0",
+      "params": {
+        "session": ""
+      },
+      "position": [
+        24.0,
+        256.0
+      ]
+    },
+    {
+      "key": "pick_specimen",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "living specimen"
+      },
+      "position": [
+        24.0,
+        427.0
+      ]
+    },
+    {
+      "key": "pick_instrument",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "shorted input"
+      },
+      "position": [
+        24.0,
+        620.0
+      ]
+    },
+    {
+      "key": "pick_substrate",
+      "node": "trifola.input.select_recordings",
+      "version": "1.0.0",
+      "params": {
+        "role": "inert substrate"
+      },
+      "position": [
+        24.0,
+        813.0
+      ]
+    },
+    {
+      "key": "settle_specimen",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        256.0
+      ]
+    },
+    {
+      "key": "windows_specimen",
+      "node": "trifola.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        256.0
+      ]
+    },
+    {
+      "key": "settle_instrument",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        471.0
+      ]
+    },
+    {
+      "key": "windows_instrument",
+      "node": "trifola.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        471.0
+      ]
+    },
+    {
+      "key": "settle_substrate",
+      "node": "trifola.quality.discard_transient",
+      "version": "1.1.0",
+      "params": {
+        "from_sheet": true
+      },
+      "position": [
+        344.0,
+        686.0
+      ]
+    },
+    {
+      "key": "windows_substrate",
+      "node": "trifola.quality.exclude_windows",
+      "version": "1.1.0",
+      "params": {},
+      "position": [
+        600.0,
+        686.0
+      ]
+    },
+    {
+      "key": "coupling_instrument",
+      "node": "trifola.origin.control_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        256.0
+      ]
+    },
+    {
+      "key": "coupling_substrate",
+      "node": "trifola.origin.control_coupling",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        920.0,
+        471.0
+      ]
+    },
+    {
+      "key": "curve_specimen",
+      "node": "trifola.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        256.0
+      ]
+    },
+    {
+      "key": "curve_instrument",
+      "node": "trifola.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        449.0
+      ]
+    },
+    {
+      "key": "curve_substrate",
+      "node": "trifola.noise.allan_deviation",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        642.0
+      ]
+    },
+    {
+      "key": "over",
+      "node": "trifola.noise.over_instrument",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1240.0,
+        835.0
+      ]
+    },
+    {
+      "key": "spectrogram_specimen",
+      "node": "trifola.noise.spectrogram",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        256.0
+      ]
+    },
+    {
+      "key": "spectrogram_substrate",
+      "node": "trifola.noise.spectrogram",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        493.0
+      ]
+    },
+    {
+      "key": "contrast",
+      "node": "trifola.noise.spectrogram_contrast",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1560.0,
+        730.0
+      ]
+    },
+    {
+      "key": "pulses_specimen",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        256.0
+      ]
+    },
+    {
+      "key": "pulses_instrument",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        471.0
+      ]
+    },
+    {
+      "key": "pulses_substrate",
+      "node": "trifola.events.short_pulses",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        1880.0,
+        686.0
+      ]
+    },
+    {
+      "key": "common_instrument",
+      "node": "trifola.statistics.common_amplitude",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2136.0,
+        256.0
+      ]
+    },
+    {
+      "key": "common_substrate",
+      "node": "trifola.statistics.common_amplitude",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2136.0,
+        471.0
+      ]
+    },
+    {
+      "key": "polarity",
+      "node": "trifola.origin.polarity",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2456.0,
+        256.0
+      ]
+    },
+    {
+      "key": "polarities",
+      "node": "trifola.origin.polarity_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2456.0,
+        471.0
+      ]
+    },
+    {
+      "key": "durations",
+      "node": "trifola.origin.duration_comparison",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2456.0,
+        686.0
+      ]
+    },
+    {
+      "key": "drift",
+      "node": "trifola.origin.drift_association",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2456.0,
+        901.0
+      ]
+    },
+    {
+      "key": "strips",
+      "node": "trifola.figures.signal_strips",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2776.0,
+        256.0
+      ]
+    },
+    {
+      "key": "noise_figure",
+      "node": "trifola.figures.noise_figure",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2776.0,
+        471.0
+      ]
+    },
+    {
+      "key": "pulse_figure",
+      "node": "trifola.figures.pulse_shapes",
+      "version": "1.0.0",
+      "params": {},
+      "position": [
+        2776.0,
+        730.0
+      ]
+    },
+    {
+      "key": "report",
+      "node": "trifola.reports.report",
+      "version": "1.0.0",
+      "params": {
+        "title": "Is it the organism?"
+      },
+      "position": [
+        3096.0,
+        256.0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_specimen",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_instrument",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "load",
+        "recordings"
+      ],
+      "to": [
+        "pick_substrate",
+        "recordings"
+      ]
+    },
+    {
+      "from": [
+        "pick_specimen",
+        "first"
+      ],
+      "to": [
+        "settle_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_specimen",
+        "recording"
+      ],
+      "to": [
+        "windows_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_instrument",
+        "first"
+      ],
+      "to": [
+        "settle_instrument",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_instrument",
+        "recording"
+      ],
+      "to": [
+        "windows_instrument",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pick_substrate",
+        "first"
+      ],
+      "to": [
+        "settle_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "settle_substrate",
+        "recording"
+      ],
+      "to": [
+        "windows_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "coupling_instrument",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "windows_instrument",
+        "recording"
+      ],
+      "to": [
+        "coupling_instrument",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "coupling_substrate",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "coupling_substrate",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "curve_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_instrument",
+        "recording"
+      ],
+      "to": [
+        "curve_instrument",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "curve_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "over",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "curve_instrument",
+        "curve"
+      ],
+      "to": [
+        "over",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "spectrogram_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_specimen",
+        "map"
+      ],
+      "to": [
+        "contrast",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "spectrogram_substrate",
+        "map"
+      ],
+      "to": [
+        "contrast",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulses_specimen",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_instrument",
+        "recording"
+      ],
+      "to": [
+        "pulses_instrument",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "pulses_substrate",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "common_instrument",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "pulses_instrument",
+        "pulses"
+      ],
+      "to": [
+        "common_instrument",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "common_substrate",
+        "a"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "common_substrate",
+        "b"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarity",
+        "events"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "polarities",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "durations",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "drift",
+        "recording"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "drift",
+        "pulses"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "strips",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "windows_instrument",
+        "recording"
+      ],
+      "to": [
+        "strips",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "strips",
+        "substrate"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "curve_instrument",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "instrument"
+      ]
+    },
+    {
+      "from": [
+        "curve_substrate",
+        "curve"
+      ],
+      "to": [
+        "noise_figure",
+        "substrate"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "noise_figure",
+        "specimen_pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_instrument",
+        "pulses"
+      ],
+      "to": [
+        "noise_figure",
+        "instrument_pulses"
+      ]
+    },
+    {
+      "from": [
+        "windows_specimen",
+        "recording"
+      ],
+      "to": [
+        "pulse_figure",
+        "specimen"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "pulses"
+      ],
+      "to": [
+        "pulse_figure",
+        "specimen_pulses"
+      ]
+    },
+    {
+      "from": [
+        "windows_substrate",
+        "recording"
+      ],
+      "to": [
+        "pulse_figure",
+        "control"
+      ]
+    },
+    {
+      "from": [
+        "pulses_substrate",
+        "pulses"
+      ],
+      "to": [
+        "pulse_figure",
+        "control_pulses"
+      ]
+    },
+    {
+      "from": [
+        "pulses_instrument",
+        "pulses"
+      ],
+      "to": [
+        "pulse_figure",
+        "instrument_pulses"
+      ]
+    },
+    {
+      "from": [
+        "coupling_instrument",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "coupling_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "curve_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "over",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "contrast",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "pulses_specimen",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "common_instrument",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "common_substrate",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarity",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "polarities",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "durations",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "drift",
+        "section"
+      ],
+      "to": [
+        "report",
+        "sections"
+      ]
+    },
+    {
+      "from": [
+        "strips",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "noise_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    },
+    {
+      "from": [
+        "pulse_figure",
+        "figure"
+      ],
+      "to": [
+        "report",
+        "figures"
+      ]
+    }
+  ],
+  "overrides": [],
+  "view": {
+    "template": {
+      "title": "Is it the organism?",
+      "theme": "Events",
+      "order": 7,
+      "question": "Does the signal come from the organism, or from the instrument and the electrodes?",
+      "gives": "The specimen against the instrument alone and against the electrodes without the organism: whether the comparisons are fair, noise at every scale, pulses size for size, the marks artefacts leave, figures and a report.",
+      "needs": [
+        "session",
+        "control"
+      ],
+      "roles": {
+        "specimen": "living specimen",
+        "instrument": "shorted input",
+        "substrate": "inert substrate"
+      },
+      "slots": {
+        "session": [
+          [
+            "load",
+            "session"
+          ]
+        ],
+        "specimen": [
+          [
+            "pick_specimen",
+            "role"
+          ]
+        ],
+        "instrument": [
+          [
+            "pick_instrument",
+            "role"
+          ]
+        ],
+        "substrate": [
+          [
+            "pick_substrate",
+            "role"
+          ]
+        ]
+      }
+    },
+    "frames": [
+      {
+        "id": "frame_1",
+        "title": "1 · Choose the recording",
+        "rect": [
+          0.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "Load session reads every channel of the session with its review sheet. Select recordings keeps the channel of the role named; change the role to look at another channel. Two controls: the instrument alone (a shorted input) and the electrodes in the substrate without the organism. What either records too is not the organism's; if yours are other channels, choose their roles."
+      },
+      {
+        "id": "frame_2",
+        "title": "2 · Let it settle, leave out what you marked",
+        "rect": [
+          320.0,
+          0.0,
+          520.0,
+          1100.0
+        ],
+        "text": "The first hours after placing the electrodes are their settling, not the organism: Discard transient takes them out, for as long as the review sheet says. Exclude windows leaves out what you marked in the sheet (a watering, a knock)."
+      },
+      {
+        "id": "frame_3",
+        "title": "3 · Fair comparisons?",
+        "rect": [
+          896.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "Control coupling checks that each control has the same order of level and the same kind of noise as the specimen: otherwise comparing them says little."
+      },
+      {
+        "id": "frame_4",
+        "title": "4 · Above the instrument?",
+        "rect": [
+          1216.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "Allan deviation measures the noise of each channel at every window length; Specimen over instrument says how many times larger the specimen's is, scale by scale."
+      },
+      {
+        "id": "frame_5",
+        "title": "5 · Unlike the electrodes?",
+        "rect": [
+          1536.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "The spectrogram of the specimen against that of the electrodes without the organism: Row-by-row contrast says whether the specimen swings more, and at which time scale."
+      },
+      {
+        "id": "frame_6",
+        "title": "6 · More pulses, size for size?",
+        "rect": [
+          1856.0,
+          0.0,
+          520.0,
+          1100.0
+        ],
+        "text": "Short pulses finds the pulses of each channel at its own threshold; Counts at a common amplitude compares the specimen with each control size for size, so the noise does not decide."
+      },
+      {
+        "id": "frame_7",
+        "title": "7 · The marks of artefacts",
+        "rect": [
+          2432.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "Artefacts often go both ways alike, last like the electrodes' own pulses, or come where the baseline slides. Polarity, Polarity comparison, Duration comparison and Drift association look at each."
+      },
+      {
+        "id": "frame_8",
+        "title": "8 · Figures",
+        "rect": [
+          2752.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "The three signals together, the three noise curves with the pulses, and the specimen's pulses beside the electrodes'."
+      },
+      {
+        "id": "frame_9",
+        "title": "9 · Report",
+        "rect": [
+          3072.0,
+          0.0,
+          264.0,
+          1100.0
+        ],
+        "text": "Report gathers what each node found, in plain words, with its figures. Open it in the preview to read it, and export it from there."
+      }
+    ]
+  }
+}

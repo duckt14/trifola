@@ -17,10 +17,10 @@ import pytest
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
-from mycelia.engine.patch import Link, Patch, PatchError, PatchNode
-from mycelia.engine.plan import PlanError, canonical_params, clear_code_cache
-from mycelia.engine.registry import Registry, RegistryError
-from mycelia.engine.runner import Engine, NodeEvent, State, default_workers
+from trifola.engine.patch import Link, Patch, PatchError, PatchNode
+from trifola.engine.plan import PlanError, canonical_params, clear_code_cache
+from trifola.engine.registry import Registry, RegistryError
+from trifola.engine.runner import Engine, NodeEvent, State, default_workers
 
 NODES = Path(__file__).parent / "support" / "nodes"
 
@@ -61,20 +61,20 @@ def test_a_patch_survives_the_disk(tmp_path: Path) -> None:
     path = tmp_path / "p.json"
     SUM.save(path)
     document = json.loads(path.read_text())
-    assert (document["format"], document["revision"]) == ("mycelia-patch", "1.2")
+    assert (document["format"], document["revision"]) == ("trifola-patch", "1.2")
     assert Patch.load(path) == SUM
 
 
 @pytest.mark.parametrize(
     ("document", "problem"),
     [
-        ({"format": "other"}, "not a MYCELIA patch"),
-        ({"format": "mycelia-patch", "revision": "2.0", "nodes": []}, "cannot be read"),
-        ({"format": "mycelia-patch", "revision": "x", "nodes": []}, "major.minor"),
-        ({"format": "mycelia-patch", "revision": "1.0"}, "malformed"),
+        ({"format": "other"}, "not a TRIFOLA patch"),
+        ({"format": "trifola-patch", "revision": "2.0", "nodes": []}, "cannot be read"),
+        ({"format": "trifola-patch", "revision": "x", "nodes": []}, "major.minor"),
+        ({"format": "trifola-patch", "revision": "1.0"}, "malformed"),
         (
             {
-                "format": "mycelia-patch",
+                "format": "trifola-patch",
                 "revision": "1.0",
                 "nodes": [{"key": "a", "node": "x", "version": "1.0.0"}] * 2,
             },
@@ -425,7 +425,7 @@ def test_a_run_can_be_cancelled(registry: Registry, tmp_path: Path) -> None:
 def test_a_node_that_ignores_cancellation_is_stopped(
     registry: Registry, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("mycelia.engine.runner.CANCEL_GRACE_S", 0.5)
+    monkeypatch.setattr("trifola.engine.runner.CANCEL_GRACE_S", 0.5)
     patch = Patch("p", (node("slow", "slow", seconds=60.0, ignore_cancel=True),))
     cancel = threading.Event()
     cancel.set()
@@ -478,7 +478,7 @@ def test_an_environment_without_the_kit(registry: Registry, tmp_path: Path) -> N
         Patch("p", (node("a", "constant"),))
     )
     assert result.outcomes["a"].state is State.FAILED
-    assert "mycelia-sdk installed" in result.outcomes["a"].why
+    assert "trifola-sdk installed" in result.outcomes["a"].why
 
 
 def test_default_workers_is_at_least_one() -> None:
@@ -529,8 +529,8 @@ def test_a_problem_is_explained_and_a_fault_is_called_one(
 
 
 def test_a_verdict_is_a_headline_and_a_last_line_stands_in() -> None:
-    from mycelia_sdk import Verdict
-    from mycelia_sdk.worker import headline_of
+    from trifola_sdk import Verdict
+    from trifola_sdk.worker import headline_of
 
     verdict = Verdict(test="t", outcome="no motif beyond chance")
     assert headline_of({"verdict": verdict, "other": 1}) == "no motif beyond chance"

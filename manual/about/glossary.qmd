@@ -1,6 +1,6 @@
 ---
 title: "Glossary"
-subtitle: "The words of MYCELIA, in a line each."
+subtitle: "The words of TRIFOLA, in a line each."
 ---
 
 **Campaign.** One organism followed across several sessions; the links
@@ -10,7 +10,7 @@ between its recordings are proposed, and confirmed by a person.
 **Catalogue (of motifs).** Families of motifs found beyond chance, kept with
 the organism, the method and the evidence. [More](../using/catalogue.qmd)
 
-**Check.** A test MYCELIA runs on every recording when it comes in: files
+**Check.** A test TRIFOLA runs on every recording when it comes in: files
 complete, samples in order, the declared rate, plausible values.
 [More](../using/reviewing.qmd#what-the-checks-found)
 
@@ -25,10 +25,10 @@ patch, nodes' code, environment, results expected. [More](../using/discovery.qmd
 **Fingerprint.** A short code computed from everything that made a result;
 the same fingerprint means the same result.
 
-**Gap.** A stretch with no samples between two segments. MYCELIA never joins
+**Gap.** A stretch with no samples between two segments. TRIFOLA never joins
 across one.
 
-**Guardrail.** A rule of method MYCELIA applies by itself, written after a
+**Guardrail.** A rule of method TRIFOLA applies by itself, written after a
 real mistake. [All of them](../reference/guardrails.qmd)
 
 **Headline.** A node's result in one sentence, written on the node.
@@ -39,7 +39,7 @@ the electrodes settle.
 **Input structure.** A description of a folder of CSV files: which files,
 which columns, which units. [More](../using/input-structures.qmd)
 
-**Kit.** `mycelia-sdk`: what a Python environment needs to run nodes.
+**Kit.** `trifola-sdk`: what a Python environment needs to run nodes.
 
 **Motif.** A shape or a sequence that recurs in a recording more often than
 chance would give.
@@ -48,7 +48,7 @@ chance would give.
 `run` function. [All of them](../reference/index.qmd)
 
 **Open package.** Recordings written so that anyone can read them without
-MYCELIA. [More](../using/sharing.qmd)
+TRIFOLA. [More](../using/sharing.qmd)
 
 **Patch.** Nodes linked into an analysis, saved as a file.
 [More](../using/patches.qmd)

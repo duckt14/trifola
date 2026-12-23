@@ -11,15 +11,15 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.cli.commands import registry_for
-from mycelia.core.project import Project
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.plan import PlanError
-from mycelia.engine.runner import Engine, State
-from mycelia.engine.sessions import prepare, session_token, to_kit
-from mycelia_sdk import RecordingSet
-from mycelia_sdk.series import ROLES, load_session
-from mycelia_sdk.values import decode
+from trifola.cli.commands import registry_for
+from trifola.core.project import Project
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.plan import PlanError
+from trifola.engine.runner import Engine, State
+from trifola.engine.sessions import prepare, session_token, to_kit
+from trifola_sdk import RecordingSet
+from trifola_sdk.series import ROLES, load_session
+from trifola_sdk.values import decode
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -41,10 +41,10 @@ def patch(session: str = NAME, role: str = "any") -> Patch:
         "inputs",
         (
             PatchNode(
-                "load", "mycelia.input.load_session", "1.0.0", {"session": session}
+                "load", "trifola.input.load_session", "1.0.0", {"session": session}
             ),
             PatchNode(
-                "pick", "mycelia.input.select_recordings", "1.0.0", {"role": role}
+                "pick", "trifola.input.select_recordings", "1.0.0", {"role": role}
             ),
         ),
         (Link("load", "recordings", "pick", "recordings"),),
@@ -126,15 +126,15 @@ def test_problems_are_said_before_running(project: Project) -> None:
 
 
 def test_the_role_choices_are_the_review_sheets_roles() -> None:
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk.declaration import read_declaration
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk.declaration import read_declaration
 
     declaration = read_declaration(LIBRARY / "input" / "select_recordings.py")
     assert declaration.params["role"].choices == ("any", *ROLES)
 
 
 def test_overrides_enter_the_plan_and_its_fingerprint(project: Project) -> None:
-    from mycelia.engine.patch import Override
+    from trifola.engine.patch import Override
 
     engine = Engine(project.folder, registry_for(project.folder), workers=1)
     plain = engine.plan(patch())

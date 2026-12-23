@@ -1,6 +1,6 @@
 # Catalogues of motifs
 
-This page now lives in the manual: **[Catalogues of motifs](https://duckt14.github.io/mycelia/manual/using/catalogue.html)**.
+This page now lives in the manual: **[Catalogues of motifs](https://trifola.org/manual/using/catalogue.html)**.
 
 What an entry is, how motifs are compared and sighted, and how catalogues travel.
 

@@ -14,7 +14,7 @@ def example(ctx):
     return {"value": Scalar(3.0, "uV")}, {"factor": 2.0}
 ```
 
-`mycelia node check` runs the node on them and checks that it gives every
+`trifola node check` runs the node on them and checks that it gives every
 output it promises, of the right type. Make the example small and quick: it
 is there to show the node works, not to measure anything.
 
@@ -33,14 +33,14 @@ def power(ctx):
 
 `minimum` is how many must be found for the check to pass (all of them, if
 not given). The node's page says whether it has one; a negative result from
-a node that has none deserves less trust, and MYCELIA says so.
+a node that has none deserves less trust, and TRIFOLA says so.
 
 ## Checking a node
 
 **Check node**, in the Library, and from the terminal:
 
 ```{.bash .terminal}
-uv run mycelia node check pulse_rate.py
+uv run trifola node check pulse_rate.py
 ```
 
 It checks, in order: that the declaration can be read, that the file has a
@@ -54,12 +54,12 @@ The check runs in the environment it is started in. To check a node in the
 environment that will run it:
 
 ```{.bash .terminal}
-/path/to/that/python -m mycelia_sdk.check pulse_rate.py --json
+/path/to/that/python -m trifola_sdk.check pulse_rate.py --json
 ```
 
 ## Versions
 
-A patch remembers the version of every node it uses. When it runs, MYCELIA
+A patch remembers the version of every node it uses. When it runs, TRIFOLA
 uses the newest installed version **with the same first number** (the
 *major*), and says so if it is not the one saved. A different major is never
 used in its place: it may change the results.
@@ -81,16 +81,16 @@ version.
 
 Every result is kept under a fingerprint of everything that made it: the
 node, its version **and its code**, its parameters, its seed, its inputs,
-the review sheets, the versions of MYCELIA and of the kit. A node runs again
+the review sheets, the versions of TRIFOLA and of the kit. A node runs again
 only when one of them changes. So editing a node's file, even without
 raising its version, makes it run again at the next run: you never see a
 result of code that no longer exists.
 
 ## Where it runs
 
-A node runs in MYCELIA's own Python unless another is chosen for it, for
+A node runs in TRIFOLA's own Python unless another is chosen for it, for
 its project, or as the default ([Python environments](../using/environments.qmd)).
-Whatever runs it needs the kit, `mycelia-sdk`, and the packages listed in
+Whatever runs it needs the kit, `trifola-sdk`, and the packages listed in
 `requires`; a node that needs one that is missing stops before running, and
 says which.
 

@@ -1,12 +1,12 @@
 {
-  "format": "mycelia-patch",
+  "format": "trifola-patch",
   "revision": "1.2",
   "name": "full_analysis",
   "seed": 0,
   "nodes": [
     {
       "key": "load",
-      "node": "mycelia.input.load_session",
+      "node": "trifola.input.load_session",
       "version": "1.0.0",
       "params": {
         "session": ""
@@ -18,7 +18,7 @@
     },
     {
       "key": "pick_specimen",
-      "node": "mycelia.input.select_recordings",
+      "node": "trifola.input.select_recordings",
       "version": "1.0.0",
       "params": {
         "role": "living specimen"
@@ -30,7 +30,7 @@
     },
     {
       "key": "settle_specimen",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": true
@@ -42,7 +42,7 @@
     },
     {
       "key": "hour_specimen",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": false,
@@ -55,7 +55,7 @@
     },
     {
       "key": "integrity_specimen",
-      "node": "mycelia.quality.integrity",
+      "node": "trifola.quality.integrity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -65,7 +65,7 @@
     },
     {
       "key": "curve_specimen",
-      "node": "mycelia.noise.allan_deviation",
+      "node": "trifola.noise.allan_deviation",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -75,7 +75,7 @@
     },
     {
       "key": "spectrum_specimen",
-      "node": "mycelia.noise.spectral_density",
+      "node": "trifola.noise.spectral_density",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -85,7 +85,7 @@
     },
     {
       "key": "spectrogram_specimen",
-      "node": "mycelia.noise.spectrogram",
+      "node": "trifola.noise.spectrogram",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -95,7 +95,7 @@
     },
     {
       "key": "pulses_specimen",
-      "node": "mycelia.events.short_pulses",
+      "node": "trifola.events.short_pulses",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -105,7 +105,7 @@
     },
     {
       "key": "slow_specimen",
-      "node": "mycelia.events.slow_events",
+      "node": "trifola.events.slow_events",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -115,7 +115,7 @@
     },
     {
       "key": "polarity_specimen",
-      "node": "mycelia.origin.polarity",
+      "node": "trifola.origin.polarity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -125,7 +125,7 @@
     },
     {
       "key": "drift_specimen",
-      "node": "mycelia.origin.drift_association",
+      "node": "trifola.origin.drift_association",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -135,7 +135,7 @@
     },
     {
       "key": "pick_shorted",
-      "node": "mycelia.input.select_recordings",
+      "node": "trifola.input.select_recordings",
       "version": "1.0.0",
       "params": {
         "role": "shorted input"
@@ -147,7 +147,7 @@
     },
     {
       "key": "settle_shorted",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": true
@@ -159,7 +159,7 @@
     },
     {
       "key": "hour_shorted",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": false,
@@ -172,7 +172,7 @@
     },
     {
       "key": "integrity_shorted",
-      "node": "mycelia.quality.integrity",
+      "node": "trifola.quality.integrity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -182,7 +182,7 @@
     },
     {
       "key": "curve_shorted",
-      "node": "mycelia.noise.allan_deviation",
+      "node": "trifola.noise.allan_deviation",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -192,7 +192,7 @@
     },
     {
       "key": "spectrum_shorted",
-      "node": "mycelia.noise.spectral_density",
+      "node": "trifola.noise.spectral_density",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -202,7 +202,7 @@
     },
     {
       "key": "spectrogram_shorted",
-      "node": "mycelia.noise.spectrogram",
+      "node": "trifola.noise.spectrogram",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -212,7 +212,7 @@
     },
     {
       "key": "pulses_shorted",
-      "node": "mycelia.events.short_pulses",
+      "node": "trifola.events.short_pulses",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -222,7 +222,7 @@
     },
     {
       "key": "slow_shorted",
-      "node": "mycelia.events.slow_events",
+      "node": "trifola.events.slow_events",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -232,7 +232,7 @@
     },
     {
       "key": "polarity_shorted",
-      "node": "mycelia.origin.polarity",
+      "node": "trifola.origin.polarity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -242,7 +242,7 @@
     },
     {
       "key": "drift_shorted",
-      "node": "mycelia.origin.drift_association",
+      "node": "trifola.origin.drift_association",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -252,7 +252,7 @@
     },
     {
       "key": "pick_substrate",
-      "node": "mycelia.input.select_recordings",
+      "node": "trifola.input.select_recordings",
       "version": "1.0.0",
       "params": {
         "role": "inert substrate"
@@ -264,7 +264,7 @@
     },
     {
       "key": "settle_substrate",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": true
@@ -276,7 +276,7 @@
     },
     {
       "key": "hour_substrate",
-      "node": "mycelia.quality.discard_transient",
+      "node": "trifola.quality.discard_transient",
       "version": "1.1.0",
       "params": {
         "from_sheet": false,
@@ -289,7 +289,7 @@
     },
     {
       "key": "integrity_substrate",
-      "node": "mycelia.quality.integrity",
+      "node": "trifola.quality.integrity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -299,7 +299,7 @@
     },
     {
       "key": "curve_substrate",
-      "node": "mycelia.noise.allan_deviation",
+      "node": "trifola.noise.allan_deviation",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -309,7 +309,7 @@
     },
     {
       "key": "spectrum_substrate",
-      "node": "mycelia.noise.spectral_density",
+      "node": "trifola.noise.spectral_density",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -319,7 +319,7 @@
     },
     {
       "key": "spectrogram_substrate",
-      "node": "mycelia.noise.spectrogram",
+      "node": "trifola.noise.spectrogram",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -329,7 +329,7 @@
     },
     {
       "key": "pulses_substrate",
-      "node": "mycelia.events.short_pulses",
+      "node": "trifola.events.short_pulses",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -339,7 +339,7 @@
     },
     {
       "key": "slow_substrate",
-      "node": "mycelia.events.slow_events",
+      "node": "trifola.events.slow_events",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -349,7 +349,7 @@
     },
     {
       "key": "polarity_substrate",
-      "node": "mycelia.origin.polarity",
+      "node": "trifola.origin.polarity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -359,7 +359,7 @@
     },
     {
       "key": "drift_substrate",
-      "node": "mycelia.origin.drift_association",
+      "node": "trifola.origin.drift_association",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -369,7 +369,7 @@
     },
     {
       "key": "over_instrument",
-      "node": "mycelia.noise.over_instrument",
+      "node": "trifola.noise.over_instrument",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -379,7 +379,7 @@
     },
     {
       "key": "stationarity",
-      "node": "mycelia.noise.hourly_stationarity",
+      "node": "trifola.noise.hourly_stationarity",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -389,7 +389,7 @@
     },
     {
       "key": "contrast",
-      "node": "mycelia.noise.spectrogram_contrast",
+      "node": "trifola.noise.spectrogram_contrast",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -399,7 +399,7 @@
     },
     {
       "key": "scan",
-      "node": "mycelia.events.scale_scan",
+      "node": "trifola.events.scale_scan",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -409,7 +409,7 @@
     },
     {
       "key": "changes",
-      "node": "mycelia.events.level_changes",
+      "node": "trifola.events.level_changes",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -419,7 +419,7 @@
     },
     {
       "key": "common_shorted",
-      "node": "mycelia.statistics.common_amplitude",
+      "node": "trifola.statistics.common_amplitude",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -429,7 +429,7 @@
     },
     {
       "key": "common_substrate",
-      "node": "mycelia.statistics.common_amplitude",
+      "node": "trifola.statistics.common_amplitude",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -439,7 +439,7 @@
     },
     {
       "key": "coupling_substrate",
-      "node": "mycelia.origin.control_coupling",
+      "node": "trifola.origin.control_coupling",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -449,7 +449,7 @@
     },
     {
       "key": "coupling_shorted",
-      "node": "mycelia.origin.control_coupling",
+      "node": "trifola.origin.control_coupling",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -459,7 +459,7 @@
     },
     {
       "key": "polarities",
-      "node": "mycelia.origin.polarity_comparison",
+      "node": "trifola.origin.polarity_comparison",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -469,7 +469,7 @@
     },
     {
       "key": "durations",
-      "node": "mycelia.origin.duration_comparison",
+      "node": "trifola.origin.duration_comparison",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -479,7 +479,7 @@
     },
     {
       "key": "noise_figure",
-      "node": "mycelia.figures.noise_figure",
+      "node": "trifola.figures.noise_figure",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -489,7 +489,7 @@
     },
     {
       "key": "spectra_figure",
-      "node": "mycelia.figures.spectra_figure",
+      "node": "trifola.figures.spectra_figure",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -499,7 +499,7 @@
     },
     {
       "key": "signal_strips",
-      "node": "mycelia.figures.signal_strips",
+      "node": "trifola.figures.signal_strips",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -509,7 +509,7 @@
     },
     {
       "key": "spectrogram_figure",
-      "node": "mycelia.figures.spectrogram_figure",
+      "node": "trifola.figures.spectrogram_figure",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -519,7 +519,7 @@
     },
     {
       "key": "pulse_shapes",
-      "node": "mycelia.figures.pulse_shapes",
+      "node": "trifola.figures.pulse_shapes",
       "version": "1.0.0",
       "params": {},
       "position": [
@@ -529,7 +529,7 @@
     },
     {
       "key": "report",
-      "node": "mycelia.reports.report",
+      "node": "trifola.reports.report",
       "version": "1.0.0",
       "params": {
         "title": "Full analysis",

@@ -18,9 +18,9 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia_sdk import charts
-from mycelia_sdk.charts import Mark
 from support.charts import sample_chart
+from trifola_sdk import charts
+from trifola_sdk.charts import Mark
 
 FIGURE_NODES = [
     "event_figures",
@@ -71,7 +71,7 @@ def drawn() -> object:
     from matplotlib.gridspec import GridSpec, GridSpecFromSubplotSpec
     from matplotlib.lines import Line2D
 
-    from mycelia.library.figures import _style
+    from trifola.library.figures import _style
 
     figure = Figure(figsize=(10, 8))
     _style.header(figure, "The figure", "and the sentence under it", "sans-serif")
@@ -115,7 +115,7 @@ def drawn() -> object:
 
 
 def test_a_drawn_figure_is_read_as_a_chart() -> None:
-    from mycelia.library.figures._chart import describe, words
+    from trifola.library.figures._chart import describe, words
 
     chart = describe(drawn())
     assert chart.title == "The figure" and chart.subtitle == "and the sentence under it"
@@ -150,9 +150,9 @@ def test_a_drawn_figure_is_read_as_a_chart() -> None:
 
 @pytest.mark.parametrize("name", FIGURE_NODES)
 def test_every_figure_node_writes_its_chart(name: str, tmp_path: Path) -> None:
-    from mycelia_sdk import Context
+    from trifola_sdk import Context
 
-    module = importlib.import_module(f"mycelia.library.figures.{name}")
+    module = importlib.import_module(f"trifola.library.figures.{name}")
     ctx = Context(tmp_path, 0)
     inputs, params = module.example(ctx)
     defaults = {k: p.get("default") for k, p in module.NODE.get("params", {}).items()}

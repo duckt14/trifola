@@ -22,20 +22,20 @@ pytest.importorskip("pytestqt")
 
 from pytestqt.qtbot import QtBot
 
-from mycelia.cli.commands import bundled_patches
-from mycelia.core.project import Project
-from mycelia.engine import editing
-from mycelia.engine.patch import Patch
-from mycelia.gui.app import create_application
-from mycelia.gui.patch import gallery
-from mycelia.gui.patch.gallery import SessionRoles, TemplateGallery
-from mycelia.gui.patch.scene import FrameItem
-from mycelia.gui.sections.patch import FrameDialog
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import MainWindow
 from support import templates
 from support.regression import ARCHIVE, SESSION, october_project
 from support.station import days_with_environment
+from trifola.cli.commands import bundled_patches
+from trifola.core.project import Project
+from trifola.engine import editing
+from trifola.engine.patch import Patch
+from trifola.gui.app import create_application
+from trifola.gui.patch import gallery
+from trifola.gui.patch.gallery import SessionRoles, TemplateGallery
+from trifola.gui.patch.scene import FrameItem
+from trifola.gui.sections.patch import FrameDialog
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 OCTOBER = SessionRoles(
     SESSION, {"living specimen": 1, "shorted input": 1, "inert substrate": 1}

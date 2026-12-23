@@ -3,11 +3,11 @@
 
 cff-version: 1.2.0
 message: >-
-  If you use MYCELIA in work you publish, please cite it as below, with the
-  version you used. A discovery package made with MYCELIA names its version
+  If you use TRIFOLA in work you publish, please cite it as below, with the
+  version you used. A discovery package made with TRIFOLA names its version
   by itself.
 type: software
-title: "MYCELIA"
+title: "TRIFOLA"
 abstract: >-
   Post-hoc analysis of plant and fungal electrophysiology with typed node
   patches: recordings are imported and reviewed, analysed by patches of nodes
@@ -16,8 +16,8 @@ abstract: >-
 authors:
   - given-names: Enrico
     family-names: Turletti
-repository-code: "https://github.com/duckt14/mycelia"
-url: "https://duckt14.github.io/mycelia/"
+repository-code: "https://github.com/duckt14/trifola"
+url: "https://trifola.org/"
 license: GPL-3.0-or-later
 version: 0.1.0.dev0
 keywords:

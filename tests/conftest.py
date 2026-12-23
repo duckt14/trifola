@@ -22,5 +22,5 @@ def private_settings(
 ) -> Iterator[Path]:
     """Every test writes its settings to a file of its own, never the user's."""
     path = tmp_path_factory.mktemp("settings") / "settings.json"
-    monkeypatch.setenv("MYCELIA_SETTINGS", str(path))
+    monkeypatch.setenv("TRIFOLA_SETTINGS", str(path))
     yield path

@@ -25,12 +25,12 @@ pytest.importorskip("pytestqt")
 from PySide6.QtCore import QPointF, Qt
 from pytestqt.qtbot import QtBot
 
-from mycelia.gui.app import create_application
-from mycelia.gui.charts import ChartView, _log_ticks, number, tone
-from mycelia.gui.rich import RichView
-from mycelia.gui.theme import DARK, LIGHT, Mode, ThemeManager
-from mycelia_sdk import charts
 from support.charts import sample_chart
+from trifola.gui.app import create_application
+from trifola.gui.charts import ChartView, _log_ticks, number, tone
+from trifola.gui.rich import RichView
+from trifola.gui.theme import DARK, LIGHT, Mode, ThemeManager
+from trifola_sdk import charts
 
 
 @pytest.fixture
@@ -145,9 +145,9 @@ def test_the_image_is_one_click_away_and_themes_follow(view: ChartView) -> None:
 
 
 def test_the_preview_opens_a_figure_live(qtbot: QtBot, tmp_path: Path) -> None:
-    from mycelia.gui.patch.preview import Preview
-    from mycelia.library.figures import spectra_figure
-    from mycelia_sdk import Context
+    from trifola.gui.patch.preview import Preview
+    from trifola.library.figures import spectra_figure
+    from trifola_sdk import Context
 
     application = create_application()
     ThemeManager(application, Mode.LIGHT).apply()

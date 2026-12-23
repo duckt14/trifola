@@ -5,15 +5,15 @@
 
 from __future__ import annotations
 
-from mycelia.cli.commands import LIBRARY
-from mycelia_sdk.declaration import (
+from trifola.cli.commands import LIBRARY
+from trifola_sdk.declaration import (
     SUMMARY_KEYS,
     Declaration,
     Pin,
     pin_description,
     read_declaration,
 )
-from mycelia_sdk.types import STANDARD_TYPES, TYPES, type_description, type_title
+from trifola_sdk.types import STANDARD_TYPES, TYPES, type_description, type_title
 
 LONGEST = 200
 """Characters a pin's text may take: it is read in a tooltip."""

@@ -24,9 +24,9 @@ the reports. In the **Project** section:
 :::
 
 A project never copies or changes the recordings: it remembers where they
-are and the fingerprint of every file. When you open it, MYCELIA checks that
+are and the fingerprint of every file. When you open it, TRIFOLA checks that
 each session is still **in place**. A session that was moved is **missing**:
-**Locate…** shows MYCELIA where it is now, and the files are checked to be
+**Locate…** shows TRIFOLA where it is now, and the files are checked to be
 the same. A session whose files **changed** since it was imported can be
 **imported again**: every file is checked anew, and the review sheets of the
 recordings that changed are proposed again.
@@ -49,25 +49,25 @@ with any instrument; [Sharing recordings](sharing.qmd) is about packages.
 ## CSV files from any instrument
 
 Most instruments can write their measurements as text tables: one row per
-sample, one column for the time and one or more for the signal. MYCELIA
+sample, one column for the time and one or more for the signal. TRIFOLA
 reads such folders with an **input structure**, a short description of what
-the files are. You do not need to write one: MYCELIA proposes it from the
+the files are. You do not need to write one: TRIFOLA proposes it from the
 files, and you check it.
 
 Press **Import CSV files…** and choose the folder. One window opens with
 everything in view.
 
 ::: {.content-visible when-meta="pictures"}
-![Everything in view: the structure, the first rows, what MYCELIA saw and what the import would give.](../images/window/import.png){fig-alt="The Import CSV files window."}
+![Everything in view: the structure, the first rows, what TRIFOLA saw and what the import would give.](../images/window/import.png){fig-alt="The Import CSV files window."}
 :::
 
 ### Start from
 
 A saved structure that can read the folder (its files match, its columns are
-there) is chosen by itself. Otherwise MYCELIA proposes one from the files.
+there) is chosen by itself. Otherwise TRIFOLA proposes one from the files.
 Both stay in the list, so you can compare.
 
-### What MYCELIA saw
+### What TRIFOLA saw
 
 For each part of the proposal, the evidence it rests on: *'timestamp_ns'
 grows steadily: the instrument's own clock*; *typical value 0.000177:
@@ -101,10 +101,10 @@ every project**, or not at all. The session keeps its own copy in any case,
 so changing a structure later never changes how a session already imported
 reads.
 
-Press **Import**. MYCELIA reads every file, runs the checks, and proposes a
+Press **Import**. TRIFOLA reads every file, runs the checks, and proposes a
 review sheet for each recording.
 
-### What MYCELIA guesses, and how
+### What TRIFOLA guesses, and how
 
 - **Which files**: the most common table suffix, and a common start of their
   names (`data_*.csv`).
@@ -129,10 +129,10 @@ How a structure is written, key by key, is in [Input structures](input-structure
 ### Saved structures
 
 **Library → Input structures** lists the structures saved in the project,
-yours (for every project) and those that come with MYCELIA. For each:
+yours (for every project) and those that come with TRIFOLA. For each:
 **Edit…** (the same window), **Duplicate…**, **Rename…**, **Delete**,
 **Export…** to share it; **New from a folder…** and **Import a file…** add
-one. Those that come with MYCELIA cannot be changed: editing one saves a
+one. Those that come with TRIFOLA cannot be changed: editing one saves a
 copy.
 
 ## Sessions from USNEA
@@ -140,13 +140,13 @@ copy.
 A session written by USNEA, a program for recording plants and fungi live,
 describes itself:
 its nodes, organisms, electrodes and environment are in its own files.
-**Import session…** and its folder are enough. MYCELIA reads it as it is,
+**Import session…** and its folder are enough. TRIFOLA reads it as it is,
 following the USNEA session format, and never writes into it.
 
 ## Campaigns
 
 A **campaign** follows one organism across sessions. After each import
-MYCELIA proposes, for every recording, the campaign it belongs to (from the
+TRIFOLA proposes, for every recording, the campaign it belongs to (from the
 organism's name and, with USNEA, the device that recorded it). In **Data**,
 under **Campaigns**, choose one to see:
 
@@ -165,10 +165,10 @@ experiments read a whole campaign instead of one session.
 ## From the terminal
 
 ```{.bash .terminal}
-uv run mycelia structure propose FOLDER
-uv run mycelia import FOLDER --structure NAME --project PROJECT
-uv run mycelia import SESSION --project PROJECT
-uv run mycelia organism set CAMPAIGN --project PROJECT --kind fungus --scientific-name "Schizophyllum commune"
+uv run trifola structure propose FOLDER
+uv run trifola import FOLDER --structure NAME --project PROJECT
+uv run trifola import SESSION --project PROJECT
+uv run trifola organism set CAMPAIGN --project PROJECT --kind fungus --scientific-name "Schizophyllum commune"
 ```
 
 Every command and option: [Command line](../reference/command-line.qmd).

@@ -3,10 +3,10 @@
 
 # Every change renders the manual with Quarto, so that a page that no longer
 # builds (a broken link in the sidebar, a variable that is not written) is
-# noticed at once. Before rendering, Quarto runs `python -m mycelia.manual`,
+# noticed at once. Before rendering, Quarto runs `python -m trifola.manual`,
 # which counts the library, writes the Reference, imports the first
 # session's recording and pictures the window going through it; that needs
-# MYCELIA installed with its interface, which runs here without a screen.
+# TRIFOLA installed with its interface, which runs here without a screen.
 #
 # The rendered manual is kept as an artifact of the run, to be looked at.
 # Publishing it on GitHub Pages, next to the website, comes with the site.
@@ -42,7 +42,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
 
-      - name: Install MYCELIA, with the interface for its pictures
+      - name: Install TRIFOLA, with the interface for its pictures
         run: uv sync --locked --all-extras --python 3.12
 
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -53,7 +53,7 @@ jobs:
         run: quarto render manual
         env:
           QT_QPA_PLATFORM: offscreen
-          MYCELIA_MANUAL_PICTURES: required
+          TRIFOLA_MANUAL_PICTURES: required
 
       - uses: actions/upload-artifact@v4
         with:

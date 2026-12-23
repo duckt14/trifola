@@ -17,10 +17,10 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mycelia_sdk import Context, Events, RecordingSet, Table
-from mycelia_sdk.guardrails import RULES, GuardrailBlocked
-from mycelia_sdk.series import recording_from_arrays
 from support.run_node import run_node
+from trifola_sdk import Context, Events, RecordingSet, Table
+from trifola_sdk.guardrails import RULES, GuardrailBlocked
+from trifola_sdk.series import recording_from_arrays
 
 CTX = Context(Path(), 0)
 
@@ -63,7 +63,7 @@ def test_recordings_are_chosen_by_their_exact_names_in_the_order_written() -> No
 
 
 def test_gathered_recordings_keep_their_order_and_refuse_a_shared_name() -> None:
-    from mycelia.library.input import gather_recordings
+    from trifola.library.input import gather_recordings
 
     inputs, _ = gather_recordings.example(CTX)
     out, _ = run_node("input/gather_recordings.py", inputs)
@@ -86,7 +86,7 @@ def test_gathered_recordings_keep_their_order_and_refuse_a_shared_name() -> None
 
 
 def test_pulse_shapes_keep_the_pulses_of_their_own_channel() -> None:
-    from mycelia.library.figures.pulse_shapes import own_channel
+    from trifola.library.figures.pulse_shapes import own_channel
 
     zero = recording_from_arrays(np.arange(10.0), np.zeros(10), label="channel_0")
     pulses = Events.of(
@@ -109,7 +109,7 @@ def test_pulse_shapes_keep_the_pulses_of_their_own_channel() -> None:
 
 
 def test_activity_lies_on_the_clock_grid_and_never_across_a_gap() -> None:
-    from mycelia.library.activity import activity_index
+    from trifola.library.activity import activity_index
 
     inputs, _ = activity_index.example(CTX)
     out, _ = run_node("activity/activity_index.py", inputs)
@@ -178,7 +178,7 @@ def test_activity_leaves_out_what_the_review_sheet_sets_aside() -> None:
 
 
 def test_a_saturated_or_constant_sensor_is_left_out_but_a_dark_night_is_not() -> None:
-    from mycelia.library.environment import sensor_check
+    from trifola.library.environment import sensor_check
 
     inputs, _ = sensor_check.example(CTX)
     out, ctx = run_node("environment/sensor_check.py", inputs)
@@ -221,7 +221,7 @@ def test_two_environmental_nodes_are_never_averaged() -> None:
 
 
 def test_vapour_quantities_have_their_textbook_values() -> None:
-    from mycelia.library.environment import derived_environment as d
+    from trifola.library.environment import derived_environment as d
 
     t, rh = np.array([20.0, 0.0]), np.array([50.0, 100.0])
     assert d.saturation_kpa(t) == pytest.approx([2.338, 0.6108], abs=0.002)
@@ -231,7 +231,7 @@ def test_vapour_quantities_have_their_textbook_values() -> None:
 
 
 def test_the_sun_rises_and_sets_where_the_almanac_says() -> None:
-    from mycelia.library.environment import derived_environment as d
+    from trifola.library.environment import derived_environment as d
 
     inputs, params = d.example(CTX)
     out, _ = run_node("environment/derived_environment.py", inputs, params)
@@ -275,7 +275,7 @@ def test_rates_are_never_taken_across_a_gap() -> None:
 
 
 def test_the_lagged_correlation_is_exact_over_the_pairs_present() -> None:
-    from mycelia.library.environment._shared import LaggedPair
+    from trifola.library.environment._shared import LaggedPair
 
     rng = np.random.default_rng(3)
     a, e = rng.normal(0, 1, 300), rng.normal(0, 1, 300)
@@ -290,7 +290,7 @@ def test_the_lagged_correlation_is_exact_over_the_pairs_present() -> None:
 
 
 def test_coupling_finds_the_delay_and_a_shared_period_is_not_a_coupling() -> None:
-    from mycelia.library.environment import environmental_coupling as ec
+    from trifola.library.environment import environmental_coupling as ec
 
     activity, environment = ec.synthetic(True, 4)
     out, _ = run_node(
@@ -314,7 +314,7 @@ def test_coupling_finds_the_delay_and_a_shared_period_is_not_a_coupling() -> Non
 
 
 def test_a_peak_at_the_edge_is_not_an_estimate_of_delay() -> None:
-    from mycelia.library.environment import environmental_coupling as ec
+    from trifola.library.environment import environmental_coupling as ec
 
     activity, environment = ec.synthetic(True, 0)
     out, _ = run_node(
@@ -327,7 +327,7 @@ def test_a_peak_at_the_edge_is_not_an_estimate_of_delay() -> None:
 
 
 def test_coupling_leaves_out_a_saturated_variable_and_needs_one_clock() -> None:
-    from mycelia.library.environment import environmental_coupling as ec
+    from trifola.library.environment import environmental_coupling as ec
 
     activity, environment = ec.synthetic(True, 0)
     frame = environment.data.to_pandas()
@@ -352,7 +352,7 @@ def test_coupling_leaves_out_a_saturated_variable_and_needs_one_clock() -> None:
 
 
 def test_regression_tells_an_own_share_from_a_borrowed_one() -> None:
-    from mycelia.library.environment import joint_regression
+    from trifola.library.environment import joint_regression
 
     inputs, _ = joint_regression.example(CTX)
     out, _ = run_node("environment/joint_regression.py", inputs, {"surrogates": 99})
@@ -385,7 +385,7 @@ def test_regression_tells_an_own_share_from_a_borrowed_one() -> None:
 
 
 def test_transitions_absorb_flickers_and_never_cross_a_gap() -> None:
-    from mycelia.library.environment import environmental_transitions as et
+    from trifola.library.environment import environmental_transitions as et
 
     inputs, _ = et.example(CTX)
     out, _ = run_node("environment/environmental_transitions.py", inputs)
@@ -424,7 +424,7 @@ def test_transitions_absorb_flickers_and_never_cross_a_gap() -> None:
 
 
 def test_response_is_found_with_its_asymmetry_and_dose() -> None:
-    from mycelia.library.environment import response_around_events as rae
+    from trifola.library.environment import response_around_events as rae
 
     rng = np.random.default_rng(2)
     step, start = 600.0, 1_764_547_200.0
@@ -465,7 +465,7 @@ def test_response_is_found_with_its_asymmetry_and_dose() -> None:
 
 
 def test_removing_the_environment_keeps_the_organisms_own_rhythm() -> None:
-    from mycelia.library.environment import remove_environment
+    from trifola.library.environment import remove_environment
 
     inputs, params = remove_environment.example(CTX)
     out, _ = run_node("environment/remove_environment.py", inputs, params)
@@ -500,14 +500,14 @@ def test_removing_the_environment_keeps_the_organisms_own_rhythm() -> None:
 def test_power_checks_hold(name: str) -> None:
     import importlib
 
-    module = importlib.import_module(f"mycelia.library.environment.{name}")
+    module = importlib.import_module(f"trifola.library.environment.{name}")
     assert module.power(CTX).passed
 
 
 def test_every_environment_node_declares_what_it_guards() -> None:
-    from mycelia_sdk.declaration import read_declaration
+    from trifola_sdk.declaration import read_declaration
 
-    folder = Path(__file__).parents[1] / "src" / "mycelia" / "library" / "environment"
+    folder = Path(__file__).parents[1] / "src" / "trifola" / "library" / "environment"
     for path in sorted(folder.glob("[!_]*.py")):
         declaration = read_declaration(path)
         for rule_id in declaration.guardrails:
@@ -518,7 +518,7 @@ def test_every_environment_node_declares_what_it_guards() -> None:
 
 
 def test_pulse_shapes_accept_another_version_of_the_same_channel() -> None:
-    from mycelia.library.figures.pulse_shapes import peaks
+    from trifola.library.figures.pulse_shapes import peaks
 
     t = np.arange(0.0, 100.0, 0.05)  # 20 samples a second
     recording = recording_from_arrays(t, np.zeros(len(t)), label="channel_0")
@@ -541,7 +541,7 @@ def test_pulse_shapes_accept_another_version_of_the_same_channel() -> None:
 
 
 def test_pulse_shapes_warn_that_long_events_need_event_figures(tmp_path: Path) -> None:
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     recording = band_events.synthetic(30, 1)
     found, _ = run_node(
@@ -558,7 +558,7 @@ def test_pulse_shapes_warn_that_long_events_need_event_figures(tmp_path: Path) -
 
 
 def test_event_figures_show_each_direction_at_the_events_scale(tmp_path: Path) -> None:
-    from mycelia.library.figures import event_figures
+    from trifola.library.figures import event_figures
 
     inputs, params = event_figures.example(Context(tmp_path, 0))
     out, ctx = run_node("figures/event_figures.py", inputs, params, workdir=tmp_path)
@@ -571,7 +571,7 @@ def test_event_figures_show_each_direction_at_the_events_scale(tmp_path: Path) -
     # 1.5 median durations (40 min) each side
     assert shapes["offset_s"].max() == pytest.approx(3600, abs=1)
     # band events on their filtered channels, matched by name
-    from mycelia.library.events import band_events
+    from trifola.library.events import band_events
 
     found, _ = run_node(
         "events/band_events.py",

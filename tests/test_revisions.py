@@ -9,7 +9,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mycelia.core.revisions import (
+from trifola.core.revisions import (
     KNOWN,
     USNEA_SESSION,
     Readability,

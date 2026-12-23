@@ -16,7 +16,7 @@ step "Formatting";  uv run ruff format --check .
 step "Types";       uv run mypy
 step "Licences";    uvx reuse lint
 step "Tests";       uv run pytest --cov
-step "Build";       uv build --package mycelia && uv build --package mycelia-sdk
+step "Build";       uv build --package trifola && uv build --package trifola-sdk
 step "Manual"
 if command -v quarto > /dev/null; then
   quarto render manual --quiet

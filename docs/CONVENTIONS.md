@@ -9,8 +9,8 @@ rule, it does: see the last section.
   docstrings, interface text, log messages, documentation, commit messages.
   *colour*, *behaviour*, *analyse*, *organisation*, *licence* (noun).
 - The data formats written by USNEA keep their Italian names (`sessione.json`,
-  `valore_uV`, `qualita`, …). They are USNEA's contract; MYCELIA reads them as
-  they are and does not rename them in the reader. Names on MYCELIA's side of
+  `valore_uV`, `qualita`, …). They are USNEA's contract; TRIFOLA reads them as
+  they are and does not rename them in the reader. Names on TRIFOLA's side of
   the boundary are English.
 
 ## Python
@@ -25,7 +25,7 @@ rule, it does: see the last section.
 ## Messages to the person running a node
 
 - A problem with the data or the settings is raised as
-  `mycelia_sdk.Problem(what, why=..., fix=...)`: three plain sentences, no
+  `trifola_sdk.Problem(what, why=..., fix=...)`: three plain sentences, no
   jargon a hobbyist would not know, the names of the controls as the
   interface shows them (*Longest lag fitted*, *Select recordings*). *What*
   says what happened, with the numbers that matter; *why* says why it stops
@@ -35,7 +35,7 @@ rule, it does: see the last section.
   a person most wants to know, about every channel, in plain words (a
   verdict said in full: "The pulses of specimen last differently from those
   of electrodes", not "different"), never a copy of a line of the log, at
-  most 140 characters. `mycelia_sdk.wording` gives the plurals, durations,
+  most 140 characters. `trifola_sdk.wording` gives the plurals, durations,
   shares of channels ("2 of 4 channels", "the channel") and the plain names
   of the readings.
 
@@ -52,7 +52,7 @@ rule, it does: see the last section.
 - A node cites, in `references`, every published work it rests on, and only
   those: each with its role (`method`, `adapted`, `background`) and a note
   saying what the node owes it. The works are described once, in
-  `src/mycelia/library/references.json` (CSL-JSON, sorted by key, keys as
+  `src/trifola/library/references.json` (CSL-JSON, sorted by key, keys as
   first author and year: `hampel1974`), each with its DOI, or its URL or
   ISBN, checked against the publisher's record before it is added. Titles
   are in sentence case. A node that rests on no published work leaves the
@@ -86,12 +86,12 @@ rule, it does: see the last section.
 
 | Package | May import | Must never import |
 | --- | --- | --- |
-| `mycelia.core` | standard library, NumPy, pandas, PyArrow, pydantic | anything else in MYCELIA, Qt |
-| `mycelia.engine` | `mycelia.core` | `library`, `cli`, `gui`, Qt |
-| `mycelia.library` | `mycelia_sdk`, SciPy, matplotlib | `core`, `engine`, `cli`, `gui`, Qt |
-| `mycelia.cli` | `core`, `engine` | `gui`, Qt |
-| `mycelia.gui` | everything above, PySide6, pyqtgraph | — |
-| `mycelia_sdk` | standard library, NumPy, PyArrow | anything in `mycelia`, Qt |
+| `trifola.core` | standard library, NumPy, pandas, PyArrow, pydantic | anything else in TRIFOLA, Qt |
+| `trifola.engine` | `trifola.core` | `library`, `cli`, `gui`, Qt |
+| `trifola.library` | `trifola_sdk`, SciPy, matplotlib | `core`, `engine`, `cli`, `gui`, Qt |
+| `trifola.cli` | `core`, `engine` | `gui`, Qt |
+| `trifola.gui` | everything above, PySide6, pyqtgraph | — |
+| `trifola_sdk` | standard library, NumPy, PyArrow | anything in `trifola`, Qt |
 
 `tests/test_architecture.py` enforces the table. A new subpackage must be
 added to it, or the test fails.
@@ -100,9 +100,9 @@ added to it, or the test fails.
 
 - **Application and SDK**: `major.minor.patch`, with `.devN` suffixes before a
   release. The version lives in one place per distribution, `_version.py`.
-- **File formats**: `major.minor`, defined in `mycelia.core.revisions`. A minor
+- **File formats**: `major.minor`, defined in `trifola.core.revisions`. A minor
   increase only adds; a major increase changes a meaning or removes something
-  and needs a new reader or, for MYCELIA's own files, a migration with its test.
+  and needs a new reader or, for TRIFOLA's own files, a migration with its test.
 - **Nodes**: `major.minor.patch`, declared in each node's `NODE` dictionary.
 
 ## Commits

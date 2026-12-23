@@ -21,10 +21,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mycelia.cli.commands import LIBRARY
-from mycelia.engine.editing import add_frame, change_frame
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.registry import Registry
+from trifola.cli.commands import LIBRARY
+from trifola.engine.editing import add_frame, change_frame
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.registry import Registry
 
 FOLDER = LIBRARY / "patches"
 
@@ -46,7 +46,7 @@ class Step:
     columns: int = 1
 
     def node(self, key: str, identifier: str, column: int = 0, **params: Any) -> str:
-        self.nodes.append((key, f"mycelia.{identifier}", dict(params), column))
+        self.nodes.append((key, f"trifola.{identifier}", dict(params), column))
         self.columns = max(self.columns, column + 1)
         return key
 

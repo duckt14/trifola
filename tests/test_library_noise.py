@@ -16,7 +16,6 @@ from typing import Any
 import numpy as np
 import pytest
 
-from mycelia_sdk import Recording
 from support.regression import (
     ARCHIVE,
     NAMES,
@@ -28,6 +27,7 @@ from support.regression import (
     script_arrays,
 )
 from support.run_node import run_node
+from trifola_sdk import Recording
 
 pytestmark = pytest.mark.skipif(
     not ARCHIVE.is_file(), reason="the October recordings are not here"
@@ -210,7 +210,7 @@ def test_every_value_is_bit_for_bit_the_scripts(
         assert np.array_equal(spectral["spectrum"].column("asd"), asd), name
         assert np.array_equal(spectral["spectrum"].column("frequency_hz"), f), name
         maps, _ = run_node("noise/spectrogram.py", {"recording": recording})
-        from mycelia.library.noise.spectrogram import matrix
+        from trifola.library.noise.spectrogram import matrix
 
         fm, tm, sm = matrix(maps["map"])
         fs, ts, ss, _ = spettrogramma.spettrogramma(time, values)

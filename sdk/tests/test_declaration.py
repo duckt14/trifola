@@ -10,12 +10,12 @@ from typing import Any
 
 import pytest
 
-from mycelia_sdk.declaration import (
+from trifola_sdk.declaration import (
     DeclarationError,
     parse_declaration,
     read_declaration,
 )
-from mycelia_sdk.types import compatible, is_known_type
+from trifola_sdk.types import compatible, is_known_type
 
 
 def declaration(**changes: Any) -> dict[str, Any]:

@@ -24,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from mycelia.core.usnea.words import Quality, decode, microvolts
+from trifola.core.usnea.words import Quality, decode, microvolts
 
 START_T = 1_795_430_756.5
 """``inizio.t_unix`` of every synthetic session: 2026-11-23 10:45:56 UTC."""

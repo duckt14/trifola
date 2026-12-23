@@ -15,8 +15,8 @@ import pytest
 
 pytest.importorskip("PySide6")
 
-from mycelia.gui import screenshots
 from support.regression import ARCHIVE, STRUCTURE
+from trifola.gui import screenshots
 
 MANUAL = Path(__file__).resolve().parents[1] / "manual"
 
@@ -32,7 +32,7 @@ def test_every_picture_a_page_shows_is_made() -> None:
 
 
 def test_the_window_is_pictured_through_the_first_session(tmp_path: Path) -> None:
-    example = tmp_path / "mycelia-example"
+    example = tmp_path / "trifola-example"
     example.mkdir()
     with tarfile.open(ARCHIVE) as archive:
         archive.extractall(example, filter="data")
@@ -42,7 +42,7 @@ def test_the_window_is_pictured_through_the_first_session(tmp_path: Path) -> Non
         [
             sys.executable,
             "-m",
-            "mycelia.gui.screenshots",
+            "trifola.gui.screenshots",
             str(out),
             "--example",
             str(example),

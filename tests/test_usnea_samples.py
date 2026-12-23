@@ -11,11 +11,11 @@ from typing import Any
 import numpy as np
 import pytest
 
-from mycelia.core.model import SAMPLE_COLUMNS, Interruption
-from mycelia.core.notices import Severity
-from mycelia.core.usnea import read_session
-from mycelia.core.usnea.words import Quality, microvolts
 from support.usnea import START_T, SessionBuilder, covers, node_of
+from trifola.core.model import SAMPLE_COLUMNS, Interruption
+from trifola.core.notices import Severity
+from trifola.core.usnea import read_session
+from trifola.core.usnea.words import Quality, microvolts
 
 
 def codes_at_least_warning(path: Path) -> list[str]:

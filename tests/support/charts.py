@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from mycelia_sdk.charts import Chart, Heatmap, Label, Mark, Panel, Series
+from trifola_sdk.charts import Chart, Heatmap, Label, Mark, Panel, Series
 
 
 def sample_chart() -> Chart:

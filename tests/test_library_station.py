@@ -15,10 +15,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia_sdk import Recording
-from mycelia_sdk.guardrails import GuardrailBlocked
-from mycelia_sdk.series import Segment, recording_from_arrays
 from support.run_node import run_node
+from trifola_sdk import Recording
+from trifola_sdk.guardrails import GuardrailBlocked
+from trifola_sdk.series import Segment, recording_from_arrays
 
 
 def two_segments(
@@ -125,9 +125,9 @@ def test_a_short_window_is_said_and_gaps_are_not_crossed() -> None:
 
 
 def run_node_example(relative: str) -> Recording:
-    from mycelia.cli.commands import LIBRARY
-    from mycelia_sdk import Context
-    from mycelia_sdk.loader import load_node
+    from trifola.cli.commands import LIBRARY
+    from trifola_sdk import Context
+    from trifola_sdk.loader import load_node
 
     module = load_node(LIBRARY / relative)
     inputs, _ = module.example(Context(Path(), 0))
@@ -137,7 +137,7 @@ def run_node_example(relative: str) -> Recording:
 
 def test_blocks_are_not_raised_by_the_two_nodes() -> None:
     # neither node has a block guardrail: nothing to override
-    from mycelia_sdk.guardrails import rule
+    from trifola_sdk.guardrails import rule
 
     for rule_id in ("rate.measured", "baseline.slow_family"):
         assert rule(rule_id).grade == "warning"
@@ -148,7 +148,7 @@ def test_blocks_are_not_raised_by_the_two_nodes() -> None:
 
 
 def test_blocks_tell_noise_from_artefacts() -> None:
-    from mycelia.library.quality import block_quality
+    from trifola.library.quality import block_quality
 
     out, ctx = run_node(
         "quality/block_quality.py", {"recording": block_quality.synthetic()}
@@ -166,8 +166,8 @@ def test_blocks_tell_noise_from_artefacts() -> None:
 
 
 def test_good_stretches_carry_short_disturbances_and_end_at_faults() -> None:
-    from mycelia.library.quality import good_stretches
-    from mycelia_sdk import Context
+    from trifola.library.quality import good_stretches
+    from trifola_sdk import Context
 
     inputs, _ = good_stretches.example(Context(Path(), 0))
     out, _ = run_node("quality/good_stretches.py", inputs, {"min_hours": 2.0})
@@ -187,8 +187,8 @@ def test_good_stretches_carry_short_disturbances_and_end_at_faults() -> None:
 
 
 def test_continuity_separates_absent_from_discarded() -> None:
-    from mycelia.library.quality import block_quality, continuity
-    from mycelia_sdk import Context
+    from trifola.library.quality import block_quality, continuity
+    from trifola_sdk import Context
 
     inputs, _ = continuity.example(Context(Path(), 0))
     out, _ = run_node("quality/continuity.py", inputs, {"zone": "Europe/Rome"})
@@ -210,8 +210,8 @@ def test_continuity_separates_absent_from_discarded() -> None:
 
 
 def test_contact_steps_are_counted_and_a_threshold_proposed() -> None:
-    from mycelia.library.quality import contact_steps
-    from mycelia_sdk import Context
+    from trifola.library.quality import contact_steps
+    from trifola_sdk import Context
 
     inputs, params = contact_steps.example(Context(Path(), 0))
     out, _ = run_node(
@@ -230,8 +230,8 @@ def test_contact_steps_are_counted_and_a_threshold_proposed() -> None:
 
 
 def test_channels_are_averaged_only_when_recorded_together() -> None:
-    from mycelia.library.quality import average_channels
-    from mycelia_sdk import Context, RecordingSet
+    from trifola.library.quality import average_channels
+    from trifola_sdk import Context, RecordingSet
 
     inputs, _ = average_channels.example(Context(Path(), 0))
     out, _ = run_node("quality/average_channels.py", inputs)
@@ -253,8 +253,8 @@ def test_channels_are_averaged_only_when_recorded_together() -> None:
 
 
 def test_the_environment_is_joined_without_crossing_gaps() -> None:
-    from mycelia.library.environment import at_times
-    from mycelia_sdk import Context
+    from trifola.library.environment import at_times
+    from trifola_sdk import Context
 
     inputs, _ = at_times.example(Context(Path(), 0))
     out, _ = run_node("environment/at_times.py", inputs)
@@ -268,8 +268,8 @@ def test_the_environment_is_joined_without_crossing_gaps() -> None:
 
 
 def test_instants_on_another_clock_stop_the_join() -> None:
-    from mycelia.library.environment import at_times
-    from mycelia_sdk import Context, Events
+    from trifola.library.environment import at_times
+    from trifola_sdk import Context, Events
 
     inputs, _ = at_times.example(Context(Path(), 0))
     # the station's mistake: events on the logger's clock, a day and a half
@@ -281,8 +281,8 @@ def test_instants_on_another_clock_stop_the_join() -> None:
 
 
 def test_sessions_join_into_a_campaign() -> None:
-    from mycelia.library.input import join_sessions
-    from mycelia_sdk import Context
+    from trifola.library.input import join_sessions
+    from trifola_sdk import Context
 
     inputs, _ = join_sessions.example(Context(Path(), 0))
     out, _ = run_node("input/join_sessions.py", inputs)
@@ -298,8 +298,8 @@ def test_sessions_join_into_a_campaign() -> None:
 
 
 def test_selection_bias_is_found_and_its_absence_bounded() -> None:
-    from mycelia.library.quality import selection_bias
-    from mycelia_sdk import Context, Table
+    from trifola.library.quality import selection_bias
+    from trifola_sdk import Context, Table
 
     inputs, params = selection_bias.example(Context(Path(), 0))
     out, _ = run_node("quality/selection_bias.py", inputs, params)
@@ -323,34 +323,34 @@ def test_a_station_week_through_the_engine(tmp_path: Path) -> None:
     import json
     from datetime import UTC, datetime
 
-    from mycelia.cli.commands import registry_for
-    from mycelia.core.project import Project
-    from mycelia.engine.patch import Link, Patch, PatchNode
-    from mycelia.engine.runner import Engine
-    from mycelia_sdk.values import decode
     from support.station import reference_week
+    from trifola.cli.commands import registry_for
+    from trifola.core.project import Project
+    from trifola.engine.patch import Link, Patch, PatchNode
+    from trifola.engine.runner import Engine
+    from trifola_sdk.values import decode
 
     week = reference_week(tmp_path / "data")
     project = Project.create(tmp_path / "project", "Station")
     project.import_session(week, when=datetime(2026, 11, 30, 12, tzinfo=UTC))
     nodes = (
         PatchNode(
-            "load", "mycelia.input.load_session", "1.0.0", {"session": "01_week"}
+            "load", "trifola.input.load_session", "1.0.0", {"session": "01_week"}
         ),
         PatchNode(
             "environment",
-            "mycelia.input.load_environment",
+            "trifola.input.load_environment",
             "1.0.0",
             {"session": "01_week"},
         ),
-        PatchNode("mean", "mycelia.quality.average_channels", "1.0.0"),
-        PatchNode("resample", "mycelia.quality.resample", "1.0.0"),
-        PatchNode("blocks", "mycelia.quality.block_quality", "1.0.0"),
-        PatchNode("weather", "mycelia.environment.at_times", "1.0.0"),
+        PatchNode("mean", "trifola.quality.average_channels", "1.0.0"),
+        PatchNode("resample", "trifola.quality.resample", "1.0.0"),
+        PatchNode("blocks", "trifola.quality.block_quality", "1.0.0"),
+        PatchNode("weather", "trifola.environment.at_times", "1.0.0"),
         PatchNode(
-            "stretches", "mycelia.quality.good_stretches", "1.0.0", {"min_hours": 0.5}
+            "stretches", "trifola.quality.good_stretches", "1.0.0", {"min_hours": 0.5}
         ),
-        PatchNode("baseline", "mycelia.quality.remove_baseline", "1.0.0"),
+        PatchNode("baseline", "trifola.quality.remove_baseline", "1.0.0"),
     )
     links = (
         Link("load", "recordings", "mean", "recordings"),
@@ -383,8 +383,8 @@ def test_a_station_week_through_the_engine(tmp_path: Path) -> None:
 
 
 def test_joining_the_environment_twice_replaces_it() -> None:
-    from mycelia.library.environment import at_times
-    from mycelia_sdk import Context
+    from trifola.library.environment import at_times
+    from trifola_sdk import Context
 
     inputs, _ = at_times.example(Context(Path(), 0))
     once, _ = run_node("environment/at_times.py", inputs)

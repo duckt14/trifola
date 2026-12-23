@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from mycelia_sdk import (
+from trifola_sdk import (
     AllanCurve,
     Context,
     Events,
@@ -20,10 +20,10 @@ from mycelia_sdk import (
     Spectrum,
     TimeSeries,
 )
-from mycelia_sdk.declaration import DeclarationError, parse_declaration
-from mycelia_sdk.guardrails import RULES, GuardrailBlocked, rule
-from mycelia_sdk.series import ROLES, recording_from_arrays
-from mycelia_sdk.values import StorageError, check, decode, encode, type_of
+from trifola_sdk.declaration import DeclarationError, parse_declaration
+from trifola_sdk.guardrails import RULES, GuardrailBlocked, rule
+from trifola_sdk.series import ROLES, recording_from_arrays
+from trifola_sdk.values import StorageError, check, decode, encode, type_of
 
 
 def a_recording(label: str = "specimen", role: str = "living specimen") -> Recording:

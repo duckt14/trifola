@@ -11,8 +11,8 @@ from pathlib import Path
 
 import pytest
 
-import mycelia_sdk
-from mycelia.engine import environments
+import trifola_sdk
+from trifola.engine import environments
 
 
 def fake_python(path: Path, target: str = sys.executable) -> Path:
@@ -41,7 +41,7 @@ def isolated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("PATH", "/nonexistent")
     monkeypatch.delenv("CONDA_EXE", raising=False)
     monkeypatch.delenv("MAMBA_EXE", raising=False)
-    monkeypatch.delenv("MYCELIA_SETTINGS", raising=False)
+    monkeypatch.delenv("TRIFOLA_SETTINGS", raising=False)
     return home
 
 
@@ -66,7 +66,7 @@ def test_environments_are_found_where_they_live(
     found = environments.candidates(project, home=isolated)
     kinds = {(e.kind, e.name) for e in found}
     assert {
-        ("own", "MYCELIA"),
+        ("own", "TRIFOLA"),
         ("conda", "biodata"),
         ("micromamba", "lab"),
         ("pyenv", "3.12.7"),
@@ -115,6 +115,6 @@ def test_the_general_default_is_stored_in_the_settings(isolated: Path) -> None:
 
 
 def test_kit_compatibility() -> None:
-    major, minor = mycelia_sdk.__version__.split(".")[:2]
+    major, minor = trifola_sdk.__version__.split(".")[:2]
     assert environments.compatible_sdk(f"{major}.{minor}.99")
     assert not environments.compatible_sdk(f"{int(major) + 1}.0.0")

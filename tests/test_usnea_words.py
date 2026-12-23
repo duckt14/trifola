@@ -9,7 +9,8 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
-from mycelia.core.usnea.words import (
+from support.usnea import covers
+from trifola.core.usnea.words import (
     FILTERS,
     KNOWN_QUALITY_BITS,
     NOMINAL_RATES_SPS,
@@ -18,7 +19,6 @@ from mycelia.core.usnea.words import (
     full_scale_uv,
     microvolts,
 )
-from support.usnea import covers
 
 
 @covers("6.4-word")

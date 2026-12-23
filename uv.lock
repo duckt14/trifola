@@ -15,8 +15,8 @@ resolution-markers = [
 
 [manifest]
 members = [
-    "mycelia",
-    "mycelia-sdk",
+    "trifola",
+    "trifola-sdk",
 ]
 
 [[package]]
@@ -748,11 +748,11 @@ wheels = [
 ]
 
 [[package]]
-name = "mycelia"
+name = "trifola"
 source = { editable = "." }
 dependencies = [
     { name = "matplotlib" },
-    { name = "mycelia-sdk" },
+    { name = "trifola-sdk" },
     { name = "numpy" },
     { name = "pandas" },
     { name = "pyarrow" },
@@ -784,7 +784,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6.100" },
     { name = "markdown-it-py", marker = "extra == 'gui'", specifier = ">=3.0" },
     { name = "matplotlib", specifier = ">=3.9" },
-    { name = "mycelia-sdk", editable = "sdk" },
+    { name = "trifola-sdk", editable = "sdk" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.13" },
     { name = "numpy", specifier = ">=2.1" },
     { name = "pandas", specifier = ">=2.2" },
@@ -803,7 +803,7 @@ requires-dist = [
 provides-extras = ["dev", "gui", "gui-test"]
 
 [[package]]
-name = "mycelia-sdk"
+name = "trifola-sdk"
 source = { editable = "sdk" }
 dependencies = [
     { name = "numpy" },

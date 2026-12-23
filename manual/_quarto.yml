@@ -1,12 +1,12 @@
 # SPDX-FileCopyrightText: 2026 Enrico Turletti
 # SPDX-License-Identifier: CC-BY-4.0
 
-# The MYCELIA manual, built with Quarto (https://quarto.org).
+# The TRIFOLA manual, built with Quarto (https://quarto.org).
 #
 #   quarto preview manual     a live preview while writing
 #   quarto render manual      the finished site, in manual/_site/
 #
-# Before each render Quarto runs `python -m mycelia.manual`, which writes
+# Before each render Quarto runs `python -m trifola.manual`, which writes
 # what is taken from the program: _variables.yml (the numbers quoted in the
 # text), theme/assets/ (typeface and logo), reference/ (every page of the
 # Reference), and example/ with start/_metadata.yml (the recording of the
@@ -15,7 +15,7 @@
 project:
   type: website
   output-dir: _site
-  pre-render: uv run python -m mycelia.manual
+  pre-render: uv run python -m trifola.manual
   resources:
     - theme/assets/fonts/*
     - reference/*.json
@@ -25,32 +25,32 @@ project:
 lang: en-GB
 
 website:
-  title: "MYCELIA manual"
-  site-url: https://duckt14.github.io/mycelia/manual/
-  repo-url: https://github.com/duckt14/mycelia
+  title: "TRIFOLA manual"
+  site-url: https://trifola.org/manual/
+  repo-url: https://github.com/duckt14/trifola
   repo-subdir: manual
   repo-actions: [edit, issue]
-  favicon: theme/assets/mycelia-logo.svg
+  favicon: theme/assets/trifola-logo.svg
   page-navigation: true
   bread-crumbs: true
   search:
     location: navbar
     type: overlay
   navbar:
-    logo: theme/assets/mycelia-logo.svg
-    logo-alt: "MYCELIA"
-    title: "MYCELIA manual"
+    logo: theme/assets/trifola-logo.svg
+    logo-alt: "TRIFOLA"
+    title: "TRIFOLA manual"
     left:
       - text: "Home"
-        href: https://duckt14.github.io/mycelia/
+        href: https://trifola.org/
       - text: "Story"
-        href: https://duckt14.github.io/mycelia/story.html
+        href: https://trifola.org/story.html
       - text: "Roadmap"
-        href: https://duckt14.github.io/mycelia/roadmap.html
+        href: https://trifola.org/roadmap.html
     right:
       - icon: github
-        href: https://github.com/duckt14/mycelia
-        aria-label: "MYCELIA on GitHub"
+        href: https://github.com/duckt14/trifola
+        aria-label: "TRIFOLA on GitHub"
   sidebar:
     style: floating
     collapse-level: 1
@@ -62,7 +62,7 @@ website:
           - href: start/installing.qmd
           - href: start/first-session.qmd
           - href: start/concepts.qmd
-      - section: "Using MYCELIA"
+      - section: "Using TRIFOLA"
         contents:
           - href: using/data.qmd
           - href: using/input-structures.qmd
@@ -101,7 +101,7 @@ website:
       Made with AI by a human, for humans.
     right: >
       This manual is under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
-      MYCELIA is free software under the
+      TRIFOLA is free software under the
       [GNU GPL, version 3 or later](https://www.gnu.org/licenses/gpl-3.0.html).
 
 format:

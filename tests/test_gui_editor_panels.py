@@ -25,18 +25,18 @@ from PySide6.QtCore import QEvent, QPointF, Qt
 from PySide6.QtGui import QMouseEvent, QPainterPath
 from pytestqt.qtbot import QtBot
 
-from mycelia.core import settings
-from mycelia.gui.app import create_application
-from mycelia.gui.panels import RAIL, glyph
-from mycelia.gui.patch.prefs import (
+from support import full_analysis
+from trifola.core import settings
+from trifola.gui.app import create_application
+from trifola.gui.panels import RAIL, glyph
+from trifola.gui.patch.prefs import (
     EditorPrefs,
     LinkShape,
     angled_points,
     link_path,
 )
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import MainWindow
-from support import full_analysis
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 
 def make_window(qtbot: QtBot) -> MainWindow:
@@ -326,7 +326,7 @@ def test_each_panel_offers_what_suits_it(window: MainWindow, tmp_path: Path) -> 
 
 
 def test_the_fold_arrow_points_to_the_edge_and_the_rail_back() -> None:
-    from mycelia.gui.panels import EDGE_ARROW, OPPOSITE
+    from trifola.gui.panels import EDGE_ARROW, OPPOSITE
 
     assert EDGE_ARROW == {
         "left": "left",
@@ -353,8 +353,8 @@ def _left_click() -> QMouseEvent:
 
 
 def test_types_of_different_families_never_share_a_colour() -> None:
-    from mycelia.gui.patch.pins import FAMILIES, FAMILY_HUES, style
-    from mycelia.gui.theme import DARK, LIGHT
+    from trifola.gui.patch.pins import FAMILIES, FAMILY_HUES, style
+    from trifola.gui.theme import DARK, LIGHT
 
     for theme in (LIGHT, DARK):
         # the outputs of Level changes, one of each family

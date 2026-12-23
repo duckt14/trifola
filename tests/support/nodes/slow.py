@@ -5,7 +5,7 @@
 
 import time
 
-from mycelia_sdk import Scalar
+from trifola_sdk import Scalar
 
 NODE = {
     "id": "tests.basic.slow",

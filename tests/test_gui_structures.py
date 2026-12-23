@@ -25,14 +25,14 @@ pytest.importorskip("pyqtgraph")
 from PySide6.QtWidgets import QApplication
 from pytestqt.qtbot import QtBot
 
-from mycelia.core import structure
-from mycelia.core.structure import Place
-from mycelia.gui.app import create_application
-from mycelia.gui.structure_dialog import StructureDialog
-from mycelia.gui.structures_page import describe
-from mycelia.gui.theme import Mode, ThemeManager
-from mycelia.gui.window import MainWindow
 from support.regression import ARCHIVE, unpack
+from trifola.core import structure
+from trifola.core.structure import Place
+from trifola.gui.app import create_application
+from trifola.gui.structure_dialog import StructureDialog
+from trifola.gui.structures_page import describe
+from trifola.gui.theme import Mode, ThemeManager
+from trifola.gui.window import MainWindow
 
 WAIT_MS = 60000
 

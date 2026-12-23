@@ -12,13 +12,13 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.core import fingerprint
-from mycelia.core.cache import SampleCache
-from mycelia.core.campaign import Basis, CampaignError, Campaigns
-from mycelia.core.project import Project, ProjectError, SheetState
-from mycelia.core.review import ReviewSheet
-from mycelia.core.usnea import read_session
 from support.usnea import START_T, SessionBuilder
+from trifola.core import fingerprint
+from trifola.core.cache import SampleCache
+from trifola.core.campaign import Basis, CampaignError, Campaigns
+from trifola.core.project import Project, ProjectError, SheetState
+from trifola.core.review import ReviewSheet
+from trifola.core.usnea import read_session
 
 FIXTURE = (
     Path(__file__).parent / "fixtures" / "sessions" / "sessione_2026-11-23_11-45-56"
@@ -174,7 +174,7 @@ def test_a_new_project_has_the_documented_layout(tmp_path: Path) -> None:
     )
     manifest = json.loads((project.folder / "project.json").read_text())
     assert (manifest["format"], manifest["revision"], manifest["name"]) == (
-        "mycelia-project",
+        "trifola-project",
         "1.0",
         "Monstera",
     )
@@ -184,10 +184,10 @@ def test_a_new_project_has_the_documented_layout(tmp_path: Path) -> None:
 
 
 def test_opening_what_is_not_a_project(tmp_path: Path) -> None:
-    with pytest.raises(ProjectError, match="not a MYCELIA project"):
+    with pytest.raises(ProjectError, match="not a TRIFOLA project"):
         Project.open(tmp_path)
     (tmp_path / "project.json").write_text(
-        '{"format": "mycelia-project", "revision": "2.0"}'
+        '{"format": "trifola-project", "revision": "2.0"}'
     )
     with pytest.raises(ProjectError, match=r"revision 2\.0"):
         Project.open(tmp_path)

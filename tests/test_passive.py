@@ -14,12 +14,12 @@ from pathlib import Path
 
 import pytest
 
-from mycelia.engine import editing, passive
-from mycelia.engine.editing import EditError
-from mycelia.engine.patch import Link, Patch, PatchNode
-from mycelia.engine.registry import Registry
-from mycelia.engine.runner import Engine, State
-from mycelia_sdk.declaration import Declaration
+from trifola.engine import editing, passive
+from trifola.engine.editing import EditError
+from trifola.engine.patch import Link, Patch, PatchNode
+from trifola.engine.registry import Registry
+from trifola.engine.runner import Engine, State
+from trifola_sdk.declaration import Declaration
 
 NODES = Path(__file__).parent / "support" / "nodes"
 

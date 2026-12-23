@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from mycelia_sdk.check import check_node
-from mycelia_sdk.declaration import DeclarationError, parse_declaration
-from mycelia_sdk.references import (
+from trifola_sdk.check import check_node
+from trifola_sdk.declaration import DeclarationError, parse_declaration
+from trifola_sdk.references import (
     BIBLIOGRAPHY,
     Bibliography,
     bibliography_for,
@@ -193,7 +193,7 @@ def test_check_says_which_keys_are_found_nowhere(tmp_path: Path) -> None:
     assert report.passed
     assert any("'nowhere2020'" in w for w in report.warnings)
     assert not any("'mann1947'" in w for w in report.warnings)
-    from mycelia_sdk.declaration import read_declaration
+    from trifola_sdk.declaration import read_declaration
 
     cited = citations_of(read_declaration(node))
     assert [(c.key, w is not None) for c, w in cited] == [

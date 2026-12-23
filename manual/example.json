@@ -3,7 +3,7 @@
   "title": "A fruiting body of *Schizophyllum commune*, with two controls",
   "description": "About ten hours each from a fruiting body of the split-gill fungus, *Schizophyllum commune*, and from two controls of the same recorder: its input shorted, and its electrodes in water. Recorded in October 2026 as hourly CSV files, with the recorder's own clock and the computer's time.",
   "source": "../tests/regression/october/recordings.tar.xz",
-  "folder": "mycelia-example",
+  "folder": "trifola-example",
   "structure": "october_2026_recorder",
   "licence": "CC BY 4.0",
   "credit": "Enrico Turletti"

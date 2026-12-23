@@ -16,11 +16,11 @@ from typing import Any
 
 import pytest
 
-from mycelia.cli.commands import LIBRARY
-from mycelia_sdk import Context
-from mycelia_sdk import wording as plain
-from mycelia_sdk.declaration import coerce, read_declaration
-from mycelia_sdk.loader import load_node
+from trifola.cli.commands import LIBRARY
+from trifola_sdk import Context
+from trifola_sdk import wording as plain
+from trifola_sdk.declaration import coerce, read_declaration
+from trifola_sdk.loader import load_node
 
 NODES = sorted(p for p in LIBRARY.glob("*/*.py") if not p.name.startswith("_"))
 LONGEST = 140
@@ -42,7 +42,7 @@ def test_every_node_writes_a_headline() -> None:
 
 @pytest.mark.parametrize("path", NODES, ids=name_of)
 def test_the_headline_is_a_sentence_of_its_own(path: Path, tmp_path: Path) -> None:
-    module = importlib.import_module(f"mycelia.library.{path.parent.name}.{path.stem}")
+    module = importlib.import_module(f"trifola.library.{path.parent.name}.{path.stem}")
     if not hasattr(module, "example"):
         pytest.skip("no example (it reads a session of the project)")
     inputs, given = module.example(Context(tmp_path, 0))
@@ -98,8 +98,8 @@ def test_the_words_of_the_kit() -> None:
 
 def test_a_verdict_is_said_in_a_sentence() -> None:
     """The worker gives each verdict, and its report section, the headline."""
-    from mycelia_sdk import ReportSection, Verdict
-    from mycelia_sdk.worker import with_meaning
+    from trifola_sdk import ReportSection, Verdict
+    from trifola_sdk.worker import with_meaning
 
     verdict = Verdict("Poisson test", "excess", p=0.01)
     section = ReportSection(

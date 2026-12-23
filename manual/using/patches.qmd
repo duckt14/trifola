@@ -3,7 +3,7 @@ title: "Patches"
 subtitle: "Analyses built from nodes, like a modular synth for data."
 ---
 
-An analysis in MYCELIA is a **patch**: nodes linked together, each doing one
+An analysis in TRIFOLA is a **patch**: nodes linked together, each doing one
 thing, from the recordings on the left to the report on the right. Patches
 are built and run in the **Patch** section (<kbd>Ctrl</kbd>+<kbd>3</kbd>).
 
@@ -109,7 +109,7 @@ choose the recording and the output; an overview, the table, or a plot.
 
 **Save** (<kbd>Ctrl</kbd>+<kbd>S</kbd>) keeps the patch in the project's
 `patches` folder; **Save patch as…** under another name. Changes not yet
-saved are kept aside by themselves: if MYCELIA closes before you save, it
+saved are kept aside by themselves: if TRIFOLA closes before you save, it
 offers to bring them back.
 
 A patch is a JSON file: it can be sent to someone else, opened, run on their
@@ -118,8 +118,8 @@ data, and compared.
 ## From the terminal
 
 ```{.bash .terminal}
-uv run mycelia run PATCH --project PROJECT
-uv run mycelia run first_look --project PROJECT --set load.session=SESSION
+uv run trifola run PATCH --project PROJECT
+uv run trifola run first_look --project PROJECT --set load.session=SESSION
 ```
 
 `PATCH` is a patch file (the project's are in its `patches` folder) or

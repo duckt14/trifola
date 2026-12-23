@@ -25,28 +25,28 @@ window follows the light or dark theme of your system, or keeps one.
 
 **Session.** What an instrument wrote in one sitting: a folder of files,
 with one or more recordings and, sometimes, environmental readings
-(temperature, humidity, pressure, light). MYCELIA reads it where it is, and
+(temperature, humidity, pressure, light). TRIFOLA reads it where it is, and
 never changes it.
 
 **Recording.** The signal of one pair of electrodes on one organism (or on a
 control), in microvolts, with its times. It may be cut by gaps into
-**segments**, unbroken stretches: MYCELIA never joins them silently.
+**segments**, unbroken stretches: TRIFOLA never joins them silently.
 
 **Project.** A folder that keeps everything about one study: the sessions
 you link, their review sheets, the campaigns, your patches, the cache and
 every result. The recordings stay where they were.
 
-**Campaign.** One organism followed across several sessions. MYCELIA
+**Campaign.** One organism followed across several sessions. TRIFOLA
 proposes which recordings belong together; you confirm each link. Between
 two sessions there is always a declared gap, never an assumed continuity.
 
 ## Review
 
-**Checks.** When a session comes in, MYCELIA checks every recording: are the
+**Checks.** When a session comes in, TRIFOLA checks every recording: are the
 files complete, the samples in order, the rate the one declared, the values
 plausible? Each check says what it found, with its evidence.
 
-**Review sheet.** From the checks, MYCELIA *proposes* what it can about each
+**Review sheet.** From the checks, TRIFOLA *proposes* what it can about each
 recording; a person confirms or corrects it:
 
 - the **role**: *living specimen*, or a control (*shorted input*, *inert
@@ -62,7 +62,7 @@ marked *unreviewed*; results built on an earlier version are out of date.
 
 **Node.** One step of an analysis: it takes something in, does one thing,
 gives something out. A node has a page that says what it does, when to use
-it, what it gives, and the published works it rests on. MYCELIA has
+it, what it gives, and the published works it rests on. TRIFOLA has
 {{< var library.nodes >}}; you can also [write your own](../writing/first-node.qmd).
 
 **Pin and type.** The inputs (on the left of a node) and outputs (on the
@@ -75,13 +75,13 @@ the same type, so things that should not connect, don't. See the
 Frames and notes on the canvas say what each part does and why.
 
 **Template.** A ready-made patch that answers one question, step by step:
-{{< var library.templates >}} come with MYCELIA.
+{{< var library.templates >}} come with TRIFOLA.
 
 **Verdict.** What a test concludes, in words and with its numbers: its
 answer, its p value, its cautions, and whether it could have found what it
 did not find.
 
-**Guardrail.** A rule of method MYCELIA applies by itself, written after a
+**Guardrail.** A rule of method TRIFOLA applies by itself, written after a
 real mistake: counts compared at different thresholds, a negative result
 without a power check, many tests without correction. Some only warn; others
 stop the node until you give a reason in writing. There are
@@ -104,7 +104,7 @@ what each step found, in plain words. Reports appear in **Results**.
 ## Sharing
 
 **Open package.** Recordings written so that anyone can read them, without
-MYCELIA: microvolts, UTC times, plain tables, a description for machines
+TRIFOLA: microvolts, UTC times, plain tables, a description for machines
 and a checksum for every file. You choose the licence and what leaves.
 
 **Motif catalogue.** Families of motifs found beyond chance, kept with the
