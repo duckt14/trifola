@@ -67,8 +67,10 @@ def _save(widget: object, path: Path) -> None:
         raise SystemExit(f"cannot write {path.name}")
 
 
-def shoot(out: Path, example: Path, structure: str | None, session: str) -> list[Path]:
-    """Go through the first session and picture every step."""
+def shoot(
+    out: Path, example: Path, structure: str | None, session: str, dark: bool = False
+) -> list[Path]:
+    """Go through the first session and picture every step, in one theme."""
     from PySide6.QtWidgets import QApplication
 
     from trifola.core import structure as structures
@@ -83,7 +85,7 @@ def shoot(out: Path, example: Path, structure: str | None, session: str) -> list
         scratch = Path(scratch_name)
         application = create_application()
         application.setApplicationDisplayName("TRIFOLA")
-        themes = ThemeManager(application, Mode.LIGHT)
+        themes = ThemeManager(application, Mode.DARK if dark else Mode.LIGHT)
         themes.apply()
         window = MainWindow(themes)
         window.resize(*SIZE)
@@ -193,6 +195,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--example", type=Path, required=True, help="the recording")
     parser.add_argument("--structure", default=None, help="its input structure")
     parser.add_argument("--session", default=None, help="the session's name")
+    parser.add_argument(
+        "--theme",
+        choices=("light", "dark"),
+        default="light",
+        help="the theme of the window (the manual uses the light one)",
+    )
     arguments = parser.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="trifola-shots-home-") as home:
         # nothing of the person's own is read or touched
@@ -205,6 +213,7 @@ def main(argv: list[str]) -> int:
             arguments.example.resolve(),
             arguments.structure,
             arguments.session or arguments.example.name,
+            dark=arguments.theme == "dark",
         )
     print(f"{len(made)} picture(s) of the window")
     return 0

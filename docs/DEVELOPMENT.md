@@ -4,6 +4,23 @@ Two ways to work on TRIFOLA. Both end in the same place; the first is the one
 the continuous integration uses and the one that guarantees identical
 versions of every dependency.
 
+## Repository layout
+
+```
+src/trifola/          the application
+  core/               data model, readers, CSV importer, format revisions
+  engine/             graph, fingerprints, cache, worker processes
+  library/            standard nodes, bundled patches and input structures
+  cli/                the `trifola` command
+  gui/                the graphical interface (PySide6)
+  manual/             what the manual takes from the program, and publishing
+sdk/                  trifola-sdk, the kit for writing nodes (separate package)
+tests/                application tests, including the layer rules
+docs/                 conventions, development set-up, decisions, pictures
+manual/               the manual (Quarto)
+site/                 the website: landing page, story, roadmap
+```
+
 ## 1. With uv (recommended)
 
 [uv](https://docs.astral.sh/uv/) reads `uv.lock`, which pins every dependency
@@ -272,3 +289,20 @@ domain's DNS points to GitHub Pages (four `A` records for `trifola.org`,
 `duckt14.github.io`), and the domain is verified in the account's *Settings →
 Pages*. `publish` also writes a `CNAME` file with the domain
 (`trifola.manual.publish.DOMAIN`).
+
+## The pictures in the README
+
+`docs/images/window-patch-light.png` and `window-patch-dark.png` are the
+window's Patch section in the two themes, taken from the manual's first
+session. To take them again (after a change to the window or the palette):
+
+```
+mkdir -p /tmp/trifola-example
+tar -xJf tests/regression/october/recordings.tar.xz -C /tmp/trifola-example
+for theme in light dark; do
+  uv run python -m trifola.gui.screenshots "/tmp/shots-$theme" \
+    --example /tmp/trifola-example --session trifola-example \
+    --structure october_2026_recorder --theme "$theme"
+  cp "/tmp/shots-$theme/patch.png" "docs/images/window-patch-$theme.png"
+done
+```

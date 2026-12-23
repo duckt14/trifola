@@ -59,3 +59,30 @@ def test_the_window_is_pictured_through_the_first_session(tmp_path: Path) -> Non
         assert picture.is_file(), name
         assert picture.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
         assert picture.stat().st_size > 20_000, f"{name} looks empty"
+
+
+def test_the_window_can_be_pictured_in_the_dark_theme(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[bool] = []
+
+    def pretend(
+        out: Path,
+        example: Path,
+        structure: str | None,
+        session: str,
+        dark: bool = False,
+    ) -> list[Path]:
+        asked.append(dark)
+        return []
+
+    monkeypatch.setattr(screenshots, "shoot", pretend)
+    # main points these at a scratch folder: put them back afterwards
+    for name in ("TRIFOLA_SETTINGS", "XDG_CONFIG_HOME", "XDG_DATA_HOME"):
+        monkeypatch.setenv(name, str(tmp_path / name))
+    assert (
+        screenshots.main([str(tmp_path), "--example", str(tmp_path), "--theme", "dark"])
+        == 0
+    )
+    assert screenshots.main([str(tmp_path), "--example", str(tmp_path)]) == 0
+    assert asked == [True, False]

@@ -6,6 +6,17 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — a README to welcome whoever arrives
+
+- The README is rewritten for the people who find TRIFOLA on GitHub: the
+  logo and the motto, links to the website, the manual, the story and the
+  roadmap, a picture of the window in the reader's theme (light or dark),
+  what the program does and how, how to try it, a map of the manual, where
+  it stands, how to cite it and report a problem. Its numbers are the
+  program's, held by a test. The repository's layout moves to
+  `docs/DEVELOPMENT.md`, with how to take the pictures again.
+- `python -m trifola.gui.screenshots` takes `--theme dark`.
+
 ### Changed — a palette of earth, easy on the eyes
 
 - The chrome takes the colours of the earth truffles grow in: warm paper

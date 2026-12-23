@@ -137,3 +137,17 @@ def test_the_pages_workflow_renders_and_publishes() -> None:
         "id-token: write",
     ):
         assert step in workflow
+
+
+def test_the_readme_shows_the_programs_numbers_and_pictures() -> None:
+    root = publishing.REPOSITORY
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    found = facts()
+    line = (
+        f"**{found.nodes} nodes · {found.templates} ready-made patches · "
+        f"{found.guardrails} guardrails · {found.works} published works**"
+    )
+    assert line in readme, "change the numbers in README.md"
+    for picture in re.findall(r'(?:src|srcset)="(docs/images/[^"]+)"', readme):
+        assert (root / picture).is_file(), picture
+    assert "USNEA" not in readme
