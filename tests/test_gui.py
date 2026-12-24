@@ -103,7 +103,9 @@ def test_the_window_has_seven_sections_and_shortcuts(
         "Import CSV files",
         "Confirm sheet",
         "Keyboard shortcuts",
+        "Manual",
     } <= actions
+    assert dict(window.shortcuts)["F1"] == "Manual"
     qtbot.keyClick(window, Qt.Key.Key_2, Qt.KeyboardModifier.ControlModifier)  # type: ignore[no-untyped-call]
     assert window.current_section() == "data"
     assert window.project.pages.currentWidget() is window.project.welcome

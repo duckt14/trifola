@@ -926,11 +926,32 @@ def pages(library: Library | None = None) -> dict[str, str]:
     return written
 
 
+NODE_PAGES = "nodes.json"
+"""Where each node's section is, for the program's manual window (its ``?``)."""
+
+
+def node_pages(library: Library | None = None) -> dict[str, str]:
+    """For each node id, its section: ``nodes/03-events.html#node-…``."""
+    library = library or read_library()
+    found = categories(library.nodes)
+    return {
+        d.id: category_page(d.category, found).replace(".qmd", ".html")
+        + "#"
+        + node_anchor(d.id)
+        for d in sorted(library.nodes, key=lambda d: d.id)
+    }
+
+
 def write(manual: Path, write_text: Any) -> list[Path]:
     """Write the Reference into ``manual/reference``; remove pages no longer made."""
     folder = manual / FOLDER
-    made = pages()
+    library = read_library()
+    made = pages(library)
     changed: list[Path] = []
+    where = folder / NODE_PAGES
+    folder.mkdir(parents=True, exist_ok=True)
+    if write_text(where, json.dumps(node_pages(library), indent=1) + "\n"):
+        changed.append(where)
     for name, text in made.items():
         text = text.rstrip("\n") + "\n" + FOOTER
         target = folder / name

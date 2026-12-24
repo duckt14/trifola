@@ -219,6 +219,7 @@ class Inspector(QWidget):
     """What the selection is, and how to change it."""
 
     renamed = Signal(str, str)  # old key, new key
+    help_requested = Signal(str)  # a node's id: open its page of the manual
 
     def __init__(
         self,
@@ -334,7 +335,17 @@ class Inspector(QWidget):
         node_layout.setContentsMargins(14, 12, 14, 0)
         self.node_title = label("", "heading", wrap=True)
         self.node_id = label("", "caption", selectable=True)
-        node_layout.addWidget(self.node_title)
+        heading = QHBoxLayout()
+        heading.setSpacing(8)
+        heading.addWidget(self.node_title, 1)
+        self.help_button = QToolButton()
+        self.help_button.setText("?")
+        self.help_button.setObjectName("help")
+        self.help_button.setToolTip(tr("This node in the manual"))
+        self.help_button.setAccessibleName(tr("This node in the manual"))
+        self.help_button.clicked.connect(self._ask_help)
+        heading.addWidget(self.help_button, 0, Qt.AlignmentFlag.AlignTop)
+        node_layout.addLayout(heading)
         node_layout.addWidget(self.node_id)
         self.banner = Banner()
         node_layout.addWidget(self.banner)
@@ -401,6 +412,11 @@ class Inspector(QWidget):
         self.note = notes[0] if notes and not keys and not frames else None
         self.refresh()
 
+    def _ask_help(self) -> None:
+        entry = self.node()
+        if entry is not None:
+            self.help_requested.emit(entry.node)
+
     def node(self) -> PatchNode | None:
         """The one node shown, if exactly one is selected."""
         if len(self.keys) != 1:
@@ -460,6 +476,7 @@ class Inspector(QWidget):
             self.comment.setText(entry.comment)
         focused = self._focused_param()
         self._clear_form()
+        self.help_button.setVisible(declaration is not None)
         if declaration is None:
             self.node_title.setText(tr("Not installed"))
             self.node_id.setText(f"{entry.node} {entry.version}")

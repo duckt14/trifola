@@ -3,7 +3,8 @@
 
 """The main window: a sidebar with the seven sections, and the section on screen.
 
-Every action has a keyboard shortcut, listed in the panel opened with F1.
+Every action has a keyboard shortcut, listed in the panel opened with Ctrl+/;
+F1 opens the manual, which TRIFOLA carries for reading offline.
 Background work shows in the status bar; nothing ever freezes the window.
 """
 
@@ -27,6 +28,7 @@ from PySide6.QtWidgets import (
 
 from trifola import __version__
 from trifola.gui import pages
+from trifola.gui.manual_window import Manual
 from trifola.gui.node_index import NodeIndex
 from trifola.gui.panels import PanelGroup
 from trifola.gui.patch.prefs import EditorSettings
@@ -183,6 +185,11 @@ class MainWindow(QMainWindow):
             lambda text: self.statusBar().showMessage(text, 5000)
         )
         self.state.results_changed.connect(self.results.refresh)
+        self.manual = Manual(themes.mode.value, self)
+        self.patch.inspector.help_requested.connect(self.manual.show_node)
+        themes.changed.connect(
+            lambda _theme: self.manual.set_mode(self.themes.mode.value)
+        )
         self.pages = {
             "project": self.project,
             "data": self.data,
@@ -309,7 +316,8 @@ class MainWindow(QMainWindow):
             self.data.review.add_window_requested.emit,
         )
         help_menu = bar.addMenu(tr("&Help"))
-        self._action(help_menu, tr("Keyboard shortcuts"), "F1", self.show_shortcuts)
+        self._action(help_menu, tr("Manual"), "F1", self.show_manual)
+        self._action(help_menu, tr("Keyboard shortcuts"), "Ctrl+/", self.show_shortcuts)
         types = QAction(tr("Pin types"), self)
         types.triggered.connect(lambda _checked=False: self.show_types())
         help_menu.addAction(types)
@@ -349,6 +357,10 @@ class MainWindow(QMainWindow):
         """Reopen every closed panel of the section on screen."""
         for group in self.panel_groups():
             group.open_all()
+
+    def show_manual(self) -> None:
+        """Open the manual, offline when TRIFOLA carries it."""
+        self.manual.show()
 
     def show_shortcuts(self) -> None:
         """Open the panel of keyboard shortcuts."""
@@ -402,5 +414,6 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt's name
         """Save the patch aside, stop a run, let background work finish."""
         self.patch.shutdown()
+        self.manual.close()
         self.tasks.wait(10000)
         super().closeEvent(event)

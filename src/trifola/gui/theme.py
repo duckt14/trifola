@@ -292,6 +292,11 @@ QComboBox::down-arrow {{ image: url("{down}"); width: 10px; height: 10px; }}
 QComboBox::down-arrow:hover, QComboBox::down-arrow:on {{ image: url("{down_hover}"); }}
 QComboBox::down-arrow:disabled {{ image: url("{down_off}"); }}
 QPushButton#menu {{ padding-right: 26px; }}
+QToolButton#help {{ min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px;
+    padding: 0; border: 1px solid {t.line_strong}; border-radius: 11px;
+    background: {t.surface}; color: {t.text_muted}; font-weight: 600; }}
+QToolButton#help:hover {{ background: {t.accent_tint}; color: {t.accent};
+    border-color: {t.accent}; }}
 QPushButton::menu-indicator {{ image: url("{down}"); width: 10px; height: 10px;
     subcontrol-origin: padding; subcontrol-position: center right; right: 9px; }}
 QPushButton::menu-indicator:disabled {{ image: url("{down_off}"); }}
@@ -464,14 +469,23 @@ class ThemeManager(QObject):
 
     changed = Signal(object)  # the new Theme
 
-    def __init__(self, application: QApplication, mode: Mode = Mode.SYSTEM) -> None:
+    def __init__(
+        self, application: QApplication, mode: Mode = Mode.SYSTEM, fields: bool = True
+    ) -> None:
+        """Load the typeface and resolve the theme.
+
+        ``fields``: also give number fields their text margin (an event
+        filter on the whole application, which the manual's window, a web
+        view, cannot live with: it runs in a process of its own without it).
+        """
         super().__init__(application)
         self.application = application
         self.family = load_fonts()
         self.mode = mode
         self.theme = resolve(mode)
         self.margins = SpinTextMargin(self)
-        application.installEventFilter(self.margins)
+        if fields:
+            application.installEventFilter(self.margins)
         hints = QGuiApplication.styleHints()
         hints.colorSchemeChanged.connect(self._system_changed)
 

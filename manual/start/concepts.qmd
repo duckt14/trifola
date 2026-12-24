@@ -18,7 +18,9 @@ The window has seven sections, listed on the left and reached with
 | **Motif catalogue** | <kbd>Ctrl</kbd>+<kbd>6</kbd> | Motifs found beyond chance, kept and compared. |
 | **Settings** | <kbd>Ctrl</kbd>+<kbd>7</kbd> | Appearance, the Python environment of nodes, the patch editor. |
 
-<kbd>F1</kbd> lists every keyboard shortcut. In **Settings → Appearance** the
+<kbd>F1</kbd> opens this manual, inside TRIFOLA and without a connection; the
+**?** beside a node's name in the Inspector opens its page of the Reference.
+<kbd>Ctrl</kbd>+<kbd>/</kbd> lists every keyboard shortcut. In **Settings → Appearance** the
 window follows the light or dark theme of your system, or keeps one.
 
 ## Recordings

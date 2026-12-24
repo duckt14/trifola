@@ -149,3 +149,10 @@ kbd { font-family: $font-family-sans-serif; font-size: 0.85em; border-radius: 5p
 .work { margin: 0; padding: 0.95rem 0; border-bottom: 1px solid var(--trifola-line); }
 .work p { margin: 0; }
 .work small { display: block; margin-top: 0.35rem; color: var(--trifola-muted); }
+
+// A link to a section lands with its heading in sight, below the fixed bar.
+:target,
+main h2,
+main h3 {
+  scroll-margin-top: 5rem;
+}

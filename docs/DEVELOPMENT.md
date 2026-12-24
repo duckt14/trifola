@@ -306,3 +306,20 @@ for theme in light dark; do
   cp "/tmp/shots-$theme/patch.png" "docs/images/window-patch-$theme.png"
 done
 ```
+
+## The manual inside the program
+
+**Help → Manual** (<kbd>F1</kbd>) and the **?** of a node in the Inspector open
+the manual in a window of TRIFOLA (`trifola.gui.manual_viewer`), served from
+`127.0.0.1` so that its search works offline. The window is a web view and
+runs in a process of its own: a fault in the web engine cannot take the open
+project with it, and the main process may keep event filters on the whole
+application, which a web view in the same process does not survive
+(PySide6 6.12).
+
+The manual is looked for, in order, in the folder named by `TRIFOLA_MANUAL`,
+in `src/trifola/gui/resources/manual/` (where the installers put
+`manual/_site`, git-ignored), and in `manual/_site` (after
+`quarto render manual`, when running from the source). Without any, the
+window shows the manual online and says so. `reference/nodes.json`, written
+with the Reference, tells the **?** where each node's section is.

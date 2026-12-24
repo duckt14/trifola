@@ -25,3 +25,6 @@ htmlcov/
 
 # The website and the manual, put together (python -m trifola.manual.publish)
 /_pages/
+
+# where the installers put the rendered manual, for reading it offline
+/src/trifola/gui/resources/manual/

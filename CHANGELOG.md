@@ -6,6 +6,23 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — the manual inside TRIFOLA
+
+- **Help → Manual** (<kbd>F1</kbd>) opens the manual in a window of
+  TRIFOLA, from the copy on this computer, search included, without a
+  connection; without a copy it shows the manual online and says so. The
+  **?** beside a node's name in the Inspector opens its section of the
+  Reference. Links that leave the manual open in the browser.
+- The window runs in a process of its own (`trifola.gui.manual_viewer`),
+  served from `127.0.0.1`; the Reference now writes `reference/nodes.json`,
+  where each node's section is. Headings reached by a link are no longer
+  hidden under the manual's bar.
+
+### Changed
+
+- The list of keyboard shortcuts moves to <kbd>Ctrl</kbd>+<kbd>/</kbd>:
+  <kbd>F1</kbd> opens the manual.
+
 ### Added — correcting how a session was read
 
 - A double click on a check or a notice of a session read from CSV files
