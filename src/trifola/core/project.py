@@ -580,6 +580,23 @@ class Project:
         self.manifest = {**self.manifest, "description": text}
         _write_json(self.folder / "project.json", self.manifest)
 
+    def import_settings(self, name: str) -> tuple[Path, Structure] | None:
+        """Where a session was read from, and with which input structure.
+
+        ``None`` for a session that describes itself (a USNEA session, a
+        station folder, an open package): there is nothing to correct in how
+        it was read.
+
+        Raises:
+            ProjectError: If the project has no such session, or its stored
+                structure can no longer be used.
+        """
+        entry = self.entry(name)
+        found = _structure_of(entry)
+        if found is None:
+            return None
+        return self.session_path(entry), found
+
     def entry(self, name: str) -> dict[str, Any]:
         """The ``sessions.json`` entry of a session.
 

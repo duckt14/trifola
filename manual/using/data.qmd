@@ -126,6 +126,18 @@ review sheet for each recording.
 
 How a structure is written, key by key, is in [Input structures](input-structures.qmd).
 
+### Correcting how a session was read
+
+When the checks or the notices of a session read from CSV files show that
+something was read wrong (no wall clock, a column forgotten, a wrong unit),
+**double-click** the check or the notice: the import window opens again on
+the same folder, with the structure the session was read with. Correct what
+is wrong, look at the preview, then **Import again**. TRIFOLA asks before
+going on: the session is read again in its place, under its own name. Review
+sheets of recordings that now read differently are proposed again, and
+results already made on the session stay in Results, marked as computed on
+an earlier version (see [Results](results.qmd)).
+
 ### Saved structures
 
 **Library → Input structures** lists the structures saved in the project,

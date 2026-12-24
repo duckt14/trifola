@@ -55,6 +55,7 @@ from trifola.engine import reports
 from trifola.engine.discovery import DiscoveryError
 from trifola.engine.reports import Entry
 from trifola.engine.runner import RunResult
+from trifola.engine.sessions import session_content
 from trifola.gui import rich
 from trifola.gui.discovery import DiscoveryWindow, OpenDiscoveryWindow
 from trifola.gui.panels import Panel, PanelGroup
@@ -96,8 +97,17 @@ def _not_default(record: dict[str, Any]) -> list[list[str]]:
     return rows
 
 
-def run_card(theme: Theme, entry: Entry, previous: Entry | None) -> str:
-    """The card on top of a report: which run made it, and how it differs."""
+def run_card(
+    theme: Theme,
+    entry: Entry,
+    previous: Entry | None,
+    outdated: tuple[str, ...] = (),
+) -> str:
+    """The card on top of a report: which run made it, and how it differs.
+
+    ``outdated``: the sessions it read that have been read differently since
+    (imported again, with a corrected structure for example).
+    """
     page = rich.Html(theme)
     page.para(tr("This run"), "label small")
     record = entry.record
@@ -128,6 +138,18 @@ def run_card(theme: Theme, entry: Entry, previous: Entry | None) -> str:
             (tr("Sessions"), ", ".join(sessions) or tr("none")),
         ]
     )
+    if outdated:
+        page.callout(
+            "caution",
+            tr("Computed on an earlier version of {names}").format(
+                names=", ".join(outdated)
+            ),
+            tr(
+                "The session has been read again since this run, with a "
+                "corrected structure for example: this result shows it as it "
+                "was. Run the patch again to see it as it is now."
+            ),
+        )
     date = when(previous.run_time) if previous else "?"
     if entry.first:
         page.callout("info", tr("First run of this patch in Results"))
@@ -164,6 +186,8 @@ class EntryDelegate(QStyledItemDelegate):
     def __init__(self, theme: Theme, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.theme = theme
+        self.outdated: dict[str, tuple[str, ...]] = {}
+        """For each report's path, the sessions read differently since."""
 
     def sizeHint(  # noqa: N802 - Qt's name
         self, option: QStyleOptionViewItem, index: QModelIndex | QPersistentModelIndex
@@ -231,11 +255,16 @@ class EntryDelegate(QStyledItemDelegate):
                 inner.width(),
             ),
         )
-        summary = entry.summary() or tr("settings not recorded")
+        earlier = self.outdated.get(str(entry.path), ())
+        summary = (
+            tr("on an earlier version of {names}").format(names=", ".join(earlier))
+            if earlier
+            else entry.summary() or tr("settings not recorded")
+        )
         colour = (
             t.text_faint
             if entry.record is None
-            else (t.caution if entry.changes else t.text_muted)
+            else (t.caution if entry.changes or earlier else t.text_muted)
         )
         painter.setPen(QColor(colour))
         painter.drawText(
@@ -266,7 +295,10 @@ class ResultsSection(QWidget):
         self.theme = themes.theme if themes is not None else LIGHT
         self.root: Path | None = None
         self.entries: list[Entry] = []
-        self.pages_cache: dict[tuple[str, int, str], list[str | Path]] = {}
+        self.pages_cache: dict[
+            tuple[str, int, str, tuple[str, ...]], list[str | Path]
+        ] = {}
+        self.outdated: dict[str, tuple[str, ...]] = {}
         layout = QHBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         split = QSplitter(Qt.Orientation.Horizontal)
@@ -381,6 +413,7 @@ class ResultsSection(QWidget):
         self.panels.splitter("main", split)
         self.panels.ready()
         state.project_changed.connect(self.refresh)
+        state.sessions_changed.connect(self.sessions_changed)
         if themes is not None:
             themes.changed.connect(self.set_theme)
         self.refresh()
@@ -405,6 +438,7 @@ class ResultsSection(QWidget):
             return
         self.root = project.folder / "results"
         self.entries = reports.entries(project.folder)
+        self._find_outdated()
         self.tidy_button.setEnabled(len(self.entries) > 1)
         for entry in self.entries:
             tip = "\n".join(
@@ -429,6 +463,37 @@ class ResultsSection(QWidget):
         self._prepare_figures()
         self.list.setCurrentRow(0)
         self._filter(self.filter.text())
+
+    def _find_outdated(self) -> None:
+        """Which reports read sessions that have been read differently since."""
+        project = self.state.project
+        contents: dict[str, str | None] = {}
+
+        def now(name: str) -> str | None:
+            if project is None:
+                return None
+            if name not in contents:
+                contents[name] = session_content(project, name)
+            return contents[name]
+
+        self.outdated = {
+            str(e.path): found
+            for e in self.entries
+            if (found := reports.outdated(e.record, now))
+        }
+        self.delegate.outdated = self.outdated
+        self.other_delegate.outdated = self.outdated
+
+    def sessions_changed(self) -> None:
+        """A session was imported again: say which reports it leaves behind."""
+        if self.state.project is None or not self.entries:
+            return
+        self._find_outdated()
+        for target, view in ((self.list, self.left), (self.other, self.right)):
+            target.viewport().update()
+            item = target.currentItem()
+            if item is not None:
+                self._show(view, item.data(ROLE))
 
     def _prepare_figures(self) -> None:
         """Make the figures' screen copies in the background, once."""
@@ -501,7 +566,8 @@ class ResultsSection(QWidget):
             stamp = entry.path.stat().st_mtime_ns
         except OSError:
             stamp = 0
-        key = (str(entry.path), stamp, self.theme.name)
+        earlier = self.outdated.get(str(entry.path), ())
+        key = (str(entry.path), stamp, self.theme.name, earlier)
         if key not in self.pages_cache:
             try:
                 text = entry.path.read_text(encoding="utf-8", errors="replace")
@@ -515,7 +581,7 @@ class ResultsSection(QWidget):
                         tr("A newer identical run has taken its place."),
                     )
                 ]
-            card = run_card(self.theme, entry, self.previous(entry))
+            card = run_card(self.theme, entry, self.previous(entry), earlier)
             parts = rich.markdown_parts(text, self.theme, entry.folder)
             if parts and isinstance(parts[0], str):
                 parts[0] = card + parts[0]

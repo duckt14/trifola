@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QHeaderView,
+    QMessageBox,
     QSplitter,
     QStackedWidget,
     QTabWidget,
@@ -42,8 +43,14 @@ from trifola.core import package
 from trifola.core.campaign import Campaign, CampaignError
 from trifola.core.model import Session
 from trifola.core.organisms import MISSING_WORDS, Organism, OrganismError, Organisms
-from trifola.core.project import ImportReport, SessionCheck, SessionStatus
+from trifola.core.project import (
+    ImportReport,
+    ProjectError,
+    SessionCheck,
+    SessionStatus,
+)
 from trifola.core.review import ReviewSheet
+from trifola.core.structure import Found, Place
 from trifola.gui import icons, pages
 from trifola.gui.organism import OrganismDialog
 from trifola.gui.panels import Panel, PanelGroup
@@ -109,6 +116,9 @@ def table(headers: list[str], sortable: bool = False) -> QTreeWidget:
 class RecordingView(QWidget):
     """One recording: its picture, its checks, notices, diary and segments."""
 
+    correct_requested = Signal()
+    """A check or a notice was double-clicked, for a session that can be read again."""
+
     def __init__(
         self,
         theme: Theme,
@@ -144,6 +154,8 @@ class RecordingView(QWidget):
         checks_split.setStretchFactor(1, 2)
         checks_layout.addWidget(checks_split, 1)
         self.checks.currentItemChanged.connect(self._show_evidence)
+        self.correctable = False
+        """Whether the session was read with an input structure, to correct."""
         self.notices = table(
             [tr("Severity"), tr("Code"), tr("File"), tr("Message")], sortable=True
         )
@@ -161,6 +173,8 @@ class RecordingView(QWidget):
                 tr("Measured rate"),
             ]
         )
+        for view in (self.checks, self.notices):
+            view.itemDoubleClicked.connect(self._double_clicked)
         self.tabs.addTab(checks_page, tr("Checks"))
         self.tabs.addTab(self.notices, tr("Notices"))
         self.tabs.addTab(self.diary, tr("Diary"))
@@ -186,9 +200,18 @@ class RecordingView(QWidget):
         self._show_evidence(self.checks.currentItem())
 
     def show_recording(
-        self, session: Session, node: int, record: dict[str, Any] | None
+        self,
+        session: Session,
+        node: int,
+        record: dict[str, Any] | None,
+        correctable: bool = False,
     ) -> None:
-        """Show a recording and what its import found."""
+        """Show a recording and what its import found.
+
+        ``correctable``: the session was read with an input structure, so a
+        double click on a check or a notice opens it to be corrected.
+        """
+        self.correctable = correctable
         recording = session.recordings[node]
         self.title.setText(tr("Node {n}").format(n=node))
         parts = [p for p in (recording.organism, recording.point) if p]
@@ -206,6 +229,31 @@ class RecordingView(QWidget):
         self._fill_notices(session, record, node)
         self._fill_diary(session, node)
         self._fill_segments(session, node)
+        self._hint_correction()
+
+    def _hint_correction(self) -> None:
+        """Say, on every check and notice, that a double click corrects the import."""
+        hint = (
+            tr(
+                "Double-click to open how this session was read, correct it and "
+                "import it again"
+            )
+            if self.correctable
+            else ""
+        )
+        for view in (self.checks, self.notices):
+            for index in range(view.topLevelItemCount()):
+                item = view.topLevelItem(index)
+                if item is None:
+                    continue
+                for column in range(view.columnCount()):
+                    shown = item.toolTip(column) or item.text(column)
+                    if hint:
+                        item.setToolTip(column, f"{shown}\n\n{hint}" if shown else hint)
+
+    def _double_clicked(self, item: QTreeWidgetItem, _column: int) -> None:
+        if self.correctable and item is not None:
+            self.correct_requested.emit()
 
     def _status_item(self, item: QTreeWidgetItem, column: int, status: str) -> None:
         item.setText(column, tr(status))
@@ -597,6 +645,7 @@ class DataSection(QWidget):
             tr("Reading…"), tr("The recording is being read in the background.")
         )
         self.recording = RecordingView(themes.theme, panels=self.panels)
+        self.recording.correct_requested.connect(self.correct_current)
         self.campaign = CampaignView(themes.theme)
         for page in (
             self.no_project,
@@ -837,6 +886,80 @@ class DataSection(QWidget):
         dialog.open()
         return dialog
 
+    def correct_current(self) -> None:
+        """Open how the shown session was read, to correct it and import it again."""
+        if self.current is not None:
+            self.correct_import(self.current[0])
+
+    def correct_import(self, name: str) -> StructureDialog | None:
+        """Open the guided import on a session as it was read, to correct it.
+
+        The folder and the structure come back as they were, and the name
+        stays the session's: accepted, and confirmed, the session is
+        imported again in its place. Results made on it stay in Results,
+        marked as computed on an earlier version.
+        """
+        project = self.state.project
+        if project is None or self.importing:
+            return None
+        try:
+            settings = project.import_settings(name)
+        except ProjectError as problem:
+            self.banner.show_message(str(problem), "problem")
+            return None
+        if settings is None:
+            self.banner.show_message(
+                tr(
+                    "{name} describes itself: there is no structure to correct "
+                    "in how it was read."
+                ).format(name=name),
+                "info",
+            )
+            return None
+        folder, used = settings
+        dialog = StructureDialog(
+            self.tasks,
+            self.themes.theme,
+            project.folder,
+            folder,
+            start=Found(used, Place.FILE, None),
+            fixed_name=name,
+            parent=self,
+        )
+        self.csv_dialog = dialog
+
+        def accepted() -> None:
+            outcome = dialog.outcome
+            if outcome is None or not self.confirm_reimport(name):
+                return
+            self._import(
+                name,
+                lambda: project.import_session(
+                    folder, structure=outcome.found, name=name
+                ),
+            )
+
+        dialog.accepted.connect(accepted)
+        dialog.open()
+        return dialog
+
+    def confirm_reimport(self, name: str) -> bool:
+        """Whether to import a session again in its place (asks)."""
+        answer = QMessageBox.question(
+            self,
+            tr("Import {name} again?").format(name=name),
+            tr(
+                "{name} will be read again with the corrected structure and take "
+                "the place of the session as it is now. Review sheets of "
+                "recordings that read differently will be proposed again. "
+                "Results already made on it stay in Results, marked as computed "
+                "on an earlier version."
+            ).format(name=name),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+            QMessageBox.StandardButton.Yes,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
     def share_window(self) -> ShareWindow | None:
         """The guided window that shares recordings (not yet shown)."""
         project = self.state.project
@@ -1027,7 +1150,13 @@ class DataSection(QWidget):
         page = self.recording
         page.setUpdatesEnabled(False)
         QTimer.singleShot(SETTLE_MS, lambda: page.setUpdatesEnabled(True))
-        self.recording.show_recording(session, node, project.import_record(name))
+        try:
+            correctable = project.import_settings(name) is not None
+        except ProjectError:
+            correctable = False
+        self.recording.show_recording(
+            session, node, project.import_record(name), correctable
+        )
         self.pages.setCurrentWidget(self.recording)
         sheet = project.sheet(name, node)
         self.review.show_sheet(sheet)

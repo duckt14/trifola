@@ -29,6 +29,10 @@ At the top of the report, **This run** says how it was made:
   before and now. When nothing in the settings changed and the result still
   differs, it says so: what the run read changed (the code of a node, a
   review sheet).
+- **computed on an earlier version** of a session, when the session has
+  been read again since the run (with a corrected structure, for example):
+  the result shows the session as it was. Run the patch again to see it as
+  it is now. The list says it too, on the report's third line.
 
 ## Comparing, exporting, tidying
 

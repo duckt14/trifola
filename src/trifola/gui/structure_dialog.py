@@ -196,9 +196,12 @@ class StructureDialog(QDialog):
         folder: Path | None,
         start: Found | None = None,
         importing: bool = True,
+        fixed_name: str | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        self.fixed_name = fixed_name
+        """The session being read again in its place, when correcting one."""
         self.tasks = tasks
         self.theme = theme
         self.project = project
@@ -219,9 +222,11 @@ class StructureDialog(QDialog):
         self.previewing = False
         self.preview_notices: list[tuple[str, str, str, int]] = []
         self._quiet = True
-        self.setWindowTitle(
-            tr("Import CSV files") if importing else tr("Input structure")
-        )
+        if fixed_name is not None:
+            title = tr("Correct how {name} was read").format(name=fixed_name)
+        else:
+            title = tr("Import CSV files") if importing else tr("Input structure")
+        self.setWindowTitle(title)
         self.resize(1360, 860)
 
         outer = QVBoxLayout(self)
@@ -263,6 +268,21 @@ class StructureDialog(QDialog):
             self.set_folder(folder, keep=start is not None)
         else:
             self._show_folder()
+        if fixed_name is not None:
+            self.session_name.setText(fixed_name)
+            self.session_name.setReadOnly(True)
+            _set(self.save_where, "")  # the session keeps its copy, as before
+            self.session_name.setToolTip(
+                tr("The session keeps its name: it is read again in its place.")
+            )
+            self.banner.show_message(
+                tr(
+                    "This is how {name} was read. Correct what is wrong, look at "
+                    "the preview, then import it again: it takes the place of "
+                    "the session as it is now."
+                ).format(name=fixed_name),
+                "info",
+            )
 
     # ------------------------------------------------------------- form --
 
@@ -537,7 +557,9 @@ class StructureDialog(QDialog):
         self.cancel_button = QPushButton(tr("Cancel"))
         self.cancel_button.clicked.connect(self.reject)
         self.done_button = button(
-            tr("Import") if self.importing else tr("Save"),
+            tr("Import again")
+            if self.fixed_name is not None
+            else (tr("Import") if self.importing else tr("Save")),
             primary=True,
             clicked=self.finish,
         )
@@ -584,7 +606,12 @@ class StructureDialog(QDialog):
         self.start_from.blockSignals(True)
         self.start_from.clear()
         if self.start is not None:
-            self.start_from.addItem(tr("The structure being edited"), "start")
+            self.start_from.addItem(
+                tr("How the session was read")
+                if self.fixed_name is not None
+                else tr("The structure being edited"),
+                "start",
+            )
         if self.proposal is not None:
             self.start_from.addItem(tr("Proposed from the files"), "proposal")
         for item in fitting:

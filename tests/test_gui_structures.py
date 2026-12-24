@@ -283,3 +283,69 @@ def test_editing_a_structure_saves_it_in_place_or_as_a_copy(
     dialog.finish()
     QApplication.processEvents()
     assert (structure.user_folder() / "garden.json").exists()
+
+
+# ------------------------------------------------- correcting an import --
+
+
+def test_a_session_read_wrong_is_corrected_and_imported_again(
+    window: MainWindow,
+    qtbot: QtBot,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("TZ", "Europe/Rome")
+    folder = garden(tmp_path / "garden")
+    first = window.data.start_csv_import(folder)
+    assert first is not None
+    settled(qtbot, first)
+    first.assign("RH", "ignore")  # the humidity forgotten
+    settled(qtbot, first)
+    assert "humidity_pct" not in first.document()["environment"]
+    first.structure_name.setText("garden_logger")
+    first.finish()
+    imported(qtbot, window)
+    project = window.state.project
+    assert project is not None
+    before = project.entry("garden")
+    window.show_section("data")
+    window.data.select("garden", 1)
+    qtbot.waitUntil(lambda: window.data.recording.correctable, timeout=WAIT_MS)
+    hint = window.data.recording.checks.topLevelItem(0)
+    assert hint is not None and "Double-click" in hint.toolTip(1)
+    # the double click opens the session as it was read, under its own name
+    asked: list[str] = []
+
+    def agree(name: str) -> bool:
+        asked.append(name)
+        return True
+
+    monkeypatch.setattr(window.data, "confirm_reimport", agree)
+    window.data.recording.correct_requested.emit()
+    dialog = window.data.csv_dialog
+    assert dialog is not None and dialog.fixed_name == "garden"
+    settled(qtbot, dialog)
+    assert dialog.session_name.text() == "garden" and dialog.session_name.isReadOnly()
+    assert dialog.done_button.text() == "Import again"
+    assert dialog.start_from.currentData() == "start"
+    assert dialog.save_where.currentData() == ""
+    assert dialog.document()["environment"] == before["structure"]["environment"]
+    dialog.assign("RH", "humidity_pct")
+    settled(qtbot, dialog)
+    assert "humidity_pct" in dialog.document()["environment"]
+    dialog.finish()
+    imported(qtbot, window)
+    assert asked == ["garden"]
+    after = project.entry("garden")
+    assert after["recordings"] != before["recordings"]  # read differently
+    assert after["structure"] != before["structure"]
+    assert [e["name"] for e in project.sessions()] == ["garden"]  # in its place
+
+
+def test_a_session_that_describes_itself_has_nothing_to_correct(
+    window: MainWindow, qtbot: QtBot, tmp_path: Path
+) -> None:
+    project = window.state.project
+    assert project is not None
+    assert window.data.correct_import("nowhere") is None  # no such session
+    assert "nowhere" in window.data.banner.text.text()

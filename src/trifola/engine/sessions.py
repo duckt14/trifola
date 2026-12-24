@@ -64,6 +64,9 @@ def session_token(project: Project, name: str) -> str:
         f"revision {entry.get('revision')}",
     ]
     parts += [f"file {k}={v}" for k, v in sorted(entry.get("files", {}).items())]
+    # what was read from the files: it changes with the input structure too,
+    # when a session is read again with a corrected one
+    parts.append(f"content {session_content(project, name)}")
     for node in sorted(int(n) for n in entry.get("recordings", {})):
         campaign, taxon = organism_of(project, name, node)
         parts.append(f"organism {node}={campaign}|{json.dumps(taxon, sort_keys=True)}")
@@ -72,6 +75,28 @@ def session_token(project: Project, name: str) -> str:
             parts.append(f"sheet {node} none")
         else:
             parts.append(f"sheet {node} v{sheet.version} reviewed={sheet.reviewed}")
+    return fingerprint.combine(parts)
+
+
+def session_content(project: Project, name: str) -> str | None:
+    """What identifies a session's content as read, without its reviews.
+
+    It changes when the session is imported again and reads differently (its
+    files changed, or it was read with another structure); unlike
+    :func:`session_token`, a review alone leaves it as it is. ``None`` if the
+    project has no such session.
+    """
+    try:
+        entry = project.entry(name)
+    except ProjectError:
+        return None
+    parts = [f"session {name}", f"revision {entry.get('revision')}"]
+    parts += [
+        f"recording {k}={v}" for k, v in sorted(entry.get("recordings", {}).items())
+    ]
+    parts += [
+        f"environment {k}={v}" for k, v in sorted(entry.get("environment", {}).items())
+    ]
     return fingerprint.combine(parts)
 
 

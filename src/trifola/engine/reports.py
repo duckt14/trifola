@@ -30,16 +30,20 @@ import hashlib
 import json
 import re
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from trifola.core.project import Project, ProjectError
 from trifola.engine.runner import RunResult, State
+from trifola.engine.sessions import session_content
 
 RECORD = "result.json"
 FORMAT_NAME = "trifola-result"
-REVISION = "1.0"
+REVISION = "1.1"
+"""1.1 adds ``session_contents``: what each session read was, as read."""
 COMPOSED = re.compile(r"^(Composed on|Composto il) .*$", re.MULTILINE)
 """The line of a report that says when it was composed (it differs between
 identical runs made from the cache at different moments)."""
@@ -206,6 +210,7 @@ def export_reports(result: RunResult, project: Path) -> list[Exported]:
             except LookupError:
                 continue
             record = record_of(result, key, outcome.fingerprint)
+            record["session_contents"] = _contents(project, record)
             replaced = _identical(root, record)
             target = root / f"{result.plan.patch.name}_{stamp}" / key
             if replaced is not None and replaced == target:
@@ -237,6 +242,50 @@ def export_reports(result: RunResult, project: Path) -> list[Exported]:
                 remove(replaced)
             exported.append(Exported(target / report.main, replaced))
     return exported
+
+
+def _contents(project: Path, record: dict[str, Any]) -> dict[str, str]:
+    """What each session the run read was, as read (see :func:`outdated`)."""
+    names = sorted(
+        {
+            str(s)
+            for node in record.get("nodes", {}).values()
+            for s in node.get("sessions", {}).values()
+            if s
+        }
+    )
+    if not names:
+        return {}
+    try:
+        opened = Project.open(project)
+    except (ProjectError, OSError, ValueError):
+        return {}
+    found: dict[str, str] = {}
+    for name in names:
+        content = session_content(opened, name)
+        if content is not None:
+            found[name] = content
+    return found
+
+
+def outdated(
+    record: dict[str, Any] | None, current: Callable[[str], str | None]
+) -> tuple[str, ...]:
+    """The sessions a result read that have been read differently since.
+
+    ``current`` gives a session's content as it is now (``None`` if it is no
+    longer in the project: then nothing is said of it). A result made before
+    TRIFOLA recorded what its sessions were says nothing either.
+    """
+    if record is None:
+        return ()
+    return tuple(
+        sorted(
+            name
+            for name, content in record.get("session_contents", {}).items()
+            if (now := current(name)) is not None and now != content
+        )
+    )
 
 
 def _identical(root: Path, record: dict[str, Any]) -> Path | None:

@@ -47,7 +47,12 @@ The tabs under the plot:
   reboots are, whether jumps crowd at the edges of gaps, and whether the
   values are plausible. A check that does not apply (the files carry no
   quality flags, for instance) says so.
-- **Notices**: what the instrument itself wrote while recording.
+- **Notices**: what the instrument itself wrote while recording, and what
+  the reading of the files noticed.
+
+For a session read from CSV files, a double click on a check or a notice
+opens how the session was read, to correct it and import it again (see
+[Correcting how a session was read](data.qmd#correcting-how-a-session-was-read)).
 - **Diary**: the session's diary, when the instrument keeps one.
 - **Segments**: each unbroken stretch, when it begins and ends, its samples
   and its measured rate, and why it begins (the start, a reboot, a gap).

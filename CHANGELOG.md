@@ -6,6 +6,26 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Added — correcting how a session was read
+
+- A double click on a check or a notice of a session read from CSV files
+  opens *Import CSV files* again on its folder, with the structure it was
+  read with and its name kept (a tooltip says so on every row). Corrected
+  and confirmed, the session is read again in its place; sheets of
+  recordings that now read differently are proposed again.
+- Results made on a session that has been read differently since stay in
+  Results, marked *computed on an earlier version* on their card and in the
+  list. Each fixed result records what its sessions were as read
+  (`session_contents`, result format 1.1); `Project.import_settings` gives a
+  session's folder and structure.
+
+### Fixed
+
+- The token that identifies a session for the engine's cache now includes
+  what was read from its files, not only the files: a session read again
+  with another structure no longer lets results computed on the old reading
+  be taken from the cache.
+
 ### Fixed — every element has its room
 
 - The arrows of drop-down lists and number fields sit inside the field's
