@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -55,10 +55,19 @@ from trifola.gui.state import AppState
 from trifola.gui.structure_dialog import StructureDialog
 from trifola.gui.tasks import Tasks
 from trifola.gui.theme import Theme, ThemeManager
-from trifola.gui.widgets import Banner, EmptyState, button, duration, label
+from trifola.gui.widgets import (
+    Banner,
+    EmptyState,
+    button,
+    button_grid,
+    duration,
+    label,
+)
 
 SESSION, RECORDING, CAMPAIGN = "session", "recording", "campaign"
 ROLE = Qt.ItemDataRole.UserRole
+SETTLE_MS = 40
+"""How long a recording's page waits, hidden, for its layout to settle."""
 
 
 def tr(text: str) -> str:
@@ -534,17 +543,14 @@ class DataSection(QWidget):
             )
         )
         side_layout.addLayout(head)
-        # two rows, so that no label is cut when the list is narrow
-        buttons = QHBoxLayout()
-        buttons.addWidget(self.import_button)
-        buttons.addWidget(self.csv_button)
-        buttons.addStretch(1)
+        # two equal columns: what comes in above, what else below
+        buttons = button_grid(
+            [
+                [self.import_button, self.csv_button],
+                [self.package_button, self.share_button],
+            ]
+        )
         side_layout.addLayout(buttons)
-        more = QHBoxLayout()
-        more.addWidget(self.package_button)
-        more.addStretch(1)
-        more.addWidget(self.share_button)
-        side_layout.addLayout(more)
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels([tr("Recording"), tr("Sheet")])
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
@@ -1014,6 +1020,13 @@ class DataSection(QWidget):
         project = self.state.project
         if project is None or node not in session.recordings:
             return
+        # Drawn behind a still picture: the plots, the review sheet and the
+        # overlays change the layout one after the other, and every step
+        # painted would show as a jolt. The page is shown again once the
+        # layout has settled.
+        page = self.recording
+        page.setUpdatesEnabled(False)
+        QTimer.singleShot(SETTLE_MS, lambda: page.setUpdatesEnabled(True))
         self.recording.show_recording(session, node, project.import_record(name))
         self.pages.setCurrentWidget(self.recording)
         sheet = project.sheet(name, node)

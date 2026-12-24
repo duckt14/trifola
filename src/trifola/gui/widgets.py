@@ -7,15 +7,18 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QCoreApplication, QEvent, QObject, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QAbstractScrollArea,
     QAbstractSpinBox,
     QComboBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
+    QLayout,
+    QLayoutItem,
     QPushButton,
     QSizePolicy,
     QVBoxLayout,
@@ -174,24 +177,52 @@ class Banner(QFrame):
 
 
 class ElidedLabel(QLabel):
-    """One line of text that ends in an ellipsis when it does not fit."""
+    """One line of text that ends in an ellipsis when it does not fit.
 
-    def __init__(self) -> None:
+    By default it takes whatever width it is given. With ``natural`` it asks
+    for the width of its whole text, and gives it up, down to ``least``
+    pixels, only when the row has no room left. ``mode`` says where the text
+    is cut (at the end unless told otherwise).
+    """
+
+    def __init__(
+        self,
+        natural: bool = False,
+        least: int = 60,
+        mode: Qt.TextElideMode = Qt.TextElideMode.ElideRight,
+    ) -> None:
         super().__init__()
         self.full = ""
-        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.natural = natural
+        self.least = least
+        self.mode = mode
+        policy = QSizePolicy.Policy.Preferred if natural else QSizePolicy.Policy.Ignored
+        self.setSizePolicy(policy, QSizePolicy.Policy.Preferred)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 - Qt's name
+        """With ``natural``, the size of the whole text."""
+        hint = super().sizeHint()
+        if self.natural:
+            hint.setWidth(self.fontMetrics().horizontalAdvance(self.full) + 4)
+        return hint
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 - Qt's name
+        """With ``natural``, ``least`` pixels wide."""
+        hint = super().minimumSizeHint()
+        if self.natural:
+            hint.setWidth(self.least)
+        return hint
 
     def set_line(self, text: str) -> None:
         """Show ``text``, cut to the width there is."""
         self.full = text
+        self.updateGeometry()
         self._fit()
 
     def _fit(self) -> None:
         metrics = self.fontMetrics()
         width = max(20, self.width())
-        super().setText(
-            metrics.elidedText(self.full, Qt.TextElideMode.ElideRight, width)
-        )
+        super().setText(metrics.elidedText(self.full, self.mode, width))
 
     def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt's name
         """Cut again at the new width."""
@@ -292,6 +323,109 @@ class Paragraph(QLabel):
         super().changeEvent(event)
         if event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
             self.fit()
+
+
+def button_grid(rows: list[list[QWidget]], spacing: int = 8) -> QGridLayout:
+    """Buttons in rows of equal columns, every column as wide as the widest button.
+
+    A row with one button spans every column. The grid stays symmetric at any
+    width, and no label is ever cut.
+    """
+    grid = QGridLayout()
+    grid.setHorizontalSpacing(spacing)
+    grid.setVerticalSpacing(spacing)
+    columns = max(len(row) for row in rows)
+    singles = [row[0] for row in rows if len(row) == 1]
+    widest = max(
+        (w.sizeHint().width() for row in rows if len(row) > 1 for w in row), default=0
+    )
+    for r, row in enumerate(rows):
+        for c, widget in enumerate(row):
+            if widget not in singles:
+                widget.setMinimumWidth(widest)
+            widget.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+            span = columns if len(row) == 1 else 1
+            grid.addWidget(widget, r, c, 1, span)
+    for c in range(columns):
+        grid.setColumnStretch(c, 1)
+    return grid
+
+
+class FlowLayout(QLayout):
+    """Items side by side, going on to a new line when the width runs out.
+
+    For short rows of things that must never be cut, such as a legend: at
+    any width every item is whole, with the same room between them.
+    """
+
+    def __init__(self, parent: QWidget | None = None, spacing: int = 14) -> None:
+        super().__init__(parent)
+        self._items: list[QLayoutItem] = []
+        self._gap = spacing
+        self.setContentsMargins(0, 0, 0, 0)
+
+    def addItem(self, item: QLayoutItem) -> None:  # noqa: N802 (Qt's name)
+        """Take an item (Qt calls this for every widget added)."""
+        self._items.append(item)
+
+    def count(self) -> int:
+        """How many items there are."""
+        return len(self._items)
+
+    def itemAt(self, index: int) -> QLayoutItem | None:  # noqa: N802
+        """The item at ``index``, if any."""
+        return self._items[index] if 0 <= index < len(self._items) else None
+
+    def takeAt(self, index: int) -> QLayoutItem | None:  # noqa: N802
+        """Remove and return the item at ``index``, if any."""
+        return self._items.pop(index) if 0 <= index < len(self._items) else None
+
+    def expandingDirections(self) -> Qt.Orientation:  # noqa: N802
+        """Never wider or taller than its items need."""
+        return Qt.Orientation(0)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        """Its height depends on its width."""
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        """The height its items need at ``width``."""
+        return self._place(QRect(0, 0, width, 0), apply=False)
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802
+        """Place the items in ``rect``."""
+        super().setGeometry(rect)
+        self._place(rect, apply=True)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        """The size of the widest item, as the least it can do with."""
+        return self.minimumSize()
+
+    def minimumSize(self) -> QSize:  # noqa: N802
+        """The size of the widest item."""
+        size = QSize()
+        for item in self._items:
+            size = size.expandedTo(item.minimumSize())
+        margins = self.contentsMargins()
+        return size + QSize(
+            margins.left() + margins.right(), margins.top() + margins.bottom()
+        )
+
+    def _place(self, rect: QRect, apply: bool) -> int:
+        margins = self.contentsMargins()
+        area = rect.adjusted(
+            margins.left(), margins.top(), -margins.right(), -margins.bottom()
+        )
+        x, y, line = area.x(), area.y(), 0
+        for item in self._items:
+            hint = item.sizeHint()
+            if x > area.x() and x + hint.width() > area.right() + 1:
+                x, y, line = area.x(), y + line + self._gap // 2, 0
+            if apply:
+                item.setGeometry(QRect(QPoint(x, y), hint))
+            x += hint.width() + self._gap
+            line = max(line, hint.height())
+        return y + line - rect.y() + margins.bottom()
 
 
 def centred(widget: QWidget) -> QHBoxLayout:

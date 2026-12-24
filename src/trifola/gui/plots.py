@@ -31,6 +31,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from trifola.core.model import Interruption, Session
 from trifola.core.usnea.words import Quality
 from trifola.gui.theme import Theme
+from trifola.gui.widgets import FlowLayout
 
 LEFT_AXIS_WIDTH = 76
 ENVIRONMENT_CHANNELS = (
@@ -103,9 +104,10 @@ class RecordingPlots(QWidget):
         self.canvas = pg.GraphicsLayoutWidget()
         self.canvas.setFocusPolicy(self.canvas.focusPolicy())
         layout.addWidget(self.canvas, 1)
-        self.legend = QHBoxLayout()
-        self.legend.setSpacing(14)
-        layout.addLayout(self.legend)
+        legend = QWidget()
+        self.legend = FlowLayout(legend, spacing=16)
+        self.legend.setContentsMargins(2, 2, 2, 8)
+        layout.addWidget(legend)
         self.session: Session | None = None
         self.node: int | None = None
         self.start_t = 0.0
@@ -146,6 +148,10 @@ class RecordingPlots(QWidget):
             (t.saturation_tint, tr("Saturation")),
         )
         for colour, text in entries:
+            entry = QWidget()
+            row = QHBoxLayout(entry)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(6)
             swatch = QLabel()
             swatch.setFixedSize(14, 10)
             swatch.setStyleSheet(
@@ -154,9 +160,9 @@ class RecordingPlots(QWidget):
             )
             words = QLabel(text)
             words.setObjectName("caption")
-            self.legend.addWidget(swatch)
-            self.legend.addWidget(words)
-        self.legend.addStretch(1)
+            row.addWidget(swatch)
+            row.addWidget(words)
+            self.legend.addWidget(entry)
 
     # ------------------------------------------------------------- build --
 
@@ -201,6 +207,10 @@ class RecordingPlots(QWidget):
         self._axis_style(plot)
         plot.setLabel("left", "mV" if unit == "mV" else "µV")
         plot.setMenuEnabled(False)
+        # the time range is known now: set it before anything is drawn, so
+        # that the first picture is already the final one
+        plot.enableAutoRange(x=False)
+        plot.setXRange(self.start_t, self.end_t, padding=0.01)
         curve = plot.plot(x, y, pen=pg.mkPen(t.series[0], width=1), connect="finite")
         curve.setDownsampling(auto=True, method="peak")
         curve.setClipToView(True)

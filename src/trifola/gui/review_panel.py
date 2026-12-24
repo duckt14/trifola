@@ -217,6 +217,7 @@ class ReviewPanel(QWidget):
 
         actions = QHBoxLayout()
         self.revert = QPushButton(tr("Revert…"))
+        self.revert.setObjectName("menu")  # room for its arrow
         self.revert.setToolTip(tr("Go back to an earlier version; the history stays"))
         self.revert_menu = QMenu(self.revert)
         self.revert.setMenu(self.revert_menu)

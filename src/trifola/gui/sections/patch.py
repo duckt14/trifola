@@ -75,11 +75,13 @@ from trifola.gui.patch.scene import (
 from trifola.gui.patch.view import NodeSearch, PatchView
 from trifola.gui.state import AppState
 from trifola.gui.theme import Theme, ThemeManager
-from trifola.gui.widgets import StatusStrip, button, label
+from trifola.gui.widgets import ElidedLabel, StatusStrip, button, label
 from trifola_sdk.declaration import Declaration
 
 AUTOSAVE_MS = 30_000
 PROBE_DELAY_MS = 500
+GROUP_GAP = 18
+"""Room between groups of buttons in the bar, more than inside a group."""
 RECOVERY = ".recovery"
 
 
@@ -149,9 +151,15 @@ class PatchSection(QWidget):
         layout.setSpacing(0)
         bar = QHBoxLayout()
         bar.setContentsMargins(16, 10, 16, 8)
-        self.title = label("", "title")
+        bar.setSpacing(6)
+        # the patch's name gives up its room first when the window is narrow
+        # cut in the middle, so that the mark of unsaved changes stays seen
+        self.title = ElidedLabel(
+            natural=True, least=80, mode=Qt.TextElideMode.ElideMiddle
+        )
+        self.title.setObjectName("title")
         bar.addWidget(self.title)
-        bar.addSpacing(12)
+        bar.addSpacing(GROUP_GAP)
         bar.addWidget(button(tr("New"), clicked=self.new_patch))
         bar.addWidget(button(tr("Open…"), clicked=self.choose_open))
         self.bundled = button(tr("From a template…"), clicked=self.open_gallery)
@@ -164,7 +172,7 @@ class PatchSection(QWidget):
         self.add = button(tr("Add node…"), clicked=lambda: self.open_search(None))
         self.add.setToolTip(tr("Search the nodes (Tab)"))
         bar.addWidget(self.add)
-        bar.addSpacing(12)
+        bar.addSpacing(GROUP_GAP)
         self.run_button = button(tr("Run"), primary=True, clicked=self.run)
         self.run_button.setToolTip(tr("Run the whole patch (Ctrl+R)"))
         self.here_button = button(tr("Run to here"), clicked=self.run_to_here)
@@ -178,8 +186,15 @@ class PatchSection(QWidget):
         self.auto.setToolTip(tr("Run again after every change"))
         for widget in (self.run_button, self.here_button, self.stop_button, self.auto):
             bar.addWidget(widget)
-        bar.addSpacing(12)
+        bar.addSpacing(GROUP_GAP)
         self.zoom_label = label("100%", "caption")
+        self.zoom_label.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
+        # as wide as the widest it can say, so that zooming never moves the row
+        self.zoom_label.setFixedWidth(
+            self.zoom_label.fontMetrics().horizontalAdvance("400%") + 6
+        )
         arrange = button(tr("Arrange"), clicked=self.arrange)
         arrange.setToolTip(tr("Lay the nodes out in columns along the links (Ctrl+L)"))
         bar.addWidget(arrange)
@@ -393,7 +408,7 @@ class PatchSection(QWidget):
     # ------------------------------------------------------------ files --
 
     def _show_title(self) -> None:
-        self.title.setText(self.document.title)
+        self.title.set_line(self.document.title)
 
     def confirm_discard(self) -> bool:
         """Whether unsaved changes may be dropped (asks if there are some)."""

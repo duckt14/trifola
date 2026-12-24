@@ -31,9 +31,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QLineEdit
 
 from trifola.core import settings
 
@@ -220,6 +220,15 @@ CHEVRONS = {"up": "M2 7.5 L6 3.5 L10 7.5", "down": "M2 4.5 L6 8.5 L10 4.5"}
 """The strokes of the arrows of a number field, on a 12-unit square."""
 
 
+def mix(a: str, b: str, share: float) -> str:
+    """The colour ``share`` of the way from ``a`` to ``b`` (both ``#RRGGBB``)."""
+    channels = [
+        round(int(a[i : i + 2], 16) * (1 - share) + int(b[i : i + 2], 16) * share)
+        for i in (1, 3, 5)
+    ]
+    return "#" + "".join(f"{c:02X}" for c in channels)
+
+
 def chevron(direction: str, colour: str) -> str:
     """The file of a small arrow in a colour, for the stylesheet's url().
 
@@ -241,24 +250,26 @@ def chevron(direction: str, colour: str) -> str:
 
 
 def spin_buttons(t: Theme) -> str:
-    """The arrows of number fields: inside the field, quiet, clearly arrows.
+    """The arrows of number fields and lists: inside the field, quiet, clearly arrows.
 
-    Two halves at the right end of the field, apart from the text by one
-    hairline, each with its chevron; the half under the pointer takes the
-    accent's tint, the arrow at the end of the range fades.
+    They sit within the field's padding, so the rounded border stays whole
+    at every corner. Number fields: two halves at the right end, apart from
+    the text by one hairline, each with its chevron; the half under the
+    pointer takes the accent's tint, the arrow at the end of the range fades.
+    Lists that drop down: one chevron, in the same place and colours.
     """
     up, down = chevron("up", t.text_muted), chevron("down", t.text_muted)
     up_hover, down_hover = chevron("up", t.accent), chevron("down", t.accent)
     up_off, down_off = chevron("up", t.line_strong), chevron("down", t.line_strong)
     return f"""
-QAbstractSpinBox {{ padding-left: 8px; padding-right: 24px; }}
+QAbstractSpinBox {{ padding: 4px 26px 4px 6px; }}
 QAbstractSpinBox::up-button, QAbstractSpinBox::down-button {{
-    subcontrol-origin: border; width: 20px; background: transparent;
+    subcontrol-origin: padding; width: 20px; background: transparent;
     border: none; border-left: 1px solid {t.line}; }}
 QAbstractSpinBox::up-button {{ subcontrol-position: top right;
-    border-top-right-radius: 5px; margin: 1px 1px 0 0; }}
+    border-top-right-radius: 5px; margin: 0; }}
 QAbstractSpinBox::down-button {{ subcontrol-position: bottom right;
-    border-bottom-right-radius: 5px; margin: 0 1px 1px 0;
+    border-bottom-right-radius: 5px; margin: 0;
     border-top: 1px solid {t.line}; }}
 QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover {{
     background: {t.accent_tint}; }}
@@ -272,6 +283,18 @@ QAbstractSpinBox::up-arrow:disabled, QAbstractSpinBox::up-arrow:off {{
     image: url("{up_off}"); }}
 QAbstractSpinBox::down-arrow:disabled, QAbstractSpinBox::down-arrow:off {{
     image: url("{down_off}"); }}
+QComboBox {{ padding: 4px 28px 4px 8px; }}
+QComboBox::drop-down {{
+    subcontrol-origin: padding; subcontrol-position: center right; width: 22px;
+    border: none; background: transparent; margin-right: 2px; border-radius: 4px; }}
+QComboBox::drop-down:hover {{ background: {t.accent_tint}; }}
+QComboBox::down-arrow {{ image: url("{down}"); width: 10px; height: 10px; }}
+QComboBox::down-arrow:hover, QComboBox::down-arrow:on {{ image: url("{down_hover}"); }}
+QComboBox::down-arrow:disabled {{ image: url("{down_off}"); }}
+QPushButton#menu {{ padding-right: 26px; }}
+QPushButton::menu-indicator {{ image: url("{down}"); width: 10px; height: 10px;
+    subcontrol-origin: padding; subcontrol-position: center right; right: 9px; }}
+QPushButton::menu-indicator:disabled {{ image: url("{down_off}"); }}
 """
 
 
@@ -388,17 +411,19 @@ QProgressBar {{ border: none; border-radius: 3px; background: {t.line}; max-heig
 QProgressBar::chunk {{ background: {t.accent}; border-radius: 3px; }}
 QScrollArea {{ border: none; background: transparent; }}
 QScrollBar:vertical {{ background: transparent; width: 12px; margin: 0; }}
-QScrollBar::handle:vertical {{ background: {t.line_strong}; border-radius: 4px; min-height: 30px;
-    margin: 2px 2px 2px 2px; }}
+QScrollBar::handle:vertical {{ background: {mix(t.line, t.line_strong, 0.45)};
+    border-radius: 4px; min-height: 30px; margin: 2px 3px 2px 3px; }}
 QScrollBar:horizontal {{ background: transparent; height: 12px; margin: 0; }}
-QScrollBar::handle:horizontal {{ background: {t.line_strong}; border-radius: 4px; min-width: 30px;
-    margin: 2px 2px 2px 2px; }}
-QScrollBar::handle:hover, QScrollBar::handle:pressed {{ background: {t.text_faint}; }}
+QScrollBar::handle:horizontal {{ background: {mix(t.line, t.line_strong, 0.45)};
+    border-radius: 4px; min-width: 30px; margin: 3px 2px 3px 2px; }}
+QScrollBar::handle:hover, QScrollBar::handle:pressed {{ background: {t.line_strong}; }}
 QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; }}
 QSplitter::handle {{ background: {t.line}; }}
 QSplitter::handle:horizontal {{ width: 1px; }}
 QSplitter::handle:vertical {{ height: 1px; }}
+QSplitter#roomy::handle {{ background: transparent; }}
+QSplitter#roomy::handle:horizontal {{ width: 14px; }}
 QToolTip {{ background: {t.raised}; color: {t.text}; border: 1px solid {t.line}; padding: 4px; }}
 QMenuBar {{ background: {t.window}; }}
 QMenu {{ background: {t.surface}; border: 1px solid {t.line}; padding: 4px; }}
@@ -415,6 +440,25 @@ QCheckBox::indicator:disabled, QRadioButton::indicator:disabled {{ background: {
 """ + spin_buttons(t)
 
 
+class SpinTextMargin(QObject):
+    """Give the text of number fields the same left margin as every other field.
+
+    A number field draws its text in an inner line edit that its stylesheet
+    padding does not reach; so each one, as it is first shown, gets the
+    margin directly.
+    """
+
+    MARGIN = 7
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 (Qt's name)
+        """Set the margin as a number field is polished; let every event through."""
+        if event.type() == QEvent.Type.Polish and isinstance(watched, QAbstractSpinBox):
+            inner = watched.findChild(QLineEdit)
+            if inner is not None:
+                inner.setTextMargins(self.MARGIN, 0, 0, 0)
+        return False
+
+
 class ThemeManager(QObject):
     """The current theme of the application, and its changes."""
 
@@ -426,6 +470,8 @@ class ThemeManager(QObject):
         self.family = load_fonts()
         self.mode = mode
         self.theme = resolve(mode)
+        self.margins = SpinTextMargin(self)
+        application.installEventFilter(self.margins)
         hints = QGuiApplication.styleHints()
         hints.colorSchemeChanged.connect(self._system_changed)
 

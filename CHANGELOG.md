@@ -6,6 +6,28 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — every element has its room
+
+- The arrows of drop-down lists and number fields sit inside the field's
+  rounded border, no longer over its corners; lists and number fields share
+  one quiet chevron, and the text of number fields starts where every
+  other field's does. Buttons with a menu (*Revert…*) show the same arrow.
+- *Import CSV files*: what the preview's reading says (for example
+  `time.no-wall-clock`, when the structure gives no wall clock) is listed
+  once, with how many recordings said it, under *What TRIFOLA saw*: it is no
+  longer printed once per channel over the time axis of the plot. The form
+  and the views are kept apart by a margin, and the description shows its
+  beginning.
+- *Data*: the four buttons (*Import session…*, *Import CSV files…*,
+  *Import a package…*, *Share…*) form a grid of two equal columns; the
+  legend under the signal goes on a new line instead of being cut; changing
+  recording no longer shows the plot jump while it is rebuilt.
+- *Results*: the buttons under the reports form the same kind of grid.
+- *Patch*: the bar's groups of buttons have room between them, the zoom
+  never moves the row, and a long patch name gives up its width first (cut
+  in the middle, so the mark of unsaved changes stays).
+- Scroll bars are quieter and never touch what they scroll.
+
 ### Changed — a README to welcome whoever arrives
 
 - The README is rewritten for the people who find TRIFOLA on GitHub: the

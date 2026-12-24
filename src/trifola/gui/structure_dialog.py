@@ -15,6 +15,7 @@ import, and a folder is needed only for the preview.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -125,6 +126,21 @@ def _number(text: str) -> float | None:
     return value
 
 
+def grouped_notices(
+    notices: Iterable[tuple[str, str, str]],
+) -> list[tuple[str, str, str, int]]:
+    """What a reading said, each message once, with how many recordings said it.
+
+    A notice comes back once per recording (or file) it concerns; shown once,
+    with its count, it says the same in one line. The topic is the first part
+    of its code (``time.no-wall-clock`` is about time).
+    """
+    counts: dict[tuple[str, str], int] = {}
+    for _node, code, text in notices:
+        counts[(code, text)] = counts.get((code, text), 0) + 1
+    return [(code.split(".")[0], code, text, n) for (code, text), n in counts.items()]
+
+
 TIME_KINDS = [
     ("seconds since 1970 (unix)", "unix"),
     ("counted by the instrument (elapsed)", "elapsed"),
@@ -201,6 +217,7 @@ class StructureDialog(QDialog):
         self.parts: list[tables.Part] = []
         self.generation = 0
         self.previewing = False
+        self.preview_notices: list[tuple[str, str, str, int]] = []
         self._quiet = True
         self.setWindowTitle(
             tr("Import CSV files") if importing else tr("Input structure")
@@ -222,6 +239,10 @@ class StructureDialog(QDialog):
         outer.addWidget(self.banner)
 
         split = QSplitter(Qt.Orientation.Horizontal)
+        # room between the form and the views, instead of a hairline: the
+        # form's scroll bar never sits against them
+        split.setObjectName("roomy")
+        split.setHandleWidth(14)
         outer.addWidget(split, 1)
         split.addWidget(self._form())
         split.addWidget(self._views())
@@ -479,8 +500,6 @@ class StructureDialog(QDialog):
         self.plot.setLabel("bottom", tr("hours from the first sample"))
         self.plot.setLabel("left", "µV")
         result_layout.addWidget(self.plot, 1)
-        self.notices = label("", "caption", wrap=True)
-        result_layout.addWidget(self.notices)
         views.addWidget(result)
         views.setSizes([260, 170, 360])
         return views
@@ -692,6 +711,7 @@ class StructureDialog(QDialog):
         self.structure_name.setText(d.name)
         self.structure_title.setText(d.title)
         self.description.setText(d.description)
+        self.description.setCursorPosition(0)  # its beginning, not its end
         self._quiet = False
         self._enable()
         self._paint_raw()
@@ -1048,15 +1068,26 @@ class StructureDialog(QDialog):
             )
             item.setIcon(0, icons.icon("good", self.theme))
             self.reasons.addTopLevelItem(item)
-            return
-        if self.proposal is None or data != "proposal":
-            return
-        for reason in self.proposal.reasons:
-            item = QTreeWidgetItem([tr(reason.topic), reason.evidence])
-            shape = "caution" if reason.uncertain else "good"
-            item.setIcon(0, icons.icon(shape, self.theme))
-            item.setToolTip(0, tr("To look at") if reason.uncertain else tr("Clear"))
-            item.setToolTip(1, reason.evidence)
+        elif self.proposal is not None and data == "proposal":
+            for reason in self.proposal.reasons:
+                item = QTreeWidgetItem([tr(reason.topic), reason.evidence])
+                shape = "caution" if reason.uncertain else "good"
+                item.setIcon(0, icons.icon(shape, self.theme))
+                hint = tr("To look at") if reason.uncertain else tr("Clear")
+                item.setToolTip(0, hint)
+                item.setToolTip(1, reason.evidence)
+                self.reasons.addTopLevelItem(item)
+        # what the preview's reading said, once per message, after the reasons
+        for topic, code, text, count in self.preview_notices:
+            evidence = (
+                text
+                if count == 1
+                else tr("{text} (in {n} recordings)").format(text=text, n=count)
+            )
+            item = QTreeWidgetItem([tr(topic), evidence])
+            item.setIcon(0, icons.icon("caution", self.theme))
+            item.setToolTip(0, code)
+            item.setToolTip(1, f"{code}: {evidence}")
             self.reasons.addTopLevelItem(item)
 
     def refresh_preview(self) -> None:
@@ -1142,15 +1173,8 @@ class StructureDialog(QDialog):
         first = self.summary.topLevelItem(0)
         if first is not None:
             self.summary.setCurrentItem(first)
-        problems = [f"{code}: {text}" for _, code, text in found.notices]
-        self.notices.setText(
-            "\n".join(problems[:6])
-            + (
-                tr("\n… and {n} more").format(n=len(problems) - 6)
-                if len(problems) > 6
-                else ""
-            )
-        )
+        self.preview_notices = grouped_notices(found.notices)
+        self._show_reasons()
         self._fill_parts()
         self._draw()
 
@@ -1159,6 +1183,8 @@ class StructureDialog(QDialog):
             return
         self.previewing = False
         self.preview = None
+        self.preview_notices = []
+        self._show_reasons()
         self.summary.clear()
         self.plot.clear()
         self.preview_title.setText(

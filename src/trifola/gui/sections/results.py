@@ -62,7 +62,7 @@ from trifola.gui.report_view import ReportView
 from trifola.gui.state import AppState
 from trifola.gui.tasks import Tasks
 from trifola.gui.theme import LIGHT, Theme, ThemeManager
-from trifola.gui.widgets import Banner, EmptyState, button, label
+from trifola.gui.widgets import Banner, EmptyState, button, button_grid, label
 
 ROLE = Qt.ItemDataRole.UserRole
 
@@ -303,7 +303,6 @@ class ResultsSection(QWidget):
         self.other.currentItemChanged.connect(self._other_selected)
         self.other.hide()
         side_layout.addWidget(self.other, 1)
-        row = QHBoxLayout()
         self.export_button = button(
             tr("Export .md…"), primary=True, clicked=self.choose_export
         )
@@ -312,16 +311,10 @@ class ResultsSection(QWidget):
         )
         self.open_folder = button(tr("Open folder"), clicked=self._open_folder)
         self.open_folder.setToolTip(tr("Show the report's folder in the file manager"))
-        row.addWidget(self.export_button)
-        row.addWidget(self.open_folder)
-        row.addStretch(1)
-        side_layout.addLayout(row)
         self.tidy_button = button(tr("Remove duplicates…"), clicked=self.ask_tidy)
         self.tidy_button.setToolTip(
             tr("Delete results identical to a newer one (the newest is kept)")
         )
-        side_layout.addWidget(self.tidy_button)
-        discoveries = QHBoxLayout()
         self.discovery_button = button(
             tr("Make a discovery package…"), clicked=self.make_discovery
         )
@@ -337,10 +330,16 @@ class ResultsSection(QWidget):
         self.open_discovery_button.setToolTip(
             tr("Read a discovery someone shared, check it, and do it again")
         )
-        discoveries.addWidget(self.discovery_button)
-        discoveries.addWidget(self.open_discovery_button)
-        discoveries.addStretch(1)
-        side_layout.addLayout(discoveries)
+        # two equal columns: the report, its tidying, then discoveries
+        side_layout.addLayout(
+            button_grid(
+                [
+                    [self.export_button, self.open_folder],
+                    [self.tidy_button],
+                    [self.discovery_button, self.open_discovery_button],
+                ]
+            )
+        )
         self.panels = PanelGroup("results", self, self.theme)
         reports_panel = Panel(
             self.panels, "reports", tr("Reports"), side, header=False, expandable=False
