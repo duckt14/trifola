@@ -290,6 +290,18 @@ domain's DNS points to GitHub Pages (four `A` records for `trifola.org`,
 Pages*. `publish` also writes a `CNAME` file with the domain
 (`trifola.manual.publish.DOMAIN`).
 
+## The logo
+
+`src/trifola/gui/resources/trifola-logo.svg` is the only drawing of the logo:
+the program (`theme.logo()`), the manual (which writes a dark copy,
+`generate.dark_logo`), the website's favicon and the README all read it. It
+is filled with the light theme's accent, `#623E87`, which they replace with
+the accent of the theme they show; if that accent changes, change the file,
+`theme.LOGO_FILL` and `generate.LOGO_FILL` together (`tests/test_gui_logo.py`
+holds them to it). The marks in the website's bar and footer are the same
+path, filled with `var(--accent)`. `trifola-logo-line.svg` is the light
+variant, in one line.
+
 ## The pictures in the README
 
 `docs/images/window-patch-light.png` and `window-patch-dark.png` are the

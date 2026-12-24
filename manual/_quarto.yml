@@ -37,7 +37,9 @@ website:
     location: navbar
     type: overlay
   navbar:
-    logo: theme/assets/trifola-logo.svg
+    logo:
+      light: theme/assets/trifola-logo.svg
+      dark: theme/assets/trifola-logo-dark.svg
     logo-alt: "TRIFOLA"
     title: "TRIFOLA manual"
     left:

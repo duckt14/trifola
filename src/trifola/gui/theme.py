@@ -31,14 +31,28 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
+from PySide6.QtCore import QByteArray, QEvent, QObject, Qt, Signal
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontDatabase,
+    QGuiApplication,
+    QPainter,
+    QPalette,
+    QPixmap,
+)
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QAbstractSpinBox, QApplication, QLineEdit
 
 from trifola.core import settings
 
 RESOURCES = Path(__file__).resolve().parent / "resources"
 LOGO = RESOURCES / "trifola-logo.svg"
+"""The logo, filled: the rhinarium of a truffle dog, its nostrils cut out."""
+LOGO_LINE = RESOURCES / "trifola-logo-line.svg"
+"""Its light variant, drawn in one line."""
+LOGO_FILL = "#623E87"
+"""The colour the logo file is filled with, replaced by each theme's accent."""
 FONT_FAMILY = "Inter"
 FONT_FILES = (
     "Inter-Regular.ttf",
@@ -218,6 +232,23 @@ def palette(theme: Theme) -> QPalette:
 
 CHEVRONS = {"up": "M2 7.5 L6 3.5 L10 7.5", "down": "M2 4.5 L6 8.5 L10 4.5"}
 """The strokes of the arrows of a number field, on a 12-unit square."""
+
+
+def logo(theme: Theme, size: int, ratio: float = 1.0) -> QPixmap:
+    """The logo in the accent of ``theme``, ``size`` pixels square.
+
+    ``ratio``: the screen's device pixel ratio, so that it stays sharp.
+    """
+    drawing = LOGO.read_text(encoding="utf-8").replace(LOGO_FILL, theme.accent)
+    renderer = QSvgRenderer(QByteArray(drawing.encode("utf-8")))
+    side = max(1, round(size * ratio))
+    pixmap = QPixmap(side, side)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    renderer.render(painter)
+    painter.end()
+    pixmap.setDevicePixelRatio(ratio)
+    return pixmap
 
 
 def mix(a: str, b: str, share: float) -> str:

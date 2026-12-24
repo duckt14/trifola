@@ -37,6 +37,11 @@ FONTS = (
     "OFL.txt",
 )
 LOGO = "trifola-logo.svg"
+LOGO_DARK = "trifola-logo-dark.svg"
+"""The logo for the manual's dark theme, written from ``LOGO``."""
+LOGO_FILL = "#623E87"
+LOGO_FILL_DARK = "#BC96E7"
+"""The accents of the light and dark themes (``trifola.gui.theme``)."""
 VARIABLES = "_variables.yml"
 ASSETS = Path("theme") / "assets"
 
@@ -141,6 +146,9 @@ def generate(manual: Path) -> list[Path]:
     logo = assets / LOGO
     if _copy_if_changed(RESOURCES / LOGO, logo):
         changed.append(logo)
+    dark = assets / LOGO_DARK
+    if _write_if_changed(dark, dark_logo((RESOURCES / LOGO).read_text("utf-8"))):
+        changed.append(dark)
     changed += reference.write(manual, _write_if_changed)
     for target, text in pages_from_the_program(manual).items():
         if _write_if_changed(manual / target, text):
@@ -203,3 +211,8 @@ def main(argv: list[str]) -> int:
         else "Manual prepared: already up to date"
     )
     return 0
+
+
+def dark_logo(drawing: str) -> str:
+    """The logo filled with the dark theme's accent."""
+    return drawing.replace(LOGO_FILL, LOGO_FILL_DARK)

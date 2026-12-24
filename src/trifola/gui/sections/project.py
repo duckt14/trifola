@@ -17,8 +17,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import QCoreApplication, QSize, Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
@@ -39,7 +38,7 @@ from trifola.gui import icons
 from trifola.gui.sections.data import ROLE, sheet_words, table
 from trifola.gui.state import AppState
 from trifola.gui.tasks import Tasks
-from trifola.gui.theme import LOGO, ThemeManager
+from trifola.gui.theme import Theme, ThemeManager, logo
 from trifola.gui.widgets import (
     Banner,
     Card,
@@ -74,10 +73,12 @@ class Welcome(QWidget):
         self.section = section
         layout = QVBoxLayout(self)
         layout.addStretch(1)
-        logo = QLabel()
-        logo.setPixmap(QIcon(str(LOGO)).pixmap(QSize(96, 96)))
-        logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(logo)
+        self.logo = QLabel()
+        self.logo.setObjectName("logo")
+        self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.logo)
+        self._draw_logo(section.themes.theme)
+        section.themes.changed.connect(self._draw_logo)
         title = label("TRIFOLA", "title")
         title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(title)
@@ -114,6 +115,10 @@ class Welcome(QWidget):
         )
         layout.addLayout(centred(self.recent))
         layout.addStretch(2)
+
+    def _draw_logo(self, theme: Theme) -> None:
+        """The logo, in the accent of the theme."""
+        self.logo.setPixmap(logo(theme, 96, self.devicePixelRatioF()))
 
     def refresh(self) -> None:
         """List the recent projects that still exist."""

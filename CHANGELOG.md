@@ -6,6 +6,18 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Changed — the logo
+
+- The logo is the **rhinarium**, the bare nose of a truffle dog: filled in
+  the violet-black accent, its nostrils cut out so that any background shows
+  through (`trifola-logo.svg`), with a light variant drawn in one umber line
+  (`trifola-logo-line.svg`). The program draws it in the accent of the
+  current theme and redraws it when the theme changes; the manual shows the
+  light or the dark one with its theme; a browser takes the dark one from the
+  system's preference. It replaces the placeholder of branching hyphae
+  everywhere: the window, the welcome page, the website, the manual, the
+  favicon and the README, whose pictures of the window are taken again.
+
 ### Added — the manual inside TRIFOLA
 
 - **Help → Manual** (<kbd>F1</kbd>) opens the manual in a window of

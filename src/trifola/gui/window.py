@@ -10,7 +10,7 @@ Background work shows in the status bar; nothing ever freezes the window.
 
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication, QSize, Qt
+from PySide6.QtCore import QCoreApplication, Qt
 from PySide6.QtGui import QAction, QCloseEvent, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QDialog,
@@ -42,7 +42,7 @@ from trifola.gui.sections.results import ResultsSection
 from trifola.gui.sections.settings import SettingsSection
 from trifola.gui.state import AppState
 from trifola.gui.tasks import Tasks
-from trifola.gui.theme import LOGO, Theme, ThemeManager
+from trifola.gui.theme import LOGO, Theme, ThemeManager, logo
 from trifola.gui.widgets import label
 
 SECTIONS = (
@@ -142,9 +142,9 @@ class MainWindow(QMainWindow):
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(14, 18, 14, 14)
         side.setSpacing(4)
-        logo = QLabel()
-        logo.setPixmap(QIcon(str(LOGO)).pixmap(QSize(40, 40)))
-        side.addWidget(logo)
+        self.logo = QLabel()
+        self.logo.setObjectName("logo")
+        side.addWidget(self.logo)
         wordmark = label("TRIFOLA", "wordmark")
         side.addWidget(wordmark)
         self.project_name = label(tr("No project"), "project_name", wrap=True)
@@ -190,6 +190,8 @@ class MainWindow(QMainWindow):
         themes.changed.connect(
             lambda _theme: self.manual.set_mode(self.themes.mode.value)
         )
+        self._draw_logo(themes.theme)
+        themes.changed.connect(self._draw_logo)
         self.pages = {
             "project": self.project,
             "data": self.data,
@@ -410,6 +412,10 @@ class MainWindow(QMainWindow):
             )
         else:
             self.statusBar().showMessage(tr("Ready"), 4000)
+
+    def _draw_logo(self, theme: Theme) -> None:
+        """The logo of the sidebar, in the accent of the theme."""
+        self.logo.setPixmap(logo(theme, 40, self.devicePixelRatioF()))
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 - Qt's name
         """Save the patch aside, stop a run, let background work finish."""

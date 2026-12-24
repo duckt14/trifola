@@ -20,6 +20,7 @@ path = [
     "src/**/py.typed",
     "sdk/src/**/py.typed",
     "src/trifola/gui/resources/trifola-logo.svg",
+    "src/trifola/gui/resources/trifola-logo-line.svg",
     "tests/support/**",
     "uv.lock",
 ]
