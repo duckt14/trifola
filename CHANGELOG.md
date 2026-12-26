@@ -6,6 +6,15 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — continuous integration
+
+- The licence check runs `reuse` with `charset-normalizer`: the latest
+  `reuse` needs a module to detect the encoding of files, and the macOS
+  runners have none (`NoEncodingModuleError`).
+- The test of a check made during a run no longer waits to see Running on
+  the canvas, which a busy computer can deliver together with Done: the check
+  now starts as the node reports that it runs.
+
 ### Changed — the logo
 
 - The logo is the **rhinarium**, the bare nose of a truffle dog: filled in

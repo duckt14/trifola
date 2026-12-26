@@ -14,7 +14,7 @@ step() { printf '\n== %s\n' "$1"; }
 step "Lint";        uv run ruff check .
 step "Formatting";  uv run ruff format --check .
 step "Types";       uv run mypy
-step "Licences";    uvx reuse lint
+step "Licences";    uvx --from "reuse[charset-normalizer]" reuse lint
 step "Tests";       uv run pytest --cov
 step "Build";       uv build --package trifola && uv build --package trifola-sdk
 step "Manual"

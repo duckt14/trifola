@@ -49,7 +49,7 @@ from trifola.core import structure
 from trifola.core.project import Project
 from trifola.engine import editing, passive
 from trifola.engine.patch import Link, Patch
-from trifola.engine.runner import Engine, State
+from trifola.engine.runner import Engine, NodeEvent, State
 from trifola.gui import pages
 from trifola.gui.app import create_application
 from trifola.gui.pages import receipt_page
@@ -864,15 +864,20 @@ def test_a_plan_made_during_a_run_does_not_hide_its_outcome(
     section.add_node(node(window, "tests.basic.slow"), QPointF(0, 0))
     section.scene.select_keys(["slow"])
     section.inspector._set_param("seconds", 1.0)
+    # The check starts as the node reports that it runs: waiting to see
+    # Running on the canvas would miss it when a busy computer delivers
+    # Running and Done together.
+    checked: list[bool] = []
+
+    def check_while_running(event: NodeEvent) -> None:
+        if event.key == "slow" and event.state is State.RUNNING and not checked:
+            checked.append(section.runs.busy)
+            section.probe()
+
+    section.runs.node_event.connect(check_while_running)
     assert section.run()
-    qtbot.waitUntil(
-        lambda: (
-            section.scene.statuses.get("slow") is not None
-            and section.scene.statuses["slow"].state is State.RUNNING
-        ),
-        timeout=WAIT_MS,
-    )
-    section.probe()  # a check that starts while the node runs
+    qtbot.waitUntil(lambda: bool(checked) and not section.runs.busy, timeout=WAIT_MS)
+    assert checked == [True]  # the check did start during the run
     settle(qtbot, window)
     qtbot.wait(500)  # time for a late check to arrive
     assert section.scene.statuses["slow"].state is State.DONE

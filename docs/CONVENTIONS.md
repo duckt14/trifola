@@ -125,7 +125,7 @@ line, if any):
 <!-- REUSE-IgnoreEnd -->
 
 Files that cannot (JSON, Markdown, data, fonts) are covered by `REUSE.toml`;
-a new kind of file is added there. `uvx reuse lint` checks the whole
+a new kind of file is added there. `uvx --from "reuse[charset-normalizer]" reuse lint` checks the whole
 repository against the REUSE specification; `scripts/check.sh` and the
 continuous integration run it.
 

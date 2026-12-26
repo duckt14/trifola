@@ -65,7 +65,7 @@ jobs:
         run: uv run mypy
 
       - name: Licences (REUSE)
-        run: uvx reuse lint
+        run: uvx --from 'reuse[charset-normalizer]' reuse lint
 
       - name: Tests
         run: uv run pytest --cov
