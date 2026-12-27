@@ -53,6 +53,11 @@ class RunController(QObject):
         self._probe_serial = 0
         self.closed = False
         self.probes: list[threading.Thread] = []
+        self._running = False
+        # the end of a run reaches this thread after the run's last events and
+        # its outcome, in order: busy holds until then, not only while the
+        # worker thread lives
+        self.busy_changed.connect(self._set_running)
 
     def _emit(self, signal: Any, *values: Any) -> None:
         """Emit from a worker thread, unless the window is gone."""
@@ -73,8 +78,16 @@ class RunController(QObject):
 
     @property
     def busy(self) -> bool:
-        """Whether a run is under way."""
-        return self.worker is not None and self.worker.is_alive()
+        """Whether a run is under way, as the window sees it.
+
+        True from the start of a run until its end has been delivered, after
+        its last event and its outcome: a slot that a late event reaches still
+        sees the run under way.
+        """
+        return self._running
+
+    def _set_running(self, running: bool) -> None:
+        self._running = running
 
     def set_project(self, project: Path | None, environment: str | None = None) -> None:
         """Run in another project."""
@@ -207,10 +220,10 @@ class RunController(QObject):
         self.cancel.set()
 
     def wait(self, seconds: float = 60.0) -> bool:
-        """Wait for the run to end (for tests and for closing the window)."""
+        """Wait for the run's thread to end (for closing the window)."""
         if self.worker is not None:
             self.worker.join(seconds)
-        return not self.busy
+        return self.worker is None or not self.worker.is_alive()
 
     # ---------------------------------------------------------- results --
 

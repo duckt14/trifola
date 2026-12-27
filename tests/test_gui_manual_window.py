@@ -103,13 +103,18 @@ def test_the_window_opens_follows_its_input_and_closes_with_it(
         env=environment,
     )
     assert viewer.stdin is not None
-    time.sleep(4)
-    viewer.stdin.write(b"page reference/nodes.json\ntheme dark\n")
-    viewer.stdin.flush()
-    time.sleep(2)
-    assert viewer.poll() is None  # still open, still well
-    viewer.stdin.close()  # TRIFOLA quits: the manual goes with it
-    assert viewer.wait(timeout=30) == 0
+    try:
+        time.sleep(4)
+        viewer.stdin.write(b"page reference/nodes.json\ntheme dark\n")
+        viewer.stdin.flush()
+        time.sleep(2)
+        assert viewer.poll() is None  # still open, still well
+        viewer.stdin.close()  # TRIFOLA quits: the manual goes with it
+        assert viewer.wait(timeout=60) == 0
+    finally:
+        if viewer.poll() is None:  # never left behind for the next test
+            viewer.kill()
+            viewer.wait()
 
 
 def test_links_that_leave_the_manual_open_in_the_browser() -> None:

@@ -866,7 +866,8 @@ def test_a_plan_made_during_a_run_does_not_hide_its_outcome(
     section.inspector._set_param("seconds", 1.0)
     # The check starts as the node reports that it runs: waiting to see
     # Running on the canvas would miss it when a busy computer delivers
-    # Running and Done together.
+    # Running and Done together. The run's thread may be over by then, but
+    # for the window the run is under way until its end has been delivered.
     checked: list[bool] = []
 
     def check_while_running(event: NodeEvent) -> None:
@@ -880,6 +881,27 @@ def test_a_plan_made_during_a_run_does_not_hide_its_outcome(
     assert checked == [True]  # the check did start during the run
     settle(qtbot, window)
     qtbot.wait(500)  # time for a late check to arrive
+    assert section.scene.statuses["slow"].state is State.DONE
+
+
+def test_a_run_is_under_way_until_its_end_reaches_the_window(
+    window: MainWindow, project: Path, qtbot: QtBot
+) -> None:
+    # the run's thread can end while its events still wait for the window
+    section = window.patch
+    section.add_node(node(window, "tests.basic.slow"), QPointF(0, 0))
+    section.scene.select_keys(["slow"])
+    section.inspector._set_param("seconds", 0.1)
+    seen: list[bool] = []
+    section.runs.node_event.connect(lambda _event: seen.append(section.runs.busy))
+    assert section.run()
+    worker = section.runs.worker
+    assert worker is not None
+    worker.join(WAIT_MS / 1000)  # the window does nothing meanwhile
+    assert not worker.is_alive()
+    assert section.runs.busy  # its end has not been delivered yet
+    qtbot.waitUntil(lambda: not section.runs.busy, timeout=WAIT_MS)
+    assert seen and all(seen)  # every event found the run under way
     assert section.scene.statuses["slow"].state is State.DONE
 
 

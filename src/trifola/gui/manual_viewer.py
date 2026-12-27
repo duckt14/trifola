@@ -19,9 +19,11 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import threading
 from pathlib import Path
+from typing import TextIO
 
-from PySide6.QtCore import QCoreApplication, QSocketNotifier, Qt, QUrl
+from PySide6.QtCore import QCoreApplication, QObject, Qt, QUrl, Signal
 from PySide6.QtGui import QAction, QDesktopServices, QIcon, QKeySequence
 from PySide6.QtWidgets import QApplication, QMainWindow, QToolBar, QVBoxLayout, QWidget
 
@@ -116,6 +118,27 @@ class ManualWindow(QMainWindow):
         self.forward.setEnabled(history.canGoForward())
 
 
+class Input(QObject):
+    """The lines TRIFOLA writes, read in a thread of their own.
+
+    A thread rather than a socket notifier: on Windows a notifier watches
+    sockets only, and on macOS it did not see the end of a pipe. Each line
+    reaches the window's thread as ``line``; the end of the input as ``""``.
+    """
+
+    line = Signal(str)
+
+    def follow(self, stream: TextIO) -> None:
+        """Start reading ``stream``, to its end."""
+
+        def read() -> None:
+            for line in iter(stream.readline, ""):
+                self.line.emit(line)
+            self.line.emit("")
+
+        threading.Thread(target=read, daemon=True, name="trifola-input").start()
+
+
 def main(argv: list[str] | None = None) -> int:
     """Open the manual's window and follow the lines TRIFOLA sends."""
     parser = argparse.ArgumentParser(prog="python -m trifola.gui.manual_viewer")
@@ -141,8 +164,7 @@ def main(argv: list[str] | None = None) -> int:
     window = ManualWindow(server.base if server else ONLINE, server is None)
     window.open_page(arguments.page)
 
-    def read() -> None:
-        line = sys.stdin.readline()
+    def follow(line: str) -> None:
         if not line:  # TRIFOLA has gone: so does its manual
             window.close()
             application.quit()
@@ -153,14 +175,13 @@ def main(argv: list[str] | None = None) -> int:
         elif word == "theme" and rest in {m.value for m in Mode}:
             themes.apply(Mode(rest))
 
-    notifier = None
+    lines = Input()
     if not sys.stdin.isatty():
-        notifier = QSocketNotifier(sys.stdin.fileno(), QSocketNotifier.Type.Read)
-        notifier.activated.connect(read)
+        lines.line.connect(follow)
+        lines.follow(sys.stdin)
     code = application.exec()
     if server is not None:
         server.stop()
-    del notifier
     return code
 
 

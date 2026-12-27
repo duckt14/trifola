@@ -6,6 +6,17 @@ semantic versioning.
 
 ## [Unreleased]
 
+### Fixed — runs and the manual's window
+
+- A run is under way, for the window, until its end has reached it: the
+  run's thread could end while its last events still waited to be shown, and
+  for that moment a new run, or the plan of an automatic run, could start
+  over them. The test of a check made during a run caught it on a busy
+  computer.
+- The manual's window reads what TRIFOLA writes to it in a thread of its
+  own: on macOS it did not see TRIFOLA quit, and on Windows a socket notifier
+  cannot watch its input at all. Its test never leaves the window behind.
+
 ### Fixed — continuous integration
 
 - The licence check runs `reuse` with `charset-normalizer`: the latest
